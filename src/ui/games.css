@@ -1,0 +1,375 @@
+.tf-games,
+.tf-insights {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tf-games .panel,
+.tf-games form,
+.tf-insights .panel {
+  min-width: 0;
+}
+.tf-filter summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding-block: 10px;
+  font-weight: 700;
+  min-height: 44px;
+  width: fit-content;
+}
+.tf-filter summary svg {
+  vertical-align: middle;
+}
+.tf-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.tf-filter[open] .tf-fields {
+  padding-top: 12px;
+}
+.tf-fields label,
+.tf-games form > label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.tf-fields :is(input, select),
+.tf-games textarea {
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+}
+.tf-games input[type="file"] {
+  padding-inline: 5px;
+}
+.tf-games textarea {
+  font-family: ui-monospace, monospace;
+  resize: vertical;
+  font-size: 16px;
+}
+.tf-games [aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.tf-game {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding-block: 18px;
+  border-top: 1px solid var(--line);
+}
+.tf-game-title {
+  display: grid;
+  flex: 1 1 245px;
+  gap: 5px;
+}
+.tf-game-title span,
+.tf-outcome {
+  font-size: 0.92rem;
+}
+.tf-outcome {
+  font-weight: 700;
+}
+.tf-outcome.win {
+  color: var(--accent);
+}
+.tf-outcome.loss {
+  color: var(--bad);
+}
+.tf-out {
+  display: grid;
+  place-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--muted);
+}
+.tf-out:hover {
+  color: var(--accent);
+}
+.tf-games [role="status"] {
+  font-size: 0.94rem;
+}
+@media (max-width: 550px) {
+  .tf-game {
+    gap: 7px;
+    justify-content: space-between;
+  }
+  .tf-game-title {
+    flex-basis: 100%;
+  }
+  .tf-game .row {
+    gap: 4px;
+  }
+  .tf-game .row button {
+    padding-inline: 10px;
+  }
+}
+.tf-insights h2,
+.tf-insights p {
+  margin: 0;
+}
+.tf-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.tf-meter {
+  display: block;
+  width: 100%;
+  height: 7px;
+  background: var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.tf-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+.tf-coverage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 16px;
+  align-items: center;
+}
+.tf-coverage strong {
+  display: block;
+  font-size: 2rem;
+  color: var(--accent);
+  line-height: 1.2;
+}
+.tf-coverage .tf-meter {
+  margin-bottom: 10px;
+}
+.tf-family,
+.tf-decision {
+  border-top: 1px solid var(--line);
+}
+.tf-family summary {
+  cursor: pointer;
+  padding-block: 16px;
+}
+.tf-family summary::marker {
+  color: var(--accent);
+}
+.tf-month strong {
+  text-align: right;
+}
+
+.tf-details {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 0.87rem;
+  margin: 6px 0 8px;
+  gap: 8px;
+}
+.tf-decision,
+.tf-branch {
+  display: grid;
+  gap: 8px;
+  padding-block: 12px;
+}
+.tf-branch {
+  margin-left: 10px;
+  padding-left: 14px;
+  border-left: 2px solid var(--line);
+}
+.tf-month {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 174px) minmax(40px, 1fr) 48px;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.tf-month > span:first-child {
+  font-size: 0.9rem;
+}
+.tf-game-history {
+  gap: 4px;
+}
+.tf-game-title {
+  min-width: 0;
+}
+.tf-game {
+  padding: 16px 2px;
+}
+
+.tf-import .tf-modes button:first-child,
+.tf-import .tf-modes button:nth-child(2) {
+  flex: 1 1 auto;
+}
+.tf-import .tf-modes button:last-child {
+  background: none;
+  border-color: transparent;
+  color: var(--muted);
+}
+.tf-import button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+}
+.tf-games .tf-import {
+  border: 0;
+}
+.tf-sample {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  align-items: center;
+}
+.tf-sample > * {
+  grid-column: 1 / -1;
+}
+.tf-sample > .row {
+  grid-column: 1;
+  gap: 6px 14px;
+}
+.tf-sample .tf-filter:not([open]) {
+  grid-column: 2;
+}
+.tf-sample .tf-filter summary {
+  margin-left: auto;
+}
+.tf-filter summary::marker {
+  color: var(--accent);
+}
+.tf-focus {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.tf-focus .diagram {
+  width: min(30%, 112px);
+  flex: none;
+}
+.tf-focus strong {
+  display: block;
+  font: 800 1.18rem var(--title);
+  letter-spacing: -0.035em;
+  margin-block: 2px;
+}
+.tf-insights .tf-next {
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 18px;
+  gap: 12px;
+}
+.tf-next > .row > svg {
+  color: var(--accent);
+}
+.tf-next > p,
+.tf-next > small {
+  font-size: 0.9rem;
+}
+.tf-sides {
+  gap: 26px;
+}
+.tf-insights .tf-dot {
+  display: inline-block;
+  height: 0.78em;
+  aspect-ratio: 1;
+  background: #162327;
+  border: 1px solid var(--muted);
+  margin-right: 10px;
+  border-radius: 100%;
+}
+.tf-insights .tf-dot.w {
+  background: white;
+}
+.sample-range {
+  margin-bottom: 4px;
+}
+.sample-range p {
+  font-size: 0.94rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.tf-coverage {
+  grid-template-columns: minmax(108px, 0.55fr) minmax(0, 1fr);
+  gap: 16px;
+  border-block: 1px solid var(--line);
+  padding-block: 14px;
+}
+.tf-coverage strong {
+  font: 800 2.25rem var(--title);
+  letter-spacing: -0.04em;
+}
+.tf-insights .tf-meter {
+  height: 6px;
+  border-radius: 1px;
+  transform: skewX(-20deg);
+}
+.tf-sides h2 {
+  font-size: 1.2rem;
+}
+.tf-sides section {
+  gap: 8px;
+}
+@media (min-width: 920px) {
+  .tf-insights:has(.tf-next),
+  .tf-games {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 30px 36px;
+  }
+  .tf-insights > h1,
+  .tf-sides,
+  .tf-games > h1 {
+    grid-column: 1 / -1;
+  }
+  .tf-games {
+    grid-template-columns: minmax(340px, 0.8fr) minmax(0, 1.2fr);
+  }
+  .tf-games .tf-import {
+    position: sticky;
+    top: 24px;
+  }
+  .tf-import .tf-fields {
+    grid-template-columns: 1fr;
+  }
+  .tf-sample {
+    gap: 18px 14px;
+    align-content: start;
+  }
+  .tf-sample .tf-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tf-sample .tf-coverage {
+    grid-template-columns: 1fr;
+  }
+  .tf-next {
+    align-self: start;
+  }
+  .tf-sides {
+    gap: 36px;
+  }
+}
+@media (max-width: 380px) {
+  .tf-sample > .row {
+    grid-column: 1 / -1;
+  }
+  .tf-coverage {
+    grid-template-columns: 1fr;
+  }
+  .tf-sample .tf-filter:not([open]) {
+    grid-column: 1;
+    justify-self: start;
+  }
+}
+
+.tf-family summary:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tf-insights .tf-next .tf-why {
+  order: 1;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.tf-insights .tf-next .tf-try button {
+  flex: 1 1 auto;
+}

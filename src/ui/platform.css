@@ -1,0 +1,290 @@
+.start-screen {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr minmax(340px, 440px);
+  gap: clamp(32px, 6vw, 96px);
+  max-width: 1100px;
+  min-height: calc(100svh - 130px);
+  margin: auto;
+}
+.start-screen .opening-art {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--elevation);
+  max-width: 520px;
+}
+.start-screen .rating {
+  gap: 19px;
+  width: 100%;
+  margin: auto;
+}
+.rating h1 {
+  font-size: clamp(1.85rem, 4vw, 2.65rem);
+  letter-spacing: -0.045em;
+}
+.start-screen p,
+.setup-head p,
+.setup-plan p,
+.batch small {
+  color: var(--muted);
+}
+.rating-options,
+.time-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.time-options {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.time-options button {
+  font-size: 0.9rem;
+  padding: 6px 3px;
+  background: transparent;
+  border-width: 0 0 2px;
+  border-radius: 0;
+}
+.rating-options button {
+  font-size: 1.1rem;
+  min-height: 52px;
+}
+.rating [aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+.rating .primary,
+.setup-plan .primary {
+  min-height: 50px;
+}
+.rating input {
+  width: 100%;
+}
+#root:has(main:is([data-area="rating"], [data-area="connect"])) .top :is(nav, .tools) {
+  display: none;
+}
+#root:has(main:is([data-area="rating"], [data-area="connect"])) {
+  --rail: 0px;
+  --footer: env(safe-area-inset-bottom);
+}
+#root:has(main:is([data-area="rating"], [data-area="connect"])) .top .logo {
+  display: flex;
+  position: static;
+}
+.link-games,
+.setup-plan {
+  width: min(100%, 700px);
+  margin: 0 auto;
+  gap: 18px;
+}
+.link-games .tf-games {
+  width: 100%;
+}
+.link-games .tf-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+}
+.link-games .tf-import {
+  position: relative;
+  top: auto;
+}
+.setup-head p svg,
+.setup-plan label svg {
+  vertical-align: -0.16em;
+  margin-right: 6px;
+  color: var(--accent);
+}
+.setup-plan label {
+  flex: 1;
+}
+.selection-list {
+  max-height: 42dvh;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.selection-list label {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  padding: 13px 4px;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.selection-list input {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+}
+.selection-list small,
+.batch small {
+  display: block;
+}
+.batch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.batch > div:first-child {
+  flex: auto;
+}
+.batch progress {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  height: 9px;
+}
+.catalog-return {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 800px) {
+  .opening-art {
+    display: none;
+  }
+  .start-screen {
+    display: block;
+    max-width: 455px;
+  }
+  .start-screen .rating {
+    gap: clamp(9px, 2vh, 17px);
+  }
+  .batch button {
+    font-size: 0.9rem;
+  }
+  .setup-head {
+    gap: 10px;
+  }
+}
+@media (max-width: 355px) {
+  .time-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .rating-options button {
+    padding-inline: 4px;
+    min-height: 44px;
+  }
+}
+
+.lab-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 268px), 1fr));
+  gap: 7px;
+}
+.lab-menu button {
+  justify-content: flex-start;
+  text-align: left;
+}
+.lab-menu button span {
+  flex: 1;
+}
+.lab-menu button:disabled {
+  opacity: 1;
+  color: var(--muted);
+  background: transparent;
+}
+.lab-menu button:disabled svg {
+  opacity: 0.7;
+}
+.lab-personal {
+  grid-column: 1 / -1;
+}
+
+.lesson-report,
+.lesson-tools {
+  font-size: 0.93rem;
+  border-top: 1px solid var(--line);
+  padding-block: 10px;
+}
+.lesson-tools .row {
+  margin-top: 6px;
+}
+.workout .lesson-tools button {
+  font-size: 0.88rem;
+  padding-inline: 9px;
+}
+
+.rv .rv-coach > .rv-pair strong {
+  min-width: 0;
+}
+:root input::placeholder,
+:root textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+@media (max-width: 400px) and (max-height: 660px) {
+  .start-screen .time-options {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .start-screen .rating {
+    gap: 8px;
+  }
+  .start-screen .rating p {
+    font-size: 0.88rem;
+  }
+  .rating .kicker {
+    font-size: 0.68rem;
+    letter-spacing: 0;
+  }
+  .start-screen .rating > .row {
+    flex-wrap: nowrap;
+  }
+  .start-screen .rating > .row button {
+    padding: 4px;
+  }
+}
+
+#root:has(main:is([data-area="rating"], [data-area="connect"])) .top {
+  display: none;
+}
+.rv .rv-actions button.primary {
+  flex: 1 1 min(13em, 100%);
+}
+.rv .rv-actions .rv-moment {
+  flex-basis: 100%;
+  justify-content: start;
+}
+@media (min-width: 600px) and (max-height: 500px) {
+  .start-screen {
+    display: block;
+    max-width: 840px;
+  }
+  .start-screen .opening-art {
+    display: none;
+  }
+  .start-screen .rating {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 10px 24px;
+  }
+  .rating .row,
+  .rating h1,
+  .rating p,
+  .rating label {
+    grid-column: 1;
+  }
+  .rating .time-options {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .rating .rating-options {
+    grid-column: 2;
+    grid-row: 2 / 4;
+  }
+  .rating .primary {
+    grid-column: 2;
+    grid-row: 4;
+  }
+  .rating > .plain {
+    grid-column: 2;
+    grid-row: 5;
+  }
+}

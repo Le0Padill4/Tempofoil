@@ -1,0 +1,32 @@
+# Private operation and cost model
+
+2026-12-27 · All amounts are illustrative USD per month. No service was purchased, provisioned or publicly deployed.
+
+## Local and staging procedure
+
+1. Use Node 24.14.0, the tested version. With a release ZIP, extract the entire directory and run `node server/index.mjs` inside it. With a source checkout run `npm ci`, `npm run check` and `npm start`. Optional environment values are documented in [the example](../.env.example). The Node process reads its environment directly. There are no provider secrets to enter.
+2. For an isolated staging run use `PORT=4180 DATA_DIR=./output/staging-data node server/index.mjs` and open `http://127.0.0.1:4180/`. Use a fresh browser profile. Cookies can be shared across ports. Separate origins have separate IndexedDB storage. Choose the five labeled demo games, review a completed game, save a position and reload. Do not put the account database in `dist` or `public`.
+3. Verify `/manifest.webmanifest`, `/sw.js`, `/licenses.txt`, `/engine/Copying.txt` and `/engine/source.tar.gz`. Confirm WASM is served as `application/wasm`. Let installation finish and start one analysis before testing an offline cold reload. The initial shell includes the opening data. Worker and WASM load on demand. Browser storage eviction or a new version may require another online visit. Public archives, account transfers and external example links need connectivity.
+4. The server binds to loopback. A phone's own 127.0.0.1 points to the phone. For a private network installation, arrange an authorized HTTPS origin with a trusted certificate and reverse proxy to loopback, then set `PUBLIC_ORIGIN` to that exact origin. Follow the [host contract](backend.md). Retest login, the Secure cookie, two-device conflicts, deletion, import backoff, installation and offline recovery on the intended devices. Do not use the Vite development server as a public host.
+5. Before replacing an existing version export the browser profile, stop the process, back up the whole private data directory and test recovery in isolation. `npm run migrate` initializes or validates the versioned SQLite schema. Startup does the same check. Reopen the app to migrate local profiles, close older tabs to release the previous service worker, then verify a saved lesson. Rollback requires compatible code, the matching database backup and an appropriate local export. Backups can revive old sessions, which should be revoked during recovery.
+
+## Data handling and incident response
+
+- No analytics, advertisements, remote model, background game polling or mandatory cloud storage. Public imports send the requested handle to the local server and the provider. The provider receives the server IP. The settings screen explicitly controls account upload, download, export, sign-out and deletion. Use a separate browser profile on a shared device. See [privacy, retention, security and query limits](backend.md) and [provider constraints](providers.md).
+- Browser exports contain personal data, including PGN comments and notes. Keep them private. Ordinary exports are JSON. Files over 50 MiB may use gzip, with a 50 MiB input and 128 MiB expanded limit on restore. A `.recovery.json` file is a raw rescue copy outside the supported restore envelope. Retain the original device until recovery is verified. Account snapshot requests including their envelopes are capped at 8 MiB. A quota or revision error requires exporting in-memory changes before reloading. Conflicts require deliberate reconciliation.
+- On service errors stop new uploads, preserve a private backup, check disk space and schema version, reproduce with synthetic data, then test a clean restore. On repeated upstream errors suspend imports for that provider and use PGNs. HTTP 429 requires at least a minute of cooldown. Do not retry in parallel. Keep logs free of handles, PGNs, bodies, cookies and URLs. For a hosted installation monitor aggregated latency, 429/5xx counts, disk use and restore tests. The application does not install monitoring.
+- Require explicit authorization before distribution. Review provider permission, third-party notices, privacy obligations, retention, abuse controls, TLS, quotas and incident response. Resolve [Chess.com use conditions](providers.md) before public or commercial use. The current host allows registration by anyone who can reach the private origin. A public multi-tenant service requires a separate security and capacity review.
+
+## Planning figures
+
+The local path costs **$0 in new service invoices** on an existing computer and network. Electricity, connectivity, disk and maintenance still have costs. Analysis consumes client CPU. No fee is tied to a game or a lesson.
+
+For comparison, the [DigitalOcean Basic Droplet public price table](https://www.digitalocean.com/pricing/droplets) listed a 1 GiB, 1 vCPU, 25 GiB disk, 1,000 GiB transfer plan for $6 and a 2 GiB, 1 vCPU, 50 GiB disk, 2,000 GiB transfer plan for $12 at review. These are example single-host resource prices. They exclude taxes, DNS, backups, monitoring, support, additional traffic, paid provider access or permission and operational labor.
+
+| Assumption per month | Personal on existing Mac | 100 active accounts | 1,000 active accounts |
+| --- | ---: | ---: | ---: |
+| Illustrative base instance | $0 | $6 | $12 |
+| Current snapshot payloads at 2 MiB per account | Local only | 200 MiB | 2,000 MiB |
+| Four cold starts at 5 MiB, four 2 MiB snapshot downloads, four 5 MiB relayed imports per account | Local HTTP | 4.69 GiB outbound | 46.88 GiB outbound |
+
+Payloads exclude indexes, journal, old backups, overhead and peak memory. Reserve several times the database size. The traffic scenario assumes 48 MiB per user. Actual monthly archives may be much larger and can require multiple upstream requests. The relay serializes requests per provider, caps each at 60 requests per minute and shares cooldowns. The account service caps authentication at 12 attempts per minute per peer and two concurrent password derivations. One reverse proxy can make all users share a peer. These limits can bind long before transfer allowances. The 1,000-account row is a cost calculation, not a tested capacity. Measure peak concurrency under synthetic load and plan quotas, a shared database and rate limits before expanding. No provider SLA or continuing free-tier entitlement is assumed.

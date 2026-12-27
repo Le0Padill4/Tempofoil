@@ -1,0 +1,495 @@
+import { ArrowRight, Cloud, CloudDownload, CloudUpload, Download, LogOut, Trash } from "lucide-react";
+import { useEffect, useState } from "react";
+import { initial, migrate, type Profile } from "../application/profile";
+import { PRESETS } from "../domain/analysis";
+import { type AccountSnapshot, account } from "../infrastructure/account";
+import { download, largeProfile, readBackup } from "../infrastructure/storage";
+import { tr } from "./Practice";
+export function Preferences({
+  p,
+  change,
+  replace,
+  onLink,
+}: {
+  p: Profile;
+  change: (values: Partial<Profile>) => void;
+  replace: (p: Profile) => Promise<void>;
+  onLink: () => void;
+}) {
+  const t = tr(p.lang);
+  const [ready, setReady] = useState(() => !!navigator.serviceWorker?.controller);
+  useEffect(() => {
+    const sw = navigator.serviceWorker;
+    if (!sw) return;
+    const activated = () => setReady(!!sw.controller);
+    sw.addEventListener("controllerchange", activated);
+    return () => sw.removeEventListener("controllerchange", activated);
+  }, []);
+  const [auth, setAuth] = useState<AccountSnapshot>();
+  const [create, mode] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, msg] = useState("");
+  const [elo, setElo] = useState(String(p.elo));
+  const errors: Record<string, string> = {
+    conflict: t(
+      "Another device changed the snapshot. Export your local data first, then download the latest version.",
+      "Otro dispositivo modificó la copia. Exporta tus datos locales y descarga la última versión.",
+    ),
+    expired: t("Please sign in again.", "Inicia sesión otra vez."),
+    invalid: t(
+      "Check the username and password requirements.",
+      "Revisa los requisitos de usuario y contraseña.",
+    ),
+    credentials: t("Incorrect credentials.", "Credenciales incorrectas."),
+    rate: t("Wait one minute before trying again.", "Espera un minuto para volver a intentar."),
+    taken: t("This username is already taken.", "Este usuario ya existe."),
+    tooLarge: t(
+      "8 MiB sync limit reached. A local export is still available.",
+      "Se alcanzó el límite de 8 MiB. Puedes exportar localmente.",
+    ),
+    backupLimit: t(
+      "Restore accepts 50 MiB files, up to 128 MiB after gzip expansion. Keep the original. Try a smaller export.",
+      "Se admiten archivos de 50 MiB y hasta 128 MiB al descomprimir. Conserva el original. Prueba una copia más pequeña.",
+    ),
+    gzip: t(
+      "Use a current browser with gzip support. Your study is unchanged.",
+      "Usa un navegador actualizado compatible con gzip. Tu estudio sigue intacto.",
+    ),
+    corrupt: t(
+      "Incompatible data. Local study preserved.",
+      "Datos incompatibles. Se conserva tu estudio local.",
+    ),
+  };
+  useEffect(() => {
+    if (import.meta.env.VITE_DEVICE_DEMO === "1") return;
+    let active = true;
+    account
+      .get()
+      .then((a) => {
+        if (active) setAuth(a);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+  async function run(fn: () => Promise<void>) {
+    setBusy(true);
+    msg("");
+    try {
+      await fn();
+    } catch (e) {
+      if ((e as Error).message === "expired") setAuth(undefined);
+      msg(
+        errors[(e as Error).message] ??
+          t(
+            "Account service unavailable. Check your connection or run the local server.",
+            "Servicio de cuentas no disponible. Revisa la conexión o inicia el servidor local.",
+          ),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  const confirmLocalChange = (prompt: string) =>
+    confirm(
+      largeProfile(p)
+        ? t(
+            "Your current study exceeds 50 MiB. Cancel and verify a compressed backup on another device first. A recovery-only file cannot be restored here.",
+            "Tu estudio actual supera 50 MiB. Cancela y verifica primero una copia comprimida en otro equipo. Las copias de rescate no se pueden restaurar aquí.",
+          ) +
+            "\n\n" +
+            prompt
+        : prompt,
+    );
+  const restore = async (data: unknown) => {
+    let next: Profile;
+    try {
+      next = migrate(data);
+    } catch {
+      throw Error("corrupt");
+    }
+    if (
+      confirmLocalChange(
+        t(
+          "Replace all local data? Export first to keep a copy.",
+          "¿Reemplazar tus datos locales? Exporta antes para guardar una copia.",
+        ),
+      )
+    ) {
+      await replace(next);
+      setElo(String(next.elo));
+      msg(t("Restored", "Copia restaurada"));
+      return true;
+    }
+    return false;
+  };
+  return (
+    <div className="stack">
+      <h1>{t("Your profile", "Tu perfil")}</h1>
+      <div className="columns">
+        <section className="panel stack">
+          <h2>{t("Training goals", "Objetivos")}</h2>
+          <p>
+            {t(
+              "Study as a guest. Link a public chess history to shape your lessons, or start with the opening library.",
+              "Estudia como invitado. Vincula un historial público para personalizar las lecciones o empieza con las aperturas.",
+            )}
+          </p>
+          <label>
+            {t("Estimated Elo", "Elo estimado")}
+            <input
+              type="number"
+              min="100"
+              max="3500"
+              value={elo}
+              onChange={(e) => {
+                setElo(e.target.value);
+                const n = Number(e.target.value);
+                if (Number.isInteger(n) && n >= 100 && n <= 3500) change({ elo: n, ratingKnown: true });
+              }}
+              onBlur={() => setElo(String(p.elo))}
+            />
+          </label>
+          <label>
+            {t("Daily goal", "Meta diaria")}
+            <select
+              value={p.minutes}
+              onChange={(e) => change({ minutes: Number(e.target.value), session: undefined })}
+            >
+              {[5, 10, 15, 30].map((n) => (
+                <option key={n} value={n}>
+                  {n} min
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="primary" onClick={onLink}>
+            {t("Link a public profile", "Vincular perfil público")} <ArrowRight />
+          </button>
+        </section>
+        <section className="panel stack">
+          <h2>{t("Preferences", "Preferencias")}</h2>
+          <label>
+            Language / Idioma
+            <select value={p.lang} onChange={(e) => change({ lang: e.target.value === "es" ? "es" : "en" })}>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+            </select>
+          </label>
+          <label>
+            {t("Theme", "Tema")}
+            <select value={String(p.light)} onChange={(e) => change({ light: e.target.value === "true" })}>
+              <option value="false">{t("Dark", "Oscuro")}</option>
+              <option value="true">{t("Light", "Claro")}</option>
+            </select>
+          </label>
+          <label>
+            {t("Board palette", "Colores del tablero")}
+            <select
+              value={p.board ?? "blue"}
+              onChange={(e) => change({ board: e.target.value as Profile["board"] })}
+            >
+              <option value="blue">{t("Blue and ivory", "Azul y marfil")}</option>
+              <option value="sage">{t("Sage and sand", "Verde y arena")}</option>
+              <option value="walnut">{t("Walnut and cream", "Nogal y crema")}</option>
+              <option value="navy">{t("Navy and slate", "Azul marino y pizarra")}</option>
+            </select>
+          </label>
+          <label className="row">
+            <input type="checkbox" checked={p.contrast} onChange={() => change({ contrast: !p.contrast })} />
+            {t("High contrast board", "Tablero de alto contraste")}
+          </label>
+          <label className="row">
+            <input
+              type="checkbox"
+              checked={!!p.audio}
+              onChange={(e) => change({ audio: e.target.checked })}
+            />
+            {t("Move sound", "Sonido de las jugadas")}
+          </label>
+          <label>
+            {t("Default analysis", "Análisis predeterminado")}
+            <select
+              value={p.settings.depth}
+              onChange={(e) =>
+                change({ settings: Object.values(PRESETS).find((s) => s.depth === Number(e.target.value)) })
+              }
+            >
+              {Object.values(PRESETS).map((s, i) => (
+                <option value={s.depth} key={s.depth}>
+                  {[t("Quick", "Rápido"), t("Standard", "Estándar"), t("Deep", "Profundo")][i]} · {s.depth}
+                </option>
+              ))}
+            </select>
+          </label>
+          <small>
+            {t(
+              "Board controls: tap two squares, or use arrows and Enter. Escape clears your selection.",
+              "Tablero con dos toques, o flechas y Enter. Escape borra la selección.",
+            )}
+          </small>
+        </section>
+        {import.meta.env.VITE_DEVICE_DEMO !== "1" && (
+          <section className="panel stack">
+            <h2>
+              <Cloud /> {t("Optional sync", "Sincronización opcional")}
+            </h2>
+            <p>
+              {t(
+                "Local study stays on this browser. Transfer a snapshot between devices using the same server. Upload includes games and notes. Signing out leaves local data on this device.",
+                "El estudio local queda en este navegador. Transfiere una copia entre equipos con el mismo servidor. Incluye partidas y notas. Cerrar sesión conserva los datos en el dispositivo.",
+              )}
+            </p>
+            {!auth ? (
+              <form
+                className="stack"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const data = new FormData(e.currentTarget);
+                  run(async () =>
+                    setAuth(
+                      await account[create ? "register" : "login"](
+                        String(data.get("username")),
+                        String(data.get("password")),
+                      ),
+                    ),
+                  );
+                }}
+              >
+                <label>
+                  {t("Tempofoil username", "Usuario de Tempofoil")}
+                  <input
+                    name="username"
+                    required
+                    pattern={"[A-Za-z0-9_\\-]{3,32}"}
+                    autoComplete="username"
+                    minLength={3}
+                    maxLength={32}
+                  />
+                </label>
+                <label>
+                  {t("Tempofoil password", "Contraseña de Tempofoil")}
+                  <input
+                    type="password"
+                    name="password"
+                    minLength={12}
+                    maxLength={128}
+                    required
+                    autoComplete={create ? "new-password" : "current-password"}
+                  />
+                </label>
+                <small>
+                  {t(
+                    "3–32 letters, numbers, _ or -. Use a unique password of at least 12 characters.",
+                    "3–32 letras, números, _ o -. Usa una contraseña única de al menos 12 caracteres.",
+                  )}
+                </small>
+                <div className="row">
+                  <button className="primary" type="submit" disabled={busy}>
+                    {create ? t("Create account", "Crear cuenta") : t("Sign in", "Iniciar sesión")}
+                  </button>
+                  <button type="button" disabled={busy} onClick={() => mode(!create)}>
+                    {create ? t("Back to sign in", "Volver al ingreso") : t("Register", "Registrarme")}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <>
+                <strong>
+                  @{auth.username} · {t("Revision", "Versión")} {auth.revision}
+                </strong>
+                <div className="row">
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        if (
+                          !confirm(
+                            t(
+                              "Replace the server snapshot with local data?",
+                              "¿Reemplazar la copia del servidor por los datos locales?",
+                            ),
+                          )
+                        )
+                          return;
+                        const a = await account.save(auth.revision, p, auth.username);
+                        setAuth(a);
+                        msg(t("Uploaded", "Copia enviada"));
+                      })
+                    }
+                  >
+                    <CloudUpload />
+                    {t("Upload", "Subir")}
+                  </button>
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        const a = await account.get();
+                        if (a.username !== auth.username) throw Error("expired");
+                        if (!a.data) {
+                          msg(t("No snapshot yet.", "Todavía no hay copia."));
+                          return;
+                        }
+                        if (await restore(a.data)) setAuth(a);
+                      })
+                    }
+                  >
+                    <CloudDownload />
+                    {t("Download", "Descargar")}
+                  </button>
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        await account.logout();
+                        setAuth(undefined);
+                      })
+                    }
+                  >
+                    <LogOut />
+                    {t("Sign out", "Salir")}
+                  </button>
+                </div>
+                <details>
+                  <summary>{t("Delete server account", "Eliminar cuenta del servidor")}</summary>
+                  <form
+                    className="stack"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const pw = String(new FormData(e.currentTarget).get("password"));
+                      if (
+                        confirm(
+                          t(
+                            "Permanently delete this server account?",
+                            "¿Eliminar definitivamente esta cuenta del servidor?",
+                          ),
+                        )
+                      )
+                        run(async () => {
+                          await account.remove(pw, auth.username);
+                          setAuth(undefined);
+                          msg(t("Account deleted", "Cuenta eliminada"));
+                        });
+                    }}
+                  >
+                    <label>
+                      {t("Confirm password", "Confirma la contraseña")}
+                      <input type="password" name="password" required autoComplete="current-password" />
+                    </label>
+                    <button className="danger" type="submit" disabled={busy}>
+                      {t("Delete account", "Eliminar cuenta")}
+                    </button>
+                  </form>
+                </details>
+              </>
+            )}
+          </section>
+        )}
+        <section className="panel stack">
+          <h2>{t("Local data", "Datos locales")}</h2>
+          <details className="install-guide">
+            <summary>{t("Install and practice offline", "Instalar y practicar sin conexión")}</summary>
+            <p>
+              {ready
+                ? t(
+                    "Offline lessons are enabled in this browser.",
+                    "Las lecciones sin conexión están activadas en este navegador.",
+                  )
+                : t(
+                    "Offline access is not confirmed yet. Reopen online to finish setup.",
+                    "Aún no se confirmó el acceso sin conexión. Vuelve a abrir con internet para prepararlo.",
+                  )}
+            </p>
+            <p>
+              {t(
+                "On iPhone use Share in Safari and choose Add to Home Screen. On Android use Install app in the browser menu if offered.",
+                "En iPhone, usa Compartir en Safari y elige Agregar a inicio. En Android, busca Instalar aplicación en el menú del navegador si está disponible.",
+              )}
+            </p>
+            <small>
+              {t(
+                "Open the installed app online first. Run an analysis to cache the engine. Imports and account backups still require internet.",
+                "Abre la app instalada con internet la primera vez. Ejecuta un análisis para guardar el motor. Para importar partidas públicas y usar la cuenta necesitas conexión.",
+              )}
+            </small>
+          </details>
+          {import.meta.env.VITE_DEVICE_DEMO === "1" && (
+            <p>
+              {t(
+                "Progress is saved in this browser. Export a copy to move it to another device or keep it before clearing your browser data.",
+                "El progreso se guarda en este navegador. Exporta una copia para cambiar de dispositivo o antes de borrar los datos del navegador.",
+              )}
+            </p>
+          )}
+          <button disabled={busy} onClick={() => run(() => download(p))}>
+            <Download />
+            {t("Export all data", "Exportar datos")}
+          </button>
+          <label>
+            {t("Restore a JSON export", "Restaurar una copia JSON")}
+            <input
+              type="file"
+              accept=".json,.gz"
+              disabled={busy}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f)
+                  run(async () => {
+                    await restore(await readBackup(f));
+                  });
+              }}
+            />
+          </label>
+          <small>
+            {t(
+              "Keep your backup private. Restore accepts JSON or JSON.gz up to 50 MiB, or 128 MiB after decompression.",
+              "Mantén tu copia privada. Restaura JSON o JSON.gz de hasta 50 MiB y 128 MiB tras descomprimir.",
+            )}
+          </small>
+          <button
+            className="danger"
+            disabled={busy}
+            onClick={() => {
+              if (
+                confirmLocalChange(
+                  t(
+                    "Erase all local study? This cannot be undone.",
+                    "¿Borrar el estudio local? Esta acción es irreversible.",
+                  ),
+                )
+              ) {
+                run(async () => {
+                  await replace(initial(p.lang));
+                  setElo("1200");
+                  msg(t("Local data cleared", "Datos locales borrados"));
+                });
+              }
+            }}
+          >
+            <Trash />
+            {t("Erase local data", "Borrar datos locales")}
+          </button>
+          <small>
+            {t(
+              "Tempofoil is independent of Chess.com and Lichess. Use completed games only. No activity tracking.",
+              "Tempofoil es independiente de Chess.com y Lichess. Solo partidas terminadas. Sin seguimiento de actividad.",
+            )}
+          </small>
+          <div className="row">
+            <a href="/engine/Copying.txt">Stockfish GPLv3</a>
+            <a href="/engine/source.tar.gz">{t("Source", "Código fuente")}</a>
+            <a href="/licenses.txt">{t("Attributions", "Atribuciones")}</a>
+          </div>
+        </section>
+      </div>
+      {message && (
+        <p role="status" className="notice">
+          {message}
+        </p>
+      )}
+    </div>
+  );
+}

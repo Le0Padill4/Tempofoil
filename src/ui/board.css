@@ -1,0 +1,298 @@
+.chess,
+.diagram {
+  --square-light: var(--board-pale, #edeed9);
+  --square-dark: var(--board-deep, #72988b);
+  --board-coordinate: #102a27;
+  --board-selected: #ffcd60;
+  --board-focus: #521467;
+  --board-target: #103630;
+  --board-check: #7a1120;
+  --board-retry: #803700;
+  --board-correct: #045636;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--board-radius, 10px);
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.diagram {
+  border-radius: 5%;
+  pointer-events: none;
+}
+.diagram > span,
+.chess .cell {
+  display: grid;
+  place-items: center;
+  position: relative;
+  border: none;
+  border-radius: 0;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  touch-action: manipulation;
+  transition: none;
+  background: var(--square-light);
+  color: var(--board-coordinate);
+}
+.diagram .deep,
+.chess .cell.deep {
+  background: var(--square-dark);
+}
+.chess .cell[aria-disabled="true"] {
+  cursor: default;
+}
+/* Panning from an empty square and zooming anywhere remain native. */
+.chess .movable {
+  touch-action: pinch-zoom;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.chess .cell[data-drag] {
+  cursor: grabbing;
+}
+.chess .cell.annotate {
+  cursor: crosshair;
+}
+.chess .cell.moved {
+  background: #f5e892;
+}
+.chess .cell.deep.moved {
+  background: #bfca6a;
+}
+.chess .cell.moved::before {
+  content: "";
+  position: absolute;
+  inset: auto auto 0 0;
+  border-bottom: 2.4cqw solid #41451c;
+  border-right: 2.4cqw solid transparent;
+}
+.chess .cell.chosen {
+  background: var(--board-selected);
+  box-shadow: inset 0 0 0 max(2px, 0.57cqw) #703e0b;
+}
+.chess .cell.legal::after,
+.chess .cell.capture::after {
+  position: absolute;
+  content: "";
+  background: var(--board-target);
+  border-radius: 50%;
+  width: 27%;
+  height: 27%;
+}
+.chess .cell.capture::after {
+  background: none;
+  border: max(2px, 0.85cqw) solid var(--board-target);
+  box-sizing: border-box;
+  width: 97%;
+  height: 97%;
+}
+.chess .cell.check {
+  background: #ffad8f;
+  box-shadow: inset 0 0 0 max(2px, 0.63cqw) var(--board-check);
+}
+.chess .cell.illegal {
+  outline: max(2px, 0.6cqw) dashed var(--board-check);
+  outline-offset: max(-4px, -0.7cqw);
+}
+.chess .board-badge {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  font:
+    800 max(11px, 3.3cqw) / 1 system-ui,
+    sans-serif;
+  background: var(--board-check);
+  color: white;
+  width: max(13px, 4cqw);
+  aspect-ratio: 1;
+  border-radius: 0 0 0 36%;
+  pointer-events: none;
+}
+.chess .retry .board-badge {
+  background: var(--board-retry);
+}
+.chess .correct:not(.check) .board-badge {
+  background: var(--board-correct);
+}
+.chess .cell:focus-visible,
+.chess .cell[data-over] {
+  outline: max(2px, 0.68cqw) solid var(--board-focus);
+  outline-offset: min(-2px, -0.68cqw);
+}
+@media (hover: hover) and (pointer: fine) {
+  .chess .cell:not([aria-disabled]):not(.chosen):not(.check):hover {
+    box-shadow: inset 0 0 0 max(2px, 0.5cqw) #11343078;
+  }
+}
+.cell .rank,
+.cell .file {
+  font:
+    750 clamp(8px, 2.75cqw, 17px) / 1 Arial,
+    sans-serif;
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+.cell .rank {
+  left: 0.58cqw;
+  top: 0.45cqw;
+}
+.cell .file {
+  bottom: 0.32cqw;
+  right: 0.52cqw;
+}
+.cell:first-child .rank {
+  left: 0.85cqw;
+  top: 0.9cqw;
+}
+.cell:nth-child(64) .file {
+  right: 0.85cqw;
+  bottom: 0.75cqw;
+}
+.rank::before,
+.file::before {
+  content: attr(data-coordinate);
+}
+
+.piece {
+  display: block;
+  width: 92%;
+  pointer-events: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  stroke: #142231;
+  fill: #fffef7;
+}
+.cell .piece,
+.diagram .piece {
+  position: relative;
+  z-index: 2;
+  width: 91%;
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 1;
+}
+.chess .piece {
+  filter: drop-shadow(0 0.24cqw 0.04cqw #10233138);
+}
+.piece .etch {
+  fill: none;
+  stroke-width: 1.8;
+}
+.piece .eye {
+  fill: #142231;
+  stroke: none;
+}
+.piece.b {
+  fill: #1d2d3c;
+  stroke: #101a24;
+}
+.piece.b .etch {
+  stroke: #c8d0d1;
+  stroke-width: 1.55;
+}
+.piece.b .eye {
+  fill: white;
+}
+.chess .arrows {
+  --arrow-edge: #552306;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  color: #ff913a;
+  z-index: 1;
+}
+.chess .promotion {
+  margin: auto;
+  width: min(325px, calc(100% - 18px));
+  max-width: none;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  text-align: center;
+  box-shadow: 0 12px 32px #020a1399;
+}
+.promotion::backdrop {
+  background: #03141f55;
+}
+.promotion > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+.promotion > button {
+  width: 100%;
+}
+.promotion > div button {
+  display: grid;
+  gap: 2px;
+  background: #d4e0cd;
+  color: #13291d;
+  min-height: 44px;
+  padding: 4px;
+}
+.promotion button .piece {
+  max-width: 45px;
+  width: 100%;
+  margin: auto;
+}
+.chess [data-drag] .piece {
+  z-index: 6;
+}
+.chess .board-message {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+[data-contrast="true"] :is(.chess, .diagram) {
+  --square-dark: #50736b;
+  --square-light: #fffef0;
+  --board-target: #041b19;
+}
+[data-contrast="true"] .chess .deep:not(.moved, .chosen, .check) {
+  color: white;
+  --board-target: #fffde9;
+  --board-focus: #ffdf4a;
+}
+[data-contrast="true"] .chess .cell.moved {
+  background: #ffee64;
+}
+[data-contrast="true"] .piece.b {
+  fill: #040406;
+}
+[data-contrast="true"] .chess .cell.deep.illegal:not(:focus-visible) {
+  outline-color: white;
+}
+@media (forced-colors: active) {
+  .chess .cell,
+  .diagram,
+  .promotion button .piece {
+    forced-color-adjust: none;
+  }
+}

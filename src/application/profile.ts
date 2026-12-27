@@ -1,0 +1,215 @@
+import { z } from "zod";
+import { Chess } from "chess.js";
+import { gameSchema } from "../domain/game";
+import { analysisSchema, settingsSchema, PRESETS } from "../domain/analysis";
+import { lineSchema } from "../domain/repertoire";
+import type { Study } from "../domain/learning";
+import { exerciseKey, replay, type Lang } from "../domain/courses";
+import { parseOne } from "../domain/pgn";
+const word = z.string().max(1500);
+const text = z.object({ en: word, es: word });
+export const exerciseSchema = z
+  .object({
+    fen: z.string().max(120),
+    solutions: z.array(z.string().min(2).max(12)).min(1).max(256),
+    title: text,
+    detail: text,
+    hint: text,
+    kind: z.enum(["opening", "tactic", "ending", "game", "personal"]),
+    last: word.optional(),
+    line: word.optional(),
+    ply: z.int().nonnegative().optional(),
+    source: word.optional(),
+  })
+  .refine((q) => {
+    try {
+      const legal = new Chess(q.fen).moves();
+      return q.solutions.every((m) => legal.includes(m));
+    } catch {
+      return false;
+    }
+  });
+const memorySchema = z.object({
+  exercise: exerciseSchema,
+  card: z.object({
+    cardId: word,
+    stability: z.number().nonnegative(),
+    stabilityFast: z.number().nonnegative(),
+    difficulty: z.number().min(0).max(10),
+    state: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+    scheduleStatus: z.enum(["new", "learning", "review"]),
+    dueAt: z.coerce.date(),
+    lastReviewAt: z.coerce.date().nullable(),
+    reps: z.int().nonnegative(),
+    lapses: z.int().nonnegative(),
+    learningStep: z.int().nonnegative(),
+    scheduledDays: z.number().nonnegative(),
+  }),
+});
+const mode = z.enum(["daily", "guided", "recall", "timed", "mixed"]);
+export type Mode = z.infer<typeof mode>;
+const attempt = z.object({
+  answer: z.string().max(12),
+  hint: z.int().min(0).max(2),
+  flip: z.boolean(),
+  tries: z.int().nonnegative(),
+  remaining: z.int().min(0).max(30),
+  wins: z.int().nonnegative(),
+});
+export type Attempt = z.infer<typeof attempt>;
+const checkpoint = z
+  .object({
+    day: z.int(),
+    items: z.array(exerciseSchema),
+    index: z.int().nonnegative(),
+    attempt: attempt.optional(),
+  })
+  .refine(
+    (c) =>
+      c.index <= c.items.length &&
+      (!c.attempt?.answer ||
+        (c.items[c.index] && new Chess(c.items[c.index].fen).moves().includes(c.attempt.answer))),
+  );
+const drill = checkpoint.safeExtend({
+  mode: mode.exclude(["daily"]),
+  origin: z
+    .string()
+    .max(200)
+    .regex(
+      /^(openings(\/eco)?(\/[a-zA-Z0-9_:-]+)?|training|practice|games|insights|analysis(\/[a-zA-Z0-9_:-]+){1,2}|plans|progress|puzzles|repertoire)$/,
+    )
+    .catch("practice"),
+});
+const data = z.object({
+  version: z.literal(2),
+  lang: z.enum(["en", "es"]),
+  light: z.boolean(),
+  audio: z.boolean().optional(),
+  board: z.enum(["blue", "sage", "walnut", "navy"]).optional(),
+  onboarded: z.boolean().optional(),
+  ratingKnown: z.boolean().optional(),
+  tempo: z.enum(["rapid", "blitz", "bullet", "daily"]).optional(),
+  favorites: z.array(z.string().max(128)).max(20000).optional(),
+  recent: z.array(z.string().max(128)).max(100).optional(),
+  trainingPlan: z
+    .object({ ids: z.array(z.string().max(128)).max(100), color: z.enum(["w", "b", "both"]) })
+    .optional(),
+  batch: z
+    .object({
+      ids: z.array(z.string().max(128)).max(100),
+      state: z.enum(["working", "paused", "failed", "cancelled"]),
+    })
+    .optional(),
+  contrast: z.boolean(),
+  elo: z.int().min(100).max(3500),
+  minutes: z.number().refine((n) => [5, 10, 15, 30].includes(n)),
+  settings: settingsSchema,
+  games: z.array(gameSchema),
+  sync: z
+    .object({
+      username: z.string().max(64),
+      provider: z.enum(["chess.com", "lichess"]),
+      at: z.int().nonnegative(),
+      incomplete: z.boolean(),
+      limit: z.int().positive().max(500),
+    })
+    .optional(),
+  lines: z.array(lineSchema).max(2000),
+  analyses: z.record(z.string(), analysisSchema),
+  bookmarks: z.record(z.string(), z.array(z.int().nonnegative())),
+  study: z.object({
+    memory: z.record(z.string(), memorySchema),
+    history: z.array(
+      z.object({
+        key: word,
+        at: z.int().nonnegative(),
+        correct: z.boolean(),
+        assisted: z.boolean(),
+        due: z.boolean(),
+        xp: z.int().min(0).max(10),
+      }),
+    ),
+  }),
+  saved: z.array(exerciseSchema),
+  session: checkpoint.refine((c) => c.items.length <= 30).optional(),
+  drill: drill.optional(),
+});
+export type Profile = Omit<z.infer<typeof data>, "study"> & { study: Study };
+export function initial(lang: Lang): Profile {
+  return {
+    version: 2,
+    lang,
+    light: false,
+    contrast: false,
+    elo: 1200,
+    minutes: 5,
+    settings: PRESETS.quick,
+    games: [],
+    lines: [],
+    analyses: {},
+    bookmarks: {},
+    study: { memory: {}, history: [] },
+    saved: [],
+  };
+}
+export function migrate(input: unknown): Profile {
+  const version = z.object({ version: z.int() }).parse(input).version;
+  const p = data.parse(version === 1 ? { ...initial("en"), ...(input as object), version: 2 } : input);
+  const ids = new Set(p.games.map((g) => g.id));
+  if (
+    ids.size !== p.games.length ||
+    new Set(p.lines.map((line) => line.id)).size !== p.lines.length ||
+    Object.keys(p.analyses).some((id) => !ids.has(id)) ||
+    Object.keys(p.bookmarks).some((id) => !ids.has(id))
+  )
+    throw Error("orphan");
+  for (const g of p.games) {
+    const parsed = parseOne(g.pgn, g.color);
+    if (
+      parsed.white !== g.white ||
+      parsed.black !== g.black ||
+      parsed.id !== g.id ||
+      parsed.fen !== g.fen ||
+      parsed.result !== g.result ||
+      parsed.moves.join(" ") !== g.moves.join(" ")
+    )
+      throw Error("game");
+    const a = p.analyses[g.id];
+    if (a) {
+      const moves = replay(g.moves, g.fen);
+      if (
+        a.moves.length !== moves.length ||
+        a.moves.some(
+          (m, i) => m.san !== moves[i].san || m.fen !== moves[i].before || m.color !== moves[i].color,
+        )
+      )
+        throw Error("analysis");
+    }
+  }
+  const games = new Map(p.games.map((g) => [g.id, g]));
+  const exercises = [
+    ...p.saved,
+    ...(p.session?.items ?? []),
+    ...(p.drill?.items ?? []),
+    ...Object.values(p.study.memory).map((m) => m.exercise),
+  ];
+  for (const q of exercises) {
+    if (!q.source) {
+      if (q.kind === "game") throw Error("missing source");
+      continue;
+    }
+    const game = games.get(q.source);
+    if (!game || q.ply === undefined || q.ply >= game.moves.length) throw Error("source");
+    if (q.kind === "game") {
+      const actual = p.analyses[game.id]?.moves[q.ply];
+      if (!actual || actual.fen !== q.fen || q.solutions.some((m) => !actual.solutions.includes(m)))
+        throw Error("solution");
+    } else {
+      const start = q.ply ? replay(game.moves.slice(0, q.ply), game.fen).at(-1)?.after : game.fen;
+      if (start !== q.fen) throw Error("source");
+    }
+  }
+  for (const [k, v] of Object.entries(p.study.memory))
+    if (k !== exerciseKey(v.exercise)) throw Error("memory");
+  return p;
+}

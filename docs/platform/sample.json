@@ -1,0 +1,2243 @@
+{
+  "revision": "48a8c0e733facfdc9a3723fe882e51ec28014074",
+  "metrics": {
+    "rows": 3865,
+    "plies": 37700,
+    "searchHits": 19325,
+    "normalizedDecisions": 5579,
+    "edges": 8192,
+    "positions": 7983,
+    "orders": 8801,
+    "sample": 125,
+    "checks": 9,
+    "captures": 119,
+    "corrected": 16,
+    "castles": 35,
+    "mates": 2,
+    "pressure": 311,
+    "transpositions": 73,
+    "chains": 134,
+    "columns": 11,
+    "eligible": 246,
+    "cardChecks": 8447,
+    "namedMoves": 110,
+    "tacticalOptions": 192,
+    "descriptions": 2360,
+    "recaptures": 68,
+    "pairedAttacks": 30,
+    "themes": 52,
+    "codes": 82,
+    "gambits": 48,
+    "traps": 8,
+    "blindTitles": 0
+  },
+  "sample": [
+    {
+      "id": "6ac2e9c3a31bcfde",
+      "eco": "A00",
+      "reason": "reference",
+      "name": "Amar Opening",
+      "nameEs": "Apertura Amar",
+      "plies": 1,
+      "warnings": [],
+      "trial": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "c778c569b3e5aabd",
+      "eco": "A00",
+      "reason": "reference",
+      "name": "Barnes Opening: Fool's Mate",
+      "nameEs": "Apertura Barnes: Mate del loco",
+      "plies": 4,
+      "warnings": [
+        [
+          3,
+          "g4",
+          "e4"
+        ]
+      ],
+      "trial": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "ebaa65e10460a6a2",
+      "eco": "A00",
+      "reason": "trap",
+      "name": "Kádas Opening: Beginner's Trap",
+      "nameEs": "Apertura Kádas: Trampa del principiante",
+      "plies": 3,
+      "warnings": [
+        [
+          3,
+          "Rh3",
+          "d4"
+        ]
+      ],
+      "trial": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "52ba27fc3a556cb5",
+      "eco": "A00",
+      "reason": "trap",
+      "name": "Ware Opening: Meadow Hay Trap",
+      "nameEs": "Apertura Ware: Trampa del heno del prado",
+      "plies": 3,
+      "warnings": [
+        [
+          3,
+          "Ra3",
+          "e4"
+        ]
+      ],
+      "trial": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "b6e7781d8437f8b0",
+      "eco": "A00",
+      "reason": "correction",
+      "name": "Anderssen's Opening: Polish Gambit",
+      "nameEs": "Apertura Anderssen: Gambito polaco",
+      "plies": 3,
+      "warnings": [
+        [
+          3,
+          "b4",
+          "e4"
+        ]
+      ],
+      "trial": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "73cef1abfa373b2b",
+      "eco": "A00",
+      "reason": "correction",
+      "name": "Clemenz Opening: Spike Lee Gambit",
+      "nameEs": "Apertura Clemenz: Gambito Spike Lee",
+      "plies": 3,
+      "warnings": [
+        [
+          3,
+          "g4",
+          "e4"
+        ]
+      ],
+      "trial": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "da0bb6996742d97d",
+      "eco": "A00",
+      "reason": "correction",
+      "name": "Grob Opening",
+      "nameEs": "Apertura Grob",
+      "plies": 1,
+      "warnings": [
+        [
+          1,
+          "g4",
+          "e4"
+        ]
+      ],
+      "trial": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "53f56f9677d3cb57",
+      "eco": "A00",
+      "reason": "transposition",
+      "name": "Amar Opening: Paris Gambit",
+      "nameEs": "Apertura Amar: Gambito París",
+      "plies": 5,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "c8a5687a42e34313",
+      "eco": "A00",
+      "reason": "transposition",
+      "name": "Amar Opening: Paris Gambit, Gent Gambit",
+      "nameEs": "Apertura Amar: Gambito París, Gambito Gent",
+      "plies": 11,
+      "warnings": [],
+      "trial": [
+        6,
+        6,
+        2,
+        5,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "845f76970deed137",
+      "eco": "A00",
+      "reason": "transposition",
+      "name": "Amsterdam Attack",
+      "nameEs": "Ataque Amsterdam",
+      "plies": 8,
+      "warnings": [],
+      "trial": [
+        4,
+        4,
+        2,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "e84fbf7318882803",
+      "eco": "A00",
+      "reason": "gambit",
+      "name": "Barnes Opening: Gedult Gambit",
+      "nameEs": "Apertura Barnes: Gambito Gedult",
+      "plies": 7,
+      "warnings": [],
+      "trial": [
+        4,
+        4,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "6cd412f467d9cb87",
+      "eco": "A00",
+      "reason": "gambit",
+      "name": "Barnes Opening: Gedult Gambit",
+      "nameEs": "Apertura Barnes: Gambito Gedult",
+      "plies": 5,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "447083f885d98366",
+      "eco": "A64",
+      "reason": "long",
+      "name": "Benoni Defense: Fianchetto Variation, Hastings Defense, Main Line",
+      "nameEs": "Defensa Benoni: Variante del fianchetto, Defensa Hastings, Línea principal",
+      "plies": 22,
+      "warnings": [],
+      "trial": [
+        11,
+        11,
+        2,
+        11,
+        11,
+        2
+      ]
+    },
+    {
+      "id": "df9ed46293274603",
+      "eco": "A00",
+      "reason": "small family",
+      "name": "Anderssen's Opening",
+      "nameEs": "Apertura Anderssen",
+      "plies": 1,
+      "warnings": [],
+      "trial": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "0dc88dad04e1ba71",
+      "eco": "A00",
+      "reason": "small family",
+      "name": "Clemenz Opening",
+      "nameEs": "Apertura Clemenz",
+      "plies": 1,
+      "warnings": [],
+      "trial": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "098e8e3344eb565b",
+      "eco": "A00",
+      "reason": "small family",
+      "name": "Creepy Crawly Formation: Classical Defense",
+      "nameEs": "Formación rastrera: Defensa clásica",
+      "plies": 4,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "002bcba660257a97",
+      "eco": "A25",
+      "reason": "ECO spread",
+      "name": "English Opening: King's English Variation, Reversed Closed Sicilian",
+      "nameEs": "Apertura inglesa: Variante inglesa de rey, Siciliana cerrada invertida",
+      "plies": 11,
+      "warnings": [],
+      "trial": [
+        6,
+        6,
+        2,
+        5,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "00808548c2615b9f",
+      "eco": "A10",
+      "reason": "ECO spread",
+      "name": "English Opening: Myers Defense",
+      "nameEs": "Apertura inglesa: Defensa Myers",
+      "plies": 2,
+      "warnings": [],
+      "trial": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "0083fe85a9ad40bd",
+      "eco": "A29",
+      "reason": "ECO spread",
+      "name": "English Opening: King's English Variation, Four Knights Variation, Fianchetto Line, with .. d6, a6",
+      "nameEs": "Apertura inglesa: Variante inglesa de rey, Variante de los cuatro caballos, Línea Fianchetto, con .. d6, a6",
+      "plies": 12,
+      "warnings": [],
+      "trial": [
+        6,
+        6,
+        2,
+        6,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "00e59209a8168cab",
+      "eco": "A16",
+      "reason": "ECO spread",
+      "name": "English Opening: Anglo-Indian Defense, Anglo-Grünfeld Variation",
+      "nameEs": "Apertura inglesa: Defensa angloindia, Variante Anglo-Grünfeld",
+      "plies": 7,
+      "warnings": [],
+      "trial": [
+        4,
+        4,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "01a1f25d21863c27",
+      "eco": "A15",
+      "reason": "ECO spread",
+      "name": "English Opening: Anglo-Indian Defense, King's Knight Variation",
+      "nameEs": "Apertura inglesa: Defensa angloindia, Variante del caballo de rey",
+      "plies": 3,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "01b7f40a87fe1bde",
+      "eco": "A40",
+      "reason": "ECO spread",
+      "name": "Mikenas Defense: Lithuanian Variation",
+      "nameEs": "Defensa Mikenas: Variante lituana",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "01bb553b07147262",
+      "eco": "A61",
+      "reason": "ECO spread",
+      "name": "Benoni Defense: Knight's Tour Variation",
+      "nameEs": "Defensa Benoni: Variante del recorrido del caballo",
+      "plies": 13,
+      "warnings": [],
+      "trial": [
+        7,
+        7,
+        2,
+        6,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "0289f221da6c555c",
+      "eco": "A09",
+      "reason": "ECO spread",
+      "name": "Réti Opening: Advance Variation, Michel Gambit",
+      "nameEs": "Apertura Réti: Variante del avance, Gambito Michel",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "03d8a19290340d79",
+      "eco": "A50",
+      "reason": "ECO spread",
+      "name": "Indian Defense: Pyrenees Gambit",
+      "nameEs": "Defensa india: Gambito Pyrenees",
+      "plies": 4,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "7e7241f125ffa9fd",
+      "eco": "B12",
+      "reason": "reference",
+      "name": "Caro-Kann Defense: Advance Variation",
+      "nameEs": "Defensa Caro-Kann: Variante del avance",
+      "plies": 5,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "8027198672529536",
+      "eco": "B90",
+      "reason": "reference",
+      "name": "Sicilian Defense: Najdorf Variation",
+      "nameEs": "Defensa siciliana: Variante Najdorf",
+      "plies": 10,
+      "warnings": [],
+      "trial": [
+        5,
+        5,
+        2,
+        5,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "24bd38b84eaa318c",
+      "eco": "B94",
+      "reason": "reference",
+      "name": "Sicilian Defense: Najdorf Variation",
+      "nameEs": "Defensa siciliana: Variante Najdorf",
+      "plies": 11,
+      "warnings": [],
+      "trial": [
+        6,
+        6,
+        2,
+        5,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "2598d594a0f2e9ac",
+      "eco": "B95",
+      "reason": "reference",
+      "name": "Sicilian Defense: Najdorf Variation",
+      "nameEs": "Defensa siciliana: Variante Najdorf",
+      "plies": 12,
+      "warnings": [],
+      "trial": [
+        6,
+        6,
+        2,
+        6,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "9b551cb55c8bc9cb",
+      "eco": "B96",
+      "reason": "reference",
+      "name": "Sicilian Defense: Najdorf Variation",
+      "nameEs": "Defensa siciliana: Variante Najdorf",
+      "plies": 13,
+      "warnings": [],
+      "trial": [
+        7,
+        7,
+        2,
+        6,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "0b0a1620d9996654",
+      "eco": "B98",
+      "reason": "reference",
+      "name": "Sicilian Defense: Najdorf Variation",
+      "nameEs": "Defensa siciliana: Variante Najdorf",
+      "plies": 14,
+      "warnings": [],
+      "trial": [
+        7,
+        7,
+        2,
+        7,
+        7,
+        2
+      ]
+    },
+    {
+      "id": "b077b6259679fa06",
+      "eco": "B21",
+      "reason": "trap",
+      "name": "Sicilian Defense: Smith-Morra Gambit Accepted, Siberian Variation, Siberian Trap",
+      "nameEs": "Defensa siciliana: Gambito Smith-Morra aceptado, Variante siberiana, Trampa siberiana",
+      "plies": 16,
+      "warnings": [],
+      "trial": [
+        8,
+        8,
+        2,
+        8,
+        8,
+        2
+      ]
+    },
+    {
+      "id": "f5ded8eff16e3984",
+      "eco": "B57",
+      "reason": "trap",
+      "name": "Sicilian Defense: Magnus Smith Trap",
+      "nameEs": "Defensa siciliana: Trampa Magnus Smith",
+      "plies": 15,
+      "warnings": [],
+      "trial": [
+        8,
+        8,
+        2,
+        7,
+        7,
+        2
+      ]
+    },
+    {
+      "id": "e3a0ba24f855d474",
+      "eco": "B00",
+      "reason": "correction",
+      "name": "Duras Gambit",
+      "nameEs": "Gambito Duras",
+      "plies": 2,
+      "warnings": [
+        [
+          2,
+          "f5",
+          "e5"
+        ]
+      ],
+      "trial": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "415fcccac6886379",
+      "eco": "B00",
+      "reason": "correction",
+      "name": "Nimzowitsch Defense: Scandinavian Variation, Aachen Gambit",
+      "nameEs": "Defensa Nimzowitsch: Variante escandinava, Gambito Aachen",
+      "plies": 6,
+      "warnings": [
+        [
+          6,
+          "Nb4",
+          "Qxd5"
+        ]
+      ],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "1fd2dd09866177bd",
+      "eco": "B00",
+      "reason": "correction",
+      "name": "Nimzowitsch Defense: Scandinavian Variation, Bogoljubow Variation, Erben Gambit",
+      "nameEs": "Defensa Nimzowitsch: Variante escandinava, Variante Bogoljubow, Gambito Erben",
+      "plies": 6,
+      "warnings": [
+        [
+          6,
+          "g6",
+          "dxe4"
+        ]
+      ],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "93ca3a154be1db5b",
+      "eco": "B00",
+      "reason": "transposition",
+      "name": "Hippopotamus Defense",
+      "nameEs": "Defensa del hipopótamo",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "2926a16af862c857",
+      "eco": "B01",
+      "reason": "transposition",
+      "name": "Van Geet Opening: Grünfeld Defense",
+      "nameEs": "Apertura Van Geet: Defensa Grünfeld",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "07e5047c6c4f8f53",
+      "eco": "B03",
+      "reason": "transposition",
+      "name": "Alekhine Defense: Modern Variation, Alekhine Gambit",
+      "nameEs": "Defensa Alekhine: Variante moderna, Gambito Alekhine",
+      "plies": 11,
+      "warnings": [],
+      "trial": [
+        6,
+        6,
+        2,
+        5,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "38ef4494648eb4b1",
+      "eco": "B00",
+      "reason": "gambit",
+      "name": "Borg Defense: Borg Gambit",
+      "nameEs": "Defensa Borg: Gambito Borg",
+      "plies": 4,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "e431b627608c5cb6",
+      "eco": "B00",
+      "reason": "gambit",
+      "name": "Borg Defense: Troon Gambit",
+      "nameEs": "Defensa Borg: Gambito Troon",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "912fa297c1a0b144",
+      "eco": "B74",
+      "reason": "long",
+      "name": "Sicilian Defense: Dragon Variation, Classical Variation, Stockholm Attack",
+      "nameEs": "Defensa siciliana: Variante del dragón, Variante clásica, Ataque Stockholm",
+      "plies": 27,
+      "warnings": [],
+      "trial": [
+        14,
+        14,
+        2,
+        13,
+        13,
+        2
+      ]
+    },
+    {
+      "id": "8d0bd243e2bb483d",
+      "eco": "B00",
+      "reason": "small family",
+      "name": "Barnes Defense",
+      "nameEs": "Defensa Barnes",
+      "plies": 2,
+      "warnings": [],
+      "trial": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "a4cf87e0375d848b",
+      "eco": "B00",
+      "reason": "small family",
+      "name": "Borg Defense",
+      "nameEs": "Defensa Borg",
+      "plies": 2,
+      "warnings": [],
+      "trial": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "8f37975835063fbf",
+      "eco": "B00",
+      "reason": "small family",
+      "name": "Borg Defense: Zilbermints Gambit",
+      "nameEs": "Defensa Borg: Gambito Zilbermints",
+      "plies": 4,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "000dd1ac9451df0f",
+      "eco": "B06",
+      "reason": "ECO spread",
+      "name": "Modern Defense: Two Knights Variation, Suttles Variation, Tal Gambit",
+      "nameEs": "Defensa moderna: Variante de los dos caballos, Variante Suttles, Gambito Tal",
+      "plies": 12,
+      "warnings": [],
+      "trial": [
+        6,
+        6,
+        2,
+        6,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "006d774a893141c0",
+      "eco": "B32",
+      "reason": "ECO spread",
+      "name": "Sicilian Defense: O'Kelly Variation, Maróczy Bind, Geller Line",
+      "nameEs": "Defensa siciliana: Variante O'Kelly, Estructura Maróczy, Línea Geller",
+      "plies": 10,
+      "warnings": [],
+      "trial": [
+        5,
+        5,
+        2,
+        5,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "019b8ce4204c5128",
+      "eco": "B20",
+      "reason": "ECO spread",
+      "name": "Sicilian Defense: Czerniak Attack",
+      "nameEs": "Defensa siciliana: Ataque Czerniak",
+      "plies": 3,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "01cce94218aaf4e7",
+      "eco": "B43",
+      "reason": "ECO spread",
+      "name": "Sicilian Defense: Kan Variation, Knight Variation",
+      "nameEs": "Defensa siciliana: Variante Kan, Variante del caballo",
+      "plies": 13,
+      "warnings": [],
+      "trial": [
+        7,
+        7,
+        2,
+        6,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "028bf14321c46a9e",
+      "eco": "B40",
+      "reason": "ECO spread",
+      "name": "Sicilian Defense: French Variation",
+      "nameEs": "Defensa siciliana: Variante francesa",
+      "plies": 4,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "6c03da7809b22456",
+      "eco": "C44",
+      "reason": "reference",
+      "name": "Scotch Game: Sea-Cadet Mate",
+      "nameEs": "Apertura escocesa: Mate de Legal",
+      "plies": 19,
+      "warnings": [
+        [
+          14,
+          "Ne5",
+          "Qd7"
+        ],
+        [
+          16,
+          "Bxd1",
+          "Be6"
+        ]
+      ],
+      "trial": [
+        10,
+        10,
+        2,
+        9,
+        9,
+        2
+      ]
+    },
+    {
+      "id": "6f7a865398daf885",
+      "eco": "C29",
+      "reason": "trap",
+      "name": "Vienna Game: Vienna Gambit, Wurzburger Trap",
+      "nameEs": "Apertura vienesa: Gambito Viena, Trampa Wurzburger",
+      "plies": 15,
+      "warnings": [],
+      "trial": [
+        8,
+        8,
+        2,
+        7,
+        7,
+        2
+      ]
+    },
+    {
+      "id": "c2f3c6eddbf3809a",
+      "eco": "C42",
+      "reason": "trap",
+      "name": "Petrov's Defense: Classical Attack, Marshall Trap",
+      "nameEs": "Defensa Petrov: Ataque clásico, Trampa Marshall",
+      "plies": 20,
+      "warnings": [],
+      "trial": [
+        10,
+        10,
+        2,
+        10,
+        10,
+        2
+      ]
+    },
+    {
+      "id": "18bab4b2dbef7061",
+      "eco": "C00",
+      "reason": "correction",
+      "name": "French Defense: Hoffmann Gambit",
+      "nameEs": "Defensa francesa: Gambito Hoffmann",
+      "plies": 8,
+      "warnings": [
+        [
+          7,
+          "f4",
+          "dxe5"
+        ],
+        [
+          8,
+          "exf4",
+          "exd4"
+        ]
+      ],
+      "trial": [
+        4,
+        4,
+        2,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "c4d88605bcbbf6e5",
+      "eco": "C20",
+      "reason": "correction",
+      "name": "King's Pawn Game: Clam Variation, Radisch Gambit",
+      "nameEs": "Apertura del peón de rey: Variante Clam, Gambito Radisch",
+      "plies": 6,
+      "warnings": [
+        [
+          6,
+          "Bc5",
+          "exf4"
+        ]
+      ],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "c1d3fc6bd7fc75f8",
+      "eco": "C20",
+      "reason": "correction",
+      "name": "King's Pawn Game: Wayward Queen Attack, Mellon Gambit",
+      "nameEs": "Apertura del peón de rey: Ataque de la dama errante, Gambito Mellon",
+      "plies": 12,
+      "warnings": [
+        [
+          12,
+          "d5",
+          "Na5"
+        ]
+      ],
+      "trial": [
+        6,
+        6,
+        2,
+        6,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "44be4bfe15d9e170",
+      "eco": "C00",
+      "reason": "transposition",
+      "name": "French Defense",
+      "nameEs": "Defensa francesa",
+      "plies": 4,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "b1c54bad7245ee57",
+      "eco": "C00",
+      "reason": "transposition",
+      "name": "French Defense: Alapin Gambit",
+      "nameEs": "Defensa francesa: Gambito Alapin",
+      "plies": 5,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "5fd8969b2b754321",
+      "eco": "C00",
+      "reason": "transposition",
+      "name": "French Defense: Baeuerle Gambit",
+      "nameEs": "Defensa francesa: Gambito Baeuerle",
+      "plies": 4,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "a714b996b318c18f",
+      "eco": "C00",
+      "reason": "gambit",
+      "name": "French Defense: Banzai-Leong Gambit",
+      "nameEs": "Defensa francesa: Gambito Banzai-Leong",
+      "plies": 3,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "ec177a08e496f09c",
+      "eco": "C00",
+      "reason": "gambit",
+      "name": "French Defense: Banzai-Leong Gambit, Pinova Gambit",
+      "nameEs": "Defensa francesa: Gambito Banzai-Leong, Gambito Pinova",
+      "plies": 5,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "7713ac91a419fab6",
+      "eco": "C89",
+      "reason": "long",
+      "name": "Ruy Lopez: Marshall Attack, Main Line, Spassky Variation",
+      "nameEs": "Apertura española (Ruy López): Ataque Marshall, Línea principal, Variante Spassky",
+      "plies": 36,
+      "warnings": [],
+      "trial": [
+        18,
+        18,
+        2,
+        18,
+        18,
+        2
+      ]
+    },
+    {
+      "id": "57827a9391bb52dc",
+      "eco": "C00",
+      "reason": "small family",
+      "name": "Rat Defense: Small Center Defense",
+      "nameEs": "Defensa Rat: Defensa del centro reducido",
+      "plies": 4,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "8830272c7d71e23b",
+      "eco": "C20",
+      "reason": "small family",
+      "name": "Barnes Opening: Walkerling",
+      "nameEs": "Apertura Barnes: Walkerling",
+      "plies": 5,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "93a18ff80ecfa656",
+      "eco": "C20",
+      "reason": "small family",
+      "name": "Bongcloud Attack",
+      "nameEs": "Ataque Bongcloud",
+      "plies": 3,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "0006f58be75cb468",
+      "eco": "C10",
+      "reason": "ECO spread",
+      "name": "French Defense: Rubinstein Variation, Capablanca Line",
+      "nameEs": "Defensa francesa: Variante Rubinstein, Línea Capablanca",
+      "plies": 13,
+      "warnings": [],
+      "trial": [
+        7,
+        7,
+        2,
+        6,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "0081e3449ea64ae5",
+      "eco": "C07",
+      "reason": "ECO spread",
+      "name": "French Defense: Tarrasch Variation, Open System, Shaposhnikov Gambit",
+      "nameEs": "Defensa francesa: Variante Tarrasch, Sistema abierto, Gambito Shaposhnikov",
+      "plies": 8,
+      "warnings": [],
+      "trial": [
+        4,
+        4,
+        2,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "00883b7b650519fc",
+      "eco": "C30",
+      "reason": "ECO spread",
+      "name": "King's Gambit Declined: Norwalde Variation",
+      "nameEs": "Gambito de rey rehusado: Variante Norwalde",
+      "plies": 4,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "00de628d369b8590",
+      "eco": "C47",
+      "reason": "ECO spread",
+      "name": "Four Knights Game",
+      "nameEs": "Apertura de los cuatro caballos",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "00df3a7e012e72cd",
+      "eco": "C83",
+      "reason": "ECO spread",
+      "name": "Ruy Lopez: Open, Classical Defense",
+      "nameEs": "Apertura española (Ruy López): Abierta, Defensa clásica",
+      "plies": 20,
+      "warnings": [],
+      "trial": [
+        10,
+        10,
+        2,
+        10,
+        10,
+        2
+      ]
+    },
+    {
+      "id": "0100f9fb5d593970",
+      "eco": "C40",
+      "reason": "ECO spread",
+      "name": "Latvian Gambit: Mayet Attack, Morgado Defense",
+      "nameEs": "Gambito letón: Ataque Mayet, Defensa Morgado",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "01756eaa2d9f324c",
+      "eco": "C70",
+      "reason": "ECO spread",
+      "name": "Ruy Lopez: Morphy Defense, Fianchetto Defense Deferred",
+      "nameEs": "Apertura española (Ruy López): Defensa Morphy, Defensa Fianchetto diferida",
+      "plies": 8,
+      "warnings": [],
+      "trial": [
+        4,
+        4,
+        2,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "01e51906d8ca2b4c",
+      "eco": "C62",
+      "reason": "ECO spread",
+      "name": "Ruy Lopez: Steinitz Defense",
+      "nameEs": "Apertura española (Ruy López): Defensa Steinitz",
+      "plies": 7,
+      "warnings": [],
+      "trial": [
+        4,
+        4,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "01f684862359491a",
+      "eco": "C25",
+      "reason": "ECO spread",
+      "name": "Vienna Game: Zhuravlev Countergambit",
+      "nameEs": "Apertura vienesa: Contragambito Zhuravlev",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "02321c43efcf19d3",
+      "eco": "C11",
+      "reason": "ECO spread",
+      "name": "French Defense: Classical Variation, Steinitz Variation",
+      "nameEs": "Defensa francesa: Variante clásica, Variante Steinitz",
+      "plies": 7,
+      "warnings": [],
+      "trial": [
+        4,
+        4,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "cf50954c86173476",
+      "eco": "D08",
+      "reason": "reference",
+      "name": "Queen's Gambit Declined: Albin Countergambit, Lasker Trap",
+      "nameEs": "Gambito de dama rehusado: Contragambito Albin, Trampa Lasker",
+      "plies": 10,
+      "warnings": [],
+      "trial": [
+        5,
+        5,
+        2,
+        5,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "50de04c7a25910aa",
+      "eco": "D00",
+      "reason": "correction",
+      "name": "Queen's Pawn Game: Zurich Gambit",
+      "nameEs": "Apertura del peón de dama: Gambito Zurich",
+      "plies": 3,
+      "warnings": [
+        [
+          3,
+          "g4",
+          "Nf3"
+        ]
+      ],
+      "trial": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "aa5bffb98d3cbaef",
+      "eco": "D00",
+      "reason": "transposition",
+      "name": "Blackmar-Diemer Gambit Declined: Vienna Defense",
+      "nameEs": "Gambito Blackmar-Diemer rehusado: Defensa Viena",
+      "plies": 8,
+      "warnings": [],
+      "trial": [
+        4,
+        4,
+        2,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "e05b83fd10398f8d",
+      "eco": "D00",
+      "reason": "transposition",
+      "name": "Blackmar-Diemer Gambit: Zeller Defense, Soller Attack",
+      "nameEs": "Gambito Blackmar-Diemer: Defensa Zeller, Ataque Soller",
+      "plies": 9,
+      "warnings": [],
+      "trial": [
+        5,
+        5,
+        2,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "97d23f06adf8e133",
+      "eco": "D00",
+      "reason": "transposition",
+      "name": "Queen's Pawn Game: Chigorin Variation, Fianchetto Defense",
+      "nameEs": "Apertura del peón de dama: Variante Chigorin, Defensa Fianchetto",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "385095d15a917824",
+      "eco": "D00",
+      "reason": "gambit",
+      "name": "Blackmar-Diemer Gambit",
+      "nameEs": "Gambito Blackmar-Diemer",
+      "plies": 3,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "f5dee487665de5f0",
+      "eco": "D00",
+      "reason": "gambit",
+      "name": "Blackmar-Diemer Gambit",
+      "nameEs": "Gambito Blackmar-Diemer",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "8ce3c967882ab167",
+      "eco": "D49",
+      "reason": "long",
+      "name": "Semi-Slav Defense: Meran Variation, Rellstab Attack",
+      "nameEs": "Defensa semieslava: Variante Merano, Ataque Rellstab",
+      "plies": 29,
+      "warnings": [],
+      "trial": [
+        15,
+        15,
+        2,
+        14,
+        14,
+        2
+      ]
+    },
+    {
+      "id": "455712882048643a",
+      "eco": "D00",
+      "reason": "small family",
+      "name": "Amazon Attack",
+      "nameEs": "Ataque Amazon",
+      "plies": 3,
+      "warnings": [],
+      "trial": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "a5d79b99e7c4007e",
+      "eco": "D01",
+      "reason": "small family",
+      "name": "Rapport-Jobava System",
+      "nameEs": "Sistema Rapport-Jobava",
+      "plies": 5,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "410810294335c2d8",
+      "eco": "D01",
+      "reason": "small family",
+      "name": "Rapport-Jobava System",
+      "nameEs": "Sistema Rapport-Jobava",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "00700aec11cc784b",
+      "eco": "D27",
+      "reason": "ECO spread",
+      "name": "Queen's Gambit Accepted: Classical Defense, Main Line",
+      "nameEs": "Gambito de dama aceptado: Defensa clásica, Línea principal",
+      "plies": 16,
+      "warnings": [],
+      "trial": [
+        8,
+        8,
+        2,
+        8,
+        8,
+        2
+      ]
+    },
+    {
+      "id": "00a9687547b54e16",
+      "eco": "D45",
+      "reason": "ECO spread",
+      "name": "Semi-Slav Defense: Normal Variation",
+      "nameEs": "Defensa semieslava: Variante normal",
+      "plies": 10,
+      "warnings": [],
+      "trial": [
+        5,
+        5,
+        2,
+        5,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "00cc1a12c3890012",
+      "eco": "D20",
+      "reason": "ECO spread",
+      "name": "Queen's Gambit Accepted: Central Variation, Rubinstein Defense",
+      "nameEs": "Gambito de dama aceptado: Variante central, Defensa Rubinstein",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "01f3f2d21f33b53b",
+      "eco": "D95",
+      "reason": "ECO spread",
+      "name": "Grünfeld Defense: Three Knights Variation, Vienna Variation",
+      "nameEs": "Defensa Grünfeld: Variante de los tres caballos, Variante Viena",
+      "plies": 11,
+      "warnings": [],
+      "trial": [
+        6,
+        6,
+        2,
+        5,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "0202e24a631b6c93",
+      "eco": "D31",
+      "reason": "ECO spread",
+      "name": "Semi-Slav Defense: Noteboom Variation, Anti-Noteboom Variation, Belyavsky Line",
+      "nameEs": "Defensa semieslava: Variante Noteboom, Variante Anti-Noteboom, Línea Belyavsky",
+      "plies": 10,
+      "warnings": [],
+      "trial": [
+        5,
+        5,
+        2,
+        5,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "020a9e20969f416e",
+      "eco": "D48",
+      "reason": "ECO spread",
+      "name": "Semi-Slav Defense: Meran Variation",
+      "nameEs": "Defensa semieslava: Variante Merano",
+      "plies": 19,
+      "warnings": [],
+      "trial": [
+        10,
+        10,
+        2,
+        9,
+        9,
+        2
+      ]
+    },
+    {
+      "id": "02337751b5bb633c",
+      "eco": "D61",
+      "reason": "ECO spread",
+      "name": "Queen's Gambit Declined: Orthodox Defense, Rubinstein Variation",
+      "nameEs": "Gambito de dama rehusado: Defensa ortodoxa, Variante Rubinstein",
+      "plies": 15,
+      "warnings": [],
+      "trial": [
+        8,
+        8,
+        2,
+        7,
+        7,
+        2
+      ]
+    },
+    {
+      "id": "02413a084ce61603",
+      "eco": "D67",
+      "reason": "ECO spread",
+      "name": "Queen's Gambit Declined: Orthodox Defense, Main Line",
+      "nameEs": "Gambito de dama rehusado: Defensa ortodoxa, Línea principal",
+      "plies": 21,
+      "warnings": [],
+      "trial": [
+        11,
+        11,
+        2,
+        10,
+        10,
+        2
+      ]
+    },
+    {
+      "id": "024cf705ef0c8834",
+      "eco": "D53",
+      "reason": "ECO spread",
+      "name": "Queen's Gambit Declined",
+      "nameEs": "Gambito de dama rehusado",
+      "plies": 9,
+      "warnings": [],
+      "trial": [
+        5,
+        5,
+        2,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "02fc4c4f14888556",
+      "eco": "D29",
+      "reason": "ECO spread",
+      "name": "Queen's Gambit Accepted: Classical Defense, Alekhine System, Main Line",
+      "nameEs": "Gambito de dama aceptado: Defensa clásica, Sistema Alekhine, Línea principal",
+      "plies": 17,
+      "warnings": [],
+      "trial": [
+        9,
+        9,
+        2,
+        8,
+        8,
+        2
+      ]
+    },
+    {
+      "id": "034b2ae639d64d4c",
+      "eco": "D60",
+      "reason": "ECO spread",
+      "name": "Queen's Gambit Declined: Orthodox Defense, Botvinnik Variation",
+      "nameEs": "Gambito de dama rehusado: Defensa ortodoxa, Variante Botvinnik",
+      "plies": 13,
+      "warnings": [],
+      "trial": [
+        7,
+        7,
+        2,
+        6,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "03846f47ff751479",
+      "eco": "D85",
+      "reason": "ECO spread",
+      "name": "Grünfeld Defense: Exchange Variation, Modern Exchange Variation, Kramnik's Line",
+      "nameEs": "Defensa Grünfeld: Variante del cambio, Variante moderna del cambio, Línea Kramnik",
+      "plies": 15,
+      "warnings": [],
+      "trial": [
+        8,
+        8,
+        2,
+        7,
+        7,
+        2
+      ]
+    },
+    {
+      "id": "04b9348c769fd3ad",
+      "eco": "D06",
+      "reason": "ECO spread",
+      "name": "Queen's Gambit Declined: Austrian Defense, Haberditz Variation",
+      "nameEs": "Gambito de dama rehusado: Defensa austriaca, Variante Haberditz",
+      "plies": 10,
+      "warnings": [],
+      "trial": [
+        5,
+        5,
+        2,
+        5,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "063c05d72ad85069",
+      "eco": "D10",
+      "reason": "ECO spread",
+      "name": "Slav Defense: Exchange Variation, Boor Attack",
+      "nameEs": "Defensa eslava: Variante del cambio, Ataque Boor",
+      "plies": 9,
+      "warnings": [],
+      "trial": [
+        5,
+        5,
+        2,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "b1b40ab27b0ab5a8",
+      "eco": "E11",
+      "reason": "reference",
+      "name": "Bogo-Indian Defense: Monticelli Trap",
+      "nameEs": "Defensa bogoindia: Trampa Monticelli",
+      "plies": 19,
+      "warnings": [],
+      "trial": [
+        10,
+        10,
+        2,
+        9,
+        9,
+        2
+      ]
+    },
+    {
+      "id": "f73108b779f5839c",
+      "eco": "E80",
+      "reason": "reference",
+      "name": "King's Indian Defense: Sämisch Variation",
+      "nameEs": "Defensa india de rey: Variante Sämisch",
+      "plies": 9,
+      "warnings": [],
+      "trial": [
+        5,
+        5,
+        2,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "0117c5f14b7a46f3",
+      "eco": "E86",
+      "reason": "reference",
+      "name": "King's Indian Defense: Sämisch Variation",
+      "nameEs": "Defensa india de rey: Variante Sämisch",
+      "plies": 14,
+      "warnings": [],
+      "trial": [
+        7,
+        7,
+        2,
+        7,
+        7,
+        2
+      ]
+    },
+    {
+      "id": "f3850383e77337b4",
+      "eco": "E00",
+      "reason": "transposition",
+      "name": "Catalan Opening",
+      "nameEs": "Apertura catalana",
+      "plies": 5,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "1573e2f62804807f",
+      "eco": "E00",
+      "reason": "transposition",
+      "name": "Catalan Opening",
+      "nameEs": "Apertura catalana",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "dfdf7ecad85ca11a",
+      "eco": "E00",
+      "reason": "transposition",
+      "name": "Catalan Opening: Hungarian Gambit",
+      "nameEs": "Apertura catalana: Gambito húngaro",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "f0aaf0e3cfeb55c5",
+      "eco": "E00",
+      "reason": "gambit",
+      "name": "Indian Defense: Devin Gambit",
+      "nameEs": "Defensa india: Gambito Devin",
+      "plies": 5,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "8c963c218c54e953",
+      "eco": "E08",
+      "reason": "gambit",
+      "name": "Catalan Opening: Closed, Spassky Gambit",
+      "nameEs": "Apertura catalana: Cerrada, Gambito Spassky",
+      "plies": 20,
+      "warnings": [],
+      "trial": [
+        10,
+        10,
+        2,
+        10,
+        10,
+        2
+      ]
+    },
+    {
+      "id": "54677d1e61a552ee",
+      "eco": "E98",
+      "reason": "long",
+      "name": "King's Indian Defense: Orthodox Variation, Classical System, Kozul Gambit",
+      "nameEs": "Defensa india de rey: Variante ortodoxa, Sistema clásico, Gambito Kozul",
+      "plies": 27,
+      "warnings": [],
+      "trial": [
+        14,
+        14,
+        2,
+        13,
+        13,
+        2
+      ]
+    },
+    {
+      "id": "1ea53de198bc7acb",
+      "eco": "E10",
+      "reason": "small family",
+      "name": "Blumenfeld Countergambit",
+      "nameEs": "Contragambito Blumenfeld",
+      "plies": 8,
+      "warnings": [],
+      "trial": [
+        4,
+        4,
+        2,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "db6749e683cfc09b",
+      "eco": "E10",
+      "reason": "small family",
+      "name": "Blumenfeld Countergambit Accepted",
+      "nameEs": "Contragambito Blumenfeld aceptado",
+      "plies": 12,
+      "warnings": [],
+      "trial": [
+        6,
+        6,
+        2,
+        6,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "9e226e4636b34e56",
+      "eco": "E10",
+      "reason": "small family",
+      "name": "Blumenfeld Countergambit: Duz-Khotimirsky Variation",
+      "nameEs": "Contragambito Blumenfeld: Variante Duz-Khotimirsky",
+      "plies": 9,
+      "warnings": [],
+      "trial": [
+        5,
+        5,
+        2,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "0047134449eb0ebd",
+      "eco": "E38",
+      "reason": "ECO spread",
+      "name": "Nimzo-Indian Defense: Classical Variation, Berlin Variation",
+      "nameEs": "Defensa nimzoindia: Variante clásica, Variante Berlín",
+      "plies": 8,
+      "warnings": [],
+      "trial": [
+        4,
+        4,
+        2,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "0262c944dc154744",
+      "eco": "E81",
+      "reason": "ECO spread",
+      "name": "King's Indian Defense: Steiner Attack",
+      "nameEs": "Defensa india de rey: Ataque Steiner",
+      "plies": 17,
+      "warnings": [],
+      "trial": [
+        9,
+        9,
+        2,
+        8,
+        8,
+        2
+      ]
+    },
+    {
+      "id": "02c528e689008914",
+      "eco": "E30",
+      "reason": "ECO spread",
+      "name": "Nimzo-Indian Defense: Leningrad Variation, Averbakh Gambit",
+      "nameEs": "Defensa nimzoindia: Variante Leningrad, Gambito Averbakh",
+      "plies": 12,
+      "warnings": [],
+      "trial": [
+        6,
+        6,
+        2,
+        6,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "03486a1e208845f0",
+      "eco": "E15",
+      "reason": "ECO spread",
+      "name": "Queen's Indian Defense: Fianchetto Variation, Check Variation, Intermezzo Line",
+      "nameEs": "Defensa india de dama: Variante del fianchetto, Variante del jaque, Línea Intermezzo",
+      "plies": 12,
+      "warnings": [],
+      "trial": [
+        6,
+        6,
+        2,
+        6,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "03e1c4b28273797e",
+      "eco": "E97",
+      "reason": "ECO spread",
+      "name": "King's Indian Defense: Orthodox Variation, Bayonet Attack, Yepishin's Line",
+      "nameEs": "Defensa india de rey: Variante ortodoxa, Ataque Bayonet, Línea Yepishin",
+      "plies": 19,
+      "warnings": [],
+      "trial": [
+        10,
+        10,
+        2,
+        9,
+        9,
+        2
+      ]
+    },
+    {
+      "id": "061eee3096fc4f94",
+      "eco": "E12",
+      "reason": "ECO spread",
+      "name": "Queen's Indian Defense: Kasparov-Petrosian Variation",
+      "nameEs": "Defensa india de dama: Variante Kasparov-Petrosian",
+      "plies": 9,
+      "warnings": [],
+      "trial": [
+        5,
+        5,
+        2,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "06b871e9c52a58a1",
+      "eco": "E60",
+      "reason": "ECO spread",
+      "name": "Indian Defense: Anti-Grünfeld, Alekhine Variation, Leko Gambit",
+      "nameEs": "Defensa india: Anti-Grünfeld, Variante Alekhine, Gambito Leko",
+      "plies": 6,
+      "warnings": [],
+      "trial": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "07226bbd71072a06",
+      "eco": "E73",
+      "reason": "ECO spread",
+      "name": "King's Indian Defense: Averbakh Variation, Modern Defense, Burgess Line",
+      "nameEs": "Defensa india de rey: Variante Averbakh, Defensa moderna, Línea Burgess",
+      "plies": 14,
+      "warnings": [],
+      "trial": [
+        7,
+        7,
+        2,
+        7,
+        7,
+        2
+      ]
+    },
+    {
+      "id": "080f20ffa079c48a",
+      "eco": "E33",
+      "reason": "ECO spread",
+      "name": "Nimzo-Indian Defense: Classical Variation, Zurich Variation",
+      "nameEs": "Defensa nimzoindia: Variante clásica, Variante Zurich",
+      "plies": 11,
+      "warnings": [],
+      "trial": [
+        6,
+        6,
+        2,
+        5,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "093f8a494e5d0899",
+      "eco": "E23",
+      "reason": "ECO spread",
+      "name": "Nimzo-Indian Defense: Spielmann Variation, Carlsbad Variation",
+      "nameEs": "Defensa nimzoindia: Variante Spielmann, Variante Karlsbad",
+      "plies": 14,
+      "warnings": [],
+      "trial": [
+        7,
+        7,
+        2,
+        7,
+        7,
+        2
+      ]
+    },
+    {
+      "id": "0b02ab5785f2a001",
+      "eco": "E09",
+      "reason": "ECO spread",
+      "name": "Catalan Opening: Closed, Main Line",
+      "nameEs": "Apertura catalana: Cerrada, Línea principal",
+      "plies": 23,
+      "warnings": [],
+      "trial": [
+        12,
+        12,
+        2,
+        11,
+        11,
+        2
+      ]
+    },
+    {
+      "id": "0bfe306fc471ae1d",
+      "eco": "E06",
+      "reason": "ECO spread",
+      "name": "Catalan Opening: Closed",
+      "nameEs": "Apertura catalana: Cerrada",
+      "plies": 18,
+      "warnings": [],
+      "trial": [
+        9,
+        9,
+        2,
+        9,
+        9,
+        2
+      ]
+    },
+    {
+      "id": "0c72cfdb1c3d79cb",
+      "eco": "E43",
+      "reason": "ECO spread",
+      "name": "Nimzo-Indian Defense: St. Petersburg Variation",
+      "nameEs": "Defensa nimzoindia: Variante St. Petersburg",
+      "plies": 8,
+      "warnings": [],
+      "trial": [
+        4,
+        4,
+        2,
+        4,
+        4,
+        2
+      ]
+    }
+  ]
+}

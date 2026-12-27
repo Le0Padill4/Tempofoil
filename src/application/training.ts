@@ -1,0 +1,50 @@
+import type { Profile, Attempt, Mode } from "./profile";
+import { copy, exerciseKey, type Exercise } from "../domain/courses";
+import { day, review } from "../domain/learning";
+
+export type Workout = { mode: Mode; items: Exercise[]; start?: number; attempt?: Attempt };
+
+// A checkpoint and the FSRS result for the first submission share a single profile revision.
+export function checkpoint(
+  profile: Profile,
+  session: Workout,
+  at: number,
+  index: number,
+  attempt: Attempt,
+  first?: { exercise: Exercise; correct: boolean; assisted: boolean },
+): Partial<Profile> {
+  const record = { day: day(at), items: session.items, index, attempt };
+  const progress: Partial<Profile> =
+    session.mode === "daily"
+      ? { session: record }
+      : { drill: { ...record, mode: session.mode, origin: profile.drill?.origin ?? "practice" } };
+  if (first) {
+    const slot = session.mode === "daily" ? profile.session : profile.drill;
+    if (slot?.items === session.items && (slot.index !== index || slot.attempt?.answer)) return {};
+    progress.study = review(profile.study, first.exercise, first.correct, first.assisted, at);
+  }
+  return progress;
+}
+
+export function reviewReason(profile: Profile, next?: Exercise) {
+  if (!next) return;
+  if (next.kind === "game") return copy("From your game", "De tu partida");
+  const key = exerciseKey(next);
+  const last = profile.study.history.findLast((a) => a.key === key);
+  if (last && !last.correct) return copy("Last time you missed", "Fallaste la anterior");
+  if (last?.assisted) return copy("Try unaided", "Ahora sin ayuda");
+  return copy("Due by interval", "Por intervalo FSRS");
+}
+
+// A line missing from a shallow MultiPV list is not proof that the player's move is weak.
+export function recordedLoss(profile: Profile, q?: Exercise) {
+  if (q?.kind !== "game" || !q.source || q.ply === undefined) return;
+  const move = profile.analyses[q.source]?.moves[q.ply];
+  if (
+    move?.fen === q.fen &&
+    move.played &&
+    move.depth > 0 &&
+    ["slip", "mistake", "major"].includes(move.grade)
+  )
+    return { san: move.san, depth: move.depth };
+}

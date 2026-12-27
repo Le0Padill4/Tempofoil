@@ -1,0 +1,49 @@
+{
+  "name": "tempofoil",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/offline.mjs && node --check dist/sw.js",
+    "start": "node server/index.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "catalog:check": "node scripts/eco-build.mjs --check && node scripts/catalog-coverage.mjs --check",
+    "e2e": "playwright test",
+    "lint": "biome lint src test e2e server scripts --diagnostic-level=warn --error-on-warnings",
+    "format": "biome format --write src test e2e scripts server *.ts",
+    "format:check": "biome format src test e2e scripts server *.ts",
+    "postinstall": "node scripts/engine-assets.mjs",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && node scripts/verify-release.mjs",
+    "qa": "npm run e2e && node test/performance-integrity.mjs && node scripts/webkit.mjs && node test/performance.mjs",
+    "seed": "node scripts/seed.mjs",
+    "migrate": "node scripts/migrate.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "6.0.0",
+    "@fontsource-variable/manrope": "6.0.0",
+    "chess.js": "1.4.0",
+    "idb": "8.0.4",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "ts-fsrs": "6.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "stockfish": "19.0.2",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,124 @@
+.saved-exercises button {
+  justify-content: start;
+  text-align: left;
+  gap: var(--space-4);
+  background: var(--panel);
+  padding: 10px;
+}
+.hub .columns {
+  gap: clamp(18px, 4vw, 64px);
+}
+.lab h2,
+.hub section h2 {
+  font-size: 1.2rem;
+}
+.hub-queue p {
+  color: var(--muted);
+}
+.hub-queue button:not(.primary),
+.hub-source .spread {
+  justify-content: start;
+  padding: 10px 4px;
+  gap: 16px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.hub-source .spread {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.hub-queue .lucide {
+  color: var(--accent);
+}
+.hub-queue .primary .lucide {
+  color: inherit;
+}
+.challenge {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  margin-block: 2px;
+}
+.challenge .diagram {
+  width: min(130px, 38%);
+  flex: none;
+}
+.challenge strong {
+  font: 800 1.1rem var(--title);
+}
+.challenge p {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.saved-exercises {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
+  gap: var(--space-2);
+}
+.saved-exercises svg.lucide {
+  margin-left: auto;
+  color: var(--muted);
+}
+.saved-exercises span:first-child {
+  min-width: 0;
+}
+.saved-exercises small {
+  display: block;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.saved-exercises .diagram {
+  width: min(30%, 92px);
+  flex: none;
+}
+.lab section + section,
+.hub-source {
+  margin-top: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.week {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-height: 90px;
+  align-items: end;
+}
+.week div {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font-size: 0.875rem;
+}
+.week i {
+  width: 44%;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.week div:last-child {
+  color: var(--accent);
+}
+.week small {
+  font-size: 0.78rem;
+}
+@media (max-width: 759px) {
+  .hub-source {
+    margin-top: 0;
+  }
+  .hub-queue {
+    gap: 7px;
+  }
+  .lab .saved-exercises {
+    gap: 6px;
+  }
+  .lab .diagram {
+    width: min(28%, 80px);
+  }
+}
+.hub-queue button:not(.primary):hover,
+.hub-source .spread:hover {
+  color: var(--accent);
+}

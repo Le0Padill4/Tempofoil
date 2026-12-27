@@ -1,0 +1,13 @@
+{
+  "files": {
+    "includes": ["**", "!!**/eco-data.json", "!!**/stats.json", "!!dist", "!!public/engine", "!!node_modules"]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 110 },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "a11y": { "useButtonType": "off" },
+      "correctness": { "useExhaustiveDependencies": "warn" }
+    }
+  }
+}

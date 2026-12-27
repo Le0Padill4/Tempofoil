@@ -1,0 +1,148 @@
+import { Chess, DEFAULT_POSITION } from "chess.js";
+import { type Game, gameSchema } from "./game";
+
+function timestamp(date: string, time: string) {
+  if (!/^\d{4}\.\d\d\.\d\d$/.test(date)) return 0;
+  const iso = date.replaceAll(".", "-");
+  const value = Date.parse(`${iso}T${/^\d\d:\d\d:\d\d$/.test(time) ? time : "00:00:00"}Z`);
+  return value > 0 && new Date(value).toISOString().startsWith(iso) ? value : 0;
+}
+
+function rating(input?: string) {
+  return input && /^\d{1,4}$/.test(input) ? Number(input) : undefined;
+}
+
+// Stable import identity over canonical game content, independent of comments,
+// source, time zone of the host, viewing side and order in the archive.
+function gameId(key: string) {
+  let a = 0x811c9dc5;
+  let b = 0x4eb2d875;
+  for (let i = 0; i < key.length; i++) {
+    a = Math.imul(a ^ key.charCodeAt(i), 0x01000193);
+    b = Math.imul(b ^ key.charCodeAt(i), 0x5bd1e995);
+  }
+  return `g-${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`;
+}
+
+// Keep original PGN for text export. No header, comment, or annotation is ever
+// interpreted as HTML. Only the canonical legal mainline enters the trainer.
+export function parseOne(pgn: string, color: "w" | "b", username?: string): Game {
+  if (pgn.length > 131072) throw Error("tooLarge");
+  if (pgn.includes(String.fromCharCode(0))) throw Error("malformed");
+  const tags = new Map<string, string>();
+  const headers = /\s*\[(\w+)\s+"((?:[^"\\\r\n]|\\.)*)"\s*\]\s*/y;
+  let index = 0;
+  while (pgn.slice(index, index + 1) === "[") {
+    headers.lastIndex = index;
+    const m = headers.exec(pgn);
+    if (!m || tags.has(m[1].toLowerCase())) throw Error("malformed");
+    tags.set(m[1].toLowerCase(), m[2].replace(/\\(["\\])/g, "$1"));
+    index = headers.lastIndex;
+  }
+  if (!/^(standard|chess|normal)$/i.test(tags.get("variant") || "Standard")) throw Error("variant");
+  if (/^(unterminated|abandoned|aborted|in progress)$/i.test(tags.get("termination") || ""))
+    throw Error("unfinished");
+  if (tags.get("setup") === "1" && !tags.has("fen")) throw Error("malformed");
+
+  // Strip PGN commentary and RAVs before checking the terminal marker. A
+  // Result header alone or a marker in a variation cannot complete a game.
+  let depth = 0;
+  let mainline = "";
+  let brace = false;
+  let line = false;
+  for (const char of pgn.slice(index)) {
+    if (brace) {
+      if (char === "}") brace = false;
+    } else if (line) {
+      if (char === "\n" || char === "\r") line = false;
+    } else if (char === "{" || char === ";") {
+      brace = char === "{";
+      line = !brace;
+      mainline += " ";
+    } else if (char === "(") {
+      if (++depth > 32) throw Error("tooLarge");
+      mainline += " ";
+    } else if (char === ")") {
+      if (--depth < 0) throw Error("malformed");
+    } else if (!depth) mainline += char;
+  }
+  if (brace || depth) throw Error("malformed");
+  const tokens = mainline
+    .replace(/\$\d{1,3}/g, " ")
+    .replace(/\b\d+\.{1,3}/g, " ")
+    .trim()
+    .split(/\s+/);
+  const result = tokens.pop();
+  if (result !== "1-0" && result !== "0-1" && result !== "1/2-1/2") throw Error("unfinished");
+  if (tags.has("result") && tags.get("result") !== result) throw Error("unfinished");
+  if (!tokens.length) throw Error("malformed");
+  if (tokens.length > 1000) throw Error("tooLarge");
+  const board = new Chess(tags.get("fen") ?? DEFAULT_POSITION);
+  const fen = board.fen();
+  const inactiveKing = board.findPiece({ type: "k", color: board.turn() === "w" ? "b" : "w" })[0];
+  if (fen.length > 120 || !inactiveKing || board.isAttacked(inactiveKing, board.turn()))
+    throw Error("malformed");
+  for (const side of ["w", "b"] as const) {
+    if (board.findPiece({ type: "p", color: side }).length > 8) throw Error("malformed");
+    const rights = board.getCastlingRights(side);
+    const home = side === "w" ? "1" : "8";
+    for (const wing of ["k", "q"] as const) {
+      if (!rights[wing]) continue;
+      const king = board.get(`e${home}`);
+      const rook = board.get(`${wing === "k" ? "h" : "a"}${home}`);
+      if (king?.type !== "k" || king.color !== side || rook?.type !== "r" || rook.color !== side)
+        throw Error("malformed");
+    }
+  }
+  const moves = tokens.map((token) => {
+    if (token.length > 16 || token === "--") throw Error("malformed");
+    const san = token.replace(/^0-0(-0)?/, (match) => match.replaceAll("0", "O")).replace(/[!?]+$/, "");
+    if (san === "--") throw Error("malformed");
+    return board.move(san, { strict: true }).san;
+  });
+  if (board.isCheckmate() && result !== (board.turn() === "w" ? "0-1" : "1-0")) throw Error("malformed");
+  const white = tags.get("white")?.trim() || "?";
+  const black = tags.get("black")?.trim() || "?";
+  if (username) {
+    const name = username.toLowerCase();
+    if (black.toLowerCase() === name) color = "b";
+    else if (white.toLowerCase() === name) color = "w";
+    else throw Error("username");
+  }
+  const date = timestamp(
+    tags.get("utcdate") || tags.get("date") || "",
+    tags.get("utctime") || tags.get("starttime") || "",
+  );
+  const id = gameId(
+    JSON.stringify([
+      white.toLowerCase(),
+      black.toLowerCase(),
+      date,
+      tags.get("gameid") ?? tags.get("link"),
+      result,
+      fen,
+      moves,
+    ]),
+  );
+  const link = tags.get("link") || tags.get("site");
+  const url = gameSchema.shape.url.safeParse(link).data;
+  const event = tags.get("event")?.toLowerCase() || "";
+  const rated = event.startsWith("rated ") ? true : /^(casual|unrated) /.test(event) ? false : undefined;
+  return gameSchema.parse({
+    id,
+    provider: "pgn",
+    white,
+    black,
+    color,
+    result,
+    date,
+    fen,
+    moves,
+    url,
+    rated,
+    pgn,
+    whiteRating: rating(tags.get("whiteelo")),
+    blackRating: rating(tags.get("blackelo")),
+    timeControl: tags.get("timecontrol") || "?",
+  });
+}

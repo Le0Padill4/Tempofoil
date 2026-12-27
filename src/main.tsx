@@ -1,0 +1,819 @@
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/manrope";
+import "./style.css";
+import "./ui/platform.css";
+import { Batch } from "./ui/Batch";
+import { corrections } from "./application/repertoireReview";
+import { blend } from "./application/plan";
+import { queueFor } from "./application/batch";
+const Rating = lazy(() => import("./ui/Setup").then((m) => ({ default: m.Rating })));
+const Connection = lazy(() => import("./ui/Setup").then((m) => ({ default: m.Connection })));
+const TrainingPlan = lazy(() => import("./ui/TrainingPlan").then((m) => ({ default: m.TrainingPlan })));
+const Explorer = lazy(() => import("./ui/Explorer"));
+import { useLayoutEffect, useEffect, useMemo, useState, lazy, Suspense, useRef } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  House,
+  BookOpen,
+  Target,
+  ChartNoAxesColumn,
+  Layers,
+  Flame,
+  ChartNoAxesCombined,
+  Play,
+  Settings2,
+  UserRound,
+  Plus,
+  Trophy,
+  Route,
+  Download,
+  ChevronLeft,
+} from "lucide-react";
+import type { Visit } from "./ui/listVisit";
+import { freshAttempt } from "./application/practice";
+import { checkpoint, reviewReason, recordedLoss } from "./application/training";
+import { type Profile, initial, type Attempt } from "./application/profile";
+import { applyReview, studyPool, mergeLibrary } from "./application/learner";
+import type { Game } from "./domain/game";
+import { type Exercise, exerciseKey } from "./domain/courses";
+import {
+  day,
+  distinct,
+  fromError,
+  personalDrills,
+  progress,
+  rank,
+  reports,
+  dueList,
+  workout,
+} from "./domain/learning";
+import { makeLine } from "./domain/repertoire";
+import type { AtlasLine } from "./domain/eco";
+import { demos } from "./infrastructure/demo";
+import { mergeGames } from "./infrastructure/import";
+import { Engine } from "./infrastructure/engine";
+import { localStore, download, recovery } from "./infrastructure/storage";
+import { Practice, Spar, type Session, tr } from "./ui/Practice";
+const Hub = lazy(() => import("./ui/Hub").then((m) => ({ default: m.Hub })));
+const Progress = lazy(() => import("./ui/Hub").then((m) => ({ default: m.Progress })));
+const PuzzleHub = lazy(() => import("./ui/Hub").then((m) => ({ default: m.PuzzleHub })));
+const PlanQuiz = lazy(() => import("./ui/PlanQuiz"));
+const Welcome = lazy(() => import("./ui/Welcome"));
+const Preferences = lazy(() => import("./ui/Preferences").then((m) => ({ default: m.Preferences })));
+const Games = lazy(() => import("./ui/Games"));
+const AnalysisView = lazy(() => import("./ui/AnalysisView"));
+const Repertoire = lazy(() => import("./ui/Repertoire"));
+const Library = lazy(() => import("./ui/Library"));
+const Insights = lazy(() => import("./ui/Insights"));
+type Local = { fresh?: boolean; profile: Profile; save: (p: Profile) => Promise<void> };
+function App({ store }: { store: Local }) {
+  const [p, set] = useState(store.profile);
+  const [error, fail] = useState("");
+  const [saving, busy] = useState(0);
+  const pending = useRef(0);
+  async function persist(profile: Profile) {
+    pending.current++;
+    busy((x) => x + 1);
+    try {
+      await store.save(profile);
+      fail("");
+    } catch (e) {
+      fail((e as Error).message);
+      throw e;
+    } finally {
+      pending.current--;
+      busy((x) => x - 1);
+    }
+  }
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (pending.current || error) {
+        e.preventDefault();
+        e.returnValue = true;
+      }
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [error]);
+  async function restore(profile: Profile) {
+    await persist(profile);
+    engine.dispose();
+
+    sparAt("");
+    visits.current = { games: {}, insights: {} };
+    set(profile);
+    current.current = profile;
+  }
+  const current = useRef(p);
+  const [hash, route] = useState(
+    location.hash.slice(1) || (store.fresh || p.onboarded === false ? "rating" : "today"),
+  );
+  const gameOrigin = useRef("games");
+  const visits = useRef<{ games: Visit; insights: Visit }>({ games: {}, insights: {} });
+  const [fen, sparAt] = useState("");
+  const [time, refresh] = useState(Date.now);
+  const [notice, notify] = useState("");
+  const [offline, disconnect] = useState(!navigator.onLine);
+  const [manual, setManual] = useState(false);
+  const [engine] = useState(() => new Engine());
+  const [area, id, n] = hash.split("/");
+  const lang = p.lang,
+    t = tr(lang);
+  const go = (path: string) => {
+    location.hash = path;
+    route(path);
+  };
+  function replace(profile: Profile) {
+    set(profile);
+    current.current = profile;
+    void persist(profile).catch(() => {});
+  }
+  const change = (values: Partial<Profile>) => replace({ ...current.current, ...values });
+  useEffect(() => {
+    const update = () => {
+      route(location.hash.slice(1) || "today");
+      refresh(Date.now());
+    };
+    const net = () => {
+      disconnect(!navigator.onLine);
+      refresh(Date.now());
+    };
+    document.addEventListener("visibilitychange", net);
+    window.addEventListener("hashchange", update);
+    window.addEventListener("offline", net);
+    window.addEventListener("online", net);
+    const timer = setInterval(() => refresh(Date.now()), 30000);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", net);
+      window.removeEventListener("hashchange", update);
+      window.removeEventListener("online", net);
+      window.removeEventListener("offline", net);
+      engine.dispose();
+    };
+  }, [engine]);
+  useLayoutEffect(() => {
+    document.documentElement.lang = lang;
+    document
+      .querySelector("meta[name=theme-color]")
+      ?.setAttribute("content", p.light ? "#f7f5f0" : "#101b2c");
+    document.documentElement.dataset.audio = String(p.audio ?? false);
+    document.documentElement.dataset.board = p.board ?? "blue";
+    document.documentElement.dataset.theme = p.light ? "light" : "dark";
+    document.documentElement.dataset.contrast = String(p.contrast);
+  }, [lang, p.light, p.contrast, p.board, p.audio]);
+  const focusedArea = useRef<string>("");
+  useLayoutEffect(() => {
+    const label = tr(lang);
+    const titles: Record<string, string> = {
+      rating: label("Your level", "Tu nivel"),
+      connect: label("Connect", "Conecta"),
+      training: label("Training plan", "Plan de práctica"),
+      today: label("Today", "Hoy"),
+      welcome: label("Profile", "Perfil"),
+      openings: label("Openings", "Aperturas"),
+      practice: label("Practice", "Práctica"),
+      games: label("Games", "Partidas"),
+      analysis: label("Game analysis", "Análisis de partida"),
+      insights: label("Insights", "Tendencias"),
+      repertoire: label("Repertoire", "Repertorio"),
+      puzzles: label("Puzzles", "Ejercicios"),
+      lesson: label("Lesson", "Lección"),
+      plans: label("Plans", "Planes"),
+      progress: label("Progress", "Progreso"),
+      settings: label("Settings", "Ajustes"),
+      spar: label("Play", "Jugar"),
+    };
+    document.title = "Tempofoil · " + (titles[area] ?? titles.today);
+    if (focusedArea.current === area) return;
+    focusedArea.current = area;
+    window.scrollTo(0, 0);
+    document.getElementById("main")?.focus({ preventScroll: true });
+  }, [area, lang]);
+  useEffect(() => {
+    if (notice) {
+      const timer = setTimeout(() => notify(""), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [notice]);
+  const [catalog, index] = useState<typeof import("./infrastructure/eco")>();
+  const [education, setEducation] = useState<typeof import("./domain/education")>();
+  const needEducation = !!(p.trainingPlan || p.drill?.items.some((q) => q.line?.startsWith("eco-")));
+  useEffect(() => {
+    if (needEducation && !education) void import("./domain/education").then(setEducation);
+  }, [needEducation, education]);
+  const needCatalog = !!(
+    p.games.length ||
+    p.lines.length ||
+    p.drill?.items.some((q) => q.line?.startsWith("eco-")) ||
+    p.session?.items.some((q) => q.line?.startsWith("eco-")) ||
+    p.trainingPlan
+  );
+  useEffect(() => {
+    if (needCatalog && !catalog) void import("./infrastructure/eco").then(index);
+  }, [needCatalog, catalog]);
+  const rows = useMemo(
+    () => (catalog ? reports(p.games, p.analyses, p.lines, catalog.identify) : []),
+    [catalog, p.games, p.analyses, p.lines],
+  );
+  const { relevant, real } = studyPool(rows, p.sync);
+  const ranked = useMemo(
+    () => rank(studyPool(rows, p.sync).relevant, p.study.memory, time),
+    [rows, p.sync, p.study.memory, time],
+  );
+  const stats = progress(p.study.history, time);
+  const start = (items: Exercise[], mode: Session["mode"]) => {
+    if (!items.length) {
+      notify(t("No moves for this side.", "No hay jugadas para este lado."));
+      return;
+    }
+    if (mode === "daily") return go("today");
+    const newLines = items.flatMap((q) => (q.line?.startsWith("eco-") ? [q.line.slice(4)] : []));
+    change({
+      ...(newLines.length
+        ? { recent: [...new Set([...newLines, ...(current.current.recent ?? [])])].slice(0, 30) }
+        : {}),
+      drill: {
+        mode,
+        items,
+        index: 0,
+        day: day(Date.now()),
+        origin:
+          area === "lesson"
+            ? (current.current.drill?.origin ?? "practice")
+            : location.hash.slice(1) || "practice",
+      },
+    });
+    runDrill((v) => v + 1);
+    go("lesson");
+  };
+  const spar = (fen: string) => {
+    sparAt(fen);
+    go("spar");
+  };
+  const reviewActions = (source: Game) => ({
+    games: relevant.map((r) => r.game),
+    reviewGame: (g: Game, ply: number) => go("analysis/" + g.id + "/" + ply),
+    studyLine: async (line: AtlasLine, mode: "family" | "practice" | "save" | "explore") => {
+      if (mode === "explore") return go("openings/eco/" + line.id);
+      const color = source.color === "b" && line.moves.length === 1 ? "w" : source.color;
+      if (mode === "save") {
+        if (p.lines.length >= 2000) return notify(t("Repertoire is full", "El repertorio está lleno"));
+        const cut = line.warnings.findIndex((w, i) => !!w && (i % 2 ? "b" : "w") === color);
+        const moves =
+          cut === -1 ? line.moves : [...line.moves.slice(0, cut), line.warnings[cut]?.[0] ?? line.moves[cut]];
+        if (!p.lines.some((l) => l.color === color && l.moves.join() === moves.join()))
+          change({
+            lines: [
+              ...p.lines,
+              makeLine((lang === "es" ? line.nameEs : line.name).slice(0, 120), color, moves),
+            ],
+          });
+        notify(
+          cut === -1
+            ? t("Saved in your repertoire", "Guardada en tu repertorio")
+            : t("Saved with a tactical correction", "Guardada con una corrección táctica"),
+        );
+        return;
+      }
+      const path = location.hash;
+      const { lesson } = await import("./domain/education");
+      if (path !== location.hash) return;
+      if (mode === "practice") start(lesson(line, color, "recall", p.elo), "recall");
+      else {
+        const relatives = (catalog?.atlas ?? [])
+          .filter((l) => l.family === line.family && l.id !== line.id)
+          .sort((a, b) => a.moves.length - b.moves.length);
+        const items = [line, ...relatives.slice(0, 6)].flatMap((l) => lesson(l, color, "puzzle", p.elo));
+        start(items.slice(0, p.minutes), "mixed");
+      }
+    },
+  });
+  const openGame = (g: Game, ply?: number) => {
+    gameOrigin.current = area === "insights" ? "insights" : "games";
+    go("analysis/" + g.id + (ply === undefined ? "" : "/" + ply));
+  };
+  const game = p.games.find((g) => g.id === id);
+  const bookmarks = p.bookmarks[id] ?? [];
+  const due = useMemo(() => dueList(p.study.memory, time), [p.study.memory, time]);
+  const savedSession = p.session && p.session.index < p.session.items.length ? p.session : undefined;
+  const planned = useMemo(() => {
+    if (!p.trainingPlan || !education || !catalog) return [];
+    return blend(p.trainingPlan, p.minutes, p.elo, (id, color, elo) => {
+      const line = catalog.byId.get(id);
+      return line ? education.lesson(line, color, "puzzle", elo) : [];
+    });
+  }, [catalog, education, p.trainingPlan, p.minutes, p.elo]);
+  const daily = {
+    mode: "daily" as const,
+    items: savedSession?.items ?? workout(p.study.memory, ranked, p.minutes, time, planned),
+    start: savedSession?.index,
+    attempt: savedSession?.attempt,
+  };
+  const drill = p.drill;
+  const base: Session = area === "lesson" && drill ? { ...drill, start: drill.index } : daily;
+  const protect = useMemo(
+    () => corrections(p.lines.length ? (catalog?.atlas ?? []) : [], p.lines.length ? p.analyses : {}),
+    [catalog, p.analyses, p.lines.length],
+  );
+  const items = useMemo(
+    () => (base.items.some((q) => q.kind === "personal") ? base.items.map(protect) : base.items),
+    [base.items, protect],
+  );
+  const session: Session = { ...base, items };
+  const resume = area === "today" && drill?.items[drill.index];
+  const at = session.start ?? 0;
+  const exercise = session.items[at];
+  const studying = exercise?.line?.startsWith("eco-") ? catalog?.byId.get(exercise.line.slice(4)) : undefined;
+  const original = exercise?.source ? rows.find((row) => row.game.id === exercise.source) : undefined;
+  const [drillRun, runDrill] = useState(0);
+  const saveAttempt = (attempt: Attempt) =>
+    change(checkpoint(current.current, session, Date.now(), at, attempt));
+  const exit = area === "lesson" ? drill?.origin : area === "spar" ? "practice" : undefined;
+  const hub = { p, ranked, go, spar, start };
+  const sections = [
+    ["today", House, t("Today", "Hoy")],
+    ["openings", BookOpen, t("Openings", "Aperturas")],
+    ["practice", Target, t("Practice", "Práctica")],
+    ["games", Layers, t("Games", "Partidas")],
+    ["insights", ChartNoAxesCombined, t("Insights", "Tendencias")],
+  ] as const;
+  const active =
+    area === "lesson" && drill?.origin.startsWith("openings")
+      ? "openings"
+      : area === "analysis"
+        ? gameOrigin.current
+        : ["lesson", "repertoire", "spar", "puzzles", "plans"].includes(area)
+          ? "practice"
+          : area;
+  const nav = (
+    <nav aria-label={t("Main", "Principal")}>
+      {sections.map(([path, Icon, title]) => (
+        <a key={path} href={"#" + path} aria-current={active === path ? "page" : undefined}>
+          <Icon />
+          <span>{title}</span>
+        </a>
+      ))}
+    </nav>
+  );
+  function gamesChanged(games: Game[], sync = p.sync, imported?: Game[]) {
+    sparAt("");
+    const latest = current.current;
+    const batch = imported?.length
+      ? queueFor(games, imported[0].provider === "pgn" ? undefined : sync)
+      : latest.batch;
+    change({ ...mergeLibrary(latest, games, sync), batch });
+    if (area === "connect" && imported?.length) go("training");
+  }
+  function render() {
+    switch (area) {
+      case "rating":
+        return <Rating p={p} change={change} go={go} />;
+      case "training":
+        if (!catalog && p.games.length) return <progress />;
+        return (
+          <TrainingPlan
+            p={p}
+            change={change}
+            go={go}
+            rows={relevant.filter((r) => r.game.provider !== "demo")}
+            start={start}
+          />
+        );
+      case "welcome":
+        return (
+          <Welcome
+            p={p}
+            change={change}
+            go={go}
+            loadDemo={() => gamesChanged(mergeGames(p.games, demos()))}
+          />
+        );
+      case "plans":
+        return <PlanQuiz ranked={ranked} lang={lang} start={start} />;
+      case "openings":
+        if (!id || id === "eco") return <Explorer p={p} patch={change} start={start} go={go} id={n} />;
+        return (
+          <>
+            {id === "courses" && (
+              <a className="catalog-return" href="#openings">
+                <ChevronLeft />
+                {t("All openings", "Todas las aperturas")}
+              </a>
+            )}
+            <Library
+              study={p.study}
+              lang={lang}
+              onStart={start}
+              onSpar={spar}
+              onSave={(name, color, moves) => {
+                if (p.lines.length >= 2000) {
+                  notify(t("Repertoire is full", "El repertorio está lleno"));
+                  return;
+                }
+                if (!p.lines.some((l) => l.moves.join() === moves.join() && l.color === color))
+                  change({ lines: [...p.lines, makeLine(name, color, moves)] });
+                notify(t("Saved in your repertoire", "Guardada en tu repertorio"));
+              }}
+            />
+          </>
+        );
+      case "connect":
+      case "games":
+        return (
+          <div className={area === "connect" ? "link-games stack" : "stack"}>
+            {area === "connect" && <Connection p={p} change={change} go={go} />}
+            <Games
+              setup={area === "connect"}
+              onDisconnect={() => change({ sync: undefined, batch: undefined })}
+              visit={visits.current.games}
+              lang={lang}
+              games={p.games}
+              sync={p.sync}
+              onImport={gamesChanged}
+              onReview={openGame}
+              onDemo={() => gamesChanged(mergeGames(p.games, demos()))}
+              analyzed={Object.keys(p.analyses)}
+              opening={(g) =>
+                rows.find((r) => r.game.id === g.id)?.opening?.name ?? t("Unclassified", "Sin clasificar")
+              }
+            />
+          </div>
+        );
+      case "analysis":
+        if (game)
+          return (
+            <div className="stack review-page">
+              <div className="row spread review-heading">
+                <h1>
+                  {t("Game analysis", "Análisis de partida")}
+                  {game.provider === "demo" && <small> · Demo</small>}
+                </h1>
+                <button className="plain" onClick={() => go(gameOrigin.current)}>
+                  <ChevronLeft />
+                  {gameOrigin.current === "insights" ? t("Insights", "Tendencias") : t("Games", "Partidas")}
+                </button>
+              </div>
+              <AnalysisView
+                key={game.id}
+                actions={reviewActions(game)}
+                busy={setManual}
+                game={game}
+                analysis={p.analyses[id]}
+                settings={p.settings}
+                engine={engine}
+                lang={lang}
+                onAnalysis={(a) => {
+                  const at = Date.now();
+                  const update = applyReview(current.current, game, a, at, () =>
+                    window.confirm(
+                      t(
+                        "This search cannot confirm some earlier solutions. Replace the analysis and remove those linked exercises and review dates? Cancel to keep them.",
+                        "Esta búsqueda no confirma algunas soluciones anteriores. ¿Reemplazar el análisis y quitar esos ejercicios y fechas de repaso? Cancela para conservarlos.",
+                      ),
+                    ),
+                  );
+                  if (!update.analyses) {
+                    notify(t("Previous analysis kept.", "Se conservó el análisis anterior."));
+                    return false;
+                  }
+
+                  refresh(at);
+                  change(update);
+                  return true;
+                }}
+                saved={p.saved.filter((q) => q.source === game.id).map((q) => q.ply)}
+                onSave={(m) => {
+                  const q = fromError(game, m);
+                  if (q) change({ saved: distinct([q, ...current.current.saved]) });
+                }}
+                onPractice={(m) => {
+                  const q = fromError(game, m);
+                  if (q) {
+                    change({ saved: distinct([q, ...current.current.saved]) });
+                    start([q], "recall");
+                  }
+                }}
+                onSpar={spar}
+                bookmarks={bookmarks}
+                onBookmark={(ply) =>
+                  change({
+                    bookmarks: {
+                      ...p.bookmarks,
+                      [id]: bookmarks.includes(ply)
+                        ? bookmarks.filter((x) => x !== ply)
+                        : [...bookmarks, ply],
+                    },
+                  })
+                }
+                initialPly={n && Number.isSafeInteger(Number(n)) ? Number(n) : undefined}
+              />
+            </div>
+          );
+        return <button onClick={() => go("games")}>{t("Go to games", "Ver partidas")}</button>;
+      case "insights":
+        return (
+          <>
+            {p.sync && (
+              <p className="muted">
+                {p.sync.provider} · @{p.sync.username} + PGN
+              </p>
+            )}
+            <Insights
+              visit={visits.current.insights}
+              rows={relevant}
+              analyses={p.analyses}
+              onPlan={() => go("training")}
+              onLine={(line) => go("openings/eco/" + line)}
+              lang={lang}
+              onReview={openGame}
+              onPractice={(q) => start([q], "recall")}
+              memory={p.study.memory}
+              onImport={() => go("games")}
+            />
+          </>
+        );
+      case "practice":
+        return <Hub {...hub} />;
+      case "puzzles":
+        return <PuzzleHub {...hub} />;
+      case "progress":
+        return <Progress {...hub} />;
+      case "settings":
+        return <Preferences p={p} change={change} replace={restore} onLink={() => go("games")} />;
+      case "repertoire":
+        return (
+          <Repertoire
+            lang={lang}
+            lines={p.lines}
+            onChange={(lines) => {
+              const valid = new Set(
+                lines.flatMap(personalDrills).map((q) => q.line + exerciseKey(q) + q.solutions.join()),
+              );
+              const memory = Object.fromEntries(
+                Object.entries(p.study.memory).filter(([, m]) => {
+                  const q = m.exercise;
+                  return q.kind !== "personal" || valid.has(q.line + exerciseKey(q) + q.solutions.join());
+                }),
+              );
+              const affected = (q: Exercise) =>
+                q.kind === "personal" && !valid.has(q.line + exerciseKey(q) + q.solutions.join());
+              change({
+                lines,
+                study: { ...p.study, memory },
+                session: p.session?.items.some(affected) ? undefined : p.session,
+                drill: p.drill?.items.some(affected) ? undefined : p.drill,
+              });
+            }}
+            onTrain={(l) => start(personalDrills(l), "recall")}
+          />
+        );
+      case "spar":
+        if (fen) return <Spar fen={fen} lang={lang} engine={engine} elo={p.elo} />;
+        return <Hub {...hub} />;
+      default:
+        if (exercise?.kind === "personal" && p.lines.length && !catalog)
+          return <progress aria-label={t("Checking your line", "Verificando tu línea")} />;
+        return (
+          <>
+            {resume && (
+              <a className="resume" href="#lesson">
+                <Play />
+                <span>
+                  {t("Resume", "Retomar")} · {resume.title[lang]}
+                </span>
+                <small>
+                  {drill.index + 1}/{drill.items.length}
+                </small>
+              </a>
+            )}
+            <Practice
+              key={area + String(p.minutes) + "-" + drillRun}
+              report={exercise?.source ? p.analyses[exercise.source] : undefined}
+              line={studying}
+              replyText={
+                studying && exercise.ply && session.mode === "guided"
+                  ? education?.teach(studying, exercise.ply - 1, lang, p.elo)
+                  : undefined
+              }
+              opening={original?.opening && catalog?.lookup(original.opening.fen)}
+              retry={(items) => start(items, "mixed")}
+              trainOpening={
+                original ? (line) => void reviewActions(original.game).studyLine(line, "practice") : undefined
+              }
+              due={due.length}
+              dueReason={reviewReason(p, due[0])?.[lang]}
+              loss={recordedLoss(p, session.items[at])}
+              onDue={() => start(due, "mixed")}
+              onAttempt={saveAttempt}
+              session={session}
+              lang={lang}
+              minutes={p.minutes}
+              study={p.study}
+              onMinutes={(minutes) => change({ minutes, session: undefined })}
+              onRecord={(exercise, correct, assisted, attempt) => {
+                change(
+                  checkpoint(current.current, session, Date.now(), at, attempt, {
+                    exercise,
+                    correct,
+                    assisted,
+                  }),
+                );
+              }}
+              onIndex={(index, wins) => {
+                change(checkpoint(current.current, session, Date.now(), index, freshAttempt(wins)));
+                window.scrollTo(0, 0);
+              }}
+              onSource={(q) => go("analysis/" + q.source + "/" + (q.ply ?? 0))}
+              onDone={() => {
+                if (area === "lesson") change({ drill: undefined });
+                go("progress");
+              }}
+              onSpar={spar}
+            />
+            {session.mode === "daily" && (
+              <div className="row shortcuts">
+                {p.trainingPlan && (
+                  <a href="#training">
+                    <Target />
+                    {t("Training plan", "Plan de práctica")}
+                  </a>
+                )}
+                <a href="#games">
+                  <Plus />
+                  {t("Import games", "Importar partidas")}
+                </a>
+                <a href="#repertoire">
+                  <Route />
+                  {t("My repertoire", "Mi repertorio")}
+                </a>
+                <a href="#progress">
+                  <Trophy />
+                  {t("Progress", "Progreso")} · {stats.xp} XP
+                </a>
+              </div>
+            )}
+          </>
+        );
+    }
+  }
+  return (
+    <>
+      <button
+        className="skip"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
+        {t("Skip to content", "Saltar al contenido")}
+      </button>
+      <header className="top">
+        <div className="shell">
+          <a href="#today" className="logo" aria-label="Tempofoil">
+            <svg viewBox="4 2 54 56" width="28" height="28" aria-hidden="true">
+              <path
+                d="M12 48h39l1 6H10zm3-5c18-4 19-19 19-19L21 35l-8-1-5-7 13-12 3-9 7 6 6-5 1 7C51 20 52 35 51 43z"
+                fill="currentColor"
+              />
+              <path
+                d="M37 20q7 5 8 17"
+                fill="none"
+                stroke="var(--bg)"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              <circle cx="24" cy="21" r="2.1" fill="var(--bg)" />
+            </svg>
+            <b>Tempofoil</b>
+          </a>
+          <div id="workoutTools" />
+          {exit && (
+            <a className="leave" href={"#" + exit}>
+              <ChevronLeft />
+              <span>{t("Back", "Volver")}</span>
+            </a>
+          )}
+          {nav}
+          <div className="tools">
+            <a
+              href="#progress"
+              className="streak"
+              aria-current={area === "progress" ? "page" : undefined}
+              aria-label={t("Progress", "Progreso") + (stats.streak ? " " + stats.streak : "")}
+            >
+              <ChartNoAxesColumn />
+              <span>{t("Progress", "Progreso")}</span>
+              {stats.streak > 0 && (
+                <small>
+                  <Flame /> {stats.streak}
+                </small>
+              )}
+            </a>
+            <a
+              href="#settings"
+              aria-current={area === "settings" ? "page" : undefined}
+              aria-label={t("Settings", "Ajustes")}
+            >
+              <Settings2 />
+              <span>{t("Settings", "Ajustes")}</span>
+            </a>
+            <a
+              href="#welcome"
+              aria-current={area === "welcome" ? "page" : undefined}
+              className="user"
+              aria-label={t("Your profile", "Tu perfil")}
+            >
+              <UserRound />
+              <span>{t("Your profile", "Tu perfil")}</span>
+            </a>
+          </div>
+        </div>
+      </header>
+      <main className="shell" data-area={area} id="main" aria-busy={saving > 0} tabIndex={-1}>
+        {error && (
+          <div className="panel negative" role="alert">
+            {error === "conflict"
+              ? t(
+                  "Another tab saved changes. Export this version before reloading.",
+                  "Otra pestaña guardó cambios. Exporta esta versión antes de recargar.",
+                )
+              : t(
+                  "Storage unavailable. Export your data now.",
+                  "Almacenamiento no disponible. Exporta tus datos.",
+                )}{" "}
+            <button onClick={() => download(p)}>
+              <Download /> JSON
+            </button>
+          </div>
+        )}
+        {offline && (
+          <small className="offline">
+            {t("Offline · local lessons available", "Sin conexión · lecciones locales disponibles")}
+          </small>
+        )}
+        {relevant.length > 0 &&
+          !real.length &&
+          !["today", "lesson", "spar", "openings", "repertoire", "plans", "analysis"].includes(area) && (
+            <p className="demo">
+              {t("Demo profile · sample games", "Perfil de demostración · partidas de ejemplo")}
+            </p>
+          )}
+        {notice && (
+          <p className="notice" role="status">
+            {notice}
+          </p>
+        )}
+        <Batch
+          plan={area === "training"}
+          p={p}
+          change={change}
+          active={area === "analysis" ? id : undefined}
+          saving={!!saving}
+          suspend={area === "spar" || manual || !!error}
+          show={["training", "games", "insights", "welcome"].includes(area)}
+          open={() => go(area === "training" ? "insights" : "training")}
+        />
+        <Suspense fallback={<progress aria-label={t("Loading", "Cargando")} />}>{render()}</Suspense>
+      </main>
+    </>
+  );
+}
+const mount = document.getElementById("root");
+if (!mount) throw Error("Missing mount point");
+const root = createRoot(mount);
+const lang = navigator.language.startsWith("es") ? "es" : "en";
+localStore(lang)
+  .then((store) => root.render(<App store={store} />))
+  .catch(() =>
+    root.render(
+      <main className="shell stack">
+        <h1>Tempofoil</h1>
+        <p>
+          {tr(lang)(
+            "Unable to open the local profile. Existing data has been preserved.",
+            "No se pudo abrir el perfil local. Los datos existentes se conservaron.",
+          )}
+        </p>
+        <button onClick={() => recovery()}>JSON</button>
+        <button
+          onClick={() =>
+            root.render(
+              <App
+                store={{
+                  profile: initial(lang),
+                  save: async () => {
+                    throw Error();
+                  },
+                }}
+              />,
+            )
+          }
+        >
+          {tr(lang)("Use a temporary session", "Usar sesión temporal")}
+        </button>
+      </main>,
+    ),
+  );
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  navigator.serviceWorker.register("/sw.js").catch(() => console.warn("Offline installation failed"));
