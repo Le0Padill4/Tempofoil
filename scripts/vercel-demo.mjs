@@ -1,8 +1,9 @@
-// Build a separate, device-only deployment. Neither local account files nor project sources go to the host.
+// Optional standalone package for a manual release. Git deployments build at the repository root.
 import { cpSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { build } from "vite";
+import config from "../vercel.json" with { type: "json" };
 const output = resolve("output");
 mkdirSync(output, { recursive: true });
 const stage = mkdtempSync(join(output, "phone-"));
@@ -21,11 +22,13 @@ mkdirSync(join(deploy, "server"));
 cpSync(dist, join(deploy, "public"), { recursive: true });
 for (const file of ["vercel-archive.mjs", "archives.mjs", "http-error.mjs"])
   cpSync(join("server", file), join(deploy, "server", file));
-writeFileSync(join(deploy, "api/archive.js"), 'export {default} from "../server/vercel-archive.mjs";\n');
+cpSync("api/archive.js", join(deploy, "api/archive.js"));
 writeFileSync(
   join(deploy, "package.json"),
   JSON.stringify({ private: true, type: "module", engines: { node: "24.x" } }),
 );
-writeFileSync(join(deploy, "public/robots.txt"), "User-agent: *\nDisallow: /\n");
-cpSync("scripts/vercel-demo.json", join(deploy, "vercel.json"));
+writeFileSync(
+  join(deploy, "vercel.json"),
+  JSON.stringify({ ...config, outputDirectory: "public", installCommand: "", buildCommand: "" }),
+);
 console.log("Deploy this directory only", deploy);

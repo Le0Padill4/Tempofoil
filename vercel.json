@@ -1,8 +1,8 @@
 {
   "framework": null,
-  "outputDirectory": "public",
-  "installCommand": "",
-  "buildCommand": "",
+  "outputDirectory": "dist",
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "VITE_DEVICE_DEMO=1 VITE_DIRECT_IMPORT=0 npm run build && node scripts/verify-release.mjs",
   "functions": {
     "api/archive.js": { "maxDuration": 55 }
   },
