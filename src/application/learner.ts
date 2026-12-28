@@ -22,6 +22,9 @@ export function mergeLibrary(p: Profile, games: Game[], sync: Profile["sync"]): 
   const keep = (q: Exercise) => !q.source || kept.has(q.source);
   const study = {
     ...p.study,
+    history: p.study.history.map((a) =>
+      a.decision?.source && !kept.has(a.decision.source) ? { ...a, decision: undefined } : a,
+    ),
     memory: Object.fromEntries(Object.entries(p.study.memory).filter(([, m]) => keep(m.exercise))),
   };
   return {

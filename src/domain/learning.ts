@@ -21,6 +21,10 @@ export type Attempt = {
   correct: boolean;
   assisted: boolean;
   activeSeconds?: number;
+  decision?: Pick<
+    Exercise,
+    "fen" | "solutions" | "objective" | "kind" | "source" | "ply" | "line" | "applied"
+  > & { completed?: number };
   xp: number;
   due: boolean;
 };
@@ -66,7 +70,28 @@ export function review(state: Study, q: Exercise, correct: boolean, assisted: bo
   const xp = grade === Rating.Good && due ? 10 : 0;
   return {
     memory,
-    history: [...state.history, { at, key, correct, assisted, xp, due }],
+    history: [
+      ...state.history,
+      {
+        at,
+        key,
+        correct,
+        assisted,
+        xp,
+        due,
+        decision: {
+          fen: q.fen,
+          solutions: [...q.solutions],
+          objective: q.objective,
+          kind: q.kind,
+          source: q.source,
+          ply: q.ply,
+          line: q.line,
+          applied: q.applied,
+          completed: correct ? at : undefined,
+        },
+      },
+    ],
   };
 }
 export function newMemory(exercise: Exercise, at: number): Memory {

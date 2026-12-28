@@ -21,3 +21,7 @@ La comprobación aislada de la versión pasó npm run check. En los recorridos i
 ## 0.5
 
 243 pruebas y dos recorridos de navegador en compilación aislada. Se probó el aviso de borrador, alta de rama, árbol tras recargar, siguiente hueco y guardado idempotente desde la posición de una partida. Las tasas se limitan a las partidas observadas. Las propuestas del catálogo no son garantías de ventaja.
+
+## 0.6
+
+246 pruebas en compilación aislada. Cuatro recorridos de navegador y repetición del caso de transferencia tras cambiar la división cronológica al instante de la primera práctica. La fecha de fin, el color, la normalización de transposiciones y los objetivos incompatibles tienen pruebas específicas. Las fechas de PGN son declaraciones del archivo. No se autentica su procedencia.

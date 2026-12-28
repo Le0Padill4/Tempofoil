@@ -45,6 +45,8 @@ export function mergeGames(existing: Game[], incoming: Game[]): Game[] {
   const byId = new Map(existing.map((g) => [g.id, g]));
   for (const game of incoming) {
     const stored = byId.get(game.id);
+    if (stored && !stored.completedAt && game.completedAt && stored.provider === game.provider)
+      byId.set(game.id, { ...stored, completedAt: game.completedAt });
     if (!stored || (stored.provider === "pgn" && game.provider !== "pgn")) byId.set(game.id, game);
   }
   return [...byId.values()].sort((a, b) => b.date - a.date || a.id.localeCompare(b.id));

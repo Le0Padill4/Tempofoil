@@ -156,6 +156,27 @@ const data = z.object({
         correct: z.boolean(),
         assisted: z.boolean(),
         due: z.boolean(),
+        decision: z
+          .object({
+            fen: exerciseSchema.shape.fen,
+            solutions: exerciseSchema.shape.solutions,
+            objective: exerciseSchema.shape.objective,
+            kind: exerciseSchema.shape.kind,
+            source: word.optional(),
+            ply: z.int().nonnegative().optional(),
+            applied: z.boolean().optional(),
+            line: word.optional(),
+            completed: z.int().nonnegative().optional(),
+          })
+          .refine((d) => {
+            try {
+              const moves = new Chess(d.fen).moves();
+              return d.solutions.every((s) => moves.includes(s));
+            } catch {
+              return false;
+            }
+          })
+          .optional(),
         activeSeconds: z.int().nonnegative().optional(),
         xp: z.int().min(0).max(10),
       }),
@@ -189,6 +210,8 @@ export function migrate(input: unknown): Profile {
   const p = data.parse(
     version === 1 ? { ...initial("en"), palette: "classic", ...(input as object), version: 2 } : input,
   );
+  for (const game of p.games)
+    if (!game.completedAt && game.provider === "chess.com" && game.date) game.completedAt = game.date;
   const ids = new Set(p.games.map((g) => g.id));
   if (
     ids.size !== p.games.length ||

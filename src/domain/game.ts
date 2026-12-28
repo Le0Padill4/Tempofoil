@@ -10,6 +10,7 @@ export const gameSchema = z.object({
   color: z.enum(["w", "b"]),
   result: z.enum(["1-0", "0-1", "1/2-1/2"]),
   date: z.number().int().min(0).max(8640000000000000),
+  completedAt: z.int().positive().max(8640000000000000).optional(),
   rated: z.boolean().optional(),
   timeControl: z.string().min(1).max(64),
   fen: z.string().min(1).max(128),

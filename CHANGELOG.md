@@ -15,3 +15,7 @@ Antes, jugada real y solución parten de la misma decisión. Se comparan continu
 ## 0.5 · Repertorio
 
 Árbol interactivo por color, detección de primeras respuestas sin preparar, recomendaciones, discrepancias, seguimiento y alta de respuestas desde el análisis.
+
+## 0.6 · Transferencia
+
+El informe local conecta una práctica con las partidas terminadas después, identifica jugadas aplicadas y compara decisiones reales. Incluye fechas, tamaños de muestra, desglose por periodo y propuesta semanal.

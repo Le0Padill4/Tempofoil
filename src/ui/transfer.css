@@ -1,0 +1,46 @@
+.transfer {
+  max-width: 880px;
+  margin: auto;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.transfer select,
+.transfer input,
+.transfer label {
+  max-width: 100%;
+  min-width: 0;
+}
+.transfer-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.transfer-pair > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.transfer-pair .diagram {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 1;
+}
+.transfer table {
+  width: 100%;
+  font-size: clamp(0.78rem, 2.4vw, 1rem);
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.transfer :is(th, td) {
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+  padding: 7px 2px;
+}
+.transfer th:first-child {
+  width: 31%;
+}
+.transfer p,
+.transfer h2 {
+  margin: 0;
+}

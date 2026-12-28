@@ -73,6 +73,7 @@ const AnalysisView = lazy(() => import("./ui/AnalysisView"));
 const RepertoireLab = lazy(() => import("./ui/RepertoireLab"));
 const Repertoire = lazy(() => import("./ui/Repertoire"));
 const Library = lazy(() => import("./ui/Library"));
+const TransferPanel = lazy(() => import("./ui/TransferPanel"));
 const Insights = lazy(() => import("./ui/Insights"));
 type Local = { fresh?: boolean; profile: Profile; save: (p: Profile) => Promise<void> };
 function App({ store }: { store: Local }) {
@@ -186,6 +187,7 @@ function App({ store }: { store: Local }) {
       practice: label("Practice", "Práctica"),
       games: label("Games", "Partidas"),
       analysis: label("Game analysis", "Análisis de partida"),
+      transfer: label("Learning transfer", "Aplicación en partidas"),
       insights: label("Insights", "Tendencias"),
       repertoire: label("Repertoire", "Repertorio"),
       puzzles: label("Puzzles", "Ejercicios"),
@@ -638,6 +640,8 @@ function App({ store }: { store: Local }) {
             </div>
           );
         return <button onClick={() => go("games")}>{t("Go to games", "Ver partidas")}</button>;
+      case "transfer":
+        return <TransferPanel p={p} rows={relevant} open={openGame} go={go} />;
       case "insights":
         return (
           <>
@@ -646,6 +650,9 @@ function App({ store }: { store: Local }) {
                 {p.sync.provider} · @{p.sync.username} + PGN
               </p>
             )}
+            <button onClick={() => go("transfer")}>
+              {t("Applied in your games", "Lo aplicaste en tus partidas")}
+            </button>
             <Insights
               lines={p.lines}
               visit={visits.current.insights}

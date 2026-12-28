@@ -53,6 +53,21 @@ export function checkpoint(
     if (last && session.elapsed !== undefined)
       last.activeSeconds = Math.max(0, session.elapsed - startedAtSecond);
   }
+  if (!first && attempt.tries && attempt.answer && session.items[index]?.solutions.includes(attempt.answer)) {
+    const entry = profile.study.history.at(-1);
+    if (
+      entry?.decision &&
+      !entry.decision.completed &&
+      entry.key === exerciseKey(session.items[index]) &&
+      entry.decision.solutions.includes(attempt.answer)
+    ) {
+      const history = [
+        ...profile.study.history.slice(0, -1),
+        { ...entry, decision: { ...entry.decision, completed: at } },
+      ];
+      progress.study = { ...profile.study, history };
+    }
+  }
   return progress;
 }
 

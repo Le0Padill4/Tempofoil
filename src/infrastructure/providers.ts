@@ -44,6 +44,7 @@ function parseRemote(record: unknown, name: string, platform: Sync["provider"]):
       provider: platform,
       url: r.url,
       date: r.end_time * 1000,
+      completedAt: r.end_time * 1000,
       rated: r.rated,
       timeControl: r.time_control || g.timeControl,
     });

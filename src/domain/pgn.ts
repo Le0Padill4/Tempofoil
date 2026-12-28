@@ -113,6 +113,13 @@ export function parseOne(pgn: string, color: "w" | "b", username?: string): Game
     tags.get("utcdate") || tags.get("date") || "",
     tags.get("utctime") || tags.get("starttime") || "",
   );
+  // A start date or an import date is not a game completion timestamp.
+  const end = tags.get("utcendtime") ?? tags.get("endtime") ?? "";
+  const trusted = tags.has("utcendtime") || /^(?:UTC|GMT|Z|[+]00:?00)$/i.test(tags.get("timezone") ?? "");
+  const completed =
+    trusted && /^\d\d:\d\d:\d\d$/.test(end)
+      ? timestamp(tags.get("utcenddate") ?? tags.get("enddate") ?? "", end)
+      : 0;
   const id = gameId(
     JSON.stringify([
       white.toLowerCase(),
@@ -131,6 +138,7 @@ export function parseOne(pgn: string, color: "w" | "b", username?: string): Game
   return gameSchema.parse({
     id,
     provider: "pgn",
+    completedAt: completed && completed >= date ? completed : undefined,
     white,
     black,
     color,
