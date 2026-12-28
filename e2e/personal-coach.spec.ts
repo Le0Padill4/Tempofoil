@@ -30,8 +30,10 @@ test("coach cites three playable priorities from the latest 100 synthetic archiv
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await button("1200").tap();
   await button("Continuar").tap();
+  await button("Importar desde Chess.com").tap();
   await page.getByLabel("Usuario público").fill("DemoAna");
   await button("Importar partidas").tap();
+  await page.locator(".custom14 > summary").tap();
   const coach = page.locator(".coach-report");
   await expect(coach).toContainText("100 partidas");
   await expect(coach.locator(".coach-launch")).toHaveCount(3);

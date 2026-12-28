@@ -5,8 +5,8 @@ import { writeFile, mkdir } from "node:fs/promises";
 import { chromium, webkit, expect } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { createApp } from "../server/index.mjs";
-const label = process.argv[3] ?? "v13";
-if (!/^v1[123]$/.test(label)) throw Error("Choose v11, v12 or v13");
+const label = process.argv[3] ?? "v14";
+if (!/^v1[1234]$/.test(label)) throw Error("Choose v11, v12, v13 or v14");
 const folder = "output/learning/" + label;
 await mkdir(folder, { recursive: true });
 const server = createApp({ dataDir: ":memory:", dist: resolve(process.argv[2] ?? "dist") });
@@ -59,6 +59,15 @@ async function check(engine, width) {
     await snap("dossier", ".dossier h3");
     await page.goto("/#today");
     for (const square of ["f1", "b5"]) await page.locator('[data-square="' + square + '"]').click();
+    if (
+      label === "v14" ||
+      (await page.getByRole("button", { name: "Ver pieza", exact: true }).count()) ||
+      (await page.getByText("¿Qué puede hacer el rival?", { exact: true }).count())
+    ) {
+      for (const name of ["Ver pista", "Ver pieza", "Ver destino", "Ver jugada"])
+        await page.getByRole("button", { name, exact: true }).click();
+      await page.getByText("¿Qué puede hacer el rival?", { exact: true }).click();
+    }
     await expect(page.locator(".engine-reply")).toContainText("Stockfish", { timeout: 25000 });
     await page.getByText("Comparar variantes", { exact: true }).first().click();
     await snap("compare", ".line-contrast .diagram");
@@ -68,6 +77,7 @@ async function check(engine, width) {
         : label === "v12"
           ? ["path", "tactics"]
           : ["path", "tactics", "trends", "prepare", "share", "demo"];
+    if (label === "v14") routes.push("home", "learn");
     for (const route of routes) {
       await page.goto("/#" + route);
       await snap(route, 'main[data-area="' + route + '"] h1');

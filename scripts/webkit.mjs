@@ -192,7 +192,7 @@ try {
     await games.locator(".tf-filter summary").tap();
     await width(games, "history-filter");
     await shot(games, "games");
-    await games.getByRole("link", { name: "Insights" }).tap();
+    await games.getByRole("link", { name: "See my report" }).tap();
     await games.locator(".tf-family summary").first().tap();
     await games.locator(".tf-filter summary").tap();
     await width(games, "insights-open");
@@ -204,6 +204,8 @@ try {
     await btn(games, "Next move").tap();
     await btn(games, "Previous move").tap();
     await btn(games, "Analyze game").tap();
+    await games.locator(".rv-precision > summary").tap({ timeout: 20000 });
+    await games.locator(".rv-navigation > summary").tap();
     await expect(games.getByText("Move precision", { exact: true })).toBeVisible({ timeout: 20000 });
     await settled(games);
     await width(games, "analysis");
@@ -222,7 +224,7 @@ try {
       expect(reachable).toBe(true);
     }
     await games.locator("button.rv-pair").first().tap();
-    await btn(games, "Practice position").tap();
+    await btn(games, "Retry").tap();
     await expect(games.getByRole("heading", { name: "Find a better move" })).toBeVisible();
     await width(games, "personalized");
     await shot(games, "personalized");
@@ -263,6 +265,8 @@ try {
     await shot(games, "settings-es");
     for (const [route, title] of Object.entries({
       today: "Hoy",
+      home: "Hoy",
+      learn: "Aprender",
       openings: "Aperturas",
       practice: "Práctica",
       progress: "Progreso",

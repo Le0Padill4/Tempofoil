@@ -33,10 +33,13 @@ test("1200 Elo, PGN, opening practice and persistent retry before the missed mat
   await button("Importar PGN").tap();
   // Wait for the real local engine. This path does not mock any analysis.
   await expect(page.locator(".batch strong")).toHaveText("Análisis completo · 1/1", { timeout: 30000 });
+  await page.locator(".custom14 > summary").tap();
   await page.getByLabel("Tus piezas").selectOption("w");
   await page.locator(".setup-plan .primary").tap();
   await expect(task).toContainText("Apertura del alfil");
   await button("Ver pista").tap();
+  await button("Ver pieza").tap();
+  await button("Ver destino").tap();
   await button("Ver jugada").tap();
   await expect(page.locator(".arrows")).toBeVisible();
   await play("e2", "e4");
@@ -47,12 +50,16 @@ test("1200 Elo, PGN, opening practice and persistent retry before the missed mat
 
   await page.goto("/#games");
   await page.locator(".tf-game").filter({ hasText: "Vela" }).getByRole("button").first().tap();
+  await page.locator(".rv-sheet > summary").tap();
   await page.locator(".rv-notation button").filter({ hasText: "Qd1" }).tap();
   await expect(chart).toHaveValue("6");
   await expect(page.locator(".rv-coach")).toContainText("Omisión");
+  await expect(page.locator(".rv-coach")).not.toContainText("Qxf7#");
+  await button("Ver mejor jugada").tap();
   await expect(page.locator(".rv-coach")).toContainText("Qxf7#");
+  await button("Antes").tap();
   await expect(square("h5")).toHaveAttribute("aria-label", /dama blanca/);
-  await button("Practicar posición").tap();
+  await button("Reintentar").tap();
   await expect(task).toBeVisible();
   await expect(square("h5")).toHaveAttribute("aria-label", /dama blanca/);
   await expect(page.locator(".arrows, .chess .board-badge")).toHaveCount(0);

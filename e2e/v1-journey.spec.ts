@@ -42,6 +42,7 @@ test.describe("Spanish import", () => {
     const click = (name: string) => page.getByRole("button", { name, exact: true }).first().click();
     await click("1200");
     await click("Continuar");
+    await click("Importar desde Chess.com");
     await page.getByLabel("Usuario público").fill("Nube");
     await click("Importar partidas");
     const status = page.locator(".batch strong");

@@ -40,17 +40,19 @@ if (process.env.PUBLIC_SMOKE === "1") {
           .click();
         const review = Date.now();
         await page.getByRole("button", { name: /^Analyze (game|again)$/ }).click();
+        await page.locator(".mode-review .rv-precision > summary").click({ timeout: 70000 });
         await expect(page.getByText("Move precision", { exact: true })).toBeVisible({ timeout: 70000 });
         const turns = page.locator("button.rv-pair");
         console.log({ provider, index, analysisMs: Date.now() - review, turns: await turns.count() });
         if (await turns.count()) {
           await turns.first().click();
           await page.screenshot({ path: `${prefix}-review.png` });
-          await page.getByRole("button", { name: "Practice position" }).click();
+          await page.getByRole("button", { name: "Retry" }).click();
           await expect(page.getByRole("heading", { name: "Find a better move" })).toBeVisible();
           await expect(page.getByRole("button", { name: "Source game" })).toBeVisible();
           await page.screenshot({ path: `${prefix}-lesson.png` });
           await page.getByRole("button", { name: "Source game" }).click();
+          await page.locator(".mode-review .rv-precision > summary").click({ timeout: 70000 });
           await expect(page.getByText("Move precision", { exact: true })).toBeVisible();
           expect(errors).toEqual([]);
           return;

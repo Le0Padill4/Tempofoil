@@ -18,6 +18,7 @@ test("before, played, solution and retry stay synchronized at the missed mate", 
   await expect(page.locator(".batch strong")).toHaveText("Análisis completo · 1/1", { timeout: 30000 });
   await page.goto("/#games");
   await page.locator(".tf-game").filter({ hasText: "Sol" }).getByRole("button").first().tap();
+  await page.locator(".rv-sheet > summary").tap();
   await page.locator(".rv-notation button").filter({ hasText: "Qd1" }).tap();
   await stage("before").tap();
   await expect(chart).toHaveValue("6");
@@ -38,7 +39,7 @@ test("before, played, solution and retry stay synchronized at the missed mate", 
   await page.screenshot({ path: `output/playwright/v04-${info.project.name}-mobile.png` });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.screenshot({ path: `output/playwright/v04-${info.project.name}-desktop.png` });
-  await button("Practicar posición").tap();
+  await button("Reintentar").tap();
   await expect(sq("h5")).toHaveAttribute("aria-label", /dama blanca/);
   await expect(page.locator(".task")).not.toContainText(/Qxf7|Qd1/);
   await expect(page.locator(".task .arrows,.task .move-badge")).toHaveCount(0);

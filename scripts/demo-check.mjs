@@ -39,9 +39,9 @@ try {
   await button("Cargar demo").tap();
   await button("Analizar").first().tap();
   await button("Analizar partida").tap();
-  await button("Practicar posición").waitFor();
+  await button("Reintentar").waitFor();
   await check("review", ".rv-board");
-  await button("Practicar posición").tap();
+  await button("Reintentar").tap();
   await page.getByText("Busca una mejora").first().waitFor();
   await check("lesson", "main");
   for (const sq of ["c4", "f7"]) await page.locator('[data-square="' + sq + '"]').tap();
@@ -50,8 +50,9 @@ try {
     .first()
     .waitFor();
   await check("solved", "main");
-  await page.getByRole("link", { name: "Tendencias" }).tap();
-  await page.getByText("Próxima práctica").waitFor();
+  await page.getByRole("link", { name: "Partidas", exact: true }).tap();
+  await page.getByRole("link", { name: "Ver mi informe" }).tap();
+  await page.getByText("Práctica recomendada").first().waitFor();
   await check("insights");
   await page
     .getByRole("link", { name: /Progreso/ })

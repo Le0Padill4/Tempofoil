@@ -14,6 +14,7 @@ test("actual final move stays separate from Stockfish lines", async ({ page }) =
   await expect(page.locator(".batch strong")).toContainText("1/1", { timeout: 30000 });
   await page.goto("/#games");
   await page.locator(".tf-game button").first().click();
+  await page.locator(".rv-sheet > summary").click();
   await page.locator(".rv-notation button").filter({ hasText: "Qd1" }).click();
   await page.locator('[data-stage="solution"]').click();
   const compare = page.locator(".rv-comparison");

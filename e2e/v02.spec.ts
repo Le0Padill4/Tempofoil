@@ -90,6 +90,7 @@ test("three Caro-Kann Advance games count by side, exclude duplicates and separa
   await expect(page.locator(".tf-game")).toHaveCount(3);
   await page.goto("/#training");
   const panel = page.locator(".setup-plan");
+  await panel.locator(".custom14 > summary").click();
   const summary = panel.locator("p[aria-live]");
   await expect(summary).toHaveText(/3 games .*1 W \/ 0 D \/ 2 L/);
   await panel.getByLabel("Your pieces").selectOption("w");

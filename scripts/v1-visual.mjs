@@ -254,8 +254,9 @@ async function exercise(engine) {
           await hit(p.locator(".tf-game button").first());
           await hit(btn("Analizar partida"));
           await snap("loading", ".rv progress");
-          await btn("Practicar posición").waitFor({ timeout: 30000 });
+          await btn("Reintentar").waitFor({ timeout: 30000 });
           await snap("review", ".rv .chess", true);
+          await hit(p.locator(".rv-navigation > summary"));
           await hit(btn("Girar tablero"));
           await snap("review-black", ".rv .chess", true);
           await go("insights");

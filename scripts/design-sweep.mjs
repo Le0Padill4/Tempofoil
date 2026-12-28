@@ -122,8 +122,9 @@ async function sweep(engine) {
       await activate(button(es ? "Cargar demo" : "Load demo"));
       await activate(p.locator(".tf-game").filter({ hasText: "Maple" }).getByRole("button").first());
       await activate(button(es ? "Analizar partida" : "Analyze game"));
-      await button(es ? "Practicar posición" : "Practice position").waitFor({ timeout: 25000 });
+      await button(es ? "Reintentar" : "Retry").waitFor({ timeout: 25000 });
       await snap("review", ".rv-actions .primary");
+      await activate(p.locator(".rv-navigation > summary"));
       await snap("review-nav", ".rv-nav");
       for (const section of [
         "repertoire",

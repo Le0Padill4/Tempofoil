@@ -119,9 +119,10 @@ async function check(engine) {
       await activate(button("Cargar demo"));
       await activate(page.locator(".tf-game button").first());
       await activate(button("Analizar partida"));
-      await button("Practicar posición").waitFor({ timeout: 30000 });
+      await button("Reintentar").waitFor({ timeout: 30000 });
       await sample("analysis", true);
       const uri = page.url();
+      await activate(page.locator(".rv-navigation > summary"));
       await activate(button("Girar tablero"));
       await sample("analysis-black", true);
       await activate(button("Resumen"));
@@ -131,8 +132,9 @@ async function check(engine) {
       await page.getByLabel("Tema").selectOption("true");
       light = true;
       await page.goto(uri);
-      await button("Practicar posición").waitFor();
+      await button("Reintentar").waitFor();
       await sample("analysis", true);
+      await activate(page.locator(".rv-navigation > summary"));
       await activate(button("Girar tablero"));
       await sample("analysis-black", true);
       await go("today");

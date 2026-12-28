@@ -102,6 +102,7 @@ test("PGN failure and recovery, filtered opening, exact pre-error position, blin
   await review.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => scrollY);
   await review.tap();
+  await page.locator(".mode-review .rv-precision > summary").tap({ timeout: 20000 });
   await expect(page.getByText("Move precision", { exact: true })).toBeVisible({ timeout: 20000 });
   await page.locator("button.rv-pair").filter({ hasText: "Nf6" }).first().tap();
   await assertBoard(page, prefix, true);
@@ -109,7 +110,7 @@ test("PGN failure and recovery, filtered opening, exact pre-error position, blin
   await expect(page.locator(".rv-coach")).toContainText("Nf6");
   await button(page, "Save for practice").tap();
   await expect(button(page, "Saved for practice")).toBeDisabled();
-  await button(page, "Practice position").tap();
+  await button(page, "Retry").tap();
   await assertBoard(page, prefix, true);
   await expect(page.locator(".arrows")).toHaveCount(0);
   await expect(page.locator(".task")).not.toContainText("g6");
@@ -154,6 +155,7 @@ test("Analysis navigation wins over an in-flight whole game and a cancelled vari
   await button(page, "Evaluate line").tap();
   await button(page, "Game line").tap();
   await assertBoard(page, "", false);
+  await page.locator(".rv-navigation > summary").tap();
   const chart = page.locator(".rv-chart input");
   const bounds = await chart.boundingBox();
   if (!bounds) throw Error("No chart");
@@ -238,6 +240,8 @@ test("Next key moment and cancellation on switching games stay scoped to the act
   await review("Maple");
   await button(page, "Analyze game").tap();
   const chart = page.locator(".rv-chart input");
+  await page.locator(".rv-status").waitFor({ timeout: 20000 });
+  await page.locator(".rv-navigation > summary").tap();
   await expect(chart).toBeVisible({ timeout: 20000 });
   await button(page, "First position").tap();
   const jump = page.getByRole("button", { name: /Next key moment/ });

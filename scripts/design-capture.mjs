@@ -128,8 +128,10 @@ try {
       .getByRole("button", { name: /Analizar/ })
       .click();
     await button("Analizar partida").click();
+    await p.locator(".rv-precision > summary").click({ timeout: 25000 });
     await p.getByText("Precisión de jugadas", { exact: true }).waitFor({ timeout: 25000 });
     await p.locator("button.rv-pair").filter({ hasText: "Nf6" }).first().click();
+    await p.locator(".rv-navigation > summary").click();
     await capture("review", "e4 e5 Qh5 Nc6 Bc4", ".rv-nav");
     await go("insights");
     await p.locator(".tf-family").first().waitFor();

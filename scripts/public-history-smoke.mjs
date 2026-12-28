@@ -20,6 +20,7 @@ try {
   const button = (name) => page.getByRole("button", { name, exact: true }).first();
   await button("1200").tap();
   await button("Continuar").tap();
+  await button("Importar desde Chess.com").tap();
   await page.getByLabel("Usuario público").fill("erik");
   await button("Importar partidas").tap();
   const status = page.locator(".batch strong");
@@ -78,7 +79,7 @@ try {
   await page.reload();
   await expect(status).toContainText("Análisis completo", { timeout: 120000 });
   assert.deepEqual(await inspect(), results);
-  await button("Informe de aperturas").tap();
+  await page.getByRole("link", { name: "Ver mi informe" }).tap();
   await page.locator(".tf-family").first().waitFor({ timeout: 60000 });
   console.log("Reopen + insights OK", Date.now() - start, "ms", errors);
   assert.equal(errors.length, 0);

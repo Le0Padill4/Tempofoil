@@ -3,7 +3,7 @@ test.use({ viewport: { width: 390, height: 844 }, locale: "es-ES", isMobile: tru
 
 test("board theme preview, clock placement and existing preferences survive navigation", async ({ page }) => {
   await page.goto("/#today");
-  await expect(page.locator("html")).toHaveAttribute("data-palette", "ocean");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "olive");
   const board = page.locator(".chess");
   await expect(board).toBeVisible();
   const box = await board.boundingBox();
@@ -11,6 +11,7 @@ test("board theme preview, clock placement and existing preferences survive navi
   expect((await page.locator(".study-clock").boundingBox())?.y).toBeLessThan(box?.y ?? 0);
   await page.goto("/#settings");
   for (const [name, pale, dark] of [
+    ["linen", "rgb(240, 231, 207)", "rgb(121, 150, 96)"],
     ["classic", "rgb(243, 239, 214)", "rgb(119, 155, 85)"],
     ["blue", "rgb(243, 235, 221)", "rgb(139, 169, 192)"],
     ["jade", "rgb(241, 234, 216)", "rgb(135, 167, 152)"],
@@ -23,6 +24,8 @@ test("board theme preview, clock placement and existing preferences survive navi
     await expect(page.locator(".board-sample > .deep")).toHaveCSS("background-color", dark);
   }
   await page.getByLabel("Tema").selectOption("true");
+  await page.getByLabel("Colores de la app").selectOption("ocean");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "ocean");
   await page.getByLabel("Colores de la app").selectOption("classic");
   await page.getByLabel("Ritmo preferido").selectOption("blitz");
   await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");

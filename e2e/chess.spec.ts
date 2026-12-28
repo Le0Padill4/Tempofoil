@@ -56,9 +56,12 @@ test("Caro-Kann branches, recognition and searchable ECO practice", async ({ pag
   await button(page, "Practice branches").click();
   await expect(page.locator(".count")).toHaveText(/1\s*\/\s*7/);
   await button(page, "Get a hint").click();
+  await button(page, "Show piece").click();
+  await button(page, "Show square").click();
   await button(page, "Show move").click();
   await expect(page.locator(".chess .arrows")).toBeVisible();
-  await page.getByRole("link", { name: "Openings", exact: true }).click();
+  await page.getByRole("link", { name: "Learn", exact: true }).click();
+  await page.getByRole("link", { name: /^Openings / }).click();
   await page.getByRole("link", { name: "Guided courses", exact: true }).click();
   await button(page, "Recognition quiz").click();
   await page.locator(".panel button").first().click();
@@ -119,7 +122,8 @@ test("completed demo game, real worker lifecycle, generated exercise and source 
   await page.getByText(/^Search ·/).click();
   await button(page, "Quick").click();
   await button(page, "Analyze game").click();
-  await expect(button(page, "Practice position")).toBeVisible({ timeout: 30000 });
+  await expect(button(page, "Retry")).toBeVisible({ timeout: 30000 });
+  await page.locator(".rv-navigation > summary").click();
   await button(page, "Bookmark position").click();
   await expect(button(page, "Bookmark position")).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("ArrowRight");
@@ -128,6 +132,7 @@ test("completed demo game, real worker lifecycle, generated exercise and source 
   await expect(button(page, "Bookmark position")).toHaveAttribute("aria-pressed", "true");
   await capture(page, "review");
   const file = page.waitForEvent("download");
+  await page.locator(".rv-sheet > summary").click();
   await button(page, "JSON").click();
   const analysis = analysisSchema.parse(
     JSON.parse(await readFile(await (await file).path(), "utf8")).analysis,
@@ -138,15 +143,17 @@ test("completed demo game, real worker lifecycle, generated exercise and source 
   expect(lapse.loss).toBeGreaterThanOrEqual(4);
   expect(lapse.solutions).not.toContain(lapse.san);
   const solution = new Chess(lapse.fen).move(lapse.solutions[0]).lan;
-  await button(page, "Practice position").click();
+  await button(page, "Retry").click();
   await expect(button(page, "Source game")).toBeVisible();
   await move(page, solution);
   await expect(page.getByText(/· Correct/)).toBeVisible();
   await capture(page, "exercise");
   await button(page, "Source game").click();
+  await page.locator(".rv-navigation > summary").click();
   await expect(button(page, "Bookmark position")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
   await page.reload();
-  await expect(button(page, "Practice position")).toBeVisible();
+  await expect(button(page, "Retry")).toBeVisible();
+  await page.locator(".rv-navigation > summary").click();
   await expect(button(page, "Bookmark position")).toHaveAttribute("aria-pressed", "true");
 });

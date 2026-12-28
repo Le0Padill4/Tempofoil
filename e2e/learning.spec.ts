@@ -55,7 +55,8 @@ test("a miss schedules a due review, hints prevent XP", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-27T13:00:00Z") });
   await page.goto("/#today");
   await move(page, "f1", "b5");
-  await expect(page.locator(".negative")).toBeVisible();
+  await expect(page.locator(".tf-cue")).toContainText(/Valid alternative/i);
+  await expect(page.locator(".tf-response .negative")).toHaveCount(0);
   await move(page, "f1", "c4");
   await expect(page.getByText(/Next review/)).toBeVisible();
   await page.clock.fastForward(70000);
@@ -90,11 +91,11 @@ test("paste and file PGN, reject unfinished, duplicate, review, saved mistake, o
   await expect(page.locator(".batch")).toContainText("Analysis complete", { timeout: 25000 });
   await page.locator(".tf-game").getByRole("button", { name: "Review", exact: true }).click();
   await btn(page, "Analyze again").click();
-  await expect(btn(page, "Practice position")).toBeVisible();
+  await expect(btn(page, "Retry")).toBeVisible();
   await saved(page);
   await audit(page);
   await page.screenshot({ path: "output/playwright/analysis.png", fullPage: true });
-  await btn(page, "Practice position").click();
+  await btn(page, "Retry").click();
   await expect(btn(page, "Source game")).toBeVisible();
   await saved(page);
   await context.setOffline(true);
@@ -102,6 +103,7 @@ test("paste and file PGN, reject unfinished, duplicate, review, saved mistake, o
   await page.reload();
   await page.getByRole("button", { name: /Train game positions/ }).click();
   await btn(page, "Source game").click();
+  await page.locator(".mode-review .rv-precision > summary").click({ timeout: 70000 });
   await expect(page.getByText("Move precision", { exact: true })).toBeVisible();
   await page.goto("/#practice");
   await btn(page, "Play the computer").click();
