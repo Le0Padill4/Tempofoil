@@ -28,7 +28,7 @@ if (process.env.PUBLIC_SMOKE === "1") {
       expect(count).toBeLessThanOrEqual(20);
       await expect(list.first()).toContainText(provider === "chess.com" ? "Chess.com" : "Lichess");
       await page.screenshot({ path: `${prefix}-history.png` });
-      await page.getByRole("link", { name: "Insights" }).click();
+      await page.getByRole("link", { name: "See my report" }).click();
       await expect(page.getByRole("heading", { name: "Opening insights" })).toBeVisible();
       await expect(page.locator(".tf-family").first()).toBeVisible();
       await page.screenshot({ path: `${prefix}-insights.png` });
@@ -39,8 +39,12 @@ if (process.env.PUBLIC_SMOKE === "1") {
           .getByRole("button", { name: /Review/ })
           .click();
         const review = Date.now();
-        await page.getByRole("button", { name: /^Analyze (game|again)$/ }).click();
-        await page.locator(".mode-review .rv-precision > summary").click({ timeout: 70000 });
+        const run = page.getByRole("button", { name: "Analyze game", exact: true });
+        await run.or(page.locator(".rv-precision")).first().waitFor({ timeout: 70000 });
+        if (await run.isVisible()) await run.click();
+        await page.locator(".rv-precision").waitFor({ timeout: 70000 });
+        if (await page.locator(".rv-precision:not([open]) > summary").isVisible())
+          await page.locator(".rv-precision > summary").click();
         await expect(page.getByText("Move precision", { exact: true })).toBeVisible({ timeout: 70000 });
         const turns = page.locator("button.rv-pair");
         console.log({ provider, index, analysisMs: Date.now() - review, turns: await turns.count() });
@@ -52,7 +56,9 @@ if (process.env.PUBLIC_SMOKE === "1") {
           await expect(page.getByRole("button", { name: "Source game" })).toBeVisible();
           await page.screenshot({ path: `${prefix}-lesson.png` });
           await page.getByRole("button", { name: "Source game" }).click();
-          await page.locator(".mode-review .rv-precision > summary").click({ timeout: 70000 });
+          await page.locator(".rv-precision").waitFor({ timeout: 70000 });
+          if (await page.locator(".rv-precision:not([open]) > summary").isVisible())
+            await page.locator(".rv-precision > summary").click();
           await expect(page.getByText("Move precision", { exact: true })).toBeVisible();
           expect(errors).toEqual([]);
           return;

@@ -50,6 +50,7 @@ try {
     .first()
     .waitFor();
   await check("solved", "main");
+  await page.getByRole("link", { name: "Volver", exact: true }).tap();
   await page.getByRole("link", { name: "Partidas", exact: true }).tap();
   await page.getByRole("link", { name: "Ver mi informe" }).tap();
   await page.getByText("Práctica recomendada").first().waitFor();
