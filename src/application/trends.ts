@@ -2,9 +2,14 @@ import type { Profile } from "./profile";
 import { activeMemory } from "./learner";
 import { controlGroup } from "../domain/insights";
 import { completion, indicators, transfer } from "../domain/transfer";
-import { uniqueReports, supportedError, observedCoverage } from "../domain/evidence";
+import {
+  uniqueReports,
+  supportedError,
+  observedCoverage,
+  recurringErrorKey,
+  evidencePolicy,
+} from "../domain/evidence";
 import type { Report, Attempt } from "../domain/learning";
-import { positionKey } from "../domain/eco";
 
 export const windows = [7, 30, 90] as const;
 const average = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : undefined);
@@ -46,13 +51,14 @@ export function trends(
   const errors = new Map<string, Set<string>>();
   for (const { m, r } of moves)
     if (supportedError(r, m)) {
-      const key = positionKey(m.fen);
+      const key = recurringErrorKey(m);
       const games = errors.get(key) ?? new Set<string>();
       games.add(r.game.id);
       errors.set(key, games);
     }
   const repeated = moves.filter(
-    ({ m, r }) => supportedError(r, m) && (errors.get(positionKey(m.fen))?.size ?? 0) > 1,
+    ({ m, r }) =>
+      supportedError(r, m) && (errors.get(recurringErrorKey(m))?.size ?? 0) >= evidencePolicy.recurringGames,
   );
   const rated = rows.filter(
     ({ game: g }) => g.rated !== false && (g.color === "w" ? g.whiteRating : g.blackRating),

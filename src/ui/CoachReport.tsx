@@ -12,7 +12,7 @@ import { tr } from "./Practice";
 import "./coach-report.css";
 
 const catalog = { lookup, continuations };
-function title(pick: Advice, lang: Lang, san: Lang) {
+export function adviceTitle(pick: Advice, lang: Lang, san: Lang = "en") {
   const t = tr(lang);
   const names = {
     mate: t("Find the mate in one", "Encuentra el mate en una"),
@@ -158,7 +158,7 @@ export function CoachReport({
               return (
                 <li key={pick.id}>
                   <div>
-                    <strong>{title(pick, p.lang, p.notationLang ?? "en")}</strong>
+                    <strong>{adviceTitle(pick, p.lang, p.notationLang ?? "en")}</strong>
                     <small>
                       {pick.color === "w" ? t("White", "Blancas") : t("Black", "Negras")}
                       {pick.kind === "response" && pick.label ? " · " + pick.label[p.lang] : ""} ·{" "}

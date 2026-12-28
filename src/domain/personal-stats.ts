@@ -1,4 +1,4 @@
-import { supportedError } from "./evidence";
+import { supportedError, recurringErrorKey, evidencePolicy } from "./evidence";
 import type { Move } from "chess.js";
 import { accuracy, type Analysis, type Assessment } from "./analysis";
 import { type AtlasLine, type Continuation, positionKey } from "./eco";
@@ -163,10 +163,9 @@ export function personalStats(rows: Report[], reports: Reports, index: Catalog) 
       const signal = { game, index: a.ply - 1, san: a.san, assessment: a };
       if (a.classification === "miss") {
         missCount++;
-        misses.add(positionKey(a.fen) + " " + a.best, signal);
+        misses.add(recurringErrorKey(a), signal);
       }
-      if (["slip", "mistake", "major"].includes(a.grade))
-        repeated.add(positionKey(a.fen) + " " + a.san, signal);
+      if (["slip", "mistake", "major"].includes(a.grade)) repeated.add(recurringErrorKey(a), signal);
     }
   }
   const band = (key: (r: Report) => string) =>
@@ -193,7 +192,7 @@ export function personalStats(rows: Report[], reports: Reports, index: Catalog) 
     ratings: band((r) => ratingBand(r.game)).sort((a, b) => bands.indexOf(a.label) - bands.indexOf(b.label)),
     comparison,
     departures: departures.sorted(),
-    repeated: repeated.sorted().filter((s) => s.count > 1),
+    repeated: repeated.sorted().filter((s) => s.count >= evidencePolicy.recurringGames),
     misses: misses.sorted(),
     missCount,
     classified,

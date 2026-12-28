@@ -1,8 +1,14 @@
 import type { Profile } from "./profile";
 import { distinct, type Report, type Study } from "../domain/learning";
-import { positionKey, type AtlasLine } from "../domain/eco";
+import { type AtlasLine } from "../domain/eco";
 import type { Exercise, Color } from "../domain/courses";
-import { evidencePolicy, uniqueReports, supportedError, type Policy } from "../domain/evidence";
+import {
+  evidencePolicy,
+  uniqueReports,
+  supportedError,
+  recurringErrorKey,
+  type Policy,
+} from "../domain/evidence";
 
 type Options = { color?: Color | "both"; memory?: Study["memory"]; policy?: Policy };
 type Group = {
@@ -70,7 +76,7 @@ export function propose(
     const seen = new Set<string>();
     let pressure = 0;
     for (const m of early) {
-      const decision = key + "@" + positionKey(m.fen) + " " + m.san;
+      const decision = key + "@" + recurringErrorKey(m);
       if (seen.has(decision)) continue;
       seen.add(decision);
       const repeats = (repetitions.get(decision) ?? 0) + 1;

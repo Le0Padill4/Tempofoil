@@ -3,7 +3,7 @@ import { type Analysis, type Evaluation, type Line, type Assessment, ENGINE_VERS
 import { equivalent, verifiedLine, expectedLoss } from "./classification";
 import { copy, type Exercise, exerciseKey } from "./courses";
 import { positionKey } from "./eco";
-import { uniqueReports, supportedError } from "./evidence";
+import { uniqueReports, supportedError, recurringErrorKey } from "./evidence";
 import type { Game } from "./game";
 import { type Report, personalDrills, fromError } from "./learning";
 import type { PersonalLine } from "./repertoire";
@@ -200,7 +200,7 @@ export function personalTactics(rows: Report[], analyses: Record<string, Analysi
   }
   const distinct = new Map<string, Puzzle>();
   const deviated = new Map<string, Set<string>>();
-  const signature = (p: Puzzle) => positionKey(p.move.fen) + " " + p.move.san;
+  const signature = (p: Puzzle) => recurringErrorKey(p.move);
   for (const row of uniqueReports(rows)) {
     const { game } = row,
       analysis = analyses[game.id];

@@ -21,6 +21,12 @@ export function uniqueReports(rows: Report[], side: Color | "both" = "both") {
   );
 }
 
+// Replay/import guarantees canonical SAN. A matching position and a matching
+// engine suggestion are insufficient when the moves actually played differ.
+export function recurringErrorKey({ fen, san }: Pick<Assessment, "fen" | "san">) {
+  return positionKey(fen) + "|" + san;
+}
+
 export function supportedError(row: Pick<Report, "game">, m: Assessment, policy: Policy = evidencePolicy) {
   return (
     m.color === row.game.color &&

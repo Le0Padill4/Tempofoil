@@ -2,7 +2,13 @@ import { accuracy, type Analysis, type Assessment } from "./analysis";
 import { positionKey } from "./eco";
 import { type Report, type Attempt, openingHistory, personalDrills } from "./learning";
 import { replay } from "./courses";
-import { uniqueReports, supportedError, observedCoverage } from "./evidence";
+import {
+  uniqueReports,
+  supportedError,
+  observedCoverage,
+  recurringErrorKey,
+  evidencePolicy,
+} from "./evidence";
 import type { Game } from "./game";
 import type { PersonalLine } from "./repertoire";
 
@@ -121,10 +127,14 @@ export function transfer(
       const after = analyses[game.id]?.moves[ply];
       const error = !!after && supportedError({ game }, after);
       const repeated =
-        error && !!original && !!before && supportedError({ game: original }, before) && before.san === m.san;
+        error &&
+        !!original &&
+        !!before &&
+        supportedError({ game: original }, before) &&
+        recurringErrorKey(before) === recurringErrorKey(after);
       const applied = d.solutions.includes(m.san) && !error;
       if (error) {
-        const id = key + "|" + m.san;
+        const id = recurringErrorKey(after);
         const ids = mistakes.get(id) ?? new Set<string>();
         ids.add(game.id);
         if (repeated && original) ids.add(original.id);
@@ -228,7 +238,7 @@ export function weekly(
     const assessed =
       analyses[g.id]?.moves.filter((m) => m.color === g.color && verified(m) !== undefined) ?? [];
     const bad = assessed.filter((m) => supportedError(row, m));
-    for (const m of bad) mark(errors, positionKey(m.fen) + "|" + m.san, g);
+    for (const m of bad) mark(errors, recurringErrorKey(m), g);
     const score = accuracy(assessed.filter((m) => m.phase === "opening"));
     if (!row.opening || score === null) continue;
     const key = g.color + row.opening.family;
@@ -256,7 +266,7 @@ export function weekly(
     best: groups[0],
     weak: groups.filter((x) => x.affected >= 2).at(-1),
     gain: gains[0],
-    repeated: repeated?.[1].size >= 2 ? repeated : undefined,
+    repeated: repeated?.[1].size >= evidencePolicy.recurringGames ? repeated : undefined,
     gap,
   };
 }

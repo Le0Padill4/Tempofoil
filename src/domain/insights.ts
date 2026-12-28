@@ -1,6 +1,5 @@
-import { supportedError, uniqueReports } from "./evidence";
+import { supportedError, uniqueReports, recurringErrorKey, evidencePolicy } from "./evidence";
 import type { Game } from "./game";
-import { positionKey } from "./eco";
 import type { Report } from "./learning";
 
 export function aggregate(rows: Report[]) {
@@ -46,13 +45,13 @@ export function repeatedFirst(rows: Report[], mode: "error" | "departure") {
     if (!q || q.ply === undefined) return [];
     const ply = q.ply - (mode === "error" ? 1 : 0);
     const move = row.game.moves[ply];
-    return move ? [{ row, move, ply, key: `${positionKey(q.fen)}|${move}` }] : [];
+    return move ? [{ row, move, ply, key: recurringErrorKey({ fen: q.fen, san: move }) }] : [];
   });
   const counts = new Map<string, number>();
   for (const point of first) counts.set(point.key, (counts.get(point.key) || 0) + 1);
   return first
     .map((p) => ({ ...p, count: counts.get(p.key) || 0 }))
-    .filter((p) => p.count > 1)
+    .filter((p) => p.count >= evidencePolicy.recurringGames)
     .sort((a, b) => b.count - a.count || a.ply - b.ply || b.row.game.date - a.row.game.date)[0];
 }
 

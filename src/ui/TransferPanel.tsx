@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { recurringErrorKey } from "../domain/evidence";
 import type { Profile } from "../application/profile";
 import type { Report } from "../domain/learning";
 import type { Game } from "../domain/game";
@@ -79,11 +80,7 @@ export default function TransferPanel({
       : "—";
   const locate = (ids: Set<string>) => sample.concat(rows).find((r) => ids.has(r.game.id))?.game;
   const old = week.repeated && locate(week.repeated[1]);
-  const slip =
-    old &&
-    p.analyses[old.id]?.moves.find(
-      (m) => week.repeated?.[0] === m.fen.split(" ").slice(0, 4).join(" ") + "|" + m.san,
-    );
+  const slip = old && p.analyses[old.id]?.moves.find((m) => week.repeated?.[0] === recurringErrorKey(m));
   return (
     <section className="transfer stack">
       <h1>{t("Applied in your games", "Lo aplicaste en tus partidas")}</h1>
