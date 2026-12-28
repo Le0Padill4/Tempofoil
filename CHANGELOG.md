@@ -19,3 +19,7 @@ Antes, jugada real y solución parten de la misma decisión. Se comparan continu
 ## 0.6 · Transferencia
 
 El informe local conecta una práctica con las partidas terminadas después, identifica jugadas aplicadas y compara decisiones reales. Incluye fechas, tamaños de muestra, desglose por periodo y propuesta semanal.
+
+## 0.7 · Rival, comparación y medio juego
+
+Siete estrategias de respuesta con semillas reproducibles, recuentos por posición y entrada al motor al salir del árbol. Cuarta etapa Continúa con ideas y consecuencias de las jugadas. Ocho parejas de posiciones con planes en español e inglés.

@@ -1,0 +1,276 @@
+{
+  "scope": "Comparison lessons only. Rules verify SAN replay and pawn contact. Agent authorship is separate from independent and human review.",
+  "pairs": 8,
+  "automatedChecks": 16,
+  "agentAuthored": 16,
+  "engineEvaluated": 0,
+  "totalHalfMoves": 173,
+  "batches": [
+    {
+      "batch": "central-01",
+      "positions": [
+        {
+          "pair": "italian-spanish",
+          "name": {
+            "es": "Italiana",
+            "en": "Italian Game"
+          },
+          "preview": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "halfMoves": 9,
+          "legal": true,
+          "move": "d4",
+          "target": "e5",
+          "pawnContact": true,
+          "inCatalog": true,
+          "previousCoachCopyPreserved": false,
+          "copyDigest": "7a8cd281b1bde21986afc6049aaa74133f515070cea8a1adeb2b48c9b892fd84"
+        },
+        {
+          "pair": "italian-spanish",
+          "name": {
+            "es": "Española",
+            "en": "Ruy Lopez"
+          },
+          "preview": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "halfMoves": 17,
+          "legal": true,
+          "move": "d4",
+          "target": "e5",
+          "pawnContact": true,
+          "inCatalog": true,
+          "previousCoachCopyPreserved": false,
+          "copyDigest": "62c5fe966959dd63d78b75e38120a2134f871c203ed1e74619d728347b2417bb"
+        },
+        {
+          "pair": "caro",
+          "name": {
+            "es": "Caro-Kann del avance",
+            "en": "Caro-Kann Advance"
+          },
+          "preview": "rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+          "halfMoves": 10,
+          "legal": true,
+          "move": "c5",
+          "target": "d4",
+          "pawnContact": true,
+          "inCatalog": false,
+          "previousCoachCopyPreserved": true,
+          "copyDigest": "000529bb8d3b2af619fd0d0200482006c9b8a2f29531c43ae5dfa26470666fdc"
+        },
+        {
+          "pair": "caro",
+          "name": {
+            "es": "Caro-Kann del cambio",
+            "en": "Caro-Kann Exchange"
+          },
+          "preview": "rnbqkbnr/pp2pppp/8/3p4/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+          "halfMoves": 9,
+          "legal": true,
+          "move": "c4",
+          "target": "d5",
+          "pawnContact": true,
+          "inCatalog": true,
+          "previousCoachCopyPreserved": false,
+          "copyDigest": "cea65048e0693a7e253c779e0e2fdaa9c1eb5f22ba65a158299f98b57d39dbff"
+        },
+        {
+          "pair": "sicilian",
+          "name": {
+            "es": "Siciliana abierta",
+            "en": "Open Sicilian"
+          },
+          "preview": "rnbqkbnr/pp2pppp/3p4/8/3NP3/8/PPP2PPP/RNBQKB1R b KQkq - 0 4",
+          "halfMoves": 9,
+          "legal": true,
+          "move": "d4",
+          "target": "c5",
+          "pawnContact": true,
+          "inCatalog": true,
+          "previousCoachCopyPreserved": true,
+          "copyDigest": "6fd6ef17c5642902808b9a12aaee1f098208332ac7fe4a31b3b788af58c00a0d"
+        },
+        {
+          "pair": "sicilian",
+          "name": {
+            "es": "Siciliana Alapin",
+            "en": "Alapin Sicilian"
+          },
+          "preview": "rnbqkbnr/pp1ppppp/8/2p5/4P3/2P5/PP1P1PPP/RNBQKBNR b KQkq - 0 2",
+          "halfMoves": 7,
+          "legal": true,
+          "move": "d4",
+          "target": "c5",
+          "pawnContact": true,
+          "inCatalog": true,
+          "previousCoachCopyPreserved": false,
+          "copyDigest": "b1d1cf77b87029d4516f560dd4cd4302dfa5c6d30189586d64561f3e22e16b61"
+        },
+        {
+          "pair": "queens-gambit",
+          "name": {
+            "es": "Gambito de dama aceptado",
+            "en": "Queen’s Gambit Accepted"
+          },
+          "preview": "rnbqkbnr/ppp1pppp/8/8/2pP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+          "halfMoves": 10,
+          "legal": true,
+          "move": "c5",
+          "target": "d4",
+          "pawnContact": true,
+          "inCatalog": true,
+          "previousCoachCopyPreserved": false,
+          "copyDigest": "215c638ab0d8228ca0082cda860e06f06eb09f18ddfd4609e15905621a8c2d18"
+        },
+        {
+          "pair": "queens-gambit",
+          "name": {
+            "es": "Gambito de dama declinado",
+            "en": "Queen’s Gambit Declined"
+          },
+          "preview": "rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+          "halfMoves": 22,
+          "legal": true,
+          "move": "e5",
+          "target": "d4",
+          "pawnContact": true,
+          "inCatalog": false,
+          "previousCoachCopyPreserved": false,
+          "copyDigest": "dd48fc1c451574d4f8c97f3744e30bbd631089aff44164577d8bb60fce1f14ad"
+        }
+      ]
+    },
+    {
+      "batch": "structures-02",
+      "positions": [
+        {
+          "pair": "french",
+          "name": {
+            "es": "Francesa del avance",
+            "en": "French Advance"
+          },
+          "preview": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+          "halfMoves": 8,
+          "legal": true,
+          "move": "c5",
+          "target": "d4",
+          "pawnContact": true,
+          "inCatalog": true,
+          "previousCoachCopyPreserved": true,
+          "copyDigest": "ce1ef7b7822bbf090b550050b30675b4723a0db9bd126c08c2e254d4c63a2436"
+        },
+        {
+          "pair": "french",
+          "name": {
+            "es": "Francesa del cambio",
+            "en": "French Exchange"
+          },
+          "preview": "rnbqkbnr/ppp2ppp/8/3p4/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+          "halfMoves": 13,
+          "legal": true,
+          "move": "c4",
+          "target": "d5",
+          "pawnContact": true,
+          "inCatalog": false,
+          "previousCoachCopyPreserved": false,
+          "copyDigest": "fb4ddbb46bc770b5b8bf1ae65877806a8755515aedb5d3f5eac3217cb38e99b5"
+        },
+        {
+          "pair": "london",
+          "name": {
+            "es": "Londres clásico",
+            "en": "Classical London"
+          },
+          "preview": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+          "halfMoves": 14,
+          "legal": true,
+          "move": "c5",
+          "target": "d4",
+          "pawnContact": true,
+          "inCatalog": false,
+          "previousCoachCopyPreserved": false,
+          "copyDigest": "429255d8286d85c5f0f0e54759aac863bd258a44011969e7e8d977ed2883a94e"
+        },
+        {
+          "pair": "london",
+          "name": {
+            "es": "Londres Jobava",
+            "en": "Jobava London"
+          },
+          "preview": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/2N5/PPP1PPPP/R2QKBNR b KQkq - 3 3",
+          "halfMoves": 7,
+          "legal": true,
+          "move": "c5",
+          "target": "d4",
+          "pawnContact": true,
+          "inCatalog": false,
+          "previousCoachCopyPreserved": false,
+          "copyDigest": "54b412850140746a19e4fd8e8725450c02d8cfea81fc2099f71d297367e6e6f1"
+        },
+        {
+          "pair": "open-games",
+          "name": {
+            "es": "Vienesa",
+            "en": "Vienna Game"
+          },
+          "preview": "rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2",
+          "halfMoves": 5,
+          "legal": true,
+          "move": "f4",
+          "target": "e5",
+          "pawnContact": true,
+          "inCatalog": true,
+          "previousCoachCopyPreserved": false,
+          "copyDigest": "c0f32b585f5a49a6d60bca496b67dd0cf5fab07822c5d02dfb855424d57a62c8"
+        },
+        {
+          "pair": "open-games",
+          "name": {
+            "es": "Gambito de rey",
+            "en": "King’s Gambit"
+          },
+          "preview": "rnbqkbnr/pppp1ppp/8/8/4Pp2/8/PPPP2PP/RNBQKBNR w KQkq - 0 3",
+          "halfMoves": 7,
+          "legal": true,
+          "move": "h4",
+          "target": "g5",
+          "pawnContact": true,
+          "inCatalog": true,
+          "previousCoachCopyPreserved": false,
+          "copyDigest": "c42069effa57736f62a7ab03d5c059f362a2cede09991cc699150bd3dafe9b5b"
+        },
+        {
+          "pair": "indian",
+          "name": {
+            "es": "Defensa Grünfeld",
+            "en": "Grünfeld Defense"
+          },
+          "preview": "rnbqkb1r/ppp1pp1p/5np1/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4",
+          "halfMoves": 14,
+          "legal": true,
+          "move": "c5",
+          "target": "d4",
+          "pawnContact": true,
+          "inCatalog": true,
+          "previousCoachCopyPreserved": false,
+          "copyDigest": "358ec6a4a0d65a3d4c46eeb0bea581563ab766e9255f4869a22397109df7a5c3"
+        },
+        {
+          "pair": "indian",
+          "name": {
+            "es": "India de rey",
+            "en": "King’s Indian Defense"
+          },
+          "preview": "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
+          "halfMoves": 12,
+          "legal": true,
+          "move": "e5",
+          "target": "d4",
+          "pawnContact": true,
+          "inCatalog": true,
+          "previousCoachCopyPreserved": false,
+          "copyDigest": "0ee57cb044edb28d2541d03568ed7f1fce66a0e024f0a0201d82bff7200a45a7"
+        }
+      ]
+    }
+  ]
+}

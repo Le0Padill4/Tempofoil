@@ -477,6 +477,10 @@ function App({ store }: { store: Local }) {
           const [side, selected] = n.split(":");
           return (
             <VariationPractice
+              profile={p}
+              rows={relevant}
+              onSpar={spar}
+              onRepertoire={(items) => start(items, "recall")}
               key={n}
               study={p.study}
               color={side === "b" ? "b" : "w"}

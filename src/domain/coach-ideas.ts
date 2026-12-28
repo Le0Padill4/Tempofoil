@@ -1,3 +1,4 @@
+import { strategicNote } from "./position-comparisons";
 import { Chess, DEFAULT_POSITION, type Move, type Square } from "chess.js";
 import { positionKey } from "./eco";
 
@@ -615,7 +616,15 @@ function indexIdeas() {
   );
 }
 
-export function teachingIdea(move: Move) {
+export function teachingIdea(move: Move): Idea | undefined {
   if (!ideas.size) indexIdeas();
-  return ideas.get(key(move));
+  const current = ideas.get(key(move));
+  if (current) return current;
+  const note = strategicNote(move.before, move.san);
+  if (note)
+    return {
+      marks: [note.target],
+      goal: [note.goal.es, note.goal.en],
+      why: [note.breakIdea.es, note.breakIdea.en],
+    };
 }

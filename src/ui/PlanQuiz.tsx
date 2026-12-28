@@ -1,3 +1,4 @@
+import PositionComparisons from "./PositionComparisons";
 import { ArrowRight, CheckCircle2, CircleDot, RefreshCw, Target } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Exercise, Lang } from "../domain/courses";
@@ -7,6 +8,7 @@ import { Board } from "./Board";
 
 type Props = { lang: Lang; ranked: Recommendation[]; start: (items: Exercise[], mode: "recall") => void };
 export default function PlanQuiz({ lang, ranked, start }: Props) {
+  const [compare, toggle] = useState(false);
   const [deck, reset] = useState(() => planDeck(ranked));
   const [index, step] = useState(0);
   const [picked, select] = useState<Option>();
@@ -24,6 +26,15 @@ export default function PlanQuiz({ lang, ranked, start }: Props) {
     } else step(index + 1);
     requestAnimationFrame(() => title.current?.focus());
   };
+  if (compare)
+    return (
+      <div className="stack">
+        <button className="plain" onClick={() => toggle(false)}>
+          {t("Back to plans", "Volver a los planes")}
+        </button>
+        <PositionComparisons lang={lang} />
+      </div>
+    );
   if (!current)
     return (
       <div className="panel stack">
@@ -43,6 +54,10 @@ export default function PlanQuiz({ lang, ranked, start }: Props) {
   const white = q.fen.split(" ")[1] === "w";
   return (
     <div className="stack plan-quiz">
+      <button className="plain" onClick={() => toggle(true)}>
+        {t("Compare opening positions", "Comparar posiciones de apertura")}
+        <ArrowRight />
+      </button>
       <div className="row spread">
         <h1 tabIndex={-1} ref={title}>
           {t("Choose the plan", "Elige el plan")}

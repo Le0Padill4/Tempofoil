@@ -10,7 +10,10 @@ import {
 } from "lucide-react";
 import { practiceFor } from "../infrastructure/variationPractice";
 import { OpeningCorrection } from "./OpeningCorrection";
-import type { Study } from "../domain/learning";
+import { personalDrills, type Study, type Report } from "../domain/learning";
+import type { Profile } from "../application/profile";
+import { opponentModel, seeded, styles, type Style } from "../application/opponent";
+import { Chess } from "chess.js";
 import { missedOpenings, nextMistake } from "../application/openingReview";
 import { exact } from "../infrastructure/eco";
 import { alternative, bookEstimate } from "../application/lessonPath";
@@ -26,6 +29,10 @@ import "./white-course.css";
 import "./variation-practice.css";
 
 type Props = {
+  profile: Profile;
+  rows: Report[];
+  onSpar: (fen: string, color: Color) => void;
+  onRepertoire: (items: Exercise[]) => void;
   color: Color;
   lang: Lang;
   id: string;
@@ -33,6 +40,14 @@ type Props = {
   record: (exercise: Exercise, correct: boolean, assisted: boolean, sourceId: string) => void;
 };
 type Round = {
+  selection?: {
+    san: string;
+    total: number;
+    count: number;
+    errors: number;
+    match: boolean;
+    source?: Branch["source"];
+  };
   repeatAt?: number;
   checkpoint?: { count: number; previous?: number; assisted: boolean };
   moves: string[];
@@ -68,9 +83,30 @@ function Play({
   record,
   practice,
   study,
+  profile,
+  rows,
+  onSpar,
+  onRepertoire,
 }: Props & { practice: NonNullable<ReturnType<typeof practiceFor>> }) {
   const t = (en: string, es: string) => (lang === "es" ? es : en);
+  const [style, selectStyle] = useState<Style>("random");
+  const [seed, setSeed] = useState("");
+  const { lines, tempo, elo, ratingKnown } = profile;
+  const useModel = style !== "random" || seed !== "";
+  const model = useMemo(
+    () => (useModel ? opponentModel(rows, { lines, tempo, elo, ratingKnown }, color) : undefined),
+    [rows, lines, tempo, elo, ratingKnown, color, useModel],
+  );
   const { group, root, key, reply } = practice;
+  const labels = {
+    random: t("Shuffle without repeats", "Azar sin repeticiones"),
+    common: t("Common replies", "Respuestas habituales"),
+    weak: t("My weak variations", "Mis variantes difíciles"),
+    unprepared: t("Unprepared replies", "Respuestas sin preparar"),
+    tactical: t("Traps and tactics", "Trampas y táctica"),
+    family: t("Selected family", "Familia elegida"),
+    repertoire: t("Full repertoire", "Todo mi repertorio"),
+  };
   const mistake = useMemo(() => nextMistake(missedOpenings(study), root, color), [study, root, color]);
   const [round, setRound] = useState(() => restore(key, root, mistake));
   const [review, seek] = useState<number>();
@@ -112,10 +148,11 @@ function Play({
     history.replaceState({ ...history.state, variation: { ...next, key } }, "");
     setRound(next);
   }
-  function advance(san: string, point = false) {
+  function advance(san: string, point = false, selection?: Round["selection"]) {
     save({
       ...round,
       checkpoint: undefined,
+      selection,
       moves: [...moves, san],
       clean: clean + Number(point),
       hint: 0,
@@ -123,13 +160,22 @@ function Play({
     });
   }
   useAutoReply(ply, pending, ply === 0 ? 480 : 820, () => {
-    advance(reply(node, moves));
+    if (!model || style === "repertoire") return advance(reply(node, moves));
+    const value = model.choose(
+      node,
+      style,
+      group.main.family,
+      seed === "" ? Math.random : seeded(Number(seed) + Math.imul(101, round.number) + ply),
+    );
+    if (!value) return advance(reply(node, moves));
+    if (value.offBook) return onSpar(value.fen, color);
+    advance(value.san, false, value);
   });
   function grade(preferred: Branch, correct: boolean, assisted: boolean) {
     const solutions = [preferred.san, ...[...node.next.keys()].filter((s) => s !== preferred.san)];
     const exercise: Exercise = {
       kind: "opening",
-      line: "shuffle-" + group.main.id,
+      line: `shuffle-${group.main.id}`,
       order: correct ? undefined : moves,
       fen: node.fen,
       last: node.uci || undefined,
@@ -190,7 +236,7 @@ function Play({
         </a>
         <div>
           <small>
-            {label} · {repeat ? t("Review", "Repaso") : t("Round", "Ronda") + " " + round.number}
+            {label} · {repeat ? t("Review", "Repaso") : `${t("Round", "Ronda")} ${round.number}`}
           </small>
           <h1 ref={heading} tabIndex={-1}>
             {group[lang]}
@@ -260,6 +306,20 @@ function Play({
             </span>
           )}
         </div>
+        {round.selection && (
+          <small className="opponent-proof">
+            {notation(round.selection.san, lang)} ·{" "}
+            {round.selection.total
+              ? `${round.selection.count}/${round.selection.total} ${t("games here", "partidas aquí")}`
+              : t("No personal sample", "Sin muestra propia")}
+            {round.selection.errors > 0 &&
+              ` · ${round.selection.errors} ${t("confirmed errors", "errores confirmados")}`}
+            {round.selection.total < 5 &&
+              ` · ${round.selection.source === "engine" ? "Stockfish" : t("catalog support", "apoyo del catálogo")}`}
+            {!round.selection.match &&
+              ` · ${t("No matching reply, alternative drawn", "Sin coincidencias, se sorteó una alternativa")}`}
+          </small>
+        )}
         <div className="ws-moment" role="status">
           {done ? (
             <>
@@ -316,7 +376,7 @@ function Play({
           ) : (
             <div>
               <strong>
-                {ply ? opponent + " · " + numbered(node.san, ply - 1, lang) : t("Your move", "Tu turno")}
+                {ply ? `${opponent} · ${numbered(node.san, ply - 1, lang)}` : t("Your move", "Tu turno")}
               </strong>
               {tried && suggestion ? (
                 <OpeningCorrection
@@ -374,6 +434,11 @@ function Play({
               : t("New round", "Otra ronda")}
           </button>
         </div>
+        {done && !new Chess(node.fen).isGameOver() && (
+          <button onClick={() => onSpar(node.fen, color)}>
+            {t("Continue against Stockfish", "Continuar contra Stockfish")}
+          </button>
+        )}
         {done && completed && (
           <a href={studyUrl(completed.id, color)}>
             {t("Study this line", "Estudiar esta línea")} <ChevronRight />
@@ -387,6 +452,99 @@ function Play({
             )}
           </small>
         )}
+        <details className="opponent-settings">
+          <summary>
+            {t("Training opponent", "Rival de práctica")} · {labels[style]}
+          </summary>
+          <label>
+            {t("Reply strategy", "Estrategia de respuesta")}
+            <select
+              value={style}
+              onChange={(e) => {
+                selectStyle(e.target.value as Style);
+                seek(undefined);
+                save(fresh(round.number + 1));
+              }}
+            >
+              {styles.map((key) => (
+                <option key={key} value={key}>
+                  {labels[key]}
+                </option>
+              ))}
+            </select>
+          </label>
+          {style === "repertoire" ? (
+            model?.branches ? (
+              <button
+                onClick={() => {
+                  const line = model.branch(seed === "" ? Math.random : seeded(Number(seed)));
+                  if (line) onRepertoire(personalDrills(line));
+                }}
+              >
+                {t("Draw a saved branch", "Sortear una rama guardada")} · {model.branches}
+              </button>
+            ) : (
+              <a href="#repertoire">{t("Save a line for this side", "Guarda una línea para este color")}</a>
+            )
+          ) : (
+            <small>
+              {style === "random"
+                ? t(
+                    "Unseeded rounds rotate through all replies.",
+                    "Sin semilla, alterna las respuestas sin repetir.",
+                  )
+                : style === "weak"
+                  ? t(
+                      "Priority to replies followed by verified errors.",
+                      "Prioriza respuestas seguidas de errores verificados.",
+                    )
+                  : style === "tactical"
+                    ? t(
+                        "Priority to checks, captures and tactical corrections.",
+                        "Prioriza jaques, capturas y correcciones tácticas.",
+                      )
+                    : style === "family"
+                      ? group[lang]
+                      : style === "unprepared"
+                        ? t(
+                            "Priority to positions missing from your repertoire.",
+                            "Prioriza posiciones sin respuesta guardada.",
+                          )
+                        : t(
+                            "Weighted by observed replies, time control and ratings.",
+                            "Pondera tus partidas según frecuencia, ritmo y nivel.",
+                          )}
+            </small>
+          )}
+          {model && (
+            <small>
+              {model.games}{" "}
+              {t(
+                "imported games for this side. Catalog moves get equal starting weight. These weights are not human frequencies. A reply outside the tree opens Stockfish.",
+                "partidas importadas de este color. Las opciones del catálogo parten con el mismo peso. El peso no representa frecuencia humana. Si el rival sale del árbol se abre Stockfish.",
+              )}
+            </small>
+          )}
+          <label>
+            {t("Optional seed", "Semilla opcional")}
+            <input
+              inputMode="numeric"
+              value={seed}
+              maxLength={9}
+              onChange={(e) => setSeed(e.target.value.replace(/\D/g, ""))}
+            />
+          </label>
+          {seed && (
+            <button
+              onClick={() => {
+                seek(undefined);
+                save(fresh());
+              }}
+            >
+              {t("Restart with seed", "Reiniciar con semilla")}
+            </button>
+          )}
+        </details>
       </section>
     </div>
   );

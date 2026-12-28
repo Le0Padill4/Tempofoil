@@ -139,8 +139,8 @@ export function ReviewGraph({ report, lang, notationLang, ply, onChange, alterna
           title={title}
           aria-label={
             side === "w"
-              ? t("Switch to Black perspective", "Ver desde las negras")
-              : t("Switch to White perspective", "Ver desde las blancas")
+              ? t("White · switch to Black perspective", "Blancas · ver desde las negras")
+              : t("Black · switch to White perspective", "Negras · ver desde las blancas")
           }
           onClick={() => perspective(side === "w" ? "b" : "w")}
         >

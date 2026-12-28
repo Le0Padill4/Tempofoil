@@ -25,3 +25,7 @@ La comprobación aislada de la versión pasó npm run check. En los recorridos i
 ## 0.6
 
 246 pruebas en compilación aislada. Cuatro recorridos de navegador y repetición del caso de transferencia tras cambiar la división cronológica al instante de la primera práctica. La fecha de fin, el color, la normalización de transposiciones y los objetivos incompatibles tienen pruebas específicas. Las fechas de PGN son declaraciones del archivo. No se autentica su procedencia.
+
+## 0.7
+
+262 pruebas y 20 recorridos de navegador en el árbol de esta versión. Se probaron las variantes con ambas orientaciones, interrupción y recuperación, semillas reproducibles, transición al motor y deshacer. Se corrigieron dos advertencias de orden de selectores. La muestra independiente conserva 125 líneas y 2.360 descripciones. Las frases de presión que coinciden literalmente con el patrón automático bajaron de 311 a 301 por las explicaciones específicas. Las comparaciones están separadas del catálogo fuente. Ver V07-EDUCATION.md y V07-OPPONENT.md. Las ponderaciones del rival se basan en observaciones, sin calibración de fuerza humana.

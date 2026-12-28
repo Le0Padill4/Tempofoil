@@ -11,8 +11,8 @@
       "decisions": 8801,
       "localizedResults": 17602,
       "explanation": {
-        "editorial": 56,
-        "geometry": 8745
+        "editorial": 67,
+        "geometry": 8734
       },
       "questions": {
         "control": 7411,
@@ -26,7 +26,7 @@
         5688,
         5836
       ],
-      "longestExplanationWords": 25
+      "longestExplanationWords": 26
     },
     "corrections": {
       "decisions": 82,
@@ -50,7 +50,7 @@
       "longestExplanationWords": 23
     },
     "catalogLocalizedResults": 17766,
-    "editorialInCatalog": 53,
+    "editorialInCatalog": 62,
     "extraEditorial": {
       "decisions": 3,
       "localizedResults": 6,
@@ -68,8 +68,8 @@
       ],
       "longestExplanationWords": 22
     },
-    "distinctEditorialDecisions": 56,
-    "distinctEditorialStartingPositions": 44
+    "distinctEditorialDecisions": 65,
+    "distinctEditorialStartingPositions": 52
   },
   "editorialDecisions": [
     {
@@ -193,6 +193,13 @@
     },
     {
       "input": "source",
+      "id": 2534,
+      "position": "rnbqkbnr/pp2pppp/8/3p4/3P4/8/PPP2PPP/RNBQKBNR w KQkq -",
+      "uci": "c2c4",
+      "san": "c4"
+    },
+    {
+      "input": "source",
       "id": 2650,
       "position": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -",
       "uci": "c7c5",
@@ -204,6 +211,13 @@
       "position": "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -",
       "uci": "c2c3",
       "san": "c3"
+    },
+    {
+      "input": "source",
+      "id": 2836,
+      "position": "rnbqkb1r/pp1ppppp/8/2pnP3/8/2P5/PP1P1PPP/RNBQKBNR w KQkq -",
+      "uci": "d2d4",
+      "san": "d4"
     },
     {
       "input": "source",
@@ -291,6 +305,20 @@
     },
     {
       "input": "source",
+      "id": 4287,
+      "position": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -",
+      "uci": "f2f4",
+      "san": "f4"
+    },
+    {
+      "input": "source",
+      "id": 4630,
+      "position": "rnbqkbnr/pppp1p1p/8/6p1/4Pp2/5N2/PPPP2PP/RNBQKB1R w KQkq -",
+      "uci": "h2h4",
+      "san": "h4"
+    },
+    {
+      "input": "source",
       "id": 4957,
       "position": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -",
       "uci": "b8c6",
@@ -333,6 +361,13 @@
     },
     {
       "input": "source",
+      "id": 5457,
+      "position": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq -",
+      "uci": "d2d4",
+      "san": "d4"
+    },
+    {
+      "input": "source",
       "id": 5466,
       "position": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq -",
       "uci": "d2d3",
@@ -372,6 +407,13 @@
       "position": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq -",
       "uci": "b5a4",
       "san": "Ba4"
+    },
+    {
+      "input": "source",
+      "id": 6164,
+      "position": "r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N2/PP1P1PPP/RNBQR1K1 w - -",
+      "uci": "d2d4",
+      "san": "d4"
     },
     {
       "input": "source",
@@ -431,6 +473,13 @@
     },
     {
       "input": "source",
+      "id": 6703,
+      "position": "rnbqkb1r/ppp2ppp/4pn2/8/2BP4/4PN2/PP3PPP/RNBQK2R b KQkq -",
+      "uci": "c7c5",
+      "san": "c5"
+    },
+    {
+      "input": "source",
       "id": 6810,
       "position": "rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -",
       "uci": "b1c3",
@@ -442,6 +491,20 @@
       "position": "rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq -",
       "uci": "g8f6",
       "san": "Nf6"
+    },
+    {
+      "input": "source",
+      "id": 7845,
+      "position": "rnbqk2r/ppp1ppbp/6p1/8/3PP3/2P2N2/P4PPP/R1BQKB1R b KQkq -",
+      "uci": "c7c5",
+      "san": "c5"
+    },
+    {
+      "input": "source",
+      "id": 8748,
+      "position": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP2BPPP/R1BQK2R b KQ -",
+      "uci": "e7e5",
+      "san": "e5"
     },
     {
       "input": "courses",
@@ -465,5 +528,5 @@
       "san": "Qb6"
     }
   ],
-  "resultsSha256": "6603c9988a7df794e7f2b32591d2197761177171c341bcca7e71bfe78b0f6b2d"
+  "resultsSha256": "4ac41c475b938236ea2e819f236250ad1f3a810624ea3752c4d812fdf1b79fe3"
 }

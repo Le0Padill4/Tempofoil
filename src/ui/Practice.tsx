@@ -1,3 +1,4 @@
+import { ContinueStudy } from "./ContinueStudy";
 import { notationText } from "../domain/notation";
 import { useStudyClock } from "./useStudyClock";
 import { clock, estimateSeconds } from "../application/duration";
@@ -1044,9 +1045,15 @@ export function Spar({
   const frame = useMemo(() => sparFrame(fen, moves), [fen, moves]);
   const [human, side] = useState(initialColor ?? frame.firstSide);
   const think = frame.turn !== human && !frame.over;
+  const [visible, show] = useState(!document.hidden);
+  useEffect(() => {
+    const sync = () => show(!document.hidden);
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
   const current = frame.fen;
   useEffect(() => {
-    if (!think || error) return;
+    if (!think || error || !visible) return;
     const abort = new AbortController();
     const timer = setTimeout(async () => {
       try {
@@ -1060,7 +1067,7 @@ export function Spar({
       clearTimeout(timer);
       abort.abort();
     };
-  }, [current, think, level, error, engine]);
+  }, [current, think, level, error, engine, visible]);
   return (
     <div className="workout tf-spar">
       <div className="tf-session">
@@ -1150,6 +1157,14 @@ export function Spar({
           <RotateCcw />
           {t("Restart", "Reiniciar")}
         </button>
+        <ContinueStudy
+          fen={fen}
+          moves={moves}
+          human={human}
+          lang={lang}
+          current={current}
+          ready={!think && !frame.over}
+        />
         <MoveList moves={moves} lang={lang} />
       </section>
     </div>

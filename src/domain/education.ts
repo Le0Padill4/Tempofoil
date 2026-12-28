@@ -1,3 +1,4 @@
+import { strategicNote } from "./position-comparisons";
 import { motif } from "./catalog-patterns";
 import { Chess, SQUARES, type Color, type Square, type PieceSymbol } from "chess.js";
 import type { Exercise, Lang, Text } from "./courses";
@@ -230,7 +231,7 @@ export function teach(line: AtlasLine, ply: number, lang: Lang, elo = 1200): str
     fen = line.fens[ply];
   if (!move || !fen) throw RangeError("Ply outside opening");
   const caution = warning(line, ply, lang);
-  const info = describe(fen, move, lang, elo);
+  const info = strategicNote(fen, move)?.breakIdea[lang] ?? describe(fen, move, lang, elo);
   return caution ? caution + " " + info : info;
 }
 

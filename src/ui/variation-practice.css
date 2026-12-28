@@ -89,3 +89,36 @@
   color: var(--muted);
   margin-inline: auto;
 }
+
+.opponent-proof,
+.variation-play .opponent-settings small {
+  display: block;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 8px 0;
+}
+.opponent-settings {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+}
+.opponent-settings summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 0;
+  color: var(--accent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.opponent-settings label,
+.opponent-settings input,
+.opponent-settings select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 6px 0 10px;
+}
+.opponent-settings select,
+.opponent-settings input {
+  min-height: 44px;
+}

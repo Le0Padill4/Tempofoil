@@ -17,6 +17,7 @@ const inputs = [
   "src/domain/eco.ts",
   "src/domain/notation.ts",
   "src/domain/education.ts",
+  "src/domain/position-comparisons.ts",
   "src/domain/catalog-names.ts",
   "src/domain/catalog-patterns.ts",
   "src/infrastructure/eco.ts",

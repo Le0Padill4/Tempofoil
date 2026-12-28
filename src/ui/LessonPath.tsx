@@ -35,17 +35,17 @@ export function Stages({
   course,
 }: {
   course?: boolean;
-  stage: "guided" | "recall" | "apply";
+  stage: "guided" | "recall" | "apply" | "continue";
   lang: Lang;
 }) {
-  const current = { guided: 0, recall: 1, apply: 2 }[stage];
+  const current = { guided: 0, recall: 1, apply: 2, continue: 3 }[stage];
   return (
     <ol className="lesson-stages" aria-label={lang === "es" ? "Fases de la lección" : "Lesson stages"}>
       {(lang === "es"
-        ? ["Aprende", "Recuerda", course ? "Variantes" : "Aplica"]
-        : ["Learn", "Recall", course ? "Variations" : "Apply"]
+        ? ["Aprende", "Recuerda", course ? "Variantes" : "Aplica", "Continúa"]
+        : ["Learn", "Recall", course ? "Variations" : "Apply", "Continue"]
       ).map((label, i) => {
-        const Icon = [BookOpen, Brain, Target][i];
+        const Icon = [BookOpen, Brain, Target, Swords][i];
         return (
           <li key={label} aria-current={i === current ? "step" : undefined}>
             <Icon aria-hidden="true" />
@@ -204,9 +204,14 @@ export function LessonFinish({
         )
       )}
       {!board.isGameOver() && (
-        <button onClick={() => onSpar(board.fen(), color)}>
+        <button
+          className={stage === "apply" ? "primary" : undefined}
+          onClick={() => onSpar(board.fen(), color)}
+        >
           <Swords aria-hidden="true" />
-          {t("Play from here", "Jugar desde aquí")}
+          {stage === "apply" || stage === "recall"
+            ? t("Continue into the middlegame", "Continúa al medio juego")
+            : t("Play from here", "Jugar desde aquí")}
         </button>
       )}
       {course &&
