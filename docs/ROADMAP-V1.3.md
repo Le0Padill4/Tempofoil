@@ -10,3 +10,5 @@ Trabajar sobre dev/tempofoil-v1, PR [#1](https://github.com/Le0Padill4/Tempofoil
 6. Repetir las pruebas y la inspección visual, revisar el intervalo Git, actualizar el PR y comprobar el SHA remoto y los dos trabajos de Actions.
 
 Ver [estado](IMPLEMENTATION-STATUS-V1.3.md), [base](BASELINE-V1.3.md) y [pruebas](QA-REPORT-V1.3.md).
+
+Los hitos locales se implementaron en orden. La [matriz](IMPLEMENTATION-STATUS-V1.3.md) enlaza las verificaciones. La rama de revisión sigue separada de producción. Las aprobaciones OAuth, la medición en dispositivos físicos y el despliegue en infraestructura persistente requieren validación externa.

@@ -37,6 +37,9 @@ export const account = {
   async login(username: string, password: string) {
     return snapshot.parse(await request("login", "POST", { username, password }));
   },
+  async revision() {
+    return snapshot.omit({ data: true }).parse(await request("account/revision", "GET"));
+  },
   async get() {
     return snapshot.parse(await request("account", "GET"));
   },

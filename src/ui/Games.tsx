@@ -71,6 +71,7 @@ type Props = {
   visit: Visit;
   lang: Lang;
   games: Game[];
+  connections?: React.ReactNode;
   sync?: Sync;
   onDisconnect?: () => void;
   setup?: boolean;
@@ -88,6 +89,7 @@ export default function Games({
   games,
   sync,
   onImport,
+  connections,
   onDisconnect,
   setup,
   onReview,
@@ -114,6 +116,23 @@ export default function Games({
     current.current = games;
   }, [games]);
   useEffect(() => () => task.current?.abort(), []);
+  const identity = sync?.provider + "/" + sync?.username;
+  const previousIdentity = useRef(identity);
+  const fromSubmit = useRef(false);
+  useEffect(() => {
+    if (previousIdentity.current !== identity && !fromSubmit.current) {
+      history.setFilters(initialFilters);
+      setMessage("");
+      setCount(0);
+    }
+    previousIdentity.current = identity;
+    fromSubmit.current = false;
+    if (sync) {
+      setProvider(sync.provider);
+      setUsername(sync.username);
+      setLimit(sync.limit);
+    } else setUsername("");
+  }, [identity, history.setFilters, sync]);
   const name = username.trim().toLowerCase();
   const linked = sync?.provider === provider && sync.username === name;
   async function submit() {
@@ -145,7 +164,10 @@ export default function Games({
             incomplete: report.incomplete,
             limit,
           };
-      if (report.games.length || !local) onImport(all, newSync, report.games);
+      if (report.games.length || !local) {
+        fromSubmit.current = !!newSync && !linked;
+        onImport(all, newSync, report.games);
+      }
       if (added || (!local && !linked))
         history.setFilters({ ...initialFilters, source: local ? "pgn" : provider });
       const duplicate = report.games.length - added;
@@ -384,6 +406,7 @@ export default function Games({
           </div>
         </form>
       </section>
+      {!busy && connections}
       {sync && onDisconnect && (
         <button
           className="plain"

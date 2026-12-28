@@ -1,0 +1,48 @@
+.rolling {
+  max-width: 52rem;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.rolling nav,
+.roll-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rolling nav button,
+.roll-filters label {
+  flex: auto;
+}
+.roll-filters label {
+  min-width: 0;
+  max-width: 100%;
+}
+.roll-filters select {
+  width: 100%;
+  max-width: 100%;
+}
+.rolling nav button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--bg);
+}
+.rolling details {
+  border-bottom: 1px solid var(--line);
+}
+.rolling summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 46px;
+  cursor: pointer;
+}
+.rolling summary strong {
+  color: var(--accent);
+}
+.roll-sources {
+  display: grid;
+  gap: 5px;
+  max-height: 46vh;
+  overflow: auto;
+}

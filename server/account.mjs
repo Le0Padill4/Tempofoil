@@ -1,3 +1,4 @@
+import { sharing } from "./shares.mjs";
 import { applyPatch } from "./snapshot.mjs";
 import { AccountError } from "./http-error.mjs";
 
@@ -88,6 +89,10 @@ export function accounts(file, secure) {
   const version = db.prepare("PRAGMA user_version").get().user_version;
   if (version === 0) db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
   else if (version !== 1) throw Error("Unknown account database version");
+  const share = sharing(db, readJson);
+  const actor = db.prepare(
+    "SELECT users.id, users.username, users.revision FROM users JOIN sessions ON users.id=sessions.user_id WHERE digest=? AND expires>?",
+  );
   const lookup = db.prepare("SELECT * FROM users WHERE username=?");
   const session = db.prepare(
     "SELECT users.* FROM users JOIN sessions ON users.id=sessions.user_id WHERE digest=? AND expires>?",
@@ -131,6 +136,8 @@ export function accounts(file, secure) {
       ?.slice(name.length + 1);
     const digest = tokenDigest(token || "");
     const action = `${req.method} ${path}`;
+    if (path === "/api/shares" || path.startsWith("/api/shares/"))
+      return share(req, action, () => actor.get(digest, Date.now()));
     if (action === "POST /api/register" || action === "POST /api/login") {
       limit(`auth:${addr}`, 12);
       const { username, password } = credentials(await readJson(req, maxAuthBody));
@@ -154,6 +161,11 @@ export function accounts(file, secure) {
       revoke.run(digest);
       cookie(res, "");
       return { ok: true };
+    }
+    if (action === "GET /api/account/revision") {
+      const user = actor.get(digest, Date.now());
+      if (!user) reject(401, "expired");
+      return { username: user.username, revision: user.revision };
     }
     if (action === "GET /api/account") {
       const user = session.get(digest, Date.now());

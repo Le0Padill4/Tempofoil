@@ -1,0 +1,93 @@
+.share-study {
+  max-width: 950px;
+  width: 100%;
+  margin-inline: auto;
+}
+.share-study > p {
+  color: var(--muted);
+  max-width: 70ch;
+}
+.share-study .share-status {
+  color: var(--information, var(--secondary));
+}
+.share-study .share-form {
+  margin: 0;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.share-form legend {
+  padding-right: 14px;
+  font-weight: 700;
+}
+.share-lines,
+.share-moves {
+  overflow: auto;
+  max-height: min(30dvh, 250px);
+  overscroll-behavior: contain;
+  padding: 4px;
+}
+.share-lines label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 8px;
+}
+.share-lines small,
+.share-item small {
+  display: block;
+}
+.share-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.share-view .stack {
+  min-width: 0;
+}
+.share-view textarea {
+  min-height: 82px;
+}
+.share-moves button {
+  padding: 7px;
+  min-width: 46px;
+}
+.share-moves button[aria-current="step"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--panel);
+}
+.share-study pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 46dvh;
+  overflow: auto;
+}
+.share-item {
+  display: grid;
+  gap: 8px;
+  border-block-start: 1px solid var(--line);
+  padding-top: 14px;
+}
+.share-study :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+.share-study .row > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+@media (max-width: 700px) {
+  .share-view {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .share-moves {
+    max-height: 135px;
+  }
+}

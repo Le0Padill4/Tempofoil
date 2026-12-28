@@ -497,12 +497,12 @@ function Task({
   const course = !!chapter || !!courseStep;
   const blackCourse = course && side === "b";
   const opponent = side === "w" ? t("Black · ", "Negras · ") : t("White · ", "Blancas · ");
-  const displayMove = (move: string) =>
-    q.kind === "game"
-      ? notation(move, notationLang ?? "en")
-      : course || q.line?.startsWith("shuffle-")
-        ? notation(move, lang)
-        : move;
+  // Explanations and scoresheets must use the same piece letters as the prompt.
+  // Authored courses follow their language. Daily exercises default to PGN notation.
+  const localizedCourse =
+    course || q.line?.startsWith("shuffle-") || (line && (guidance || session.mode === "recall"));
+  const moveLang = localizedCourse ? lang : (notationLang ?? "en");
+  const displayMove = (move: string) => notation(move, moveLang);
   // A restored title can contain notation. Only use a known, solution-free prompt on retries.
   const prompt = !blind
     ? q.title[lang]
@@ -621,7 +621,7 @@ function Task({
               "Look for checks, captures, and ways to counter the previous move.",
               "Busca jaques, capturas y formas de contrarrestar la última jugada.",
             )
-          : notationText(frame.idea?.[lang] ?? question, q.kind === "game" ? (notationLang ?? "en") : "en");
+          : notationText(frame.idea?.[lang] ?? question, moveLang);
   const orientation = flip ? (side === "w" ? "b" : "w") : side;
   const marks = useMemo(
     () =>
@@ -686,7 +686,7 @@ function Task({
           lang={lang}
           side={side}
           solved={success}
-          moves={course ? history?.map(displayMove) : history}
+          moves={history?.map(displayMove)}
           flip={() => change({ flip: !flip })}
         />
       </div>
@@ -720,7 +720,7 @@ function Task({
               ? blackCourse
                 ? t("Black", "Negras")
                 : t("White", "Blancas")
-              : q.detail[lang]}
+              : notationText(q.detail[lang], moveLang)}
           </p>
         </div>
         <div className="tf-response">
@@ -823,7 +823,7 @@ function Task({
           {wrong && opening && (
             <div role="status">
               <OpeningCorrection
-                notationLang={notationLang}
+                notationLang={moveLang}
                 lang={lang}
                 fen={q.fen}
                 played={answer}
@@ -866,7 +866,7 @@ function Task({
           {changeOfPlan && line && (
             <div className="change-of-plan">
               <strong>
-                {t("Their idea", "La idea del rival")} · {line.moves[ply - 1]}
+                {t("Their idea", "La idea del rival")} · {displayMove(line.moves[ply - 1])}
               </strong>
               <p>{changeOfPlan}</p>
             </div>
@@ -886,7 +886,7 @@ function Task({
                   {blackCourse
                     ? t("Automatic White moves", "Respuesta automática de las blancas")
                     : t("Automatic reply", "Respuesta automática")}
-                  {pending && !blackCourse && " · " + line.moves[ply + 1]}
+                  {pending && !blackCourse && " · " + displayMove(line.moves[ply + 1])}
                 </label>
               )}
               {guidance && (
@@ -901,9 +901,9 @@ function Task({
                   }}
                 >
                   <summary>
-                    {t("Opponent", "Rival")} · {line.moves[ply - 1]}
+                    {t("Opponent", "Rival")} · {displayMove(line.moves[ply - 1])}
                   </summary>
-                  <p>{replyText}</p>
+                  <p>{notationText(replyText, moveLang)}</p>
                 </details>
               )}
               {sequence && success && !following && (
@@ -1020,7 +1020,7 @@ function Task({
               <p>{detailed ?? text}</p>
             </details>
           )}
-          <MoveList moves={course ? history?.map(displayMove) : history} lang={lang} />
+          <MoveList moves={history?.map(displayMove)} lang={lang} />
           <small className="tf-context">
             {t(en, es)} · {prompt} · {q.detail[lang]}
           </small>

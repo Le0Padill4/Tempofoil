@@ -22,6 +22,7 @@ export type Attempt = {
   assisted: boolean;
   masteryTest?: boolean;
   activeSeconds?: number;
+  hinted?: boolean;
   decision?: Pick<
     Exercise,
     "fen" | "solutions" | "objective" | "kind" | "source" | "ply" | "line" | "applied"

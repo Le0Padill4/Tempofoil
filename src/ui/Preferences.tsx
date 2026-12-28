@@ -1,3 +1,5 @@
+import type { AutoSync } from "./useAutoSync";
+import { AutoSyncPanel } from "./AutoSyncPanel";
 import { OfflineResources } from "./OfflineResources";
 import { ArrowRight, Cloud, CloudDownload, CloudUpload, Download, LogOut, Trash } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -10,6 +12,8 @@ import { Piece } from "./Board";
 import { AccountMerge } from "./AccountMerge";
 import { AppUpdate } from "./AppUpdate";
 export function Preferences({
+  autoSync,
+  temporary,
   p,
   change,
   replace,
@@ -18,6 +22,8 @@ export function Preferences({
   offline,
 }: {
   p: Profile;
+  autoSync?: AutoSync;
+  temporary: boolean;
   storageBlocked: boolean;
   offline: boolean;
   change: (values: Partial<Profile>) => void;
@@ -34,6 +40,21 @@ export function Preferences({
     return () => sw.removeEventListener("controllerchange", activated);
   }, []);
   const [auth, setAuth] = useState<AccountSnapshot>();
+  useEffect(() => {
+    if (autoSync?.status === "expired") {
+      setAuth(undefined);
+      return;
+    }
+    if (autoSync?.status === "synced" && autoSync.username && autoSync.revision) {
+      const username = autoSync.username,
+        revision = autoSync.revision;
+      setAuth((old) =>
+        old?.username === username && old.revision === revision
+          ? old
+          : { username, revision, data: undefined },
+      );
+    }
+  }, [autoSync?.status, autoSync?.username, autoSync?.revision]);
   const version = useRef<Profile | null>(p);
   useLayoutEffect(() => {
     version.current = p;
@@ -45,6 +66,7 @@ export function Preferences({
   const [busy, setBusy] = useState(false);
   const [message, msg] = useState("");
   const [elo, setElo] = useState(String(p.elo));
+  useEffect(() => setElo(String(p.elo)), [p.elo]);
   const errors: Record<string, string> = {
     notUploaded: t(
       "Upload a first snapshot before combining devices.",
@@ -97,7 +119,7 @@ export function Preferences({
     ),
   };
   useEffect(() => {
-    if (import.meta.env.VITE_DEVICE_DEMO === "1") return;
+    if (temporary || import.meta.env.VITE_DEVICE_DEMO === "1") return;
     let active = true;
     account
       .get()
@@ -108,7 +130,7 @@ export function Preferences({
     return () => {
       active = false;
     };
-  }, []);
+  }, [temporary]);
   async function run(fn: () => Promise<void>) {
     setBusy(true);
     msg("");
@@ -153,6 +175,7 @@ export function Preferences({
         ),
       )
     ) {
+      await autoSync?.toggle();
       await replace(next);
       setElo(String(next.elo));
       msg(t("Restored", "Copia restaurada"));
@@ -318,17 +341,20 @@ export function Preferences({
             )}
           </small>
         </section>
-        {import.meta.env.VITE_DEVICE_DEMO !== "1" && (
+        {!temporary && import.meta.env.VITE_DEVICE_DEMO !== "1" && (
           <section className="panel stack">
             <h2>
               <Cloud /> {t("Optional sync", "Sincronización opcional")}
             </h2>
             <p>
               {t(
-                "Local study stays on this browser. Transfer a snapshot between devices using the same server. Upload includes games and notes. Signing out leaves local data on this device.",
-                "El estudio local queda en este navegador. Transfiere una copia entre equipos con el mismo servidor. Incluye partidas y notas. Cerrar sesión conserva los datos en el dispositivo.",
+                "Local study stays on this browser. Transfer a snapshot between devices using the same server. Upload includes games and notes. Signing out leaves local data on this device. On a shared device also revoke Lichess access under Games.",
+                "El estudio local queda en este navegador. Transfiere una copia entre equipos con el mismo servidor. Incluye partidas y notas. Cerrar sesión conserva los datos en el dispositivo. En un equipo compartido revoca también el acceso a Lichess desde Partidas.",
               )}
             </p>
+            {autoSync && (
+              <AutoSyncPanel sync={autoSync} username={auth?.username} lang={p.lang} busy={busy} run={run} />
+            )}
             {!auth ? (
               <form
                 className="stack"
@@ -389,7 +415,7 @@ export function Preferences({
                 </strong>
                 <div className="row">
                   <button
-                    disabled={busy || storageBlocked || offline}
+                    disabled={busy || storageBlocked || offline || autoSync?.enabled}
                     onClick={() =>
                       run(async () => {
                         if (
@@ -411,7 +437,7 @@ export function Preferences({
                     {t("Upload", "Subir")}
                   </button>
                   <button
-                    disabled={busy || storageBlocked || offline}
+                    disabled={busy || storageBlocked || offline || autoSync?.enabled}
                     onClick={() =>
                       run(async () => {
                         const a = await account.get();
@@ -432,7 +458,7 @@ export function Preferences({
                     disabled={busy}
                     onClick={() =>
                       run(async () => {
-                        await account.logout();
+                        await Promise.all([autoSync?.toggle(), account.logout()]);
                         setAuth(undefined);
                       })
                     }
@@ -445,6 +471,7 @@ export function Preferences({
                   p={p}
                   auth={auth}
                   disabled={busy || offline || storageBlocked}
+                  automatic={autoSync?.enabled}
                   run={run}
                   report={msg}
                   replace={replace}
@@ -469,6 +496,7 @@ export function Preferences({
                         )
                       )
                         run(async () => {
+                          await autoSync?.toggle();
                           await account.remove(pw, auth.username);
                           setAuth(undefined);
                           msg(t("Account deleted", "Cuenta eliminada"));
@@ -564,6 +592,7 @@ export function Preferences({
                 )
               ) {
                 run(async () => {
+                  await autoSync?.toggle();
                   await replace(initial(p.lang));
                   setElo("1200");
                   msg(t("Local data cleared", "Datos locales borrados"));

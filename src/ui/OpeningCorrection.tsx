@@ -6,6 +6,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Engine, hasOfflineEngine } from "../infrastructure/engine";
 import { numbered } from "../application/whiteCourse";
 import { openingFeedback } from "../domain/openingFeedback";
+import { notation, notationText } from "../domain/notation";
 import type { Lang } from "../domain/courses";
 import "./opening-correction.css";
 
@@ -99,7 +100,7 @@ function EngineReply({
             {classNameFor(type, lang)} ·{" "}
           </span>
         )}
-        Stockfish · {t("depth", "profundidad")} {info.depth}. {explanation}{" "}
+        Stockfish · {t("depth", "profundidad")} {info.depth}. {notationText(explanation, notationLang)}{" "}
         {stable && !info.mate && (
           <>
             {t("Lesson minus attempt", "Línea menos intento")} {info.delta > 0 ? "+" : ""}
@@ -167,8 +168,8 @@ export function OpeningCorrection({
   retry?: () => void;
 }) {
   const { why, idea } = useMemo(
-    () => openingFeedback(fen, played, expected, lang),
-    [fen, played, expected, lang],
+    () => openingFeedback(fen, played, expected, lang, notationLang),
+    [fen, played, expected, lang, notationLang],
   );
   const es = lang === "es";
   const threat = useMemo(() => {
@@ -176,16 +177,18 @@ export function OpeningCorrection({
     game.move(played);
     const mate = game.moves().find((s) => s.endsWith("#"));
     if (mate)
-      return es
-        ? "Permites mate inmediato con " + mate + "."
-        : "This allows an immediate mate with " + mate + ".";
+      return (
+        (es ? "Permites mate inmediato con " : "This allows an immediate mate with ") +
+        notation(mate, notationLang) +
+        "."
+      );
     const forcing = game
       .moves({ verbose: true })
       .filter((m) => m.san.endsWith("+") || m.captured)
       .sort((a, b) => Number(b.san.endsWith("+")) - Number(a.san.endsWith("+")));
     const moves = forcing
       .slice(0, 3)
-      .map((m) => m.san)
+      .map((m) => notation(m.san, notationLang))
       .join(", ");
     return moves
       ? (es
@@ -194,7 +197,7 @@ export function OpeningCorrection({
       : es
         ? "El rival no tiene jaques ni capturas inmediatos. Compara qué casillas controlas."
         : "Your opponent has no immediate checks or captures. Compare the squares you control.";
-  }, [fen, played, es]);
+  }, [fen, played, es, notationLang]);
   const fields = fen.split(" ");
   const ply = (Number(fields[5]) - 1) * 2 + Number(fields[1] === "b");
   return (

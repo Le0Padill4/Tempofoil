@@ -29,3 +29,38 @@ El informe de lotes se reproduce con `node scripts/verify-dossiers.mjs --check` 
 En revisión cruzada se añadió un caso de salida del repertorio en la jugada 11, se separaron rivales por plataforma y se descartó el nombre desconocido. La indicación de una respuesta fuera del árbol comunica su muestra antes de pasar al motor. La primera ejecución adicional en el puerto reservado 5060 fue rechazada por Chromium antes de navegar y se repitió en un puerto local apto.
 
 La repetición final de los catorce recorridos afectados pasó en Chromium. Incluye las cinco decisiones del examen con recarga en la tercera, retorno a la ruta, cero decisiones prematuramente dominadas y partidas múltiples de Stockfish.
+
+## 1.3 · Integración
+
+En la primera prueba conjunta falló uno de 97 recorridos. El cambio de escala en el botón de ayuda podía desplazar el tablero 250 px al pasar de pista a solución. En el barrido visual cuatro vistas del repertorio mostraban 56 centros de casillas accesibles al abrir en apaisado. Se fijó la geometría del botón y se desplazó el enlace para compartir debajo del editor. Pasaron cuatro repeticiones seguidas de la Italiana y el conjunto de 100 recorridos de Chromium. Pasaron los ocho controles de WebKit. Las pruebas de denegación, desconexión y reintentos generan errores de red esperados.
+
+El guion scripts/v1-visual.mjs comprobó 832 estados tras las correcciones, cero incidencias en los controles definidos y 32 ejecuciones de axe. Se midieron 32 estados, dos motores, once anchos de 320 a 1920 px y dos tamaños apaisados adicionales. Se conservan las capturas de 390 y 1440 y cualquier incidencia. Con ALL_SHOTS=1 se conservan todas. Ver [galería](v13/index.html), [revisión por usuario](QA-V13-REVIEW.md) y [verificación de datos](QA-V13-DATA.md). Los 27 estados adicionales de learning-visual incluyen 18 controles axe. La galería se verificó en sus 24 combinaciones de pantalla y tamaño y contiene 36 PNG originales.
+
+El análisis de privacidad posterior añadió dos pruebas de aislamiento para impedir que el modo temporal use las sesiones de cuenta o la consulta pública del explorador. También se simularon las carreras de desconexión y los fallos remotos de revocación. Se verificó el formato alternativo del enroque de Lichess únicamente cuando chess.js acredita la legalidad. Las cifras de las diferentes pasadas se solapan y no se suman.
+
+### Rendimiento de laboratorio
+
+| Medición | RC1 | 1.3 integrada |
+|---|---:|---:|
+| Entrada gzip, kB |79,02|83,26|
+| JS cargado en el recorrido Chromium, bytes|680131|715125|
+| LCP 390 y 1440, ms |396 y 376|396 y 384|
+| CLS 390 y 1440 |0,000174 y 0,000058|0,000174 y 0,000054|
+| Evento más largo 390 y 1440, ms|24 y 24|24 y 24|
+| 500 PGN sintéticos, parsear / ordenar / reabrir, ms|49 / 29 / 38|48 / 29 / 39|
+
+Muestra de scripts/v13-lab.mjs y test/performance.mjs sobre la integración previa al último refuerzo de sesiones. No se corrigieron cifras por ruido de ejecución. La carga inicial creció. WebKit y Firefox completaron el recorrido con LCP de hasta 478 ms, sin desborde ni excepción. Para vigilar una regresión, repetir con Node 24 y los tres motores instalados, sin competir por CPU con otras suites. No se midieron INP de campo, gasto de batería ni accesibilidad en lectores de pantalla físicos.
+
+Tras el refuerzo de la sesión pasaron 341 pruebas estándar, con una prueba opcional de red omitida. El nuevo escenario de recuperación esperaba una segunda entrada al modo temporal después de cambiar de sección. Se corrigió la navegación del guion manteniendo todas las comprobaciones de privacidad. Pasaron los nueve escenarios afectados, 18 vistas de diseño y las 27 vistas educativas. La verificación de la rama completa se registra por SHA en el PR.
+
+### Correspondencia de los 25 recorridos de aceptación
+
+| Recorridos | Casos de referencia | Datos y comprobación |
+|---|---|---|
+|1–3|v1-journey, personal-coach|Proveedor simulado, 100 partidas elegibles, elección propia, respuesta rival y tres prioridades cuando hay evidencia|
+|4–6|branches, coach, v11-contrast, daily-notation|Decisiones distintas, corrección, pistas, idioma de la notación y alternativas verificadas|
+|7–10|rc2, v12-path, shuffle, v02|Mate antes de Qd1, examen reanudable, repaso, tiempo activo y pausa|
+|11–14|rc2-memory, rc2-games, linked-profiles, auto-sync|Identidades de memoria, transposición, perspectivas, combinación y reintento idempotente|
+|15–18|transfer, v06, v07-opponent, middlegame|Fechas posteriores y solapadas, rival con semilla y continuación con motor|
+|19–22|v08-offline, pwa-update, auto-sync, backup|Sin conexión, actualización en sitio, dos contextos, restauración de datos sintéticos|
+|23–25|rc2, share, QA-V13-REVIEW|Acta separada del cálculo, enlace de solo lectura revocable y migración real de compilación RC1 con datos sintéticos|

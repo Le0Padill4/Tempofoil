@@ -1,3 +1,5 @@
+import { useAutoSync } from "./ui/useAutoSync";
+import { links, detach } from "./application/public-profiles";
 import { Mission } from "./ui/Mission";
 import { Recovery, Screen } from "./ui/Recovery";
 import { queueDemonstration } from "./application/openingReview";
@@ -25,6 +27,7 @@ import {
   House,
   BookOpen,
   Target,
+  ArrowUpRight,
   ChartNoAxesColumn,
   Layers,
   Flame,
@@ -79,11 +82,24 @@ const Library = lazy(() => import("./ui/Library"));
 const TransferPanel = lazy(() => import("./ui/TransferPanel"));
 const LearningPath = lazy(() => import("./ui/LearningPath").then((m) => ({ default: m.LearningPath })));
 const PersonalTactics = lazy(() => import("./ui/PersonalTactics"));
+const Share = lazy(() => import("./ui/Share").then((m) => ({ default: m.Share })));
+const Prepare = lazy(() => import("./ui/Prepare"));
+const Explore = lazy(() => import("./ui/Explore"));
+const Trends = lazy(() => import("./ui/Trends"));
+const Demo = lazy(() => import("./ui/Demo"));
+const Linked = lazy(() => import("./ui/Linked"));
 const Workshop = lazy(() => import("./ui/Workshop").then((m) => ({ default: m.Workshop })));
 const Insights = lazy(() => import("./ui/Insights"));
-type Local = { fresh?: boolean; profile: Profile; save: (p: Profile) => Promise<void> };
+const tour = new URLSearchParams(location.search).get("tour") === "1";
+type Local = {
+  automatic?: Awaited<ReturnType<typeof localStore>>["automatic"];
+  fresh?: boolean;
+  profile: Profile;
+  save: (p: Profile) => Promise<void>;
+};
 function App({ store }: { store: Local }) {
   const [p, set] = useState(store.profile);
+  const temporary = !store.automatic;
   const [error, fail] = useState("");
   const [saving, busy] = useState(0);
   const pending = useRef(0);
@@ -94,7 +110,7 @@ function App({ store }: { store: Local }) {
       await store.save(profile);
       fail("");
     } catch (e) {
-      fail((e as Error).message);
+      fail((e as Error)?.message || "storage");
       throw e;
     } finally {
       pending.current--;
@@ -124,9 +140,16 @@ function App({ store }: { store: Local }) {
   const [hash, route] = useState(
     location.hash.slice(1) || (store.fresh || p.onboarded === false ? "rating" : "today"),
   );
-  const gameOrigin: string = ["transfer", "insights", "today", "trends", "path", "tactics"].includes(
-    history.state?.reviewFrom,
-  )
+  const gameOrigin: string = [
+    "transfer",
+    "insights",
+    "today",
+    "explore",
+    "prepare",
+    "trends",
+    "path",
+    "tactics",
+  ].includes(history.state?.reviewFrom)
     ? history.state.reviewFrom
     : "games";
   const visits = useRef<{ games: Visit; insights: Visit }>({ games: {}, insights: {} });
@@ -149,6 +172,13 @@ function App({ store }: { store: Local }) {
     current.current = profile;
     void persist(profile).catch(() => {});
   }
+  const autoSync = useAutoSync(
+    p,
+    current,
+    replace,
+    !!error || manual || saving > 0 || ["lesson", "analysis", "spar", "tactics", "today"].includes(area),
+    store,
+  );
   const change = (values: Partial<Profile>) => replace({ ...current.current, ...values });
   useEffect(() => {
     const update = () => {
@@ -193,6 +223,11 @@ function App({ store }: { store: Local }) {
       training: label("Training plan", "Plan de práctica"),
       path: label("Learning path", "Ruta de aprendizaje"),
       tactics: label("Personal puzzles", "Problemas personales"),
+      share: label("Share repertoire", "Compartir repertorio"),
+      prepare: label("Opponent preparation", "Preparar rival"),
+      explore: label("Position explorer", "Explorador de posiciones"),
+      trends: label("Learning trends", "Evolución del aprendizaje"),
+      demo: label("Synthetic tour", "Recorrido de ejemplo"),
       workshop: label("Decision workshop", "Taller de decisiones"),
       today: label("Today", "Hoy"),
       welcome: label("Profile", "Perfil"),
@@ -489,13 +524,24 @@ function App({ store }: { store: Local }) {
       imported?.length || switching
         ? queueFor(games, imported?.[0]?.provider === "pgn" ? undefined : sync)
         : latest.batch;
-    change({ ...mergeLibrary(latest, games, sync), batch });
+    change({ ...mergeLibrary(latest, games, sync), batch, linkedProfiles: links(latest, sync) });
     if (area === "connect" && imported?.length) go("training");
   }
   function render() {
+    if (tour && ["settings", "share", "welcome", "games", "connect", "prepare"].includes(area))
+      return <Demo p={p} />;
     switch (area) {
       case "rating":
-        return <Rating p={p} change={change} go={go} />;
+        return (
+          <>
+            <Rating p={p} change={change} go={tour ? () => go("demo") : go} />
+            {!tour && (
+              <a className="tf-trend-link" href="#demo">
+                {t("Try synthetic games", "Probar con partidas de ejemplo")}
+              </a>
+            )}
+          </>
+        );
       case "training":
         if (!catalog && p.games.length) return <progress />;
         return (
@@ -603,9 +649,14 @@ function App({ store }: { store: Local }) {
           <div className={area === "connect" ? "link-games stack" : "stack"}>
             {area === "connect" && <Connection p={p} change={change} go={go} />}
             <Games
+              connections={
+                <Suspense fallback={null}>
+                  {!temporary && <Linked p={p} change={change} onImport={gamesChanged} />}
+                </Suspense>
+              }
               analyses={p.analyses}
               setup={area === "connect"}
-              onDisconnect={() => change({ sync: undefined, batch: undefined })}
+              onDisconnect={() => p.sync && change(detach(p, p.sync))}
               visit={visits.current.games}
               lang={lang}
               games={p.games}
@@ -631,17 +682,23 @@ function App({ store }: { store: Local }) {
                 </h1>
                 <button className="plain" onClick={() => go(gameOrigin)}>
                   <ChevronLeft />
-                  {gameOrigin === "transfer"
-                    ? t("Applied in your games", "Lo aplicaste en tus partidas")
-                    : gameOrigin === "insights"
-                      ? t("Insights", "Tendencias")
-                      : gameOrigin === "tactics"
-                        ? t("Personal puzzles", "Problemas personales")
-                        : gameOrigin === "path"
-                          ? t("Learning path", "Ruta de aprendizaje")
-                          : gameOrigin === "today"
-                            ? t("Today", "Hoy")
-                            : t("Games", "Partidas")}
+                  {gameOrigin === "trends"
+                    ? t("Learning trends", "Evolución del aprendizaje")
+                    : gameOrigin === "prepare"
+                      ? t("Opponent preparation", "Preparar rival")
+                      : gameOrigin === "explore"
+                        ? t("Position explorer", "Explorador de posiciones")
+                        : gameOrigin === "transfer"
+                          ? t("Applied in your games", "Lo aplicaste en tus partidas")
+                          : gameOrigin === "insights"
+                            ? t("Insights", "Tendencias")
+                            : gameOrigin === "tactics"
+                              ? t("Personal puzzles", "Problemas personales")
+                              : gameOrigin === "path"
+                                ? t("Learning path", "Ruta de aprendizaje")
+                                : gameOrigin === "today"
+                                  ? t("Today", "Hoy")
+                                  : t("Games", "Partidas")}
                 </button>
               </div>
               <AnalysisView
@@ -713,6 +770,10 @@ function App({ store }: { store: Local }) {
                 {p.sync.provider} · @{p.sync.username} + PGN
               </p>
             )}
+            <a className="tf-trend-link" href="#trends">
+              {t("Compare 7, 30 and 90 days", "Comparar 7, 30 y 90 días")}
+              <ChartNoAxesCombined />
+            </a>
             <button onClick={() => go("transfer")}>
               {t("Applied in your games", "Lo aplicaste en tus partidas")}
             </button>
@@ -737,6 +798,25 @@ function App({ store }: { store: Local }) {
         return <LearningPath p={p} rows={relevant} start={start} update={change} />;
       case "tactics":
         return <PersonalTactics p={p} rows={relevant} change={change} open={openGame} engine={engine} />;
+      case "share":
+        if (temporary)
+          return (
+            <p>
+              {t(
+                "Sharing is unavailable in a temporary session.",
+                "No se puede compartir en una sesión temporal.",
+              )}
+            </p>
+          );
+        return <Share key={id} p={p} change={change} go={go} token={id} />;
+      case "prepare":
+        return <Prepare p={p} rows={relevant} start={start} open={openGame} />;
+      case "explore":
+        return <Explore localOnly={temporary} p={p} rows={relevant} start={start} open={openGame} id={id} />;
+      case "trends":
+        return <Trends p={p} rows={real} start={start} open={openGame} />;
+      case "demo":
+        return <Demo p={p} />;
       case "workshop":
         return <Workshop p={p} start={start} />;
       case "practice":
@@ -748,51 +828,59 @@ function App({ store }: { store: Local }) {
       case "settings":
         return (
           <Preferences
+            autoSync={autoSync}
             p={p}
             change={change}
             replace={restore}
             onLink={() => go("games")}
-            storageBlocked={saving > 0 || !!error}
+            temporary={temporary}
+            storageBlocked={temporary || saving > 0 || !!error}
             offline={offline}
           />
         );
       case "repertoire":
         return (
-          <RepertoireLab
-            p={p}
-            rows={relevant}
-            change={change}
-            start={start}
-            go={go}
-            game={game}
-            ply={n ? Number(n) : undefined}
-          >
-            <Repertoire
-              lang={lang}
-              lines={p.lines}
-              onChange={(lines) => {
-                const valid = new Set(
-                  lines.flatMap(personalDrills).map((q) => q.line + exerciseKey(q) + q.solutions.join()),
-                );
-                const memory = Object.fromEntries(
-                  Object.entries(p.study.memory).filter(([, m]) => {
-                    const q = m.exercise;
-                    return q.kind !== "personal" || valid.has(q.line + exerciseKey(q) + q.solutions.join());
-                  }),
-                );
-                const affected = (q: Exercise) =>
-                  q.kind === "personal" && !valid.has(q.line + exerciseKey(q) + q.solutions.join());
-                change({
-                  lines,
-                  study: { ...p.study, memory },
-                  saved: p.saved.filter((q) => !affected(q)),
-                  session: p.session?.items.some(affected) ? undefined : p.session,
-                  drill: p.drill?.items.some(affected) ? undefined : p.drill,
-                });
-              }}
-              onTrain={(l) => start(personalDrills(l), "recall")}
-            />
-          </RepertoireLab>
+          <>
+            <RepertoireLab
+              p={p}
+              rows={relevant}
+              change={change}
+              start={start}
+              go={go}
+              game={game}
+              ply={n ? Number(n) : undefined}
+            >
+              <Repertoire
+                lang={lang}
+                lines={p.lines}
+                onChange={(lines) => {
+                  const valid = new Set(
+                    lines.flatMap(personalDrills).map((q) => q.line + exerciseKey(q) + q.solutions.join()),
+                  );
+                  const memory = Object.fromEntries(
+                    Object.entries(p.study.memory).filter(([, m]) => {
+                      const q = m.exercise;
+                      return q.kind !== "personal" || valid.has(q.line + exerciseKey(q) + q.solutions.join());
+                    }),
+                  );
+                  const affected = (q: Exercise) =>
+                    q.kind === "personal" && !valid.has(q.line + exerciseKey(q) + q.solutions.join());
+                  change({
+                    lines,
+                    study: { ...p.study, memory },
+                    saved: p.saved.filter((q) => !affected(q)),
+                    session: p.session?.items.some(affected) ? undefined : p.session,
+                    drill: p.drill?.items.some(affected) ? undefined : p.drill,
+                  });
+                }}
+                onTrain={(l) => start(personalDrills(l), "recall")}
+              />
+            </RepertoireLab>
+            <a className="tf-trend-link" href="#share">
+              {t("Share a copy", "Compartir una copia")}
+              <ArrowUpRight />
+            </a>
+          </>
         );
       case "spar":
         if (fen) return <Spar initialColor={sparColor} fen={fen} lang={lang} engine={engine} elo={p.elo} />;
@@ -909,6 +997,7 @@ function App({ store }: { store: Local }) {
             )}
             {session.mode === "daily" && (
               <div className="row shortcuts">
+                <a href="#demo">{t("Sample games", "Partidas de ejemplo")}</a>
                 {p.trainingPlan && (
                   <a href="#training">
                     <Target />
@@ -1008,6 +1097,12 @@ function App({ store }: { store: Local }) {
         </div>
       </header>
       <main className="shell" data-area={area} id="main" aria-busy={saving > 0} tabIndex={-1}>
+        {tour && (
+          <div className="tour-notice">
+            <a href="#demo">{t("Synthetic games · Tour", "Partidas sintéticas · Recorrido")}</a>
+            <a href="./">{t("Exit", "Salir")}</a>
+          </div>
+        )}
         {error && (
           <div className="panel negative" role="alert">
             {error === "conflict"
@@ -1054,7 +1149,7 @@ function App({ store }: { store: Local }) {
             active={area === "analysis" ? id : undefined}
             saving={!!saving}
             suspend={area === "tactics" || area === "spar" || manual || !!error}
-            show={["training", "games", "insights", "welcome"].includes(area)}
+            show={["training", "games", "insights", "welcome", "demo"].includes(area)}
             open={() => go(area === "training" ? "insights" : "training")}
           />
           <Suspense fallback={<progress aria-label={t("Loading", "Cargando")} />}>
@@ -1069,7 +1164,14 @@ const mount = document.getElementById("root");
 if (!mount) throw Error("Missing mount point");
 const root = createRoot(mount);
 const lang = navigator.language.startsWith("es") ? "es" : "en";
-localStore(lang)
+(tour
+  ? import("./application/tour").then(({ tourProfile }) => ({
+      profile: tourProfile(lang),
+      fresh: true,
+      save: async () => {},
+    }))
+  : localStore(lang)
+)
   .then((store) => root.render(<App store={store} />))
   .catch(() =>
     root.render(
@@ -1089,7 +1191,7 @@ localStore(lang)
                 store={{
                   profile: initial(lang),
                   save: async () => {
-                    throw Error();
+                    throw Error("storage");
                   },
                 }}
               />,

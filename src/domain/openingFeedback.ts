@@ -16,7 +16,13 @@ const names = {
 
 // Describe differences on the two actual boards. A repertoire mismatch by
 // itself says nothing about the engine evaluation of the player's move.
-export function contrastMoves(fen: string, played: string, expected: string, lang: Lang) {
+export function contrastMoves(
+  fen: string,
+  played: string,
+  expected: string,
+  lang: Lang,
+  notationLang = lang,
+) {
   const es = lang === "es";
   const t = (en: string, spanish: string) => (es ? spanish : en);
   const actual = new Chess(fen);
@@ -24,7 +30,7 @@ export function contrastMoves(fen: string, played: string, expected: string, lan
   const tried = actual.move(played, { strict: true });
   const good = model.move(expected, { strict: true });
   const side = good.color;
-  const answer = notation(good.san, lang);
+  const answer = notation(good.san, notationLang);
   const replies = actual.moves({ verbose: true });
   const mate = replies.find((r) => r.san.endsWith("#"));
   if (tried.san.endsWith("#"))
@@ -39,8 +45,8 @@ export function contrastMoves(fen: string, played: string, expected: string, lan
     );
   if (mate && !model.moves().some((s) => s.endsWith("#")))
     return t(
-      `Your opponent can now play ${mate.san}. ${answer} prevents that mate.`,
-      `El rival puede dar mate con ${notation(mate.san, lang)}. ${answer} evita ese mate.`,
+      `Your opponent can now play ${notation(mate.san, notationLang)}. ${answer} prevents that mate.`,
+      `El rival puede dar mate con ${notation(mate.san, notationLang)}. ${answer} evita ese mate.`,
     );
   // Concrete unreciprocated capture, including moves that leave a piece
   // behind. Do not assert a forced material loss or rule out compensation.
@@ -55,8 +61,8 @@ export function contrastMoves(fen: string, played: string, expected: string, lan
       if (after.moves({ verbose: true }).some((m) => m.to === capture.to && m.captured)) continue;
       const victim = names[capture.captured][Number(es)];
       return t(
-        `${capture.san} takes your ${victim} on ${capture.to}. You cannot recapture there immediately.`,
-        `Con ${notation(capture.san, lang)} el rival captura tu ${victim} de ${capture.to} y no puedes recapturar allí de inmediato.`,
+        `${notation(capture.san, notationLang)} takes your ${victim} on ${capture.to}. You cannot recapture there immediately.`,
+        `Con ${notation(capture.san, notationLang)} el rival captura tu ${victim} de ${capture.to} y no puedes recapturar allí de inmediato.`,
       );
     }
   }
@@ -127,8 +133,14 @@ export function contrastMoves(fen: string, played: string, expected: string, lan
   );
 }
 
-export function openingFeedback(fen: string, played: string, expected: string, lang: Lang) {
-  const why = contrastMoves(fen, played, expected, lang);
+export function openingFeedback(
+  fen: string,
+  played: string,
+  expected: string,
+  lang: Lang,
+  notationLang = lang,
+) {
+  const why = contrastMoves(fen, played, expected, lang, notationLang);
   const idea = coach({ fen, solutions: [expected] }, lang).why;
   return { why, idea };
 }

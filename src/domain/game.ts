@@ -167,3 +167,13 @@ export function validViews(g: Game) {
     )
   );
 }
+
+// Detach only the selected provider view. A local PGN or the other player's
+// independently imported view still owns the canonical score sheet.
+export function withoutPlayer(games: Game[], target: Actor) {
+  return games.flatMap((g) => {
+    const views = [view(g), ...(g.perspectives ?? [])];
+    const keep = views.filter((v) => !matches(g, v, target));
+    return keep.length === views.length ? [g] : keep.length ? [activate(g, keep[0], keep.slice(1))] : [];
+  });
+}

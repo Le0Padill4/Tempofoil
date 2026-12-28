@@ -1,3 +1,4 @@
+import type { SyncCheckpoint } from "../application/automatic-sync";
 import { openDB } from "idb";
 import { type Profile, initial, migrate } from "../application/profile";
 import type { Lang } from "../domain/courses";
@@ -19,9 +20,44 @@ export async function localStore(lang: Lang) {
     await tx.done;
     revision++;
   }
+  // The durable outbox is the existing local snapshot and its local revision.
+  // When the acknowledged revision trails it, the next job must send a delta.
+  // Keep consent out of portable backups and never persist a cookie or password.
+  const autoKey = "sync-v1";
+  const automatic = {
+    get revision() {
+      return revision;
+    },
+    async read(): Promise<SyncCheckpoint | undefined> {
+      return db.get("profiles", autoKey);
+    },
+    async link(username?: string): Promise<SyncCheckpoint | undefined> {
+      if (!username) {
+        await db.delete("profiles", autoKey);
+        return;
+      }
+      const fresh: SyncCheckpoint = { version: 1, username, token: crypto.randomUUID() };
+      await db.put("profiles", fresh, autoKey);
+      return fresh;
+    },
+    async checkpoint(next: SyncCheckpoint, write: boolean) {
+      const tx = db.transaction("profiles", "readwrite");
+      const [current, link] = await Promise.all([tx.store.get("local"), tx.store.get(autoKey)]);
+      if (
+        link?.token !== next.token ||
+        link.username !== next.username ||
+        (current?.revision ?? 0) !== next.local ||
+        next.local !== revision
+      )
+        throw Error("changed");
+      if (write) await tx.store.put(next, autoKey);
+      await tx.done;
+    },
+  };
   let writes = Promise.resolve();
   return {
     profile,
+    automatic,
     fresh: !entry,
     save: (p: Profile) => {
       writes = writes.catch(() => {}).then(() => save(p));

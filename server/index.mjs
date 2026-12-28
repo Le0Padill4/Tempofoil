@@ -1,3 +1,5 @@
+import { lichessConnection } from "./lichess.mjs";
+import { explorer } from "./explorer.mjs";
 import { createServer } from "node:http";
 import { createReadStream, mkdirSync, realpathSync, statSync } from "node:fs";
 import { resolve, extname, sep } from "node:path";
@@ -72,6 +74,8 @@ export function createApp({
   dist = resolve(root, "dist"),
   origin,
   archiveFetch,
+  providerFetch,
+  lichessClient = process.env.LICHESS_CLIENT_ID,
 } = {}) {
   if (origin && (!origin.startsWith("https://") || new URL(origin).origin !== origin))
     throw Error("PUBLIC_ORIGIN must be a canonical HTTPS origin");
@@ -81,6 +85,8 @@ export function createApp({
     file = resolve(dataDir, "tempofoil.sqlite");
   }
   const relay = archives(archiveFetch);
+  const provider = lichessConnection(origin, lichessClient, providerFetch);
+  const aggregate = explorer(providerFetch);
   const account = accounts(file, Boolean(origin));
   const server = createServer({ requestTimeout: 30000, headersTimeout: 10000 }, async (req, res) => {
     res.setHeader("Content-Security-Policy", csp);
@@ -100,6 +106,12 @@ export function createApp({
       if (path.startsWith("/api/")) {
         if ((req.method !== "GET" || req.headers.origin) && req.headers.origin !== source)
           return json(res, 403, { error: "invalid" });
+        if (path.startsWith("/api/lichess/")) {
+          const result = await provider.route(req, res, url);
+          if (!res.headersSent) json(res, 200, result);
+          return;
+        }
+        if (path === "/api/explorer") return json(res, 200, await aggregate(req, url, provider.token(req)));
         if (path.startsWith("/api/public/")) return await relay(req, res, url);
         return json(res, 200, await account.route(req, res, path));
       }
@@ -114,6 +126,7 @@ export function createApp({
     }
   });
   server.on("close", account.close);
+  server.on("close", provider.close);
   return server;
 }
 

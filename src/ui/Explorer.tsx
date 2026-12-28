@@ -378,6 +378,11 @@ export default function Explorer(props: ExplorerProps) {
       favorite={(chosen) => <Toggle book={book} line={chosen} />}
     />
   ) : (
-    <Directory book={book} update={update} />
+    <>
+      <a className="tf-trend-link" href="#explore">
+        {text(p.lang)("Search a position", "Buscar por posición")}
+      </a>
+      <Directory book={book} update={update} />
+    </>
   );
 }

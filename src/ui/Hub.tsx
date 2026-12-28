@@ -64,6 +64,16 @@ export function Hub({ p, change, ranked, go, start, spar }: HubProps) {
             {t("Personal puzzles", "Problemas personales")}
             <ChevronRight />
           </button>
+          <button onClick={() => go("prepare")}>
+            <Swords />
+            {t("Prepare for an opponent", "Preparar un rival")}
+            <ChevronRight />
+          </button>
+          <button onClick={() => go("explore")}>
+            <Compass />
+            {t("Position explorer", "Explorador de posiciones")}
+            <ChevronRight />
+          </button>
           <button onClick={() => go("workshop")}>
             <GraduationCap />
             {t("Decision workshop", "Taller de decisiones")}

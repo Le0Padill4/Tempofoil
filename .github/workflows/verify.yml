@@ -24,3 +24,4 @@ jobs:
       - run: node scripts/verify-dossiers.mjs --check
       - run: npm run qa
       - run: npm audit --audit-level=high
+      - run: node scripts/learning-visual.mjs dist v13

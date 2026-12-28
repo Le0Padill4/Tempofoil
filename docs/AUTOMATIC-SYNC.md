@@ -1,0 +1,22 @@
+# Sincronización opcional · 1.3
+
+## Uso y límites
+
+Un invitado mantiene su estudio en IndexedDB. El servidor local de Tempofoil con SQLite admite cuentas. En un servidor persistente hay que configurar almacenamiento duradero, HTTPS y una copia de seguridad del volumen. El despliegue estático con `VITE_DEVICE_DEMO=1` y la recuperación en memoria desactivan las cuentas automáticas.
+
+En **Ajustes → Sincronización opcional**, entra con tu usuario de Tempofoil. Las cuentas públicas de ajedrez son independientes. Exporta localmente y, si ya subiste datos, descarga la copia del servidor antes de activar la sincronización. El consentimiento corresponde al navegador actual. Al activar, el primer envío combina los datos de ambos lados y da prioridad a los ajustes, conexiones y sesiones activas del servidor. En una cuenta vacía se carga el estudio local. La copia puede incluir partidas, notas, análisis, nombres de usuario y progreso. No se exportan contraseñas ni cookies.
+
+**Sincronizar ahora** fuerza una comprobación. **Pausar sincronización** elimina el permiso local y la referencia de comparación. El estudio se conserva. Al volver a activar se repite la combinación inicial y pueden reaparecer elementos eliminados mientras estaba desactivada. Para sustituir o combinar las copias manualmente, pausa primero. La exportación y el cierre de sesiones de otros equipos siguen disponibles. Salir, borrar la cuenta, restaurar una copia local y vaciar este dispositivo desactivan la sincronización automática.
+
+## Garantías y recuperación
+
+- La revisión del perfil local de IndexedDB funciona como cola duradera. La revisión confirmada se guarda por separado en `profiles/sync-v1`, junto al usuario, un identificador aleatorio de consentimiento, la última fecha confirmada y huellas SHA-256 para comparar campos o registros. No se duplica el contenido de los análisis. Esta referencia no viaja en los respaldos.
+- Si hay conexión y la aplicación está visible, los cambios se envían al terminar de guardar y salir de una partida o ejercicio activo. Se vuelve a comprobar la revisión del servidor aproximadamente cada 45 segundos, al recuperar la conexión y al volver a la pestaña. El estado local pendiente sobrevive al cierre. Un navegador cerrado no ejecuta estos reintentos.
+- El cliente lee `GET /api/account/revision` cuando la copia local está confirmada. Si algo cambia, obtiene una copia completa que el worker valida y compara. Tras el primer envío, `PATCH /api/account` transporta solo los campos y entradas modificados. Una lista alterada se envía completa. Las bajas explícitas de tarjetas, marcadores y análisis se limitan a sus respectivos mapas. El límite de la API continúa siendo 8 MiB, tanto para la petición como para la copia resultante.
+- Los cambios unilaterales y las bajas frente a una copia intacta se propagan. Se comparan notas y flechas por línea y media jugada. Los cambios incompatibles de un mismo elemento, incluidos su borrado en un equipo y edición en otro, detienen la combinación. Los historiales FSRS conservan la primera calificación y las reglas de [identidad de los intentos](RC2-MEMORY.md). Los logros se calculan del historial.
+- Antes de escribir se comprueban usuario, permiso y revisión local. SQLite exige la revisión remota esperada. Una respuesta perdida deja la revisión local pendiente. Al reintentar, si el servidor ya contiene el resultado, no se vuelve a subir. La aplicación solo confirma la revisión de una descarga después de persistirla. Los dos almacenes no comparten una transacción.
+- En caso de conflicto, exporta ambas copias antes de elegir. Alinea los registros incompatibles o elige una copia mediante los controles manuales. Cerrar sesión elimina el permiso local. Para revertir esta función, pausa todos los clientes y conserva los respaldos antes de cambiar cliente y servidor de forma coordinada. No se requiere migrar la base SQLite para la sincronización.
+
+## Verificación
+
+`npx vitest run test/auto-sync.test.mjs test/rc2-memory.test.mjs test/sync.test.ts test/account.test.mjs` cubre cambios concurrentes, referencias inválidas, borrados y reintentos. Tras `npm run build`, ejecuta `npx playwright test e2e/auto-sync.spec.ts e2e/v08-sync.spec.ts`. Las pruebas usan dos contextos de Chromium y un servidor local con SQLite en memoria. Una prueba interrumpe deliberadamente la respuesta HTTP después de confirmar la escritura del servidor. No se usaron cuentas reales, teléfonos físicos ni un servidor remoto de producción.

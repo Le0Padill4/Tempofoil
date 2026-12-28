@@ -1,5 +1,13 @@
 # Cambios de Tempofoil
 
+## 1.3.0 · Revisión para desarrollo
+
+- RC2 separó la memoria de líneas, la partida y sus hipótesis, y las perspectivas. Corrigió reintentos sincronizados, enlaces, reloj y transferencia temporal.
+- La base 1.0 reforzó el guardado, las copias y la recuperación de vistas.
+- 1.1 añadió explicaciones adaptativas, guías de apertura, taller y prioridades personales.
+- 1.2 introdujo ruta, dominio por decisión, objetivos, táctica de partidas y rival adaptativo.
+- 1.3 añadió perfiles vinculados, preparación, explorador por posición, informes históricos, sincronización opcional, copias revocables, demo sintética y conexión opcional a Lichess. Ver [evidencia y límites](docs/IMPLEMENTATION-STATUS-V1.3.md). La actualización conserva el estudio local y migra las tarjetas al cargarlo. Respaldar el perfil y la base antes de cambiar de versión.
+
 ## 0.2 · Personalización
 
 El plan separa colores y muestra evidencia, repeticiones y cobertura observada. La cola conserva identificadores FSRS y elimina preguntas equivalentes. Las correcciones interrumpen la continuación incompatible. La cantidad se configura por separado del objetivo diario. El reloj descuenta pausas, segundo plano e inactividad de más de 30 segundos.

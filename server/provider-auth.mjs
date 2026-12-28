@@ -1,6 +1,6 @@
 // Provider endpoints and scopes must come from an approved application.
-// Server-only boundary. It is intentionally not registered by the public-import server.
-import { randomBytes, createHash } from "node:crypto";
+// Server-only PKCE boundary. A public username never creates an OAuth grant.
+import { createHash, randomBytes } from "node:crypto";
 
 const opaque = () => randomBytes(32).toString("base64url");
 function trusted(value) {
@@ -11,12 +11,46 @@ function trusted(value) {
 export function authorization(adapter, clock = Date.now) {
   const pending = new Map();
   const grants = new Map();
-  const status = (session) => (grants.has(session) ? "connected" : adapter ? "disconnected" : "unavailable");
+  // Failed DELETE requests stay quarantined in memory. They must never
+  // authorize a request, even when the browser retries concurrently.
+  const revocations = new Map();
+  async function retire(session, token) {
+    let jobs = revocations.get(session);
+    if (!jobs) {
+      jobs = new Map();
+      revocations.set(session, jobs);
+    }
+    let job = jobs.get(token);
+    if (!job) {
+      job = { until: clock() + 3600000 };
+      jobs.set(token, job);
+    }
+    job.running ??= Promise.resolve()
+      .then(() => adapter.revoke(token))
+      .then(() => {
+        jobs.delete(token);
+        if (!jobs.size) revocations.delete(session);
+      })
+      .finally(() => {
+        job.running = undefined;
+      });
+    await job.running;
+  }
+  function clearGrants(session) {
+    const current = grants.get(session);
+    grants.delete(session);
+    const tokens = new Set(revocations.get(session)?.keys());
+    if (current) tokens.add(current.token);
+    return Promise.all([...tokens].map((token) => retire(session, token)));
+  }
+  const grant = (session) => {
+    const item = grants.get(session);
+    return item && item.expires > clock() ? item : undefined;
+  };
+  const status = (session) => (grant(session) ? "connected" : adapter ? "disconnected" : "unavailable");
   const forget = async (session) => {
     pending.delete(session);
-    const grant = grants.get(session);
-    grants.delete(session);
-    if (grant) await adapter.revoke(grant.token);
+    await clearGrants(session);
   };
   const begin = (session, consent) => {
     if (!adapter) throw Error("unavailable");
@@ -42,18 +76,29 @@ export function authorization(adapter, clock = Date.now) {
   };
   async function finish(session, callback) {
     const item = pending.get(session);
-    if (!item || !adapter || callback.state !== item.state) throw Error("state");
-    pending.delete(session);
-    if (item.expires <= clock() || callback.error || !callback.code) throw Error("expired");
-    const grant = await adapter.exchange({
-      code: callback.code,
-      verifier: item.verifier,
-      redirect: item.redirect,
-    });
-    if (!grant.token || !grant.subject || !(grant.expires > clock())) throw Error("invalid");
-    if (grants.has(session)) await forget(session);
-    grants.set(session, grant);
-    return { subject: grant.subject };
+    if (!item || item.used || !adapter || callback.state !== item.state) throw Error("state");
+    // A callback is single use, but remains cancellable during exchange.
+    item.used = true;
+    const active = () => pending.get(session) === item && item.expires > clock();
+    try {
+      if (!active() || callback.error || !callback.code) throw Error("expired");
+      if (grants.has(session) || revocations.has(session)) await clearGrants(session);
+      if (!active()) throw Error("expired");
+      const grant = await adapter.exchange({
+        code: callback.code,
+        verifier: item.verifier,
+        redirect: item.redirect,
+        discard: (token) => retire(session, token),
+      });
+      if (!active() || !grant.token || !grant.subject || !(grant.expires > clock())) {
+        if (grant.token) await retire(session, grant.token);
+        throw Error("invalid");
+      }
+      grants.set(session, grant);
+      return { subject: grant.subject };
+    } finally {
+      if (pending.get(session) === item) pending.delete(session);
+    }
   }
   async function importCompleted(session, consent) {
     const grant = grants.get(session);
@@ -69,5 +114,16 @@ export function authorization(adapter, clock = Date.now) {
       throw e;
     }
   }
-  return { status, begin, finish, forget, importCompleted };
+  function prune(all = false) {
+    for (const [key, item] of pending) if (all || item.expires <= clock()) pending.delete(key);
+    for (const [key, jobs] of revocations) {
+      for (const [token, job] of jobs) {
+        if (!job.running && job.until <= clock()) jobs.delete(token);
+        else void retire(key, token).catch(() => {});
+      }
+      if (!jobs.size) revocations.delete(key);
+    }
+    for (const [key, item] of grants) if (all || item.expires <= clock()) void forget(key).catch(() => {});
+  }
+  return { status, begin, finish, forget, importCompleted, grant, prune };
 }

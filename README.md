@@ -1,12 +1,12 @@
-# Tempofoil · 1.0.0-rc.1
+# Tempofoil · 1.3.0 · Rama de revisión
 
 [![Verificación](https://github.com/Le0Padill4/Tempofoil/actions/workflows/verify.yml/badge.svg?branch=dev%2Ftempofoil-v1)](https://github.com/Le0Padill4/Tempofoil/actions/workflows/verify.yml)
 
 Aprende aperturas, revisa partidas terminadas y vuelve a jugar las posiciones que te costaron puntos. El tablero, la evaluación de Stockfish y los repasos funcionan en tu dispositivo. Puedes entrenar como invitado, en español o inglés, sin suscripción ni claves privadas.
 
-[Informe y capturas](docs/INFORME-V1.md) · [Hitos y estado](docs/IMPLEMENTATION-STATUS.md) · [Verificación](docs/QA-REPORT.md) · [Arquitectura](docs/ARCHITECTURE-DECISIONS.md) · [Comparativa de productos](docs/V1-RESEARCH.md) · [Cambios](CHANGELOG.md)
+[Matriz de funciones](docs/IMPLEMENTATION-STATUS-V1.3.md) · [Verificación](docs/QA-REPORT-V1.3.md) · [Arquitectura](docs/ARCHITECTURE-DECISIONS.md) · [Investigación](docs/PRODUCT-RESEARCH.md) · [Cambios](CHANGELOG.md) · [Informe histórico RC1](docs/INFORME-V1.md)
 
-![Revisión de una partida sintética en el escritorio](docs/v1/chromium-1440-review.png)
+![Revisión de una partida sintética en el escritorio](docs/v13/img/final1-1440-review.png)
 
 **Aprende, recuerda, aplica y continúa.** Aprende el motivo de cada movimiento, juega de memoria y responde a variantes del rival. Tras la apertura puedes seguir contra Stockfish, comparar planes y ver si usaste lo aprendido en partidas posteriores. La preparación se calcula por color. El repertorio muestra la primera posición que no habías preparado y permite guardar tu propia respuesta.
 
@@ -35,7 +35,15 @@ npm start
 
 Abre [Tempofoil en tu navegador](http://127.0.0.1:4173/). Usa Ctrl+C para cerrar el servidor. El primer arranque crea la base SQLite en `data/`. Node puede mostrar un aviso sobre el módulo experimental SQLite. El enlace local funciona en el equipo que ejecuta el servidor. Los comandos anteriores solo levantan el servidor local.
 
-### Demo reproducible sin cuenta
+### Demostración interactiva de 1.3
+
+Abre [el recorrido con ocho partidas sintéticas](http://127.0.0.1:4173/?tour=1#rating). Elige el Elo y pulsa Continuar. El recorrido vive en memoria y se reinicia al recargar. Espera a que Stockfish analice los ejemplos, revisa el mate omitido, prueba una variante y abre los indicadores de 7, 30 y 90 días. En el encabezado puedes regresar al índice de ejercicios. El perfil habitual queda separado.
+
+Abre [la galería](docs/v13/index.html) desde tu copia local para comparar seis pantallas de RC1 y 1.3 en móvil y escritorio y explorar las vistas nuevas. En GitHub puedes consultar [las imágenes](docs/v13/img).
+
+Consulta [las guías](docs/DOSSIERS.md), [el taller](docs/WORKSHOP.md), [la ruta](docs/LEARNING-PATH.md), [el entrenador](docs/PERSONAL-COACH.md), [la preparación](docs/PREPARATION-EXPLORER.md), [los enlaces de repertorio](docs/REPERTOIRE-SHARING.md) y [la sincronización opcional](docs/AUTOMATIC-SYNC.md). Las cuentas requieren Node y almacenamiento persistente. Antes de actualizar exporta el perfil y respalda el volumen. La entrada pública no autentica al titular. Para probar OAuth de Lichess hace falta [configurar el servidor HTTPS](docs/ARCHITECTURE-DECISIONS.md).
+
+### Demo manual de RC1 por archivo PGN
 
 Usa un perfil de navegador nuevo para mantener separados los datos de prueba. El comando `npm run demo:v1` genera y valida cuatro partidas sintéticas en `output/demo-v1/partidas.pgn`.
 

@@ -9,13 +9,14 @@ type Props = {
   p: Profile;
   auth: AccountSnapshot;
   disabled: boolean;
+  automatic?: boolean;
   run: (work: () => Promise<void>) => Promise<void>;
   report: (message: string) => void;
   replace: (next: Profile) => Promise<void>;
   updated: (snapshot: AccountSnapshot, profile: Profile) => void;
 };
 
-export function AccountMerge({ p, auth, disabled, run, report, replace, updated }: Props) {
+export function AccountMerge({ p, auth, disabled, automatic, run, report, replace, updated }: Props) {
   const t = tr(p.lang);
   const [prefer, setPrefer] = useState<SettingsSource>("device");
   const active = useRef<{ device: Profile; job: AbortController } | null>(null);
@@ -106,7 +107,7 @@ export function AccountMerge({ p, auth, disabled, run, report, replace, updated 
               <option value="server">{t("Server", "Servidor")}</option>
             </select>
           </label>
-          <button className="primary" disabled={disabled} onClick={() => run(merge)}>
+          <button className="primary" disabled={disabled || automatic} onClick={() => run(merge)}>
             {t("Combine changes", "Combinar cambios")}
           </button>
           <button disabled={disabled} onClick={() => run(async () => download((await newest()).data))}>

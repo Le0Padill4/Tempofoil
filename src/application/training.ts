@@ -54,6 +54,7 @@ export function checkpoint(
     if (slot?.items === session.items && (slot.index !== index || slot.attempt?.answer)) return {};
     progress.study = review(profile.study, first.exercise, first.correct, first.assisted, at);
     const last = progress.study.history.at(-1);
+    if (last) last.hinted = attempt.hint > 0;
     if (last && session.masteryTest) last.masteryTest = true;
     if (last && session.elapsed !== undefined)
       last.activeSeconds = Math.max(0, session.elapsed - startedAtSecond);

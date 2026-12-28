@@ -1,0 +1,105 @@
+.opponent-prepare,
+.advanced-explore,
+.observed-board {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.observed-board,
+.prep-columns {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.observed-board p,
+.prep-choice p {
+  margin: 0;
+}
+.observed-board small,
+.prep-choice small {
+  display: block;
+  color: var(--muted);
+}
+.observed-board summary,
+.prep-choice summary {
+  cursor: pointer;
+  color: var(--accent);
+  min-height: 44px;
+  padding-block: 12px;
+}
+.observed-board code {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.observed-board input,
+.opponent-prepare input,
+.opponent-prepare select {
+  min-width: 0;
+  max-width: 100%;
+}
+.opponent-prepare form,
+.advanced-explore form {
+  align-items: end;
+}
+.opponent-prepare label,
+.advanced-explore label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.advanced-explore form label {
+  flex: 1 1 220px;
+}
+.observed-tree > div,
+.prep-choice {
+  border-top: 1px solid var(--line);
+  padding-block: 10px;
+  display: grid;
+  gap: 5px;
+}
+.observed-edge {
+  display: flex;
+  flex: 1 1 194px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.observed-edge span {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.observed-edge .results {
+  color: inherit;
+}
+.observed-graph {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+}
+.observed-graph > div {
+  display: grid;
+  gap: 4px;
+  border-right: 2px solid var(--line);
+  padding-right: 6px;
+  max-height: 258px;
+  overflow: auto;
+}
+.observed-graph button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@media (min-width: 880px) {
+  .observed-board,
+  .prep-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px;
+  }
+  .observed-board > div:first-child {
+    position: sticky;
+    top: 16px;
+  }
+}

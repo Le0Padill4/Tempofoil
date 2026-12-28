@@ -631,6 +631,9 @@ export function Detail({
               <Suspense fallback={null}>
                 <Dossier key={selected.id} line={selected} lang={lang} elo={p.elo} onExplore={book.show} />
               </Suspense>
+              <a className="tf-trend-link" href={"#explore/" + selected.id}>
+                {lang === "es" ? "Explorar transposiciones" : "Explore transpositions"}
+              </a>
               <Record line={selected} book={book} color={side} />
             </>
           )}

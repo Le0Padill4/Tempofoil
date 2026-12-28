@@ -97,9 +97,16 @@ const drill = checkpoint.safeExtend({
     .string()
     .max(200)
     .regex(
-      /^(today|openings(\/(eco|learn|black))?(\/[a-zA-Z0-9_:-]+)?|training|practice|games|insights|analysis(\/[a-zA-Z0-9_:-]+){1,2}|plans|path|tactics|workshop|progress|puzzles|repertoire(\/[a-zA-Z0-9_:-]+\/[0-9]+)?)$/,
+      /^(today|openings(\/(eco|learn|black))?(\/[a-zA-Z0-9_:-]+)?|training|practice|games|insights|analysis(\/[a-zA-Z0-9_:-]+){1,2}|plans|path|tactics|workshop|prepare|explore(\/[a-zA-Z0-9_:-]+)?|trends|progress|puzzles|repertoire(\/[a-zA-Z0-9_:-]+\/[0-9]+)?)$/,
     )
     .catch("practice"),
+});
+const linked = z.object({
+  username: z.string().min(1).max(64),
+  provider: z.enum(["chess.com", "lichess"]),
+  at: z.int().nonnegative(),
+  incomplete: z.boolean(),
+  limit: z.int().positive().max(500),
 });
 const data = z.object({
   version: z.literal(2),
@@ -147,15 +154,8 @@ const data = z.object({
   minutes: z.number().refine((n) => [5, 10, 15, 30].includes(n)),
   settings: settingsSchema,
   games: z.array(gameSchema),
-  sync: z
-    .object({
-      username: z.string().max(64),
-      provider: z.enum(["chess.com", "lichess"]),
-      at: z.int().nonnegative(),
-      incomplete: z.boolean(),
-      limit: z.int().positive().max(500),
-    })
-    .optional(),
+  sync: linked.optional(),
+  linkedProfiles: z.array(linked).optional(),
   lines: z.array(lineSchema).max(2000),
   analyses: z.record(z.string(), analysisSchema),
   bookmarks: z.record(z.string(), z.array(z.int().nonnegative())),
@@ -190,6 +190,7 @@ const data = z.object({
           })
           .optional(),
         masteryTest: z.boolean().optional(),
+        hinted: z.boolean().optional(),
         activeSeconds: z.int().nonnegative().optional(),
         xp: z.int().min(0).max(10),
       }),

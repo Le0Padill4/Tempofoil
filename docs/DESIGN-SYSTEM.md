@@ -28,3 +28,7 @@ La lógica de `boardMotion.ts` comprueba la transición con chess.js. Un salto d
 Ejecutar `npm run build`, `node scripts/verify-design.mjs` y `npx playwright test e2e/board.spec.ts e2e/board-motion.spec.ts e2e/redesign.spec.ts e2e/workshop.spec.ts`. El guion crea un servidor local y una base temporal. El informe y las capturas se escriben en `output/v13/design`.
 
 En la revisión aislada del diseño pasaron 19 pruebas de interacción. Se comprobaron 18 pantallas de inicio, práctica diaria y taller, en ambos temas, con Chromium a 320 y 1440 px y WebKit a 390 px. No se detectaron desbordamientos horizontales, tableros ocultos por la navegación ni infracciones de las reglas WCAG A y AA analizadas por axe en las 12 pantallas Chromium. El contraste de las coordenadas sobre las casillas normales fue de 5,30 a 14,54 a 1 en los seis tableros, medido a partir de los colores CSS calculados. Estas mediciones no certifican conformidad WCAG completa, una prueba con lector de pantalla ni el rendimiento de un iPhone físico.
+
+### Comprobación en 1.3
+
+La acción de compartir sigue al editor para mantener ocho filas visibles en apaisado. El botón de pista mantiene su tamaño al pasar a solución para evitar que el navegador desplace el tablero entre pulsaciones. Los recuentos de Tendencias se despliegan al solicitarlos. La [galería comparativa](v13/index.html) usa capturas de 390 y 1440 px y se puede abrir localmente sin servidor.

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempofoil · Antes y después</title>
+<style>
+*{box-sizing:border-box}body{background:#101b2c;color:#f5f7fa;margin:0;font:1rem/1.5 system-ui,sans-serif;accent-color:#36bfa5}
+main{max-width:1560px;padding:clamp(16px,3vw,48px);margin:auto}header,form,fieldset{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,form{justify-content:space-between}
+h1{font-size:clamp(1.4rem,4vw,2rem);letter-spacing:-.035em;margin:0}b,a{color:#68dfc6}p{margin:.6rem 0;color:#bfd0e1}form{margin:24px 0;padding:16px 0;border-block:1px solid #314760}
+select,label{display:inline-flex;gap:8px;align-items:center;font:inherit;color:inherit;min-height:44px}select{background:#223349;border:1px solid #73859c;border-radius:8px;padding:0 10px;max-width:100%}fieldset{border:0;padding:0;margin:0}label{cursor:pointer}
+section{display:flex;gap:24px;justify-content:center;align-items:flex-start}figure{min-width:0;margin:0;flex:1}figure[hidden]{display:none}figcaption{font-weight:650;margin-block:0 12px}img{margin:auto;display:block;height:auto;max-width:100%;box-shadow:0 0 0 1px #314760;border-radius:8px}
+section.mobile figure{max-width:390px}a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #68dfc6;outline-offset:4px}
+@media(max-width:720px){section{flex-direction:column;align-items:center}figure{width:100%}form{margin:12px 0;padding:8px 0}fieldset{gap:6px}label{gap:2px}select{width:100%}}
+</style></head><body>
+<main>
+<header><h1>Tempofoil <b>·</b> Antes y después</h1><b>RC1 → 1.3</b></header>
+<p>Capturas de Chromium con perfiles de prueba. Abre una imagen para verla a tamaño completo.</p>
+<form>
+<select id="screen" aria-label="Pantalla">
+<optgroup label="Comparar versiones"><option value="today">Sesión de hoy</option><option value="rating">Primer acceso</option><option value="guided">Lección guiada</option><option value="review">Análisis de partida</option><option value="repertoire">Repertorio</option><option value="transfer">Aplicación en partidas</option></optgroup>
+<optgroup label="Nuevas vistas de 1.3"><option value="path">Ruta de aprendizaje</option><option value="dossier">Guía de apertura</option><option value="compare">Comparación de planes</option><option value="workshop">Taller de decisiones</option><option value="tactics">Táctica personal</option><option value="prepare">Preparación del rival</option></optgroup>
+</select>
+<fieldset aria-label="Tamaño"><label><input type="radio" name="width" value="390" checked>Móvil · 390</label><label><input type="radio" name="width" value="1440">Escritorio · 1440</label></fieldset>
+</form>
+<section aria-live="polite">
+<figure><figcaption>Antes · 1.0 RC1</figcaption><a href="img/before13-390-today.png"><img alt="Sesión de hoy en RC1" src="img/before13-390-today.png"></a></figure>
+<figure><figcaption><b>Tempofoil 1.3</b></figcaption><a href="img/final1-390-today.png"><img alt="Sesión de hoy en 1.3" src="img/final1-390-today.png"></a></figure>
+</section>
+</main>
+<script>
+const form=document.querySelector('form'),list=document.querySelector('select')
+function render(){
+  const width=form.elements.width.value,option=list.selectedOptions[0]
+  document.querySelector('section').classList.toggle('mobile',width==='390')
+  document.querySelectorAll('figure').forEach((item,i)=>{
+    item.hidden=i===0&&option.parentElement!==list.firstElementChild
+    if(item.hidden)return
+    const src='img/'+(i?'final1':'before13')+'-'+width+'-'+option.value+'.png'
+    item.querySelector('a').href=src
+    const img=item.querySelector('img')
+    img.alt=option.textContent+' · '+(i?'1.3':'RC1')+' · '+width+' píxeles'
+    img.src=src
+  })
+}
+form.addEventListener('change',render)
+render()
+</script></body></html>

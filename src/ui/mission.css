@@ -34,3 +34,37 @@
 .daily-mission svg {
   width: 18px;
 }
+.tf-trend-link,
+.tour-notice,
+.tour-notice a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.tf-trend-link {
+  padding: 8px 10px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.tf-trend-link svg {
+  width: 18px;
+}
+.tour,
+.linked-profiles {
+  max-width: 48rem;
+  margin: auto;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.tour-notice {
+  border-bottom: 1px solid var(--line);
+  font-size: 0.93rem;
+}
+.linked-profiles .row {
+  flex-wrap: wrap;
+}

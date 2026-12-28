@@ -59,6 +59,25 @@ export function applyPatch(before, patch) {
     targets.add(to);
     delete result.study.memory[from];
   }
+  // Automatic clients can remove named records only in these three maps.
+  // The handler also requires the authenticated snapshot revision to match.
+  if (patch.remove !== undefined) {
+    if (!object(patch.remove)) invalid();
+    for (const [name, keys] of Object.entries(patch.remove)) {
+      if (!["memory", "analyses", "bookmarks"].includes(name) || !Array.isArray(keys)) invalid();
+      const target = name === "memory" ? result.study.memory : result[name];
+      for (const key of keys) {
+        if (
+          typeof key !== "string" ||
+          reserved.has(key) ||
+          !Object.hasOwn(target, key) ||
+          Object.hasOwn(patch[name], key)
+        )
+          invalid();
+        delete target[key];
+      }
+    }
+  }
   for (const key of unset) delete result[key];
   return result;
 }

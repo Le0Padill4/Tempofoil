@@ -17,6 +17,8 @@ test("the tactical explanation checks both positions, including immediate mates"
   const before = position(["f3", "e5"]);
   expect(contrastMoves(before, "g4", "e4", "es")).toContain("Dh4#");
   expect(contrastMoves(before, "g4", "e4", "en")).toContain("Qh4#");
+  expect(openingFeedback(before, "g4", "e4", "es", "en").why).toContain("con Qh4#");
+  expect(openingFeedback(before, "g4", "e4", "en", "es").why).toContain("play Dh4#");
   const scholar = position(["e4", "e5", "Bc4", "Nc6", "Qh5", "Nf6"]);
   expect(contrastMoves(scholar, "Qd1", "Qxf7#", "es")).toContain("mate en una");
   expect(contrastMoves(scholar, "Qxf7#", "Qd1", "en")).toContain("checkmate");

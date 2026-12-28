@@ -16,6 +16,7 @@ function value(data: unknown) {
       : v,
   );
 }
+export const snapshotValue = value;
 const equal = (a: unknown, b: unknown) => value(a) === value(b);
 function conflict(code = "diverged"): never {
   throw Error(code);
@@ -136,8 +137,14 @@ export function mergeProfiles(device: Profile, server: unknown, prefer: Settings
     games.set(g.id, prior ? combineGame(g, prior, true) : g);
   }
   const saved = new Map([...chosen.saved, ...extra.saved].map((q) => [value(q), q]));
+  const linkedProfiles = new Map<string, NonNullable<Profile["linkedProfiles"]>[number]>();
+  for (const who of [...(chosen.linkedProfiles ?? []), ...(extra.linkedProfiles ?? [])]) {
+    const key = who.provider + "/" + who.username.toLowerCase();
+    if ((linkedProfiles.get(key)?.at ?? -1) < who.at) linkedProfiles.set(key, who);
+  }
   return migrate({
     ...chosen,
+    ...(linkedProfiles.size ? { linkedProfiles: [...linkedProfiles.values()] } : {}),
     games: [...games.values()].map((g) => forProfile(g, chosen.sync)).sort((a, b) => b.date - a.date),
     lines: combineLines(chosen.lines, extra.lines),
     favorites: union(chosen.favorites, extra.favorites),
