@@ -27,3 +27,7 @@ Siete estrategias de respuesta con semillas reproducibles, recuentos por posici�
 ## 0.8 · Sincronización, perfiles y PWA
 
 Combinación explícita de copias con control de revisiones, carga incremental y revocación de sesiones. Validación de recursos sin conexión, descarga recuperable de Stockfish y reintento de guardado. Se conserva la importación pública y se prueban por separado las fronteras de OAuth.
+
+## 1.0.0-rc.1 · Candidato de revisión
+
+La demo genera cuatro PGN sintéticos y comprueba su legalidad. Se añadió un recorrido independiente de 100 partidas con pausa y recarga. Se corrigió el reloj en pantallas pequeñas, la separación de la notación, las pestañas horizontales y el mensaje del reintento. La integración continua valida las decisiones únicas, los lotes educativos, las explicaciones de desvíos y la demo. La rama de revisión queda excluida de la publicación automática de Vercel.

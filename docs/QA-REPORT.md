@@ -46,3 +46,31 @@ Mismo guion test/performance.mjs y versión 161.0.8219.4 de Chromium, sin ralent
 |500|1008 → 60|844 → 35|965 → 46|1 → 2|123 → 168|
 
 Las cifras favorecen la reutilización porque hay diez trayectorias legales repetidas con encabezados distintos. No predicen los tiempos de un archivo de 500 partidas diferentes. El heap medido en el navegador para el lote de 500 bajó de 39 a 15 MiB. Primera búsqueda y escritura no mejoraron. Son sensibles a la carga simultánea. No hay medición de batería ni de memoria del proceso completo en hardware móvil.
+
+## 1.0.0-rc.1
+
+Se añadieron dos recorridos en e2e/v1-journey.spec.ts. El primero importa el archivo de cuatro partidas sintéticas, comprueba los cuatro contrincantes y vuelve a abrir el historial. El segundo usa un archivo mensual simulado con 101 partidas estándar y una partida de otra modalidad. Se seleccionan las 100 últimas elegibles, se pausa el lote, se recarga el navegador, se continúa hasta completar 400 medias jugadas con el motor local y se vuelve a recargar. Ambos pasaron por separado. El sondeo real de 100 partidas en 0.8 fue una prueba distinta.
+
+En la primera ejecución integrada pasaron los 70 recorridos de Chromium entonces presentes. La comprobación posterior en WebKit detectó que la indicación del reintento de la demo había cambiado a «Busca tu jugada». La aplicación ahora reconoce una petición de mejora y muestra una frase fija, sin revelar la respuesta de un título importado. Se conservó la aserción original. Pasaron las ocho comprobaciones de WebKit, incluida práctica sin red, y se repitió la medición de rendimiento. La nueva ejecución de la batería completa incluye los dos recorridos añadidos. El registro de la solicitud recoge los resultados finales.
+
+### Alcance de recorridos
+
+| Casos solicitados | Evidencia reproducible |
+|---|---|
+|1–8 · Inicio, Elo, invitado, PGN, importaciones y fallos|learning, v1-journey, v04 y pruebas de proveedor. El sondeo público se habilita aparte|
+|9–16 · Plan, deduplicación, colores, lecciones, variantes y continuación|v02, coach, concept-quiz, black-courses, white-courses, shuffle, sequence y v07|
+|17–22 · Motor, filtros, reintento, árbol, huecos y transferencia|platform, redesign, v03, v04, v05 y v06|
+|23–28 · Sin red, actualización, sincronización, exportación, borrado y error de guardado|learning, pwa-update, v08-offline, v08-sync y v08-storage|
+
+### Accesibilidad y pantallas
+
+Se capturaron 460 estados de referencia y 640 del candidato durante el desarrollo. El segundo barrido incluye 32 vistas por combinación de motor y tamaño. Chromium y WebKit recorrieron 320 × 568, 375 × 667, 390 × 844, 430 × 932, 768 × 1024, 1024 × 768, 1440 × 900, 1920 × 1080, 568 × 320 y 844 × 390. Se revisaron dos orientaciones del jugador, modo claro y oscuro, y controles de las seis paletas de tablero. Se corrigieron la superposición del reloj en teléfonos bajos, la partición de jugadas SAN y textos de vista y etapa en horizontal. La matriz no registró recortes ni casillas faltantes en las vistas activas. Las vistas de lectura con desplazamiento se evalúan por separado. La corrección final de etiquetas se comprobó de nuevo en los 128 estados horizontales.
+
+Axe recorrió 16 vistas en Chromium a 390 y 1440 px, sin violaciones detectadas por las reglas configuradas. La navegación de teclado incluye el alfil de f1 a c4, foco posterior, traslado por el gráfico y corrección. Los resultados automáticos y de emulación no certifican conformidad WCAG, VoiceOver, batería o rendimiento físico de iOS. La [galería](INFORME-V1.md) usa únicamente perfiles de prueba. Para repetir la matriz en un equipo con Playwright, inicia la compilación con npm start y en otra terminal ejecuta `node scripts/v1-visual.mjs http://127.0.0.1:4173 rc`.
+
+### Revisión defensiva
+
+- Se comprobaron aislamiento por sesión, validación del nombre y revisión del usuario, límites de solicitud, cambio concurrente, revocación y eliminación. Se limita el acceso por IP y se rechazan solicitudes de escritura sin cabecera de cliente. La cookie exige HTTPS al configurar el origen público. Se debe mantener el archivo de cuentas fuera del directorio servido.
+- Se comprobaron tamaño y legalidad de PGN, restauración, límites de respuestas, política de contenido y exclusión de las API de la caché sin red. Evitar trazas de cuerpos de petición, rutas con nombres de usuario o backups en sistemas de registro. El sondeo real solo escribe totales.
+- Ningún paquete nuevo de ejecución. npm audit informó cero vulnerabilidades en esta consulta. Se cotejaron los avisos y las huellas de Stockfish 19, su licencia y el archivo de código fuente. Las dos compilaciones pasaron verify-release, con 140 recursos del modo Node y 139 del modo dispositivo.
+- [Condiciones y privacidad](providers.md), [licencias](licenses.md), [operación y recuperación](operations.md). El análisis de código y los ensayos locales no sustituyen una evaluación de capacidad y seguridad de un servicio público.

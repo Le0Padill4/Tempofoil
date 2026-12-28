@@ -1,8 +1,20 @@
-# Tempofoil
+# Tempofoil · 1.0.0-rc.1
 
-[![Verificación](https://github.com/Le0Padill4/Tempofoil/actions/workflows/verify.yml/badge.svg)](https://github.com/Le0Padill4/Tempofoil/actions/workflows/verify.yml)
+[![Verificación](https://github.com/Le0Padill4/Tempofoil/actions/workflows/verify.yml/badge.svg?branch=dev%2Ftempofoil-v1)](https://github.com/Le0Padill4/Tempofoil/actions/workflows/verify.yml)
 
 Aprende aperturas, revisa partidas terminadas y vuelve a jugar las posiciones que te costaron puntos. El tablero, la evaluación de Stockfish y los repasos funcionan en tu dispositivo. Puedes entrenar como invitado, en español o inglés, sin suscripción ni claves privadas.
+
+[Informe y capturas](docs/INFORME-V1.md) · [Hitos y estado](docs/IMPLEMENTATION-STATUS.md) · [Verificación](docs/QA-REPORT.md) · [Arquitectura](docs/ARCHITECTURE-DECISIONS.md) · [Comparativa de productos](docs/V1-RESEARCH.md) · [Cambios](CHANGELOG.md)
+
+![Revisión de una partida sintética en el escritorio](docs/v1/chromium-1440-review.png)
+
+**Aprende, recuerda, aplica y continúa.** Aprende el motivo de cada movimiento, juega de memoria y responde a variantes del rival. Tras la apertura puedes seguir contra Stockfish, comparar planes y ver si usaste lo aprendido en partidas posteriores. La preparación se calcula por color. El repertorio muestra la primera posición que no habías preparado y permite guardar tu propia respuesta.
+
+| Guía | Revisión de una oportunidad de mate | Aplicación en otra partida |
+|---|---|---|
+|![Lección guiada](docs/v1/guided.png)|![Dama en f7](docs/v1/mate.png)|![Comparación](docs/v1/transfer.png)|
+
+Esta rama es un candidato de revisión. Para combinar el progreso de dos dispositivos se necesita el servidor Node con SQLite persistente. La versión estática trabaja en el dispositivo. La importación pública de Chess.com no autentica al titular. El acceso OAuth depende de aprobación externa. La práctica sin red requiere descargar los recursos en Ajustes. Consulta [cuentas](docs/V08-SYNC.md), [limitaciones](docs/V08.md) y [operación](docs/operations.md).
 
 [Entrenador de aperturas y capturas](docs/coach/README.md) · [Investigación](docs/coach/research.md) · [Galería y pruebas](docs/platform/README.md) · [Catálogo](docs/eco.md) · [Motor](docs/engine.md) · [Arquitectura](docs/architecture.md) · [Datos públicos y PGN](docs/providers.md)
 
@@ -13,14 +25,24 @@ Aprende aperturas, revisa partidas terminadas y vuelve a jugar las posiciones qu
 Instala Node.js 24 con npm y Git. El entorno de referencia usa Node 24.14.0.
 
 ```sh
-git clone https://github.com/Le0Padill4/Tempofoil.git
+git clone --branch dev/tempofoil-v1 https://github.com/Le0Padill4/Tempofoil.git
 cd Tempofoil
 npm ci
+npm run demo:v1
 npm run build
 npm start
 ```
 
-Abre [Tempofoil en tu navegador](http://127.0.0.1:4173/). Usa Ctrl+C para cerrar el servidor. El primer arranque crea la base SQLite en `data/`. Node puede mostrar un aviso sobre el módulo experimental SQLite. El enlace local funciona en el equipo que ejecuta el servidor. El repositorio publica código fuente y no incluye un sitio de producción.
+Abre [Tempofoil en tu navegador](http://127.0.0.1:4173/). Usa Ctrl+C para cerrar el servidor. El primer arranque crea la base SQLite en `data/`. Node puede mostrar un aviso sobre el módulo experimental SQLite. El enlace local funciona en el equipo que ejecuta el servidor. Los comandos anteriores solo levantan el servidor local.
+
+### Demo reproducible sin cuenta
+
+Usa un perfil de navegador nuevo para mantener separados los datos de prueba. El comando `npm run demo:v1` genera y valida cuatro partidas sintéticas en `output/demo-v1/partidas.pgn`.
+
+1. Elige 1200 y rápidas. En **Pegar PGN → Archivo PGN** abre el archivo generado, elige blancas y pulsa **Importar PGN**. El jugador de prueba es Nube.
+2. Una vez terminado el análisis, abre la partida contra Sol. En **Revisión**, toca 4.Qd1, compara **Antes**, **Tu jugada** y **Solución**. En **Practicar posición**, mueve la dama de h5 a f7.
+3. Busca el mate contra Luna. Compara los dos órdenes que llevan a la Caro-Kann del avance contra Jade y Cobre. Explora **Práctica → Mi repertorio → Huecos** y guarda una respuesta.
+4. Para ver la transferencia de una lección a una partida posterior, ejecuta `npx playwright test e2e/v06.spec.ts --headed` tras instalar Chromium. El reloj de esa prueba está controlado. Los PGN fijos de la demo no demuestran aprendizaje posterior.
 
 ### Primer recorrido
 
@@ -95,6 +117,7 @@ npm run check
 npm run catalog:check
 npm run coach:check
 node scripts/independent-catalog.mjs
+npm run verify:v1
 npm run qa
 npm audit --audit-level=high
 ```
