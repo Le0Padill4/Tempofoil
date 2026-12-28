@@ -1,5 +1,5 @@
 import type { Classification } from "../domain/classification";
-import { MoveClassificationBadge } from "./MoveClassificationBadge";
+import { MoveClassificationBadge, classNameFor } from "./MoveClassificationBadge";
 import { SQUARES, type Move, type PieceSymbol, type Square } from "chess.js";
 import { memo, useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Lang, Color } from "../domain/courses";
@@ -231,6 +231,7 @@ export function Board({
     reject(undefined);
     if (move) {
       if (document.documentElement.dataset.audio === "true") knock(!!move.captured);
+      submitted.current = move.after;
       onMove?.(move.san);
     }
   }
@@ -255,7 +256,7 @@ export function Board({
     reject(undefined);
     select(square);
   }, []);
-  const { boardRef, down, cancel, suppressClick, events } = useBoardMotion(fen, color, last, {
+  const { boardRef, submitted, down, cancel, suppressClick, events } = useBoardMotion(fen, color, last, {
     select: dragSelect,
     drop,
   });
@@ -343,6 +344,7 @@ export function Board({
           moved && t("last move", "última jugada"),
           marks?.includes(sq) && t("key square", "casilla clave"),
           checked && t("check", "jaque"),
+          classification && sq === last?.slice(2, 4) && classNameFor(classification, lang),
           mark === "legal" && t("legal", "legal"),
           mark === "capture" &&
             (option?.isEnPassant() ? t("en passant", "al paso") : t("capture", "captura")),

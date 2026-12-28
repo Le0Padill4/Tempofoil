@@ -105,6 +105,76 @@ export default function Insights({
   return (
     <div ref={root} className="stack tf-insights">
       <h1>{t("Opening insights", "Informe de aperturas")}</h1>
+      {selected.length > 0 && (
+        <>
+          {candidate && topSource ? (
+            <section className="stack tf-next">
+              <div className="row">
+                <BookOpen size={20} aria-hidden />
+                <h2>{t("Practice next", "Próxima práctica")}</h2>
+              </div>
+              <div className="tf-focus">
+                <Diagram fen={candidate.exercise.fen} color={topSource.color} />
+                <div>
+                  <small>{side(topSource)}</small>
+                  <strong>{candidate.exercise.title[lang]}</strong>
+                  {candidate.exercise.detail[lang]}
+                </div>
+              </div>
+              <p>
+                {selected.length === 1
+                  ? t(
+                      "This position came up in your selected game.",
+                      "Este ejercicio se detectó en la partida seleccionada.",
+                    )
+                  : t(
+                      `This drill was suggested in ${candidate.count} of ${selected.length} games.`,
+                      `Este ejercicio se detectó en ${candidate.count} de ${selected.length} partidas.`,
+                    )}{" "}
+                {candidate.depth
+                  ? t(
+                      `Estimated loss of ${candidate.loss.toFixed(1)} points at depth ${candidate.depth}.`,
+                      `Pérdida estimada de ${candidate.loss.toFixed(1)} puntos a profundidad ${candidate.depth}.`,
+                    )
+                  : t(
+                      "A repertoire suggestion. Other moves can be just as sound.",
+                      "Una sugerencia de repertorio. Otras jugadas pueden ser igual de válidas.",
+                    )}
+              </p>
+              <details className="tf-why">
+                <summary>{t("Why this position?", "¿Por qué esta posición?")}</summary>
+                <small>
+                  {t(
+                    "We weigh frequency, recency, engine evidence and due reviews. Loss measures expected points dropped out of 100.",
+                    "Pesan la frecuencia, la fecha, el análisis y los repasos pendientes. La pérdida mide los puntos esperados perdidos sobre 100.",
+                  )}
+                </small>
+              </details>
+              <div className="row tf-try">
+                <button className="primary" onClick={() => onPractice(candidate.exercise)}>
+                  {next}
+                  <ArrowRight size={17} aria-hidden />
+                </button>
+                <button onClick={() => onReview(topSource, candidate.exercise.ply)}>
+                  {source} · vs {opponent(topSource)}
+                </button>
+              </div>
+            </section>
+          ) : (
+            <section className="panel stack">
+              <p>
+                {t(
+                  "Analyze a game to uncover practice positions.",
+                  "Analiza una partida para encontrar posiciones de práctica.",
+                )}
+              </p>
+              <div>
+                <button onClick={() => onReview(selected[0].game)}>{source}</button>
+              </div>
+            </section>
+          )}
+        </>
+      )}
       {rows.length === 0 ? (
         <section className="panel stack">
           <h2>{t("Discover your opening patterns", "Descubre tus patrones de apertura")}</h2>
@@ -213,72 +283,6 @@ export default function Insights({
       )}
       {selected.length > 0 && (
         <>
-          {candidate && topSource ? (
-            <section className="stack tf-next">
-              <div className="row">
-                <BookOpen size={20} aria-hidden />
-                <h2>{t("Practice next", "Próxima práctica")}</h2>
-              </div>
-              <div className="tf-focus">
-                <Diagram fen={candidate.exercise.fen} color={topSource.color} />
-                <div>
-                  <small>{side(topSource)}</small>
-                  <strong>{candidate.exercise.title[lang]}</strong>
-                  {candidate.exercise.detail[lang]}
-                </div>
-              </div>
-              <p>
-                {selected.length === 1
-                  ? t(
-                      "This position came up in your selected game.",
-                      "Este ejercicio se detectó en la partida seleccionada.",
-                    )
-                  : t(
-                      `This drill was suggested in ${candidate.count} of ${selected.length} games.`,
-                      `Este ejercicio se detectó en ${candidate.count} de ${selected.length} partidas.`,
-                    )}{" "}
-                {candidate.depth
-                  ? t(
-                      `Estimated loss of ${candidate.loss.toFixed(1)} points at depth ${candidate.depth}.`,
-                      `Pérdida estimada de ${candidate.loss.toFixed(1)} puntos a profundidad ${candidate.depth}.`,
-                    )
-                  : t(
-                      "A repertoire suggestion. Other moves can be just as sound.",
-                      "Una sugerencia de repertorio. Otras jugadas pueden ser igual de válidas.",
-                    )}
-              </p>
-              <details className="tf-why">
-                <summary>{t("Why this position?", "¿Por qué esta posición?")}</summary>
-                <small>
-                  {t(
-                    "We weigh frequency, recency, engine evidence and due reviews. Loss measures expected points dropped out of 100.",
-                    "Pesan la frecuencia, la fecha, el análisis y los repasos pendientes. La pérdida mide los puntos esperados perdidos sobre 100.",
-                  )}
-                </small>
-              </details>
-              <div className="row tf-try">
-                <button className="primary" onClick={() => onPractice(candidate.exercise)}>
-                  {next}
-                  <ArrowRight size={17} aria-hidden />
-                </button>
-                <button onClick={() => onReview(topSource, candidate.exercise.ply)}>
-                  {source} · vs {opponent(topSource)}
-                </button>
-              </div>
-            </section>
-          ) : (
-            <section className="panel stack">
-              <p>
-                {t(
-                  "Analyze a game to uncover practice positions.",
-                  "Analiza una partida para encontrar posiciones de práctica.",
-                )}
-              </p>
-              <div>
-                <button onClick={() => onReview(selected[0].game)}>{source}</button>
-              </div>
-            </section>
-          )}
           <OpeningStats
             rows={selected}
             analyses={analyses}

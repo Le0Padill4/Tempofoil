@@ -93,7 +93,9 @@ export function RatedBoard({ fen, color, lang, children, estimate, score, active
         data-leader={reading?.leader}
         data-edge={reading && (reading.bottom ? "bottom" : "top")}
       >
-        {reading && <span className="meter-white" style={{ height: reading.white + "%" }} />}
+        {reading && (
+          <span className="meter-white" style={{ transform: "scaleY(" + reading.white / 100 + ")" }} />
+        )}
         <span className="meter-caption" aria-hidden="true">
           <span
             className="meter-value"

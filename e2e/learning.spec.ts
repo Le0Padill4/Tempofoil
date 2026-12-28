@@ -239,6 +239,8 @@ test("profile setup, choosing a plan, promotion and endgame alternatives", async
   await page.goto("/#today");
   await page.getByRole("link", { name: "Your profile" }).click();
   await page.getByLabel("Time per day").selectOption("15");
+  await expect(page.getByRole("combobox", { name: "Decisions", exact: true })).toHaveValue("5");
+  await page.getByRole("combobox", { name: "Decisions", exact: true }).selectOption("15");
   await btn(page, "Start training").click();
   await expect(page.locator(".count")).toHaveText("1 / 15");
   await page.goto("/#practice");

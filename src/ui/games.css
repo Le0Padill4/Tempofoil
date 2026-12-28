@@ -201,6 +201,42 @@
   padding: 16px 2px;
 }
 
+.history-order {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.history-order > div {
+  flex: 1 1 108px;
+  display: grid;
+  gap: 4px;
+}
+.history-order progress {
+  height: 8px;
+}
+.history-order select {
+  flex: 1 1 150px;
+  max-width: 220px;
+}
+.tf-game-title .tf-grade {
+  color: var(--muted);
+  font-size: var(--label);
+}
+.tf-game-title strong {
+  font: 780 1.05rem var(--title);
+}
+.tf-game-history .tf-game button {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border-color: transparent;
+}
+.tf-game-history .tf-game button:hover {
+  border-color: var(--accent);
+}
+
 .tf-import .tf-modes button:first-child,
 .tf-import .tf-modes button:nth-child(2) {
   flex: 1 1 auto;

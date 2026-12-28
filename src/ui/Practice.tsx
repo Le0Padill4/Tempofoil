@@ -1,5 +1,5 @@
 import { useStudyClock } from "./useStudyClock";
-import { clock } from "../application/duration";
+import { clock, estimateSeconds } from "../application/duration";
 import { OpeningCorrection } from "./OpeningCorrection";
 import { useAutoReply } from "./useAutoReply";
 import { useState, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef } from "react";
@@ -44,7 +44,7 @@ import type { Analysis } from "../domain/analysis";
 import type { AtlasLine } from "../domain/eco";
 import { MoveClassificationBadge, classNameFor } from "./MoveClassificationBadge";
 import { type Lang, type Exercise, type Color, exerciseKey } from "../domain/courses";
-import type { Study } from "../domain/learning";
+import { day, type Study } from "../domain/learning";
 import type { Attempt } from "../application/profile";
 import {
   type SparEngine,
@@ -256,7 +256,7 @@ export function Practice(props: Props) {
     !!q && !(seed.answer && q.solutions.includes(seed.answer)),
     session.elapsed ?? 0,
   );
-  const reached = !!session.budget && timer.seconds >= session.budget;
+  const reached = !stage && !!session.budget && timer.seconds >= session.budget;
   const failed = session.items.filter((_, index) => session.missed?.includes(index));
   if (!q)
     return (
@@ -323,12 +323,8 @@ export function Practice(props: Props) {
           />
         )}
         {session.mode === "daily" && <Minutes {...props} />}
-        {(session.mode === "daily" || session.mode === "mixed") && (
-          <button
-            className="plain study-clock"
-            aria-label={t("Pause", "Pausar")}
-            onClick={() => timer.pause(true)}
-          >
+        {!stage && (session.mode === "daily" || session.mode === "mixed") && (
+          <button className="plain study-clock" onClick={() => timer.pause(true)}>
             {t("Pause", "Pausar")} · {clock(timer.seconds)}
             {session.budget ? " / " + clock(session.budget) : ""}
           </button>
@@ -366,6 +362,7 @@ export function Practice(props: Props) {
 }
 
 function Step({
+  duration,
   i,
   total,
   lang,
@@ -380,6 +377,7 @@ function Step({
   due?: number;
   dueReason?: string;
   onDue?: () => void;
+  duration: number;
   remaining?: number;
 }) {
   const t = tr(lang);
@@ -408,7 +406,8 @@ function Step({
           <CalendarClock aria-hidden="true" />
           <span>
             {t("Review ", "Repasar ")}
-            {due} · ~{due} min<small>{dueReason}</small>
+            {due} · ~{clock(duration * due)}
+            <small>{dueReason}</small>
           </span>
           <ChevronRight aria-hidden="true" />
         </button>
@@ -418,6 +417,7 @@ function Step({
 }
 
 function Task({
+  minutes,
   session,
   loss,
   q,
@@ -655,6 +655,7 @@ function Task({
       {/* Keep the board mounted across turns so the reply has a real starting position. */}
       <section key={i + q.fen} className="task">
         <Step
+          duration={estimateSeconds({ study })}
           i={i}
           total={total}
           lang={lang}
@@ -744,7 +745,7 @@ function Task({
               </button>
             ) : (
               <>
-                <button className="primary" disabled={show} onClick={() => change({ hint: hint + 1 })}>
+                <button className="hint" disabled={show} onClick={() => change({ hint: hint + 1 })}>
                   <Lightbulb />
                   {guidance
                     ? t("Show arrow", "Ver flecha")
@@ -760,6 +761,27 @@ function Task({
               </>
             )}
           </div>
+          {session.mode === "daily" && (
+            <small className="daily-reason">
+              {memory && +memory.card.dueAt <= Date.now()
+                ? t("Scheduled review", "Repaso programado")
+                : q.source
+                  ? t("From your games", "De tus partidas")
+                  : q.line?.startsWith("eco-")
+                    ? t("Your opening plan", "Tu plan de aperturas")
+                    : q.kind === "opening"
+                      ? t("Opening fundamentals", "Fundamentos de apertura")
+                      : t("Daily challenge", "Reto diario")}
+              {" · "}
+              {t("Today", "Hoy")}{" "}
+              {clock(
+                study.history
+                  .filter((a) => day(a.at) === day(Date.now()))
+                  .reduce((n, a) => n + (a.activeSeconds ?? 0), 0),
+              )}{" "}
+              / {minutes} min
+            </small>
+          )}
           {wrong && opening && (
             <div role="status">
               <OpeningCorrection

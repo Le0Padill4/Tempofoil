@@ -29,15 +29,15 @@
 }
 .meter-white {
   position: absolute;
-  inset-inline: 0;
+  inset: 0;
   background: var(--meter-light);
-  transition: height 230ms ease-out;
+  transition: transform 200ms ease-out;
 }
 .score-meter[data-orientation="w"] .meter-white {
-  bottom: 0;
+  transform-origin: bottom;
 }
 .score-meter[data-orientation="b"] .meter-white {
-  top: 0;
+  transform-origin: top;
 }
 .score-meter[data-leader]::after {
   content: "";

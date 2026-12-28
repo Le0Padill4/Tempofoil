@@ -39,7 +39,7 @@ import { lesson, overview, teach } from "../domain/education";
 import { continuations, exact, through } from "../infrastructure/eco";
 import { RatedBoard } from "./PositionMeter";
 import { bookEstimate } from "../application/lessonPath";
-import { Board } from "./Board";
+import { Board, Diagram } from "./Board";
 import { ConceptQuiz } from "./ConceptQuiz";
 import type { Sheet } from "./Explorer";
 
@@ -68,6 +68,57 @@ function LineLinks({ lines, book }: { lines: AtlasLine[]; book: Sheet }) {
   );
 }
 
+function Compare({ line, others, book }: { line: AtlasLine; others: AtlasLine[]; book: Sheet }) {
+  const lang = book.p.lang,
+    t = text(lang);
+  const [id, pick] = useState("");
+  const [expanded, toggle] = useState(false);
+  const other = others.find((item) => item.id === id) ?? others[0];
+  let i = 0;
+  while (line.moves[i] && line.moves[i] === other.moves[i]) i++;
+  return (
+    <details className="atl-disclosure" onToggle={(e) => toggle(e.currentTarget.open)}>
+      <summary>{t("Compare variations", "Comparar variantes")}</summary>
+      {expanded && (
+        <div className="stack">
+          <label>
+            {t("Compare with", "Comparar con")}
+            <select value={other.id} onChange={(e) => pick(e.target.value)}>
+              {others.map((item) => (
+                <option value={item.id} key={item.id}>
+                  {title(item, lang)} · {item.pgn}
+                </option>
+              ))}
+            </select>
+          </label>
+          <small>
+            {t("First difference", "Primera diferencia")} ·{" "}
+            {i % 2 ? t("Black", "Negras") : t("White", "Blancas")}
+          </small>
+          <div className="compare-lines">
+            {[line, other].map((l) => {
+              const move = l.moves[i] ? nameOfMove(l.moves[i], i) : t("Line ends", "Fin de línea");
+              return (
+                <div key={l.id}>
+                  <strong>{move}</strong>
+                  <Diagram
+                    fen={l.fens[Math.min(i + 1, l.moves.length)]}
+                    label={title(l, lang) + " " + move}
+                  />
+                  <small>{title(l, lang)}</small>
+                  {l.moves[i] && <p>{teach(l, i, lang, book.p.elo)}</p>}
+                </div>
+              );
+            })}
+          </div>
+          <button onClick={() => book.show(other.id)}>
+            {t("Explore this branch", "Explorar esta rama")}
+          </button>
+        </div>
+      )}
+    </details>
+  );
+}
 function Variations({
   fen,
   book,
@@ -117,6 +168,7 @@ function Variations({
           ))}
         </section>
       )}
+      {relatives.length > 0 && <Compare key={selected.id} line={selected} others={relatives} book={book} />}
       {relatives.length > 0 && (
         <details className="atl-disclosure">
           <summary>

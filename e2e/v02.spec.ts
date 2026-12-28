@@ -40,7 +40,7 @@ test("active clock excludes inactivity, hidden tabs and pauses, then allows fini
   await expect(clock).toBeVisible();
   await page.clock.fastForward(70000);
   await expect(clock).toContainText("0:30");
-  await button(page, "Pause").click();
+  await page.getByRole("button", { name: /^Pause/ }).click();
   const suspended = await page.getByRole("heading", { name: /Paused/ }).innerText();
   await page.clock.fastForward(90000);
   await expect(page.getByRole("heading", { name: /Paused/ })).toHaveText(suspended);

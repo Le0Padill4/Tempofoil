@@ -1,13 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import {
-  ArrowRight,
-  CheckCheck,
-  CloudDownload,
-  FileText,
-  SlidersHorizontal,
-  RefreshCw,
-  ExternalLink,
-} from "lucide-react";
+import { CloudDownload, FileText, RefreshCw } from "lucide-react";
 import type { Game } from "../domain/game";
 import { type Sync, importGames } from "../infrastructure/providers";
 import { type ImportResult, mergeGames } from "../infrastructure/import";
@@ -15,103 +7,9 @@ import "./games.css";
 import { type Visit, useVisit } from "./listVisit";
 
 type Lang = "en" | "es";
-import { type Filters, filter, initialFilters } from "../domain/insights";
-export { type Filters, filter, initialFilters };
-
-export function Filter({
-  lang,
-  filters: f,
-  onChange,
-}: {
-  lang: Lang;
-  filters: Filters;
-  onChange: (f: Filters) => void;
-}) {
-  const t = (en: string, es: string) => (lang === "es" ? es : en);
-  const any = t("Any", "Todos");
-  const change = (key: keyof Filters, value: string) =>
-    onChange({ ...f, [key]: key === "limit" ? Number(value) : value });
-  function select(key: keyof Filters, title: string, options: string[][]) {
-    return (
-      <label>
-        {title}
-        <select value={f[key]} onChange={(event) => change(key, event.target.value)}>
-          {options.map(([value, name]) => (
-            <option value={value} key={value}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
-    );
-  }
-  const active = Object.keys(f).filter(
-    (key) => f[key as keyof Filters] !== initialFilters[key as keyof Filters],
-  ).length;
-  return (
-    <details className="tf-filter">
-      <summary>
-        <SlidersHorizontal size={17} aria-hidden="true" /> {t("Filters", "Filtros")}
-        {active ? ` (${active})` : ""}
-      </summary>
-      <div className="tf-fields">
-        {select("limit", t("Latest", "Últimas"), [
-          ["20", "20"],
-          ["50", "50"],
-          ["100", "100"],
-          ["0", t("All", "Todas")],
-        ])}
-        {select("color", t("Your color", "Tu color"), [
-          ["", any],
-          ["w", t("White", "Blancas")],
-          ["b", t("Black", "Negras")],
-        ])}
-        {select("rated", t("Format", "Formato"), [
-          ["", any],
-          ["rated", t("Rated", "Puntuadas")],
-          ["casual", t("Casual", "Amistosas")],
-        ])}
-        {select("time", t("Time control", "Ritmo"), [
-          ["", any],
-          ["bullet", t("Bullet", "Bala")],
-          ["blitz", t("Blitz", "Relámpago")],
-          ["rapid", t("Rapid", "Rápidas")],
-          ["classical", t("Classical", "Clásicas")],
-          ["daily", t("Daily", "Por días")],
-          ["?", t("Unknown", "Desconocido")],
-        ])}
-        {select("source", t("Source", "Origen"), [
-          ["", any],
-          ["chess.com", "Chess.com"],
-          ["lichess", "Lichess"],
-          ["pgn", "PGN"],
-          ["demo", "Demo"],
-        ])}
-        <label>
-          {t("From (UTC)", "Desde (UTC)")}
-          <input
-            type="date"
-            value={f.from}
-            max={f.to || undefined}
-            onChange={(ev) => change("from", ev.target.value)}
-          />
-        </label>
-        <label>
-          {t("To (UTC)", "Hasta (UTC)")}
-          <input
-            type="date"
-            value={f.to}
-            min={f.from || undefined}
-            onChange={(ev) => change("to", ev.target.value)}
-          />
-        </label>
-        <button disabled={!active} onClick={() => onChange(initialFilters)}>
-          {t("Clear filters", "Quitar filtros")}
-        </button>
-      </div>
-    </details>
-  );
-}
+import type { Analysis } from "../domain/analysis";
+import { GameHistory, source, initialFilters } from "./GameHistory";
+export { Filter, type Filters, filter, initialFilters } from "./GameHistory";
 
 function reason(code: string, lang: Lang) {
   const messages: Record<string, [string, string]> = {
@@ -180,6 +78,7 @@ type Props = {
   onReview: (game: Game) => void;
   onDemo: () => void;
   analyzed: string[];
+  analyses?: Record<string, Analysis>;
   opening: (g: Game) => string;
 };
 
@@ -194,6 +93,7 @@ export default function Games({
   onReview,
   onDemo,
   analyzed,
+  analyses,
   opening,
 }: Props) {
   const t = (en: string, es: string) => (lang === "es" ? es : en);
@@ -207,8 +107,7 @@ export default function Games({
   const [busy, setBusy] = useState(false);
   const [count, setCount] = useState(0);
   const [message, setMessage] = useState("");
-  const { filters, setFilters, root, remember } = useVisit(visit);
-  const [visible, setVisible] = useState(visit.visible ?? 20);
+  const history = useVisit(visit);
   const task = useRef<AbortController | null>(null);
   const current = useRef(games);
   useEffect(() => {
@@ -217,10 +116,6 @@ export default function Games({
   useEffect(() => () => task.current?.abort(), []);
   const name = username.trim().toLowerCase();
   const linked = sync?.provider === provider && sync.username === name;
-  const shown = filter(games, filters);
-  const gameList = shown.slice(0, visible);
-  const results = { win: t("Win", "Victoria"), draw: t("Draw", "Tablas"), loss: t("Loss", "Derrota") };
-  const source = { "chess.com": "Chess.com", lichess: "Lichess", pgn: "PGN", demo: "Demo" };
   async function submit() {
     if (busy) return;
     const controller = new AbortController();
@@ -251,7 +146,7 @@ export default function Games({
             limit,
           };
       if (report.games.length || !local) onImport(all, newSync, report.games);
-      if (added) setFilters({ ...initialFilters, source: local ? "pgn" : provider });
+      if (added) history.setFilters({ ...initialFilters, source: local ? "pgn" : provider });
       const duplicate = report.games.length - added;
       setMessage(
         [
@@ -273,7 +168,7 @@ export default function Games({
   }
 
   return (
-    <div ref={root} className="stack tf-games">
+    <div ref={history.root} className="stack tf-games">
       {!setup && <h1>{t("Games", "Partidas")}</h1>}
       <section className="panel stack tf-import" aria-label={t("Import", "Importación")}>
         <div className="row tf-modes">
@@ -313,7 +208,7 @@ export default function Games({
                 )
                   return;
                 onImport(games.filter((g) => g.provider !== "demo"));
-                setFilters(initialFilters);
+                history.setFilters(initialFilters);
                 setMessage("");
               }}
             >
@@ -324,7 +219,7 @@ export default function Games({
               disabled={busy}
               onClick={() => {
                 onDemo();
-                setFilters({ ...initialFilters, source: "demo" });
+                history.setFilters({ ...initialFilters, source: "demo" });
                 setMessage("");
               }}
             >
@@ -501,97 +396,17 @@ export default function Games({
         </button>
       )}
       {!setup && (
-        <section className="stack tf-game-history">
-          <h2>
-            {t("History", "Historial")} · {shown.length}/{games.length}
-          </h2>
-          <Filter
-            lang={lang}
-            filters={filters}
-            onChange={(f) => {
-              setFilters(f);
-              setVisible(20);
-            }}
-          />
-          {gameList.length === 0 && (
-            <p className="muted">
-              {games.length
-                ? t("No matches. Adjust your filters.", "Sin coincidencias. Ajusta los filtros.")
-                : t(
-                    "Import a game or load the demo to start.",
-                    "Importa una partida o carga la demo para comenzar.",
-                  )}
-            </p>
-          )}
-          <div>
-            {gameList.map((g) => {
-              const white = g.color === "w";
-              const opponent = white ? g.black : g.white;
-              const rating = white ? g.blackRating : g.whiteRating;
-              const result =
-                g.result === "1/2-1/2" ? "draw" : (g.result === "1-0") === white ? "win" : "loss";
-              return (
-                <article key={g.id} className="tf-game">
-                  <div className="tf-game-title">
-                    <strong>
-                      {white ? t("White", "Blancas") : t("Black", "Negras")} · vs {opponent}
-                      {rating ? ` (${rating})` : ""}
-                    </strong>
-                    <span>{opening(g)}</span>
-                    <small className="muted">
-                      {source[g.provider]} ·{" "}
-                      {g.date
-                        ? new Date(g.date).toLocaleDateString(lang, { timeZone: "UTC" })
-                        : t("No date", "Sin fecha")}{" "}
-                      · {g.timeControl}{" "}
-                      {g.rated === true
-                        ? t("· Rated", "· Puntuada")
-                        : g.rated === false
-                          ? t("· Casual", "· Amistosa")
-                          : ""}
-                    </small>
-                  </div>
-                  <span className={`tf-outcome ${result}`}>
-                    {results[result]} · {g.result}
-                  </span>
-                  <div className="row">
-                    {g.url && (
-                      <a
-                        className="tf-out"
-                        href={g.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={t("Original game", "Partida original")}
-                      >
-                        <ExternalLink size={18} aria-hidden />
-                      </a>
-                    )}
-                    <button
-                      title={analyzed.includes(g.id) ? t("Analyzed", "Analizada") : undefined}
-                      onClick={() => {
-                        remember({ visible, pgn: local });
-                        onReview(g);
-                      }}
-                    >
-                      {analyzed.includes(g.id) ? (
-                        <CheckCheck size={17} aria-hidden="true">
-                          <title>{t("Analyzed", "Analizada")}</title>
-                        </CheckCheck>
-                      ) : null}
-                      {t("Review", "Analizar")}
-                      <ArrowRight size={17} aria-hidden />
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-          {visible < shown.length && (
-            <button onClick={() => setVisible((v) => v + 20)}>
-              {t("Show more games", "Ver más partidas")}
-            </button>
-          )}
-        </section>
+        <GameHistory
+          lang={lang}
+          games={games}
+          visit={visit}
+          history={history}
+          local={local}
+          analyzed={analyzed}
+          analyses={analyses}
+          onReview={onReview}
+          opening={opening}
+        />
       )}
     </div>
   );

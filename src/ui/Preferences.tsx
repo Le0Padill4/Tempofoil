@@ -5,6 +5,7 @@ import { PRESETS } from "../domain/analysis";
 import { type AccountSnapshot, account } from "../infrastructure/account";
 import { download, largeProfile, readBackup } from "../infrastructure/storage";
 import { tr } from "./Practice";
+import { Piece } from "./Board";
 import { AppUpdate } from "./AppUpdate";
 export function Preferences({
   p,
@@ -158,11 +159,21 @@ export function Preferences({
             />
           </label>
           <label>
-            {t("Daily goal", "Meta diaria")}
+            {t("Preferred time control", "Ritmo preferido")}
             <select
-              value={p.minutes}
-              onChange={(e) => change({ minutes: Number(e.target.value), session: undefined })}
+              value={p.tempo ?? ""}
+              onChange={(e) => change({ tempo: (e.target.value || undefined) as Profile["tempo"] })}
             >
+              <option value="">{t("Any", "Cualquiera")}</option>
+              <option value="rapid">{t("Rapid", "Rápidas")}</option>
+              <option value="blitz">Blitz</option>
+              <option value="bullet">{t("Bullet", "Bala")}</option>
+              <option value="daily">{t("Daily", "Diarias")}</option>
+            </select>
+          </label>
+          <label>
+            {t("Daily goal", "Meta diaria")}
+            <select value={p.minutes} onChange={(e) => change({ minutes: Number(e.target.value) })}>
               {[5, 10, 15, 30].map((n) => (
                 <option key={n} value={n}>
                   {n} min
@@ -170,6 +181,13 @@ export function Preferences({
               ))}
             </select>
           </label>
+          <a href="#progress">{t("Review my learning history", "Revisar mi historial de aprendizaje")}</a>
+          {p.sync && (
+            <p className="muted">
+              {t("Public games", "Partidas públicas")} · {p.sync.provider} / {p.sync.username} ·{" "}
+              <a href="#games">{t("Manage", "Gestionar")}</a>
+            </p>
+          )}
           <button className="primary" onClick={onLink}>
             {t("Link a public profile", "Vincular perfil público")} <ArrowRight />
           </button>
@@ -183,26 +201,49 @@ export function Preferences({
               <option value="es">Español</option>
             </select>
           </label>
-          <label>
-            {t("Theme", "Tema")}
-            <select value={String(p.light)} onChange={(e) => change({ light: e.target.value === "true" })}>
-              <option value="false">{t("Dark", "Oscuro")}</option>
-              <option value="true">{t("Light", "Claro")}</option>
-            </select>
-          </label>
-          <label>
-            {t("Board palette", "Colores del tablero")}
-            <select
-              value={p.board ?? "classic"}
-              onChange={(e) => change({ board: e.target.value as Profile["board"] })}
-            >
-              <option value="classic">{t("Classic green and cream", "Verde clásico y crema")}</option>
-              <option value="blue">{t("Blue and ivory", "Azul y marfil")}</option>
-              <option value="sage">{t("Sage and sand", "Verde y arena")}</option>
-              <option value="walnut">{t("Walnut and cream", "Nogal y crema")}</option>
-              <option value="navy">{t("Navy and slate", "Azul marino y pizarra")}</option>
-            </select>
-          </label>
+          <div className="palette-settings">
+            <label>
+              {t("Theme", "Tema")}
+              <select value={String(p.light)} onChange={(e) => change({ light: e.target.value === "true" })}>
+                <option value="false">{t("Dark", "Oscuro")}</option>
+                <option value="true">{t("Light", "Claro")}</option>
+              </select>
+            </label>
+            <label>
+              {t("Interface colors", "Colores de la app")}
+              <select
+                value={p.palette ?? "classic"}
+                onChange={(e) => change({ palette: e.target.value === "ocean" ? "ocean" : "classic" })}
+              >
+                <option value="ocean">{t("Ocean", "Océano")}</option>
+                <option value="classic">{t("Classic", "Clásico")}</option>
+              </select>
+            </label>
+          </div>
+          <div className="board-settings">
+            <label>
+              {t("Board palette", "Colores del tablero")}
+              <select
+                value={p.board ?? "classic"}
+                onChange={(e) => change({ board: e.target.value as Profile["board"] })}
+              >
+                <option value="classic">{t("Classic green and cream", "Verde clásico y crema")}</option>
+                <option value="blue">{t("Blue and ivory", "Azul y marfil")}</option>
+                <option value="jade">{t("Jade and sand", "Jade y arena")}</option>
+                <option value="sage">{t("Sage and sand", "Verde y arena")}</option>
+                <option value="walnut">{t("Walnut and cream", "Nogal y crema")}</option>
+                <option value="navy">{t("Navy and slate", "Azul marino y pizarra")}</option>
+              </select>
+            </label>
+            <span className="board-sample" aria-hidden="true">
+              <span>
+                <Piece type="n" color="w" />
+              </span>
+              <span className="deep">
+                <Piece type="n" color="b" />
+              </span>
+            </span>
+          </div>
           <label className="row">
             <input type="checkbox" checked={p.contrast} onChange={() => change({ contrast: !p.contrast })} />
             {t("High contrast board", "Tablero de alto contraste")}

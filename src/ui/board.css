@@ -326,3 +326,23 @@
     forced-color-adjust: none;
   }
 }
+
+/* A light edge separates the black silhouette from the slate squares. */
+[data-board="navy"] .deep:not(.chosen, .moved, .check) .piece.b,
+[data-contrast="true"] .deep:not(.chosen, .moved, .check) .piece.b {
+  filter: drop-shadow(0 0 max(1px, 0.2cqw) #fff);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chess .cell > :is(.board-badge, .move-badge) {
+    animation: verdict-in 115ms var(--settle);
+  }
+  .chess .arrows > g {
+    animation: tf-arrive 165ms ease-out;
+  }
+}
+@keyframes verdict-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}

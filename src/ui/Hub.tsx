@@ -1,4 +1,4 @@
-import { clock } from "../application/duration";
+import { clock, estimateSeconds } from "../application/duration";
 import { SessionControls } from "./SessionControls";
 import { missedOpenings } from "../application/openingReview";
 import { PersonalLab, Retention } from "./PersonalLab";
@@ -57,6 +57,17 @@ export function Hub({ p, change, ranked, go, start, spar }: HubProps) {
             <CalendarClock />
             {t("Review queue", "Repasos pendientes")} · {due.length}
           </h2>
+          {ranked[0]?.loss > 0 && (
+            <div className="practice-focus">
+              <span>
+                {t("From your games", "De tus partidas")} · {t("Depth", "Profundidad")} {ranked[0].depth} · ~
+                {clock(estimateSeconds(p))}
+              </span>
+              <button className="primary" onClick={() => start([ranked[0].exercise], "recall")}>
+                {t("Retry a critical decision", "Reintentar una decisión crítica")}
+              </button>
+            </div>
+          )}
           {missed.length > 0 && (
             <button onClick={() => start(missed, "mixed")}>
               <BrainCircuit />
@@ -76,6 +87,12 @@ export function Hub({ p, change, ranked, go, start, spar }: HubProps) {
               )}
             </p>
           )}
+          <small>
+            {t(
+              "Practice without hints for recall. Add time pressure for a harder challenge.",
+              "Practica sin pistas para recordar. Añade presión de tiempo para aumentar la dificultad.",
+            )}
+          </small>
           <SessionControls p={p} change={change} />
           <button
             onClick={() =>

@@ -1,4 +1,6 @@
+import { SessionControls } from "./SessionControls";
 import { BookOpen, ChevronRight, Gamepad2, ShieldCheck, Trophy, UserRound, UsersRound } from "lucide-react";
+import { progress } from "../domain/learning";
 import type { Profile } from "../application/profile";
 import { tr } from "./Practice";
 
@@ -10,10 +12,25 @@ type Props = {
 };
 export default function Welcome({ p, change, go, loadDemo }: Props) {
   const t = tr(p.lang);
+  const summary = progress(p.study.history, Date.now());
   const demo = p.games.some((g) => g.provider === "demo");
   return (
     <div className="stack">
       <h1>{t("Your training profile", "Tu perfil de entrenamiento")}</h1>
+      <div className="profile-summary">
+        <span>
+          <b>{summary.today}</b>
+          {t("Unaided today", "Hoy sin ayuda")}
+        </span>
+        <span>
+          <b>{summary.streak}</b>
+          {t("Day streak", "Días de racha")}
+        </span>
+        <span>
+          <b>{summary.xp}</b>
+          {t("Total XP", "XP acumulada")}
+        </span>
+      </div>
       <div className="columns">
         <section className="panel stack">
           <span className="kicker">
@@ -44,10 +61,7 @@ export default function Welcome({ p, change, go, loadDemo }: Props) {
           </label>
           <label>
             {t("Time per day", "Tiempo al día")}
-            <select
-              value={p.minutes}
-              onChange={(e) => change({ minutes: Number(e.target.value), session: undefined })}
-            >
+            <select value={p.minutes} onChange={(e) => change({ minutes: Number(e.target.value) })}>
               {[5, 10, 15, 30].map((n) => (
                 <option value={n} key={n}>
                   {n} min
@@ -62,6 +76,7 @@ export default function Welcome({ p, change, go, loadDemo }: Props) {
               <option value="en">English</option>
             </select>
           </label>
+          <SessionControls p={p} change={change} />
           <button className="primary" onClick={() => go("today")}>
             {t("Start training", "Empezar a entrenar")} <ChevronRight />
           </button>

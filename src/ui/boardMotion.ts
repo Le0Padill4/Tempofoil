@@ -52,7 +52,8 @@ export function useBoardMotion(
   const boardRef = useRef<HTMLFieldSetElement>(null);
   const drag = useRef<Drag | undefined>(undefined);
   const suppressClick = useRef(false);
-  const previous = useRef({ fen, color, last });
+  const previous = useRef({ fen, color });
+  const submitted = useRef<string | undefined>(undefined);
   const landed = useRef<string | undefined>(undefined);
 
   const cancel = useCallback(() => {
@@ -81,19 +82,21 @@ export function useBoardMotion(
   useLayoutEffect(() => {
     const root = boardRef.current;
     const old = previous.current;
-    previous.current = { fen, color, last };
+    previous.current = { fen, color };
+    const ownMove = submitted.current === fen;
+    submitted.current = undefined;
     const dropped = landed.current;
     landed.current = undefined;
     if (
       !root ||
+      document.hidden ||
       old.fen === fen ||
       old.color !== color ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     )
       return;
-    let paths = displacement(old.fen, fen, last);
-    if (!paths.length)
-      paths = displacement(fen, old.fen, old.last).map(({ from, to }) => ({ from: to, to: from }));
+    // Backward navigation and unrelated analysis branches snap to the authoritative FEN.
+    const paths = displacement(old.fen, fen, last);
     if (!paths.length) return;
 
     // The destination already owns the SVG. Move its image from the old square
@@ -110,7 +113,7 @@ export function useBoardMotion(
       piece.style.zIndex = "4";
       const flight = piece.animate(
         [{ transform: `translate3d(${x}px, ${y}px, 0)` }, { transform: "translate3d(0, 0, 0)" }],
-        { duration: 250, easing: "ease-in-out" },
+        { duration: ownMove ? 160 : 230, easing: "cubic-bezier(.22,.68,.28,1)" },
       );
       const restore = () => piece.style.removeProperty("z-index");
       flight.onfinish = restore;
@@ -120,8 +123,18 @@ export function useBoardMotion(
         restore();
       });
     }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const stopAll = () => {
+      for (const stop of cancelFlights.splice(0)) stop();
+    };
+    document.addEventListener("visibilitychange", stopAll);
+    window.addEventListener("resize", stopAll);
+    reduced.addEventListener("change", stopAll);
     return () => {
-      for (const stop of cancelFlights) stop();
+      document.removeEventListener("visibilitychange", stopAll);
+      window.removeEventListener("resize", stopAll);
+      reduced.removeEventListener("change", stopAll);
+      stopAll();
     };
   }, [fen, color, last]);
 
@@ -185,6 +198,7 @@ export function useBoardMotion(
   }
   return {
     boardRef,
+    submitted,
     down,
     cancel,
     suppressClick,

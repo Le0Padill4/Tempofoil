@@ -10,8 +10,9 @@ export function useAutoReply(turn: number, enabled: boolean, delay: number, repl
     if (!enabled) return;
     let timer: number | undefined;
     const href = location.href;
+    const stop = () => clearTimeout(timer);
     const schedule = () => {
-      clearTimeout(timer);
+      stop();
       if (document.hidden) return;
       timer = window.setTimeout(() => {
         if (location.href === href) advance(turn);
@@ -19,8 +20,12 @@ export function useAutoReply(turn: number, enabled: boolean, delay: number, repl
     };
     schedule();
     document.addEventListener("visibilitychange", schedule);
+    window.addEventListener("pagehide", stop);
+    window.addEventListener("pageshow", schedule);
     return () => {
-      clearTimeout(timer);
+      stop();
+      window.removeEventListener("pagehide", stop);
+      window.removeEventListener("pageshow", schedule);
       document.removeEventListener("visibilitychange", schedule);
     };
   }, [turn, enabled, delay]);

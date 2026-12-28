@@ -167,10 +167,11 @@ function App({ store }: { store: Local }) {
       .querySelector("meta[name=theme-color]")
       ?.setAttribute("content", p.light ? "#f7f5f0" : "#101b2c");
     document.documentElement.dataset.audio = String(p.audio ?? false);
+    document.documentElement.dataset.palette = p.palette ?? "classic";
     document.documentElement.dataset.board = p.board ?? "classic";
     document.documentElement.dataset.theme = p.light ? "light" : "dark";
     document.documentElement.dataset.contrast = String(p.contrast);
-  }, [lang, p.light, p.contrast, p.board, p.audio]);
+  }, [lang, p.light, p.contrast, p.board, p.palette, p.audio]);
   const focusedArea = useRef<string>("");
   useLayoutEffect(() => {
     const label = tr(lang);
@@ -547,6 +548,7 @@ function App({ store }: { store: Local }) {
           <div className={area === "connect" ? "link-games stack" : "stack"}>
             {area === "connect" && <Connection p={p} change={change} go={go} />}
             <Games
+              analyses={p.analyses}
               setup={area === "connect"}
               onDisconnect={() => change({ sync: undefined, batch: undefined })}
               visit={visits.current.games}

@@ -2,7 +2,9 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { type Filters, initialFilters } from "../domain/insights";
 
 // Kept in the app shell, never in a profile or URL. A new tab starts with its own filters.
+export type HistoryOrder = "recent" | "earliest" | "pending" | "accuracy";
 export interface Visit {
+  order?: HistoryOrder;
   filters?: Filters;
   visible?: number;
   pgn?: boolean;
@@ -35,7 +37,7 @@ export function useVisit(visit: Visit) {
       cancelAnimationFrame(second);
     };
   }, [visit]);
-  function remember(extra?: Pick<Visit, "visible" | "pgn">) {
+  function remember(extra?: Pick<Visit, "visible" | "pgn" | "order">) {
     const el = root.current;
     if (!el) return;
     Object.assign(visit, extra, {

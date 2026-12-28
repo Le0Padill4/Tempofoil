@@ -1,0 +1,218 @@
+.profile-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) clamp(16px, 5vw, 56px);
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--line);
+}
+.profile-summary span {
+  display: grid;
+  color: var(--muted);
+  font-size: var(--label);
+}
+.profile-summary b {
+  color: var(--accent);
+  font: 800 1.65rem var(--title);
+}
+/* Use a separate palette so older profile exports retain both mode and colors. */
+:root[data-palette="ocean"][data-theme] {
+  --bg: #101b2c;
+  --panel: #19283d;
+  --soft: #223349;
+  --ink: #f5f7fa;
+  --muted: #b2c1d4;
+  --accent: #51d4b3;
+  --on-accent: #09251f;
+  --blue: #5688eb;
+  --secondary: #9ec3ff;
+  --gold: #ffb987;
+  --bad: #ff99ac;
+  --line: #3a516c;
+  --field: #7d96ae;
+  --focus: #ffd486;
+  --radius: 8px;
+}
+:root[data-palette="ocean"][data-theme="light"] {
+  --bg: #f5f4ef;
+  --panel: #fff;
+  --soft: #edf1f4;
+  --ink: #14263c;
+  --muted: #485e71;
+  --accent: #09685d;
+  --on-accent: #fff;
+  --secondary: #244f88;
+  --gold: #864600;
+  --bad: #ab183f;
+  --line: #c4cfd8;
+  --field: #677f92;
+  --focus: #1247a0;
+}
+:root[data-palette="ocean"][data-contrast="true"] {
+  --muted: var(--ink);
+  --line: var(--field);
+}
+:root[data-board="blue"] {
+  --board-pale: #f3ebdd;
+  --board-deep: #8ba9c0;
+}
+:root[data-board="jade"] {
+  --board-pale: #f1ead8;
+  --board-deep: #87a798;
+}
+:root[data-palette="ocean"] .top nav a[aria-current] {
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+:root[data-palette="ocean"] .tf-segments i {
+  border-radius: 2px;
+  transform: skewX(-12deg);
+}
+:root[data-palette="ocean"] .tf-segments i.current {
+  background: var(--accent);
+}
+:root[data-palette="ocean"] .tf-step .count b {
+  letter-spacing: -0.04em;
+}
+:root[data-palette="ocean"] .tf-board-tools .tf-scores [aria-current] {
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  color: var(--secondary);
+}
+.workout .taskActions .hint {
+  color: var(--accent);
+  border-color: var(--line);
+  background: transparent;
+}
+.workout .taskActions .hint:enabled:hover {
+  background: var(--panel);
+  border-color: var(--accent);
+}
+.workout .tf-session .study-clock {
+  white-space: nowrap;
+  font-size: var(--label);
+  margin-left: auto;
+  padding: 6px;
+  min-height: 44px;
+}
+.workout .tf-session .study-clock + [role="status"] {
+  color: var(--gold);
+}
+.workout .tf-session .tf-minutes {
+  margin-left: auto;
+}
+.workout .tf-session .tf-minutes + .study-clock {
+  margin-left: 0;
+}
+@media (min-width: 960px), (min-width: 460px) and (max-height: 500px) and (orientation: landscape) {
+  :root[data-palette="ocean"] .top nav a[aria-current] {
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .workout:has(.study-clock) .tf-session {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 959px) and (min-height: 501px), (max-width: 459px) {
+  .workout:has(.study-clock) .tf-session {
+    display: contents;
+  }
+  /* .tf-session uses display:contents here. Keep the clock in the
+     progress row instead of creating an implicit column beside the board. */
+  .workout:has(.study-clock) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "progress clock" "alert alert" "title title" "board board" "response response" "next next";
+  }
+  .workout .tf-session .study-clock {
+    grid-area: clock;
+    align-self: center;
+    font-size: 0.8125rem;
+  }
+  .workout .tf-session .study-clock + [role="status"] {
+    grid-area: alert;
+    padding-inline: 5px;
+  }
+  .workout:has(.study-clock) .tf-step {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .workout:has(.study-clock) .tf-step:has(.tf-due) .tf-segments {
+    display: none;
+  }
+  .workout:has(.study-clock) .tf-chapter {
+    margin: 0;
+    padding: 4px 5px 10px;
+  }
+}
+@media (max-height: 749px) and (max-width: 959px) and (min-height: 501px) {
+  .workout:has(.study-clock) .tf-chapter {
+    padding: 0 5px 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .top nav a[aria-current] svg {
+    animation: tf-focus 170ms ease-out;
+  }
+  .workout .coach-message[data-status="other"] .tf-cue {
+    animation: tf-focus 165ms ease-out;
+  }
+  .workout .coach-message[data-status="success"] .tf-cue {
+    animation: tf-focus 140ms ease-out;
+  }
+  .workout .tf-segments i.current,
+  .tf-finish > svg.lucide:first-child {
+    animation: tf-arrive 390ms ease-out;
+  }
+  main[data-area="progress"] svg.lucide-trophy {
+    animation: tf-medal 450ms var(--settle);
+  }
+}
+@keyframes tf-focus {
+  from {
+    transform: translateY(2px);
+  }
+}
+@keyframes tf-arrive {
+  from {
+    opacity: 0.68;
+  }
+}
+@keyframes tf-medal {
+  from {
+    opacity: 0;
+    transform: scale(0.78);
+  }
+}
+
+.palette-settings,
+.board-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+.board-settings {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.board-sample {
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.board-sample > span {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--board-pale);
+}
+.board-sample > .deep {
+  background: var(--board-deep);
+}
+[data-contrast="true"] .board-sample > span {
+  background: #fffef0;
+}
+[data-contrast="true"] .board-sample > .deep {
+  background: #50736b;
+}
+@container page (max-width: 359px) {
+  .board-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

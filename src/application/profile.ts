@@ -104,7 +104,8 @@ const data = z.object({
   lang: z.enum(["en", "es"]),
   light: z.boolean(),
   audio: z.boolean().optional(),
-  board: z.enum(["classic", "blue", "sage", "walnut", "navy"]).optional(),
+  palette: z.enum(["classic", "ocean"]).optional(),
+  board: z.enum(["classic", "jade", "blue", "sage", "walnut", "navy"]).optional(),
   onboarded: z.boolean().optional(),
   ratingKnown: z.boolean().optional(),
   tempo: z.enum(["rapid", "blitz", "bullet", "daily"]).optional(),
@@ -169,6 +170,7 @@ export function initial(lang: Lang): Profile {
     version: 2,
     lang,
     light: false,
+    palette: "ocean",
     contrast: false,
     elo: 1200,
     minutes: 5,
@@ -183,7 +185,9 @@ export function initial(lang: Lang): Profile {
 }
 export function migrate(input: unknown): Profile {
   const version = z.object({ version: z.int() }).parse(input).version;
-  const p = data.parse(version === 1 ? { ...initial("en"), ...(input as object), version: 2 } : input);
+  const p = data.parse(
+    version === 1 ? { ...initial("en"), palette: "classic", ...(input as object), version: 2 } : input,
+  );
   const ids = new Set(p.games.map((g) => g.id));
   if (
     ids.size !== p.games.length ||
