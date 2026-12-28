@@ -164,3 +164,144 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+
+.tf-insights .os-wrap {
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+.os-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.os-brief {
+  border-top: 1px solid var(--line);
+}
+.os-sample {
+  color: var(--muted);
+  font-size: 0.88rem;
+  padding: 10px 0;
+}
+.os-sample strong {
+  color: var(--text);
+}
+.os-head,
+.os-extra {
+  border-bottom: 1px solid var(--line);
+}
+.os-head > summary {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.os-head > summary > svg:first-child {
+  color: var(--accent);
+}
+.os-head > summary::-webkit-details-marker {
+  display: none;
+}
+.os-head[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.os-head > summary strong {
+  font: 750 1.05rem / 1.32 var(--title);
+  letter-spacing: -0.012em;
+}
+.os-head > summary small {
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin-top: 2px;
+}
+.os-count {
+  font-variant-numeric: tabular-nums;
+}
+.os-body {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.os-body > h3,
+.os-body section > h3 {
+  margin: 8px 0 0;
+}
+.os-body :is(.os-choice > summary, .os-more > summary),
+.os-extra > summary {
+  padding: 12px 0;
+  cursor: pointer;
+  min-height: 44px;
+}
+.os-extra > summary {
+  color: var(--accent);
+  font-weight: 700;
+}
+.os-highlights,
+.os-occurrence,
+.os-example {
+  display: grid;
+  gap: 7px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.os-example,
+.os-occurrence {
+  margin-top: 8px;
+}
+.os-highlights p,
+.os-occurrence p,
+.os-choice p,
+.os-critical {
+  font-size: 0.93rem;
+  text-align: start;
+}
+.os-extra .os-caption {
+  margin-bottom: 12px;
+}
+.os-top .tf-why p {
+  margin: 6px 0;
+}
+.os-top .tf-next .tf-try button {
+  font-size: 0.96rem;
+}
+.os-top .tf-try {
+  gap: 8px;
+}
+.os-detail {
+  gap: 7px;
+}
+.tf-insights .os-top .tf-next {
+  gap: 10px;
+  padding: 16px;
+}
+.tf-insights .os-top .tf-next h2 {
+  margin: 0;
+  font-size: 1.07rem;
+}
+@media (min-width: 920px) {
+  .os-top {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+@media (max-width: 379px) {
+  .os-head > summary {
+    gap: 7px;
+  }
+  .tf-insights .os-top .tf-next {
+    padding: 12px;
+  }
+}
+
+.os-first {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}

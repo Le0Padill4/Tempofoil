@@ -23,13 +23,18 @@ function windowStats(
     ({ game }) => game.confidence !== "conflict" && during(completion(game) ?? -Infinity),
   );
   const attempted = history.filter((a) => during(a.at));
-  const previous = new Set(history.filter((a) => a.at <= start).map((a) => a.key));
-  const recalls = attempted.filter((a) => {
-    const repeat = a.due && previous.has(a.key);
-    previous.add(a.key);
-    return repeat;
-  });
   const clean = (a: Attempt) => a.correct && !a.assisted;
+  const previous = new Map(history.filter((a) => a.at <= start).map((a) => [a.key, a]));
+  const seen = new Set<string>(),
+    recovered = new Set<string>();
+  const recalls = attempted.filter((a) => {
+    const prior = previous.get(a.key);
+    if (!prior) seen.add(a.key);
+    if (prior && !prior.correct && clean(a) && a.at > prior.at) recovered.add(a.key);
+    if (!a.correct) recovered.delete(a.key);
+    previous.set(a.key, a);
+    return a.due && prior && a.at > prior.at;
+  });
   const measured = attempted.flatMap((a) => (a.activeSeconds === undefined ? [] : [a.activeSeconds]));
   const { prepared, adherent } = timed.length
     ? observedCoverage(timed, lines, {}, end)
@@ -48,6 +53,9 @@ function windowStats(
     errors: graded.filter((row) => analyses[row.game.id].moves.some((m) => supportedError(row, m))).length,
     attempts: attempted.length,
     first: attempted.filter(clean).length,
+    seen: seen.size,
+    recovered: recovered.size,
+    solvedWithHelp: attempted.filter((a) => a.assisted && a.correct).length,
     assists: attempted.filter((a) => a.assisted).length,
     completed: attempted.filter((a) => !!a.decision?.completed && a.decision.completed <= end).length,
     recalls: recalls.length,

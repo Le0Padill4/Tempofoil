@@ -5,11 +5,11 @@ import { type AtlasLine, type Continuation, positionKey } from "./eco";
 import type { Exercise } from "./courses";
 import { lesson } from "./education";
 import type { Game } from "./game";
-import { aggregate, groups } from "./insights";
+import { aggregate, groups, sampleTime } from "./insights";
 import { fromError, openingHistory, type Report } from "./learning";
 
 type Reports = Record<string, Analysis>;
-interface Catalog {
+export interface Catalog {
   lookup: (fen: string) => AtlasLine | undefined;
   continuations: (fen: string) => Continuation[];
 }
@@ -77,7 +77,7 @@ function metrics(rows: Report[], reports: Reports) {
 function summarize(decisions: Map<string, Choice[]>, reports: Reports) {
   return [...decisions.values()]
     .map((group) => {
-      const sample = group.slice().sort((a, b) => b.game.date - a.game.date);
+      const sample = group.slice().sort((a, b) => sampleTime(b.game) - sampleTime(a.game));
       const target =
         sample.find(({ game, index, move }) => {
           const m = reports[game.id]?.moves[move.color === game.color ? index : index + 1];
@@ -87,6 +87,7 @@ function summarize(decisions: Map<string, Choice[]>, reports: Reports) {
         sample[0];
       return {
         target,
+        sample,
         stats: metrics(
           group.map((entry) => entry.row),
           reports,
@@ -109,18 +110,30 @@ function occurrences() {
     if (seen.has(id)) return;
     seen.add(id);
     const old = values.get(key);
-    if (old && old.game.date >= point.game.date) old.count++;
+    if (old && sampleTime(old.game) >= sampleTime(point.game)) old.count++;
     else values.set(key, { ...point, count: (old?.count ?? 0) + 1 });
   }
   const sorted = () =>
-    [...values.values()].sort((a, b) => b.count - a.count || b.game.date - a.game.date || a.index - b.index);
+    [...values.values()].sort(
+      (a, b) => b.count - a.count || sampleTime(b.game) - sampleTime(a.game) || a.index - b.index,
+    );
   return { add, sorted };
 }
 
 export function personalStats(rows: Report[], reports: Reports, index: Catalog) {
   const mine = new Map<string, Choice[]>(),
-    theirs = new Map<string, Choice[]>();
-  const misses = occurrences(),
+    theirs = new Map<string, Choice[]>(),
+    mineFamilies = new Map<string, Choice[]>(),
+    theirFamilies = new Map<string, Choice[]>();
+  const firstExits = new Map<string, Omit<Signal, "count">>();
+  function add(table: Map<string, Choice[]>, key: string, choice: Choice) {
+    const items = table.get(key);
+    if (items) items.push(choice);
+    else table.set(key, [choice]);
+  }
+  const myFirst = occurrences(),
+    theirFirst = occurrences(),
+    misses = occurrences(),
     repeated = occurrences(),
     departures = occurrences();
   let missCount = 0;
@@ -132,32 +145,47 @@ export function personalStats(rows: Report[], reports: Reports, index: Catalog) 
     const history = openingHistory(game);
     const names = new Set<string>();
     const start = index.lookup(game.fen);
-    if (start) names.add(start.name);
+    const families = new Set<string>();
+    if (start) {
+      names.add(start.name);
+      families.add(start.family);
+    }
+    let own: Choice | undefined;
+    let opponent: Choice | undefined;
     let following = true;
     for (const [i, m] of history.entries()) {
+      if (i < 2) {
+        const side = m.color === game.color ? myFirst : theirFirst;
+        side.add(positionKey(m.before) + " " + m.san, { game, index: i, san: m.san });
+      }
       const line = index.lookup(m.after);
       // A family name can recur on the next ply under a different ECO. The player
       // who first established that label in this particular game keeps the credit.
       if (line && !names.has(line.name)) {
         names.add(line.name);
-        const table = m.color === game.color ? mine : theirs;
-        const matches = table.get(line.id) ?? [];
-        matches.push({ row, game, line, index: i, move: m });
-        table.set(line.id, matches);
+        const choice = { row, game, line, index: i, move: m };
+        add(m.color === game.color ? mine : theirs, line.id, choice);
+        // A variation introduced by the other side does not transfer ownership
+        // of the family. Count just the last new family per actor in each game.
+        if (!families.has(line.family)) {
+          families.add(line.family);
+          if (m.color === game.color) own = choice;
+          else opponent = choice;
+        }
       }
       if (!following) continue;
       const edges = index.continuations(m.before);
       if (!edges.some((e) => e.san === m.san)) {
         following = false;
-        if (edges.length && m.color === game.color)
-          departures.add(positionKey(m.before) + " " + m.san, {
-            game,
-            index: i,
-            san: m.san,
-            assessment: reports[game.id]?.moves[i],
-          });
+        if (edges.length && m.color === game.color) {
+          const signal = { game, index: i, san: m.san, assessment: reports[game.id]?.moves[i] };
+          departures.add(positionKey(m.before) + " " + m.san, signal);
+          firstExits.set(game.id, signal);
+        }
       }
     }
+    if (own) add(mineFamilies, own.line.family, own);
+    if (opponent) add(theirFamilies, opponent.line.family, opponent);
     for (const a of reports[game.id]?.moves ?? []) {
       if (!supportedError(row, a)) continue;
       const signal = { game, index: a.ply - 1, san: a.san, assessment: a };
@@ -186,6 +214,11 @@ export function personalStats(rows: Report[], reports: Reports, index: Catalog) 
   const comparison = last && last.score !== families[0].score ? { best: families[0], weak: last } : undefined;
   return {
     overall: metrics(distinct, reports),
+    mineFamilies: summarize(mineFamilies, reports),
+    theirFamilies: summarize(theirFamilies, reports),
+    firstExits,
+    myFirst: myFirst.sorted(),
+    theirFirst: theirFirst.sorted(),
     mine: summarize(mine, reports),
     theirs: summarize(theirs, reports),
     colors: band((r) => r.game.color),
@@ -216,15 +249,9 @@ export function directDrill(
     return;
   }
   if (!m || m.color !== game.color) return;
-  const edges = catalog.continuations(m.before);
-  const current = edges.find((edge) => edge.san === m.san) ?? edges[0];
-  const line = current?.lines.reduce((shortest, next) =>
-    next.moves.length < shortest.moves.length ? next : shortest,
-  );
-  if (!line) return;
-  const path = line.keys.findIndex(
-    (key, i) => key === positionKey(m.before) && line.moves[i] === current.san,
-  );
+  const book = bookChoice(m.before, m.san, catalog);
+  if (!book) return;
+  const { line, path } = book;
   const q = lesson(line, game.color, "recall").find((item) => item.ply === path);
   if (!q) return;
   return {
@@ -237,4 +264,16 @@ export function directDrill(
     line: path === ply ? q.line : undefined,
     last: history[ply - 1]?.lan,
   };
+}
+
+export function bookChoice(fen: string, san: string | undefined, catalog: Catalog) {
+  const edges = catalog.continuations(fen);
+  const current = edges.find((edge) => edge.san === san) ?? edges[0];
+  const line = current?.lines.reduce((shortest, next) =>
+    next.moves.length < shortest.moves.length ? next : shortest,
+  );
+  if (!line) return;
+  const path = line.keys.findIndex((key, i) => key === positionKey(fen) && line.moves[i] === current.san);
+  if (path < 0) return;
+  return { line, path, san: line.warnings[path]?.[0] ?? current.san };
 }

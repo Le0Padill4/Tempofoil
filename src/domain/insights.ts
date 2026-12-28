@@ -76,6 +76,16 @@ export function controlGroup(tc: string) {
   return seconds < 180 ? "bullet" : seconds < 600 ? "blitz" : seconds < 1800 ? "rapid" : "classical";
 }
 
+// Keep provider cursors stable. PGN games may have started days before
+// completion. Prefer a known, consistent finish for sample prioritization.
+export function sampleTime(game: Game) {
+  return game.confidence !== "conflict" &&
+    game.completedAt &&
+    (!game.startedAt || game.startedAt <= game.completedAt)
+    ? game.completedAt
+    : game.date;
+}
+
 export function filter(games: Game[], f: Filters): Game[] {
   const start = f.from ? Date.parse(`${f.from}T00:00:00Z`) : 0;
   const end = f.to ? Date.parse(`${f.to}T23:59:59.999Z`) : Infinity;
@@ -87,6 +97,6 @@ export function filter(games: Game[], f: Filters): Game[] {
       if (f.time && controlGroup(g.timeControl) !== f.time) return false;
       return !f.source || g.provider === f.source;
     })
-    .sort((a, b) => b.date - a.date)
+    .sort((a, b) => sampleTime(b) - sampleTime(a))
     .slice(0, f.limit || games.length);
 }

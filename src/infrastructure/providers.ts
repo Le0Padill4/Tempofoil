@@ -16,6 +16,12 @@ type Options = {
   onProgress?: (count: number) => void;
 };
 
+// Sort before truncation. Historical archives can be unordered or overlap.
+// Bad dates are kept for the normal validator and never displace eligible games.
+function endSeconds(row: unknown) {
+  const end = (row as { end_time?: unknown } | null)?.end_time;
+  return typeof end === "number" && Number.isSafeInteger(end) && end > 0 ? end : 0;
+}
 const chessRecord = z.object({
   rules: z.string(),
   end_time: z.number().int().positive(),
@@ -247,7 +253,7 @@ async function fetchHistory(provider: Sync["provider"], name: string, options: O
         const { games } = z
           .object({ games: z.array(z.unknown()) })
           .parse(JSON.parse(await request(base + month, signal)));
-        // Published Data API returns ascending end time within each month.
+        games.sort((a, b) => endSeconds(a) - endSeconds(b));
         for (let i = games.length - 1; i >= 0 && ids.size < windowSize; i--) {
           const end = games[i] as { end_time?: number } | null;
           if (typeof end?.end_time === "number" && end.end_time * 1000 < since) continue;

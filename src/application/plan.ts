@@ -1,6 +1,6 @@
 import type { Profile } from "./profile";
 import { distinct, type Report, type Study } from "../domain/learning";
-import { type AtlasLine } from "../domain/eco";
+import type { AtlasLine } from "../domain/eco";
 import type { Exercise, Color } from "../domain/courses";
 import {
   evidencePolicy,

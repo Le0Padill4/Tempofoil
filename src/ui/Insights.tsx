@@ -23,7 +23,7 @@ type Props = {
   onLine?: (id: string) => void;
   onPlan?: () => void;
   lang: Lang;
-  onReview: (g: Game, ply?: number) => void;
+  onReview: (g: Game, ply?: number, stage?: "solution") => void;
   onPractice: (q: Exercise) => void;
   memory: Study["memory"];
   lines?: PersonalLine[];
@@ -55,9 +55,9 @@ export default function Insights({
 }: Props) {
   const t = (en: string, es: string) => (lang === "es" ? es : en);
   const { filters, setFilters, root, remember } = useVisit(visit);
-  const onReview = (game: Game, ply?: number) => {
+  const onReview = (game: Game, ply?: number, stage?: "solution") => {
     remember();
-    open(game, ply);
+    open(game, ply, stage);
   };
   const onPractice = (q: Exercise) => {
     remember();
@@ -114,84 +114,104 @@ export default function Insights({
   return (
     <div ref={root} className="stack tf-insights">
       <h1>{t("Opening insights", "Informe de aperturas")}</h1>
-      <CoachReport
-        p={p}
-        rows={selected}
-        open={onReview}
-        side={filters.color === "b" || filters.color === "w" ? filters.color : "both"}
-        start={(items) => {
-          remember();
-          onSession(items);
-        }}
-      />
       {selected.length > 0 && (
         <>
-          {candidate && topSource ? (
-            <section className="stack tf-next">
-              <div className="row">
-                <BookOpen size={20} aria-hidden />
-                <h2>{t("Practice next", "Próxima práctica")}</h2>
-              </div>
-              <div className="tf-focus">
-                <Diagram fen={candidate.exercise.fen} color={topSource.color} />
-                <div>
-                  <small>{side(topSource)}</small>
-                  <strong>{candidate.exercise.title[lang]}</strong>
-                  {candidate.exercise.detail[lang]}
+          <OpeningStats
+            rows={selected}
+            analyses={analyses}
+            memory={memory}
+            history={p.study.history}
+            lines={lines}
+            san={p.notationLang ?? "en"}
+            lang={lang}
+            onPractice={onPractice}
+            onReview={onReview}
+            onLine={
+              onLine &&
+              ((id) => {
+                remember();
+                onLine(id);
+              })
+            }
+            onPlan={
+              onPlan &&
+              (() => {
+                remember();
+                onPlan();
+              })
+            }
+          >
+            {candidate && topSource ? (
+              <section className="stack tf-next">
+                <div className="row">
+                  <BookOpen size={20} aria-hidden />
+                  <h2>{t("Recommended practice", "Práctica recomendada")}</h2>
                 </div>
-              </div>
-              <p>
-                {selected.length === 1
-                  ? t(
-                      "This position came up in your selected game.",
-                      "Este ejercicio se detectó en la partida seleccionada.",
-                    )
-                  : t(
-                      `This drill was suggested in ${candidate.count} of ${selected.length} games.`,
-                      `Este ejercicio se detectó en ${candidate.count} de ${selected.length} partidas.`,
-                    )}{" "}
-                {candidate.depth
-                  ? t(
-                      `Estimated loss of ${candidate.loss.toFixed(1)} points at depth ${candidate.depth}.`,
-                      `Pérdida estimada de ${candidate.loss.toFixed(1)} puntos a profundidad ${candidate.depth}.`,
-                    )
-                  : t(
-                      "A repertoire suggestion. Other moves can be just as sound.",
-                      "Una sugerencia de repertorio. Otras jugadas pueden ser igual de válidas.",
+                <div className="tf-focus">
+                  <Diagram fen={candidate.exercise.fen} color={topSource.color} />
+                  <div>
+                    <small>
+                      {side(topSource)} · {candidate.count}/{selected.length} {t("games", "partidas")}
+                    </small>
+                    <strong>{candidate.exercise.title[lang]}</strong>
+                    {candidate.exercise.detail[lang]}
+                  </div>
+                </div>
+                <details className="tf-why">
+                  <summary>{t("Why this position?", "¿Por qué esta posición?")}</summary>
+                  <p>
+                    {selected.length === 1
+                      ? t(
+                          "This position came up in your selected game.",
+                          "Este ejercicio se detectó en la partida seleccionada.",
+                        )
+                      : t(
+                          `This drill was suggested in ${candidate.count} of ${selected.length} games.`,
+                          `Este ejercicio se detectó en ${candidate.count} de ${selected.length} partidas.`,
+                        )}{" "}
+                    {candidate.depth
+                      ? t(
+                          `Estimated loss of ${candidate.loss.toFixed(1)} points at depth ${candidate.depth}.`,
+                          `Pérdida estimada de ${candidate.loss.toFixed(1)} puntos a profundidad ${candidate.depth}.`,
+                        )
+                      : t(
+                          "A repertoire suggestion. Other moves can be just as sound.",
+                          "Una sugerencia de repertorio. Otras jugadas pueden ser igual de válidas.",
+                        )}
+                  </p>
+
+                  <small>
+                    {t(
+                      "We weigh frequency, recency, engine evidence and due reviews. Loss measures expected points dropped out of 100.",
+                      "Pesan la frecuencia, la fecha, el análisis y los repasos pendientes. La pérdida mide los puntos esperados perdidos sobre 100.",
                     )}
-              </p>
-              <details className="tf-why">
-                <summary>{t("Why this position?", "¿Por qué esta posición?")}</summary>
-                <small>
+                  </small>
+                </details>
+                <div className="row tf-try">
+                  <button className="primary" onClick={() => onPractice(candidate.exercise)}>
+                    {next}
+                    <ArrowRight size={17} aria-hidden />
+                  </button>
+                  <button onClick={() => onReview(topSource, candidate.exercise.ply)}>
+                    {source} · vs {opponent(topSource)}
+                  </button>
+                </div>
+              </section>
+            ) : (
+              <section className="tf-next stack">
+                <h2>{t("Recommended practice", "Práctica recomendada")}</h2>
+                <p>
                   {t(
-                    "We weigh frequency, recency, engine evidence and due reviews. Loss measures expected points dropped out of 100.",
-                    "Pesan la frecuencia, la fecha, el análisis y los repasos pendientes. La pérdida mide los puntos esperados perdidos sobre 100.",
+                    "Analyze a game to uncover practice positions.",
+                    "Analiza una partida para encontrar posiciones de práctica.",
                   )}
-                </small>
-              </details>
-              <div className="row tf-try">
-                <button className="primary" onClick={() => onPractice(candidate.exercise)}>
-                  {next}
-                  <ArrowRight size={17} aria-hidden />
-                </button>
-                <button onClick={() => onReview(topSource, candidate.exercise.ply)}>
-                  {source} · vs {opponent(topSource)}
-                </button>
-              </div>
-            </section>
-          ) : (
-            <section className="panel stack">
-              <p>
-                {t(
-                  "Analyze a game to uncover practice positions.",
-                  "Analiza una partida para encontrar posiciones de práctica.",
-                )}
-              </p>
-              <div>
-                <button onClick={() => onReview(selected[0].game)}>{source}</button>
-              </div>
-            </section>
-          )}
+                </p>
+                <div>
+                  <button onClick={() => onReview(selected[0].game)}>{source}</button>
+                </div>
+              </section>
+            )}
+          </OpeningStats>
         </>
       )}
       {rows.length === 0 ? (
@@ -284,8 +304,11 @@ export default function Insights({
                   · {fraction(prep.unprepared, prep.observed)}
                 </p>
                 <p>
-                  {t("Opening cards retained for 14+ days", "Tarjetas de apertura retenidas a 14 días")} ·{" "}
-                  {fraction(prep.mastered, prep.cards)} · {t("Due", "Pendientes")} ·{" "}
+                  {t(
+                    "Opening cards with a 14+ day review interval",
+                    "Tarjetas con intervalo de repaso de 14 días o más",
+                  )}{" "}
+                  · {fraction(prep.mastered, prep.cards)} · {t("Due", "Pendientes")} ·{" "}
                   {fraction(prep.due, prep.cards)}
                 </p>
                 <small>
@@ -300,29 +323,18 @@ export default function Insights({
           )}
         </section>
       )}
+      <CoachReport
+        p={p}
+        rows={selected}
+        open={onReview}
+        side={filters.color === "b" || filters.color === "w" ? filters.color : "both"}
+        start={(items) => {
+          remember();
+          onSession(items);
+        }}
+      />
       {selected.length > 0 && (
         <>
-          <OpeningStats
-            rows={selected}
-            analyses={analyses}
-            lang={lang}
-            onPractice={onPractice}
-            onReview={onReview}
-            onLine={
-              onLine &&
-              ((id) => {
-                remember();
-                onLine(id);
-              })
-            }
-            onPlan={
-              onPlan &&
-              (() => {
-                remember();
-                onPlan();
-              })
-            }
-          />
           <div className="tf-sides">
             {(["w", "b"] as const).map((color) => {
               const subset = selected.filter((r) => r.game.color === color);

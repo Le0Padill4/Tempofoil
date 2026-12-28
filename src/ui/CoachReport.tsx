@@ -1,31 +1,17 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, ScanEye } from "lucide-react";
 import type { Profile } from "../application/profile";
-import { personalCoach, type Advice } from "../application/personalCoach";
+import { personalCoach } from "../application/personalCoach";
 import type { Interval } from "../domain/personalCoach";
 import type { Report } from "../domain/learning";
-import type { Color, Exercise, Lang } from "../domain/courses";
+import type { Color, Exercise } from "../domain/courses";
 import type { Game } from "../domain/game";
-import { notation } from "../domain/notation";
+import { adviceTitle } from "./adviceTitle";
 import { lookup, continuations } from "../infrastructure/eco";
 import { tr } from "./Practice";
 import "./coach-report.css";
 
 const catalog = { lookup, continuations };
-export function adviceTitle(pick: Advice, lang: Lang, san: Lang = "en") {
-  const t = tr(lang);
-  const names = {
-    mate: t("Find the mate in one", "Encuentra el mate en una"),
-    check: t("Look for a stronger check", "Busca un jaque más fuerte"),
-    capture: t("Compare captures", "Compara las capturas"),
-    promotion: t("Choose a promotion", "Elige la promoción"),
-    improve: t("Revisit a missed decision", "Revisa una decisión difícil"),
-    review: t("Recall without a hint", "Recuerda sin pistas"),
-    opening: pick.label?.[lang],
-    response: t("Respond to ", "Responde a ") + notation(pick.move ?? "", san),
-  };
-  return names[pick.kind];
-}
 export function CoachReport({
   p,
   rows,
@@ -52,6 +38,9 @@ export function CoachReport({
   if (days === 7 && !p.study.history.length && !report.sample && !c.attempts && !picks.length) return null;
   const ratio = (n: number, of: number) => (of ? n + "/" + of : "—");
   const stats = [
+    [t("New decisions attempted", "Decisiones nuevas practicadas"), String(c.seen)],
+    [t("Solved with help on first try", "Primer acierto con ayuda"), ratio(c.solvedWithHelp, c.attempts)],
+    [t("Previous errors solved unaided", "Errores previos resueltos sin ayuda"), String(c.recovered)],
     [t("Unassisted first try", "Primer intento sin ayuda"), ratio(c.first, c.attempts)],
     [t("Solved including retries", "Resueltos con reintentos"), ratio(c.completed, c.attempts)],
     [t("With help", "Con ayuda"), ratio(c.assists, c.attempts)],
