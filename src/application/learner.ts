@@ -10,17 +10,21 @@ export function studyPool(rows: Report[], sync: Profile["sync"]) {
   return { real, relevant: real.length ? real : rows.filter((r) => r.game.provider === "demo") };
 }
 
+// A saved session may predate a public-profile switch. Preserve the seat
+// that posed the question, even when the same game belongs to both people.
+export function sameSeat(q: Exercise, game: Game | undefined, sync: Profile["sync"]) {
+  if (!q.source) return true;
+  if (!game || game.id !== q.source) return false;
+  return game.provider === "demo" ? !sync : activeFor(game, sync) && game.color === q.fen.split(" ")[1];
+}
+
 // Selecting a public profile changes automatic recommendations, never historical XP.
 export function activeMemory(p: Pick<Profile, "games" | "study" | "sync">) {
   const games = new Map(p.games.map((g) => [g.id, g]));
   return Object.fromEntries(
     Object.entries(p.study.memory).filter(([, { exercise: q }]) => {
       if (!q.source) return true;
-      const game = games.get(q.source);
-      return (
-        game &&
-        (game.provider === "demo" ? !p.sync : activeFor(game, p.sync) && game.color === q.fen.split(" ")[1])
-      );
+      return sameSeat(q, games.get(q.source), p.sync);
     }),
   );
 }

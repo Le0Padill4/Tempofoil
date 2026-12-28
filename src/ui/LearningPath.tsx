@@ -103,13 +103,7 @@ export function LearningPath({ p, rows, start, update }: Props) {
           {t("Sigue la recomendación o empieza donde prefieras.", "Follow the suggestion or start anywhere.")}
         </p>
       </header>
-      <nav aria-label={t("Formas de practicar", "Practice options")} className="lp-links">
-        <a href="#today">{t("Práctica diaria", "Daily practice")}</a>
-        <a href="#openings">{t("Explorar aperturas", "Explore openings")}</a>
-        <a href="#repertoire">{t("Mi repertorio", "My repertoire")}</a>
-        <a href="#tactics">{t("Mis errores", "My mistakes")}</a>
-        <a href="#workshop">{t("Principios y táctica", "Principles and tactics")}</a>
-      </nav>
+
       <section className="lp-track">
         {deck.passed > 0 && goals.gamification && (
           <strong className="lp-target">
@@ -119,35 +113,41 @@ export function LearningPath({ p, rows, start, update }: Props) {
               : t("¡Ya retienes decisiones de esta línea!", "You are retaining decisions in this line!")}
           </strong>
         )}
-        <div className="lp-picker">
-          <label>
-            {t("Jugar con", "Play as")}
-            <select
-              value={side}
-              onChange={(e) => {
-                adjust({ side: e.target.value as Color, focus: undefined });
-              }}
-            >
-              <option value="w">{t("Blancas", "White")}</option>
-              <option value="b">{t("Negras", "Black")}</option>
-            </select>
-          </label>
-          <label>
-            {t("Tu línea", "Your line")}
-            <select value={active} onChange={(e) => adjust({ side, focus: e.target.value })}>
-              {choices.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.eco} · {es ? l.nameEs : l.name}
-                </option>
-              ))}
-              {personal.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {t("Repertorio", "Repertoire")} · {l.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <details className="path-choice">
+          <summary>
+            {deck.custom?.name ?? (es ? line.nameEs : line.name)} ·{" "}
+            {side === "w" ? t("Blancas", "White") : t("Negras", "Black")}
+          </summary>
+          <div className="lp-picker">
+            <label>
+              {t("Jugar con", "Play as")}
+              <select
+                value={side}
+                onChange={(e) => {
+                  adjust({ side: e.target.value as Color, focus: undefined });
+                }}
+              >
+                <option value="w">{t("Blancas", "White")}</option>
+                <option value="b">{t("Negras", "Black")}</option>
+              </select>
+            </label>
+            <label>
+              {t("Tu línea", "Your line")}
+              <select value={active} onChange={(e) => adjust({ side, focus: e.target.value })}>
+                {choices.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.eco} · {es ? l.nameEs : l.name}
+                  </option>
+                ))}
+                {personal.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {t("Repertorio", "Repertoire")} · {l.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </details>
         <div className="lp-target">
           <strong>
             {deck.passed}/{deck.recall.length} {t("decisiones dominadas", "decisions mastered")}
@@ -185,6 +185,13 @@ export function LearningPath({ p, rows, start, update }: Props) {
           })}
         </ol>
       </section>
+      <nav aria-label={t("Formas de practicar", "Practice options")} className="lp-links">
+        <a href="#today">{t("Práctica diaria", "Daily practice")}</a>
+        <a href="#openings">{t("Explorar aperturas", "Explore openings")}</a>
+        <a href="#repertoire">{t("Mi repertorio", "My repertoire")}</a>
+        <a href="#tactics">{t("Mis errores", "My mistakes")}</a>
+        <a href="#workshop">{t("Principios y táctica", "Principles and tactics")}</a>
+      </nav>
       <section className="lp-progress">
         <div className="lp-target">
           <h2>{t("Lo que recuerdas", "What you remember")}</h2>

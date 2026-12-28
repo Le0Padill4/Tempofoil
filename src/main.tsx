@@ -8,13 +8,16 @@ import "@fontsource-variable/manrope";
 import "./style.css";
 import "./ui/platform.css";
 import "./ui/polish.css";
+import "./ui/olive.css";
+const TodayHome = lazy(() => import("./ui/TodayHome").then((m) => ({ default: m.TodayHome })));
+const Learn = lazy(() => import("./ui/TodayHome").then((m) => ({ default: m.Learn })));
 import { Batch } from "./ui/Batch";
 import { registerOffline } from "./infrastructure/appUpdate";
 import { corrections } from "./application/repertoireReview";
 import { blend } from "./application/plan";
 import { queueFor } from "./application/batch";
 const Rating = lazy(() => import("./ui/Setup").then((m) => ({ default: m.Rating })));
-const Connection = lazy(() => import("./ui/Setup").then((m) => ({ default: m.Connection })));
+
 const TrainingPlan = lazy(() => import("./ui/TrainingPlan").then((m) => ({ default: m.TrainingPlan })));
 import { londonMain } from "./application/whiteCourse";
 const CourseLibrary = lazy(() => import("./ui/WhiteLibrary"));
@@ -138,7 +141,7 @@ function App({ store }: { store: Local }) {
   }
   const current = useRef(p);
   const [hash, route] = useState(
-    location.hash.slice(1) || (store.fresh || p.onboarded === false ? "rating" : "today"),
+    location.hash.slice(1) || (store.fresh || p.onboarded === false ? "rating" : "home"),
   );
   const gameOrigin: string = [
     "transfer",
@@ -160,7 +163,7 @@ function App({ store }: { store: Local }) {
   const [offline, disconnect] = useState(!navigator.onLine);
   const [manual, setManual] = useState(false);
   const [engine] = useState(() => new Engine());
-  const [area, id, n] = hash.split("/");
+  const [area, id, n, requestedView] = hash.split("/");
   const lang = p.lang,
     t = tr(lang);
   const go = (path: string) => {
@@ -182,7 +185,7 @@ function App({ store }: { store: Local }) {
   const change = (values: Partial<Profile>) => replace({ ...current.current, ...values });
   useEffect(() => {
     const update = () => {
-      route(location.hash.slice(1) || "today");
+      route(location.hash.slice(1) || "home");
       refresh(Date.now());
     };
     const net = () => {
@@ -204,20 +207,41 @@ function App({ store }: { store: Local }) {
     };
   }, [engine]);
   useLayoutEffect(() => {
-    document.documentElement.lang = lang;
-    document
-      .querySelector("meta[name=theme-color]")
-      ?.setAttribute("content", p.light ? "#f7f5f0" : "#101b2c");
-    document.documentElement.dataset.audio = String(p.audio ?? false);
-    document.documentElement.dataset.palette = p.palette ?? "classic";
-    document.documentElement.dataset.board = p.board ?? "classic";
-    document.documentElement.dataset.theme = p.light ? "light" : "dark";
-    document.documentElement.dataset.contrast = String(p.contrast);
-  }, [lang, p.light, p.contrast, p.board, p.palette, p.audio]);
+    const root = document.documentElement;
+    const system = matchMedia("(prefers-color-scheme: light)");
+    const sync = () => {
+      const light = p.systemTheme ? system.matches : p.light;
+      root.dataset.theme = light ? "light" : "dark";
+      document
+        .querySelector("meta[name=theme-color]")
+        ?.setAttribute(
+          "content",
+          light
+            ? "#f7f5f0"
+            : p.palette === "olive"
+              ? "#1d201f"
+              : p.palette === "ocean"
+                ? "#101b2c"
+                : "#242320",
+        );
+    };
+    root.lang = lang;
+    root.dataset.audio = String(!!p.audio);
+    root.dataset.haptics = String(!!p.haptics);
+    root.dataset.palette = p.palette ?? "classic";
+    root.dataset.board = p.board ?? "classic";
+    root.dataset.pieces = p.pieces ?? "tempo";
+    root.dataset.contrast = String(p.contrast);
+    sync();
+    if (p.systemTheme) system.addEventListener("change", sync);
+    return () => system.removeEventListener("change", sync);
+  }, [lang, p.audio, p.board, p.palette, p.light, p.contrast, p.haptics, p.pieces, p.systemTheme]);
   const focusedArea = useRef<string>("");
   useLayoutEffect(() => {
     const label = tr(lang);
     const titles: Record<string, string> = {
+      learn: label("Learn", "Aprender"),
+      home: label("Today", "Hoy"),
       rating: label("Your level", "Tu nivel"),
       connect: label("Connect", "Conecta"),
       training: label("Training plan", "Plan de práctica"),
@@ -304,6 +328,7 @@ function App({ store }: { store: Local }) {
       ...(newLines.length
         ? { recent: [...new Set([...newLines, ...(current.current.recent ?? [])])].slice(0, 30) }
         : {}),
+      lastWorkout: "lesson",
       drill: {
         mode,
         masteryTest,
@@ -366,9 +391,9 @@ function App({ store }: { store: Local }) {
       }
     },
   });
-  const openGame = (g: Game, ply?: number) => {
+  const openGame = (g: Game, ply?: number, view?: "solution") => {
     const reviewFrom = area;
-    go("analysis/" + g.id + (ply === undefined ? "" : "/" + ply));
+    go("analysis/" + g.id + (ply === undefined ? "" : "/" + ply + (view === "solution" ? "/solution" : "")));
     history.replaceState({ ...history.state, reviewFrom }, "");
   };
   const game = p.games.find((g) => g.id === id);
@@ -391,6 +416,7 @@ function App({ store }: { store: Local }) {
     start: savedSession?.index,
     attempt: savedSession?.attempt,
     missed: savedSession?.missed,
+    evidence: savedSession?.evidence,
   };
   const drill = p.drill;
   const base: Session = area === "lesson" && drill ? { ...drill, start: drill.index } : daily;
@@ -476,8 +502,8 @@ function App({ store }: { store: Local }) {
       return;
     if (slot && slot.index === at) {
       if ((slot.elapsed ?? 0) > elapsed || (slot.elapsed === elapsed && !!slot.paused === paused)) return;
-      if (daily) change({ session: { ...slot, elapsed, paused } });
-      else if (profile.drill) change({ drill: { ...profile.drill, elapsed, paused } });
+      if (daily) change({ lastWorkout: "daily", session: { ...slot, elapsed, paused } });
+      else if (profile.drill) change({ lastWorkout: "lesson", drill: { ...profile.drill, elapsed, paused } });
     } else if (daily)
       change(
         checkpoint(
@@ -492,20 +518,20 @@ function App({ store }: { store: Local }) {
   const exit = area === "lesson" ? drill?.origin : area === "spar" ? "practice" : undefined;
   const hub = { p, change, ranked, go, spar, start };
   const sections = [
-    ["today", House, t("Today", "Hoy")],
-    ["openings", BookOpen, t("Openings", "Aperturas")],
-    ["practice", Target, t("Practice", "Práctica")],
+    ["home", House, t("Today", "Hoy")],
+    ["learn", BookOpen, t("Learn", "Aprender")],
     ["games", Layers, t("Games", "Partidas")],
-    ["insights", ChartNoAxesCombined, t("Insights", "Tendencias")],
+    ["progress", ChartNoAxesColumn, t("Progress", "Progreso")],
   ] as const;
-  const active =
-    area === "lesson" && drill?.origin.startsWith("openings")
-      ? "openings"
-      : area === "analysis"
-        ? gameOrigin
-        : ["lesson", "repertoire", "spar", "puzzles", "plans", "workshop", "tactics", "path"].includes(area)
-          ? "practice"
-          : area;
+  const active = ["home", "today"].includes(area)
+    ? "home"
+    : ["games", "insights", "analysis", "training", "prepare"].includes(area)
+      ? "games"
+      : ["progress", "trends", "transfer"].includes(area)
+        ? "progress"
+        : ["welcome", "settings", "demo", "rating", "connect"].includes(area)
+          ? undefined
+          : "learn";
   const nav = (
     <nav aria-label={t("Main", "Principal")}>
       {sections.map(([path, Icon, title]) => (
@@ -531,6 +557,19 @@ function App({ store }: { store: Local }) {
     if (tour && ["settings", "share", "welcome", "games", "connect", "prepare"].includes(area))
       return <Demo p={p} />;
     switch (area) {
+      case "home":
+        if ((p.games.length && !catalog) || (p.trainingPlan && (!education || !catalog)))
+          return <progress aria-label={t("Preparing training", "Preparando tu entrenamiento")} />;
+        return (
+          <TodayHome
+            {...{ p, change, go, catalog, ranked, planned }}
+            now={time}
+            rows={real}
+            memory={practiceMemory}
+          />
+        );
+      case "learn":
+        return <Learn p={p} />;
       case "rating":
         return (
           <>
@@ -543,7 +582,15 @@ function App({ store }: { store: Local }) {
           </>
         );
       case "training":
-        if (!catalog && p.games.length) return <progress />;
+        if (!catalog && p.games.length)
+          return (
+            <p role="status">
+              {t(
+                "Identifying openings and preparing your plan…",
+                "Identificando aperturas y preparando tu plan…",
+              )}
+            </p>
+          );
         return (
           <TrainingPlan
             p={p}
@@ -647,7 +694,6 @@ function App({ store }: { store: Local }) {
       case "games":
         return (
           <div className={area === "connect" ? "link-games stack" : "stack"}>
-            {area === "connect" && <Connection p={p} change={change} go={go} />}
             <Games
               connections={
                 <Suspense fallback={null}>
@@ -655,7 +701,7 @@ function App({ store }: { store: Local }) {
                 </Suspense>
               }
               analyses={p.analyses}
-              setup={area === "connect"}
+              setup={area === "connect" ? { p, go, change } : undefined}
               onDisconnect={() => p.sync && change(detach(p, p.sync))}
               visit={visits.current.games}
               lang={lang}
@@ -665,9 +711,14 @@ function App({ store }: { store: Local }) {
               onReview={openGame}
               onDemo={() => gamesChanged(mergeGames(p.games, demos()))}
               analyzed={Object.keys(p.analyses)}
-              opening={(g) =>
-                rows.find((r) => r.game.id === g.id)?.opening?.name ?? t("Unclassified", "Sin clasificar")
-              }
+              opening={(g) => {
+                const opening = rows.find((r) => r.game.id === g.id)?.opening;
+                return opening
+                  ? lang === "es"
+                    ? (opening.nameEs ?? opening.name)
+                    : opening.name
+                  : t("Unclassified", "Sin clasificar");
+              }}
             />
           </div>
         );
@@ -702,6 +753,7 @@ function App({ store }: { store: Local }) {
                 </button>
               </div>
               <AnalysisView
+                initialSolution={requestedView === "solution"}
                 key={game.id}
                 notationLang={p.notationLang ?? "en"}
                 lines={p.lines}
@@ -765,18 +817,6 @@ function App({ store }: { store: Local }) {
       case "insights":
         return (
           <>
-            {p.sync && (
-              <p className="muted">
-                {p.sync.provider} · @{p.sync.username} + PGN
-              </p>
-            )}
-            <a className="tf-trend-link" href="#trends">
-              {t("Compare 7, 30 and 90 days", "Comparar 7, 30 y 90 días")}
-              <ChartNoAxesCombined />
-            </a>
-            <button onClick={() => go("transfer")}>
-              {t("Applied in your games", "Lo aplicaste en tus partidas")}
-            </button>
             <Insights
               p={p}
               onSession={(items) => start(items, "mixed")}
@@ -792,6 +832,18 @@ function App({ store }: { store: Local }) {
               memory={practiceMemory}
               onImport={() => go("games")}
             />
+            {p.sync && (
+              <p className="muted">
+                {p.sync.provider} · @{p.sync.username} + PGN
+              </p>
+            )}
+            <a className="tf-trend-link" href="#trends">
+              {t("Compare 7, 30 and 90 days", "Comparar 7, 30 y 90 días")}
+              <ChartNoAxesCombined />
+            </a>
+            <button onClick={() => go("transfer")}>
+              {t("Applied in your games", "Lo aplicaste en tus partidas")}
+            </button>
           </>
         );
       case "path":
@@ -938,7 +990,7 @@ function App({ store }: { store: Local }) {
                 change(
                   checkpoint(
                     current.current,
-                    { ...completed, elapsed: 0, paused: false, missed: [] },
+                    { ...completed, elapsed: 0, paused: false, missed: [], evidence: {} },
                     Date.now(),
                     0,
                     freshAttempt(),
@@ -997,6 +1049,7 @@ function App({ store }: { store: Local }) {
             )}
             {session.mode === "daily" && (
               <div className="row shortcuts">
+                <a href="#openings">{t("Openings", "Aperturas")}</a>
                 <a href="#demo">{t("Sample games", "Partidas de ejemplo")}</a>
                 {p.trainingPlan && (
                   <a href="#training">
@@ -1036,7 +1089,7 @@ function App({ store }: { store: Local }) {
       </button>
       <header className="top">
         <div className="shell">
-          <a href="#today" className="logo" aria-label="Tempofoil">
+          <a href="#home" className="logo" aria-label="Tempofoil">
             <svg viewBox="4 2 54 56" width="28" height="28" aria-hidden="true">
               <path
                 d="M12 48h39l1 6H10zm3-5c18-4 19-19 19-19L21 35l-8-1-5-7 13-12 3-9 7 6 6-5 1 7C51 20 52 35 51 43z"
@@ -1060,22 +1113,21 @@ function App({ store }: { store: Local }) {
               <span>{t("Back", "Volver")}</span>
             </a>
           )}
+          {area === "today" && (
+            <a className="leave exit14" href="#home" aria-label={t("Save and exit", "Guardar y salir")}>
+              <ChevronLeft />
+              <span>{t("Exit", "Salir")}</span>
+            </a>
+          )}
           {nav}
           <div className="tools">
-            <a
-              href="#progress"
-              className="streak"
-              aria-current={area === "progress" ? "page" : undefined}
-              aria-label={t("Progress", "Progreso") + (stats.streak ? " " + stats.streak : "")}
-            >
-              <ChartNoAxesColumn />
-              <span>{t("Progress", "Progreso")}</span>
-              {p.pathSettings?.gamification !== false && stats.streak > 0 && (
-                <small>
-                  <Flame /> {stats.streak}
-                </small>
-              )}
-            </a>
+            {p.pathSettings?.gamification !== false && stats.streak > 0 && (
+              <span className="streak14" title={t("Day streak", "Días de racha")}>
+                <span className="sr-only">{t("Day streak", "Días de racha")} </span>
+                <Flame />
+                {stats.streak}
+              </span>
+            )}
             <a
               href="#settings"
               aria-current={area === "settings" ? "page" : undefined}
@@ -1149,8 +1201,8 @@ function App({ store }: { store: Local }) {
             change={change}
             active={area === "analysis" ? id : undefined}
             saving={!!saving}
-            suspend={area === "tactics" || area === "spar" || manual || !!error}
-            show={["training", "games", "insights", "welcome", "demo"].includes(area)}
+            suspend={["tactics", "spar"].includes(area) || manual || !!error}
+            show={["training", "games", "welcome", "demo"].includes(area)}
             open={() => go(area === "training" ? "insights" : "training")}
           />
           <Suspense fallback={<progress aria-label={t("Loading", "Cargando")} />}>

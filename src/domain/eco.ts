@@ -3,6 +3,7 @@ import { Chess } from "chess.js";
 export interface Opening {
   eco: string;
   name: string;
+  nameEs?: string;
   family: string;
   moves: string[];
   fen: string;

@@ -1,0 +1,291 @@
+import { adviceTitle } from "./adviceTitle";
+import { activeMemory } from "../application/learner";
+import { useMemo } from "react";
+import {
+  ArrowRight,
+  ChevronRight,
+  CalendarClock,
+  SlidersHorizontal,
+  BookOpen,
+  Swords,
+  ChartNoAxesCombined,
+  Target,
+  Route,
+  Layers,
+  Puzzle,
+  Compass,
+  Trophy,
+  GraduationCap,
+} from "lucide-react";
+import type { Report, Recommendation, Study } from "../domain/learning";
+import { progress, day, dueList } from "../domain/learning";
+import { clock, estimateSeconds } from "../application/duration";
+import { guide, previousPlayer } from "../application/daily-guide";
+import { personalCoach } from "../application/personalCoach";
+import { tr } from "./Practice";
+import { Diagram } from "./Board";
+import type { Exercise } from "../domain/courses";
+import type { Profile } from "../application/profile";
+import type { Base } from "./Setup";
+
+type HomeProps = Base & {
+  now: number;
+  catalog?: typeof import("../infrastructure/eco");
+  rows: Report[];
+  ranked: Recommendation[];
+  memory: Study["memory"];
+  planned: Exercise[];
+};
+
+export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, planned }: HomeProps) {
+  const t = tr(p.lang);
+  const plan = useMemo(
+    () =>
+      guide(
+        p,
+        memory,
+        ranked,
+        now,
+        planned,
+        catalog && rows.length ? personalCoach(p, rows, catalog, now, 7).picks : [],
+      ),
+    [p, rows, now, ranked, catalog, memory, planned],
+  );
+  const current = plan.items[plan.index];
+  const pick = "advice" in plan ? plan.advice : undefined;
+  const count = plan.items.length - plan.index;
+  const stats = progress(p.study.history, now);
+  const target = p.pathSettings?.daily ?? 5;
+  const due = dueList(memory, now);
+  const active = p.study.history
+    .filter((a) => day(a.at) === day(now))
+    .reduce((n, a) => n + (a.activeSeconds ?? 0), 0);
+  const hour = new Date(now).getHours();
+  const greeting =
+    hour < 12
+      ? t("Good morning", "Buenos días")
+      : hour < 19
+        ? t("Good afternoon", "Buenas tardes")
+        : t("Good evening", "Buenas noches");
+  const duration = plan.budget
+    ? Math.ceil(plan.budget / 60)
+    : Math.max(1, Math.ceil((estimateSeconds(p) * count) / 60));
+  const remaining =
+    plan.saved?.budget !== undefined ? Math.max(0, plan.saved.budget - (plan.saved.elapsed ?? 0)) : undefined;
+  const previous = plan.saved ? previousPlayer(p, plan.items, plan.index) : undefined;
+  const title = previous
+    ? t("Previous session", "Sesión anterior")
+    : ((pick && adviceTitle(pick, p.lang, p.notationLang ?? "en")) ??
+      (current.kind === "game"
+        ? t("A decision from your games", "Una decisión de tus partidas")
+        : current.title[p.lang]));
+  const begin = () => {
+    if (!plan.saved)
+      change({
+        lastWorkout: "daily",
+        session: { items: plan.items, index: 0, budget: plan.budget, day: day(Date.now()) },
+      });
+    go(plan.route);
+  };
+  return (
+    <div className="home14">
+      <header>
+        <span>
+          {greeting}
+          {p.sync?.username ? ", " + p.sync.username : ""}
+        </span>
+        <h1>{t("Your training today", "Tu entrenamiento de hoy")}</h1>
+      </header>
+      <section className="home-board">
+        <div className="home-position">
+          <Diagram
+            fen={current.fen}
+            color={(current.fen.split(" ")[1] === "b") !== !!plan.saved?.attempt?.flip ? "b" : "w"}
+            label={t("First training position", "Posición para practicar")}
+          />
+        </div>
+        <div className="home-copy">
+          <div className="home-kicker">
+            {plan.saved
+              ? t("Continue", "Para retomar")
+              : pick?.kind === "review"
+                ? t("Review", "Repaso")
+                : pick
+                  ? t("From your games", "De tus partidas")
+                  : due.length
+                    ? t("Review", "Repaso")
+                    : t("Recommended", "Recomendación")}
+          </div>
+          <h2>{title}</h2>
+          <p>
+            {previous
+              ? t("Includes a decision from a different profile", "Incluye una decisión de otro perfil") +
+                " · " +
+                (previous.white ? t("White", "Blancas") : t("Black", "Negras")) +
+                (previous.name ? " · " + previous.name : "")
+              : plan.saved
+                ? t(
+                    "Resume at the same position with your hints and time intact.",
+                    "Retoma la misma posición con tus pistas y tu tiempo.",
+                  )
+                : pick && pick.sample > 0 && pick.kind !== "review"
+                  ? t(
+                      `This theme occurred in ${pick.count} of ${pick.sample} games in the sample.`,
+                      `Este tema apareció en ${pick.count} de ${pick.sample} partidas de la muestra.`,
+                    )
+                  : due.length
+                    ? t(
+                        "Bring back a decision from a previous session before learning a new one.",
+                        "Recuerda una decisión de otra sesión antes de practicar una nueva.",
+                      )
+                    : t(
+                        "Read the position and choose your move. Ask for a hint if you need one.",
+                        "Observa la posición y elige tu jugada. Puedes pedir una pista si la necesitas.",
+                      )}
+          </p>
+          <div className="home-meta">
+            {count} {count === 1 ? t("exercise", "ejercicio") : t("exercises", "ejercicios")} ·{" "}
+            {remaining !== undefined
+              ? remaining
+                ? clock(remaining) + t(" left", " restantes")
+                : t("Time is up", "Tiempo cumplido")
+              : (plan.budget ? "" : "≈ ") + duration + " min"}
+          </div>
+          <button className="primary home-begin" onClick={begin}>
+            {plan.saved
+              ? t("Continue training", "Continuar entrenamiento")
+              : t("Start training", "Empezar entrenamiento")}{" "}
+            <ArrowRight />
+          </button>
+          <details className="home-options">
+            <summary>
+              <SlidersHorizontal />
+              {t("Change training", "Cambiar entrenamiento")}
+            </summary>
+            {!plan.saved && (
+              <fieldset aria-label={t("Active time", "Tiempo activo")}>
+                {[5, 10, 15].map((n) => (
+                  <button
+                    key={n}
+                    aria-pressed={plan.budget === n * 60}
+                    onClick={() => change({ sessionSeconds: n * 60, decisions: undefined })}
+                  >
+                    {n} min
+                  </button>
+                ))}
+              </fieldset>
+            )}
+            <a href="#practice">{t("Choose exercises and time", "Elegir ejercicios y tiempo")}</a>
+            <a href="#path">{t("Follow a learning path", "Seguir una ruta")}</a>
+            {rows.length > 0 && (
+              <a href="#training">{t("Adjust my opening plan", "Ajustar mi plan de aperturas")}</a>
+            )}
+          </details>
+        </div>
+      </section>
+      <div className="home-goal">
+        <div>
+          <strong>{t("Daily goal", "Objetivo diario")}</strong>
+          <small>
+            {Math.floor(active / 60)} / {p.minutes} min
+          </small>
+        </div>
+        <progress
+          aria-label={t("Unaided recall", "Recuerdo sin ayuda")}
+          max={target}
+          value={Math.min(target, stats.today)}
+        />
+        <span>
+          {stats.today} / {target} {t("positions without hints", "posiciones sin pistas")}
+        </span>
+      </div>
+      <a className="jump14" href={rows.length ? "#insights" : "#games"}>
+        <ChartNoAxesCombined />
+        <span>
+          {rows.length
+            ? t("See my report", "Ver mi informe")
+            : t("Personalize with my games", "Personalizar con mis partidas")}
+        </span>
+        <ChevronRight />
+      </a>
+    </div>
+  );
+}
+
+export function Learn({ p }: { p: Profile }) {
+  const t = tr(p.lang);
+  const due = dueList(activeMemory(p), Date.now()).length;
+  const main = [
+    [
+      "path",
+      Route,
+      t("Learning path", "Ruta de aprendizaje"),
+      t("Study a line and put it into practice", "Estudia una línea y ponla a prueba"),
+    ],
+    [
+      "openings",
+      BookOpen,
+      t("Openings", "Aperturas"),
+      t("Explore the catalog and guided courses", "Explora el catálogo y los cursos guiados"),
+    ],
+    [
+      "repertoire",
+      Layers,
+      t("My repertoire", "Mi repertorio"),
+      t("Organize your lines and find gaps", "Organiza tus líneas y encuentra huecos"),
+    ],
+    [
+      "practice",
+      Target,
+      t("Practice", "Práctica"),
+      due
+        ? due + t(" reviews due", " repasos pendientes")
+        : t("Review and play random variations", "Repasa y juega variantes aleatorias"),
+    ],
+    [
+      "tactics",
+      Puzzle,
+      t("My mistakes", "Mis errores"),
+      t("Retry decisions from your games", "Repite decisiones de tus partidas"),
+    ],
+    [
+      "workshop",
+      GraduationCap,
+      t("Decision workshop", "Taller de decisiones"),
+      t("Read threats and compare plans", "Detecta amenazas y compara planes"),
+    ],
+  ] as const;
+  const tools = [
+    ["explore", Compass, t("Position explorer", "Explorador de posiciones")],
+    ["prepare", Swords, t("Prepare for an opponent", "Preparar un rival")],
+    ["training", CalendarClock, t("Opening plan", "Plan de aperturas")],
+    ["puzzles", Trophy, t("Tactics and endgames", "Táctica y finales")],
+  ] as const;
+  return (
+    <section className="learn14">
+      <h1>{t("Learn", "Aprender")}</h1>
+      <div className="learn-grid">
+        {main.map(([key, Icon, title, body]) => (
+          <a key={key} className="jump14" href={"#" + key}>
+            <Icon />
+            <span>
+              {title}
+              <small>{body}</small>
+            </span>
+            <ChevronRight />
+          </a>
+        ))}
+      </div>
+      <details>
+        <summary>{t("More training tools", "Más herramientas")}</summary>
+        {tools.map(([key, Icon, title]) => (
+          <a key={key} className="jump14" href={"#" + key}>
+            <Icon />
+            <span>{title}</span>
+            <ChevronRight />
+          </a>
+        ))}
+      </details>
+    </section>
+  );
+}

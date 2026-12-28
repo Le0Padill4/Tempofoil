@@ -33,7 +33,13 @@ export function Batch({
   const { first, done, list } = remaining(p, active);
   const task = p.batch;
   const t = tr(p.lang);
-  const running = task?.state === "working" && !suspend;
+  const [hidden, setHidden] = useState(() => document.hidden);
+  useEffect(() => {
+    const sync = () => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
+  const running = task?.state === "working" && !suspend && !hidden;
   const state = (state: State) => {
     if (task) change({ batch: { ...task, state } });
   };
@@ -141,6 +147,14 @@ export function Batch({
         )}
       </div>
       <div className="row">
+        {plan && first && running && (
+          <small>
+            {t(
+              "Checking for recurring mistakes. You can start now.",
+              "Buscando errores recurrentes. Ya puedes entrenar.",
+            )}
+          </small>
+        )}
         {first && !suspend && (
           <>
             <button onClick={() => state(running ? "paused" : "working")}>
@@ -154,9 +168,7 @@ export function Batch({
             )}
           </>
         )}
-        <button onClick={open}>
-          {plan ? t("Opening report", "Informe de aperturas") : t("Training plan", "Plan de práctica")}
-        </button>
+        {!plan && <button onClick={open}>{t("Training plan", "Plan de práctica")}</button>}
       </div>
     </section>
   );

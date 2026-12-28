@@ -54,31 +54,6 @@ export function Hub({ p, change, ranked, go, start, spar }: HubProps) {
       </div>
       <div className="columns">
         <section className="stack hub-queue">
-          <button onClick={() => go("path")}>
-            <Route />
-            {t("Learning path", "Ruta de aprendizaje")}
-            <ChevronRight />
-          </button>
-          <button onClick={() => go("tactics")}>
-            <Target />
-            {t("Personal puzzles", "Problemas personales")}
-            <ChevronRight />
-          </button>
-          <button onClick={() => go("prepare")}>
-            <Swords />
-            {t("Prepare for an opponent", "Preparar un rival")}
-            <ChevronRight />
-          </button>
-          <button onClick={() => go("explore")}>
-            <Compass />
-            {t("Position explorer", "Explorador de posiciones")}
-            <ChevronRight />
-          </button>
-          <button onClick={() => go("workshop")}>
-            <GraduationCap />
-            {t("Decision workshop", "Taller de decisiones")}
-            <ChevronRight />
-          </button>
           <h2>
             <CalendarClock />
             {t("Review queue", "Repasos pendientes")} · {due.length}
@@ -165,6 +140,32 @@ export function Hub({ p, change, ranked, go, start, spar }: HubProps) {
           </button>
         </section>
         <section className="panel stack">
+          <button onClick={() => go("path")}>
+            <Route />
+            {t("Learning path", "Ruta de aprendizaje")}
+            <ChevronRight />
+          </button>
+          <button onClick={() => go("tactics")}>
+            <Target />
+            {t("Personal puzzles", "Problemas personales")}
+            <ChevronRight />
+          </button>
+          <button onClick={() => go("prepare")}>
+            <Swords />
+            {t("Prepare for an opponent", "Preparar un rival")}
+            <ChevronRight />
+          </button>
+          <button onClick={() => go("explore")}>
+            <Compass />
+            {t("Position explorer", "Explorador de posiciones")}
+            <ChevronRight />
+          </button>
+          <button onClick={() => go("workshop")}>
+            <GraduationCap />
+            {t("Decision workshop", "Taller de decisiones")}
+            <ChevronRight />
+          </button>
+
           <h2>
             <Target />
             {t("Daily challenge", "Reto diario")}
@@ -317,6 +318,11 @@ export function Progress({ p, start, go }: HubProps) {
           {t("Today", "Hoy")} <ChevronRight />
         </button>
       </div>
+      <div className="progress-links">
+        <a href="#path">{t("Mastery", "Dominio")}</a>
+        <a href="#trends">{t("Trends", "Tendencias")}</a>
+        <a href="#transfer">{t("In my games", "En mis partidas")}</a>
+      </div>
       <div className="columns">
         <section className="panel stack">
           <h2>
@@ -404,7 +410,8 @@ export function Progress({ p, start, go }: HubProps) {
       </div>
       <section className="panel stack">
         <h2>
-          <CalendarClock /> FSRS · {due.length} {t("due", due.length === 1 ? "pendiente" : "pendientes")}
+          <CalendarClock /> {t("Spaced review", "Repaso espaciado")} · {due.length}{" "}
+          {t("due", due.length === 1 ? "pendiente" : "pendientes")}
         </h2>
         <p>
           {reliable.filter((a) => a.correct && !a.assisted).length} / {reliable.length}{" "}

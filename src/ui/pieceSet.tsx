@@ -66,4 +66,68 @@ export const forms = {
   ),
 } satisfies PieceSet;
 
-export const pieceSets: Record<string, PieceSet> = { tempo: forms };
+// Club uses a higher crown, round bases and a continuous knight silhouette.
+// The broad, unshaded contours remain legible on small boards.
+const plinth = (
+  <>
+    <path d="M12 33h24l4 5v5H8v-5Z" />
+    <path className="etch" d="M10 38H38" />
+  </>
+);
+const club: PieceSet = {
+  p: (
+    <>
+      <path d="M14 34q6-5 6-14a8 8 0 1 1 8 0q0 9 6 14Z" />
+      <path className="etch" d="M18 23h12" />
+      {plinth}
+    </>
+  ),
+  n: (
+    <>
+      <path d="M12 34c0-8 14-10 13-17l-9 5-4 6-7-3 1-6 9-10 2-6 6 5 6-4 1 6c8 4 10 14 8 24Z" />
+      <path className="etch" d="M27 11q9 5 6 19M10 23l2-2" />
+      <circle className="eye" cx="18" cy="14" r="1.6" />
+      {plinth}
+    </>
+  ),
+  b: (
+    <>
+      <path d="M14 34l4-8c-10-6-2-15 6-21 8 6 16 15 6 21l4 8Z" />
+      <circle cx="24" cy="5.5" r="3" />
+      <path className="etch" d="m30 12-7 8M17 26h14M16 30h16" />
+      {plinth}
+    </>
+  ),
+  r: (
+    <>
+      <path d="M13 34l2-13-6-5V6h7v5h5V6h6v5h5V6h7v10l-6 5 2 13Z" />
+      <path className="etch" d="M10 16h28M15 21h18" />
+      {plinth}
+    </>
+  ),
+  k: (
+    <>
+      <path d="M22 17v-7h-5V6h5V2h4v4h5v4h-5v7Z" />
+      <path d="M12 33c3-11-14-11-5-19q6-5 13 3 4-9 8 0 7-8 13-3c9 8-8 8-5 19Z" />
+      <path className="etch" d="M20 17q4 5 4 8 0-3 4-8M13 29q11-4 22 0" />
+      {plinth}
+    </>
+  ),
+  q: (
+    <>
+      <path d="M12 33 6 14l10 9-2-14 7 12 3-16 3 16 7-12-2 14 10-9-6 19Z" />
+      <path className="etch" d="M12 29q12-4 24 0" />
+      {[
+        [6, 14],
+        [14, 9],
+        [24, 5],
+        [34, 9],
+        [42, 14],
+      ].map(([x, y]) => (
+        <circle key={x} cx={x} cy={y} r="2.5" />
+      ))}
+      {plinth}
+    </>
+  ),
+};
+export const pieceSets: Record<string, PieceSet> = { tempo: forms, club };

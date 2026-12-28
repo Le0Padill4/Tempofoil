@@ -409,3 +409,24 @@
 .tf-insights .tf-next .tf-try button {
   flex: 1 1 auto;
 }
+
+.tf-games .game-import14 {
+  min-width: 0;
+  align-content: start;
+  align-self: start;
+  scroll-margin-top: 12px;
+}
+@media (min-width: 920px) {
+  .tf-games[data-returning="true"] {
+    grid-template-columns: minmax(0, 1.2fr) minmax(340px, 0.8fr);
+  }
+  .tf-games .add-games14 {
+    display: none;
+  }
+  .tf-games .game-import14 .tf-import {
+    position: static;
+  }
+  .link-games .tf-games {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

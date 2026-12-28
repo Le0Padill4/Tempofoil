@@ -1,4 +1,4 @@
-import type { Classification } from "../domain/classification";
+import type { ReviewKind as Classification } from "../domain/classification";
 import { MoveClassificationBadge, classNameFor } from "./MoveClassificationBadge";
 import { SQUARES, type Move, type PieceSymbol, type Square } from "chess.js";
 import { memo, useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -9,10 +9,10 @@ import "./board.css";
 
 import { pieceSets } from "./pieceSet";
 import { knock } from "./pieceSound";
-export function Piece({ type, color }: { type: PieceSymbol; color: Color }) {
+export function Piece({ type, color, set }: { type: PieceSymbol; color: Color; set?: string }) {
   return (
     <svg className={"piece " + color} viewBox="0 0 48 48" aria-hidden="true">
-      {(pieceSets[document.documentElement.dataset.pieces ?? "tempo"] ?? pieceSets.tempo)[type]}
+      {(pieceSets[set ?? document.documentElement.dataset.pieces ?? "tempo"] ?? pieceSets.tempo)[type]}
     </svg>
   );
 }
@@ -237,6 +237,8 @@ export function Board({
     reject(undefined);
     if (move) {
       if (document.documentElement.dataset.audio === "true") knock(!!move.captured);
+      if (document.documentElement.dataset.haptics === "true" && navigator.userActivation?.isActive)
+        navigator.vibrate?.(move.captured ? 16 : 8);
       submitted.current = move.after;
       onMove?.(move.san);
     }

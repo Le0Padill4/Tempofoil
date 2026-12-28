@@ -1,0 +1,376 @@
+.top .tools .streak14 .sr-only {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tf-games > .row.spread {
+  grid-column: 1 / -1;
+}
+.report14 {
+  font-weight: 720;
+}
+:root[data-palette="olive"][data-theme="dark"]:not([data-contrast="true"]) {
+  --bg: #1d201f;
+  --panel: #292d2b;
+  --soft: #353a37;
+  --line: #444b45;
+  --field: #89968c;
+  --ink: #f5f5ee;
+  --muted: #b8c0b9;
+  --accent: #a6d66d;
+  --on-accent: #172411;
+  --secondary: #9dcaff;
+  --bad: #ffa398;
+  --gold: #e8bd45;
+  --focus: #f5d76e;
+}
+:root[data-board="linen"]:not([data-contrast="true"]) {
+  --board-pale: #f0e7cf;
+  --board-deep: #799660;
+}
+[data-board="linen"]:not([data-contrast="true"]) .chess {
+  --board-selected: #f5d76e;
+  --board-target: rgba(30, 45, 25, 0.3);
+}
+[data-board="linen"]:not([data-contrast="true"]) .chess .cell.moved:not(.chosen, .check) {
+  background: #cdd968;
+}
+[data-board="linen"]:not([data-contrast="true"]) .chess .cell.legal::after {
+  outline: 1.5px solid #1e2d19;
+}
+[data-board="linen"]:not([data-contrast="true"]) .chess .cell.capture::after {
+  outline: 2px solid #1e2d19;
+  outline-offset: -3px;
+}
+.top .tools .streak14 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gold);
+  font-weight: 750;
+  margin-inline: 6px;
+}
+.streak14 svg {
+  width: 20px;
+}
+.home14,
+.learn14 {
+  max-width: 960px;
+  margin: clamp(0px, 1vh, 16px) auto;
+  display: grid;
+  gap: var(--space-4);
+}
+.home14 {
+  gap: 12px;
+}
+.home14 :where(header) span,
+.home-goal small,
+.home-meta,
+.jump14 small {
+  color: var(--muted);
+  font-size: 0.915rem;
+  font-weight: 540;
+}
+.home14 h1,
+.learn14 h1 {
+  font-size: clamp(1.55rem, 6vw, 2rem);
+  margin: 2px 0 0;
+  line-height: 1.25;
+}
+.home-board {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+.home-position {
+  width: min(48vw, 22svh, 270px);
+  margin: auto;
+}
+.home-position .diagram {
+  border-radius: var(--board-radius);
+}
+.home-kicker {
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 750;
+}
+.home-copy h2 {
+  font-size: 1.375rem;
+  margin: 4px 0 8px;
+  line-height: 1.22;
+}
+.home-copy p {
+  line-height: 1.45;
+  margin: 0 0 10px;
+  text-wrap: pretty;
+}
+.home-meta {
+  font-weight: 660;
+}
+.home-copy .home-begin {
+  margin-top: 14px;
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.03rem;
+}
+.home-options summary,
+.home-options a,
+.progress-links a,
+.home-options > fieldset,
+.report14,
+.jump14,
+.plan-overview a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  text-decoration: none;
+  justify-content: center;
+}
+.home-options summary {
+  font-weight: 650;
+  color: var(--muted);
+  font-size: 0.925rem;
+  list-style: none;
+}
+.home-options summary::-webkit-details-marker {
+  display: none;
+}
+.home-options svg {
+  width: 17px;
+}
+.home-options fieldset {
+  border: 0;
+  margin: 4px 0;
+  padding: 0;
+}
+.home-options button {
+  flex: 1;
+}
+.home-goal {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.home-goal div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.home-goal progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+}
+.home-goal span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.jump14 {
+  padding-block: 12px;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 1.06rem;
+  font-weight: 740;
+  color: var(--ink);
+}
+.jump14 span {
+  flex: 1;
+}
+.jump14 svg {
+  flex: none;
+  color: var(--accent);
+  width: 23px;
+}
+.jump14 svg:last-child {
+  color: var(--muted);
+  width: 19px;
+}
+.jump14 small {
+  display: block;
+  margin-top: 2px;
+  line-height: 1.37;
+}
+.progress-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  border-block: 1px solid var(--line);
+}
+.learn14 :where(details) summary,
+.path-choice summary,
+.setup-plan > details > summary {
+  color: var(--accent);
+  padding-block: 12px;
+  min-height: 48px;
+}
+.plan-overview {
+  display: grid;
+  gap: 12px;
+}
+.plan-overview strong,
+.plan-overview small {
+  display: block;
+}
+.plan-overview small {
+  color: var(--muted);
+  font-weight: 590;
+  font-size: 0.875rem;
+}
+.setup-plan .plan-overview button,
+.setup-head .primary {
+  min-height: 50px;
+  font-size: 1rem;
+}
+:root .shell .setup-head {
+  gap: 14px;
+  max-width: 580px;
+  margin: clamp(8px, 5vh, 60px) auto 20px;
+}
+.setup-head p {
+  margin: 0;
+}
+.setup-head h1 {
+  font-size: clamp(1.5rem, 6.5vw, 2rem);
+}
+.setup-head .plain {
+  padding-inline: 4px;
+}
+:root .shell .setup-head .dual14 {
+  justify-content: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+:root .shell .setup-head .dual14 button {
+  font-size: 0.925rem;
+}
+@media (max-width: 959px) and (min-height: 501px), (max-width: 459px) {
+  .top nav a {
+    width: 25%;
+    font-size: clamp(0.75rem, 3.2vw, 0.84rem);
+  }
+  .top:has(+ main:is([data-area="today"], [data-area="lesson"], [data-area="spar"]))
+    :is(.user, .streak14, .logo b) {
+    display: none;
+  }
+  .top:has(+ main:is([data-area="today"], [data-area="lesson"], [data-area="spar"])) nav {
+    display: none;
+  }
+  :root:has(main:is([data-area="today"], [data-area="lesson"], [data-area="spar"])) {
+    --footer: env(safe-area-inset-bottom, 0px);
+  }
+  .top:has(+ main:is([data-area="rating"], [data-area="connect"])) nav {
+    display: none;
+  }
+  :root:has(main:is([data-area="rating"], [data-area="connect"])) {
+    --footer: env(safe-area-inset-bottom, 0px);
+  }
+}
+@media (max-height: 710px) and (max-width: 759px) {
+  .home14 {
+    margin: 0 auto;
+    gap: 12px;
+  }
+  .home-position {
+    width: min(34vw, 22svh);
+  }
+  .home-copy h2 {
+    font-size: 1.18rem;
+  }
+  .home-copy p {
+    font-size: 0.97rem;
+  }
+}
+@media (min-width: 760px) {
+  .home14 {
+    gap: 28px;
+  }
+  .home-board {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 58px);
+  }
+  .home-position {
+    width: 100%;
+  }
+  .home-copy h2 {
+    font-size: 1.55rem;
+    margin: 10px 0 16px;
+  }
+  .home-copy p {
+    font-size: 1.075rem;
+    margin-bottom: 20px;
+  }
+  .home-meta {
+    margin-bottom: 10px;
+  }
+  .home-goal {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 5%;
+    align-items: center;
+  }
+  .home-goal progress {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .home-goal span {
+    grid-area: 2 / 2;
+  }
+  .learn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px;
+  }
+  .learn-grid .jump14 {
+    padding-block: 25px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 760px) {
+  main[data-area="home"] {
+    padding-block: 8px;
+  }
+  .home14 {
+    margin: 0;
+    gap: 10px;
+  }
+  .home14 h1 {
+    font-size: 1.4rem;
+    margin: 0;
+  }
+  .home14 header {
+    display: flex;
+    gap: 15px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .home-board {
+    gap: 20px;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  }
+  .home-position {
+    max-width: 72svh;
+  }
+  .home-copy p,
+  .home-copy h2 {
+    margin: 4px 0 8px;
+  }
+  .home-copy p {
+    font-size: 1rem;
+  }
+  .home-copy h2 {
+    font-size: 1.28rem;
+  }
+  .home-meta {
+    margin: 0;
+  }
+  .home-copy .home-begin {
+    margin-top: 8px;
+    min-height: 46px;
+  }
+}

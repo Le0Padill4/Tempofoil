@@ -43,11 +43,11 @@ export function Rating({ p, change, go }: Base) {
             {t("Español", "English")}
           </button>
         </div>
-        <h1>{t("What’s your Elo?", "¿Cuál es tu Elo?")}</h1>
+        <h1>{t("What’s your approximate Elo?", "¿Cuál es tu Elo aproximado?")}</h1>
         <p>
           {t(
-            "Choose your time control and approximate Chess.com rating. You can change both later.",
-            "Elige tu ritmo y tu Elo aproximado de Chess.com. Puedes cambiar ambos después.",
+            "Use your Chess.com rating. You can change it later.",
+            "Usa tu Elo de Chess.com. Puedes cambiarlo después.",
           )}
         </p>
         <fieldset aria-label={t("Time control", "Ritmo de juego")} className="time-options">
@@ -89,7 +89,11 @@ export function Rating({ p, change, go }: Base) {
   );
 }
 
-export function Connection({ p, go }: Base) {
+export function Connection({
+  p,
+  go,
+  choose,
+}: Base & { choose: (source: "chess.com" | "lichess" | "pgn") => void }) {
   const t = tr(p.lang);
   return (
     <div className="stack setup-head">
@@ -109,7 +113,12 @@ export function Connection({ p, go }: Base) {
         </button>
         <span className="kicker">2/3</span>
       </div>
-      <h1>{t("Connect Chess.com", "Conecta Chess.com")}</h1>
+      <h1>
+        {t(
+          "Would you like training based on your games?",
+          "¿Quieres que preparemos un entrenamiento basado en tus partidas?",
+        )}
+      </h1>
       <p>
         <ShieldCheck size={18} />{" "}
         {t(
@@ -117,9 +126,18 @@ export function Connection({ p, go }: Base) {
           "Usa un nombre público o importa un PGN. No es un inicio de sesión. Analizamos hasta 100 partidas recientes terminadas en este dispositivo.",
         )}
       </p>
-      <button className="plain" onClick={() => go("today")}>
-        {t("Continue as a guest", "Continuar como invitado")} <ArrowRight />
+      <button className="primary" onClick={() => choose("chess.com")}>
+        {t("Import from Chess.com", "Importar desde Chess.com")} <ArrowRight />
       </button>
+      <button onClick={() => go("today")}>{t("Continue as a guest", "Continuar como invitado")}</button>
+      <div className="dual14">
+        <button className="plain" onClick={() => choose("lichess")}>
+          Lichess
+        </button>
+        <button className="plain" onClick={() => choose("pgn")}>
+          {t("Paste PGN", "Pegar PGN")}
+        </button>
+      </div>
     </div>
   );
 }

@@ -257,7 +257,13 @@ export function Preferences({
           <div className="palette-settings">
             <label>
               {t("Theme", "Tema")}
-              <select value={String(p.light)} onChange={(e) => change({ light: e.target.value === "true" })}>
+              <select
+                value={p.systemTheme ? "system" : String(p.light)}
+                onChange={(e) =>
+                  change({ systemTheme: e.target.value === "system", light: e.target.value === "true" })
+                }
+              >
+                <option value="system">{t("Follow system", "Como el sistema")}</option>
                 <option value="false">{t("Dark", "Oscuro")}</option>
                 <option value="true">{t("Light", "Claro")}</option>
               </select>
@@ -266,13 +272,24 @@ export function Preferences({
               {t("Interface colors", "Colores de la app")}
               <select
                 value={p.palette ?? "classic"}
-                onChange={(e) => change({ palette: e.target.value === "ocean" ? "ocean" : "classic" })}
+                onChange={(e) => change({ palette: e.target.value as Profile["palette"] })}
               >
+                <option value="olive">{t("Olive", "Oliva")}</option>
                 <option value="ocean">{t("Ocean", "Océano")}</option>
                 <option value="classic">{t("Classic", "Clásico")}</option>
               </select>
             </label>
           </div>
+          <label>
+            {t("Piece style", "Estilo de piezas")}
+            <select
+              value={p.pieces ?? "tempo"}
+              onChange={(e) => change({ pieces: e.target.value === "club" ? "club" : "tempo" })}
+            >
+              <option value="tempo">Tempofoil</option>
+              <option value="club">Club</option>
+            </select>
+          </label>
           <div className="board-settings">
             <label>
               {t("Board palette", "Colores del tablero")}
@@ -280,6 +297,7 @@ export function Preferences({
                 value={p.board ?? "classic"}
                 onChange={(e) => change({ board: e.target.value as Profile["board"] })}
               >
+                <option value="linen">{t("Olive and linen", "Oliva y lino")}</option>
                 <option value="classic">{t("Classic green and cream", "Verde clásico y crema")}</option>
                 <option value="blue">{t("Blue and ivory", "Azul y marfil")}</option>
                 <option value="jade">{t("Jade and sand", "Jade y arena")}</option>
@@ -288,16 +306,20 @@ export function Preferences({
                 <option value="navy">{t("Navy and slate", "Azul marino y pizarra")}</option>
               </select>
             </label>
-            <span className="board-sample" aria-hidden="true">
+            <span key={p.pieces} className="board-sample" aria-hidden="true">
               <span>
-                <Piece type="n" color="w" />
+                <Piece type="n" set={p.pieces ?? "tempo"} color="w" />
               </span>
               <span className="deep">
-                <Piece type="n" color="b" />
+                <Piece type="n" set={p.pieces ?? "tempo"} color="b" />
               </span>
             </span>
           </div>
           <label className="row">
+            <input type="checkbox" checked={!!p.haptics} onChange={() => change({ haptics: !p.haptics })} />
+            {t("Move vibration, when supported", "Vibración al mover, si está disponible")}
+          </label>
+          <label>
             <input type="checkbox" checked={p.contrast} onChange={() => change({ contrast: !p.contrast })} />
             {t("High contrast board", "Tablero de alto contraste")}
           </label>
