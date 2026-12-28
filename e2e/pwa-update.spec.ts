@@ -6,7 +6,14 @@ import { expect, test as base } from "@playwright/test";
 
 // Two releases on the same origin, with real registrations, Cache Storage
 // and IndexedDB. Never change dist or the server used by other test suites.
-type Site = { origin: string; current: string; next: string; publish: () => void; incomplete: boolean };
+type Site = {
+  origin: string;
+  current: string;
+  next: string;
+  publish: () => void;
+  incomplete: boolean;
+  inventoryGate?: Promise<void>;
+};
 const mime: Record<string, string> = {
   ".html": "text/html",
   ".js": "text/javascript",
@@ -40,10 +47,11 @@ const test = base.extend<{ site: Site }>({
         files.set(key, Buffer.from(source.replaceAll(current, next)));
       }
     };
-    const site = { origin: "", current, next, publish, incomplete: false };
-    const server = createServer((req, res) => {
+    const site: Site = { origin: "", current, next, publish, incomplete: false };
+    const server = createServer(async (req, res) => {
       const path = req.url?.split("?")[0] || "/";
       const key = path === "/" ? "/index.html" : path;
+      if (key === "/offline-inventory.txt") await site.inventoryGate;
       if (site.incomplete && key === "/licenses.txt")
         return res.writeHead(503, { "Cache-Control": "no-store" }).end();
       const content = files.get(key);
@@ -177,4 +185,26 @@ test("An incomplete download keeps the installed version usable and can be retri
   await button.tap();
   await expect(page.locator(meta)).toHaveAttribute("content", site.next, { timeout: 20000 });
   await expect(update.getByRole("status")).toHaveText("Tempofoil se actualizó correctamente.");
+});
+
+test("Settings refreshes the offline inventory when the first installation takes control", async ({
+  page,
+  site,
+}) => {
+  let release!: () => void;
+  site.inventoryGate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const inventory = page.locator(".install-guide .resources");
+  try {
+    await page.goto(site.origin + "/#settings");
+    await page.locator(".install-guide summary").click();
+    await expect(inventory).toContainText("Lecciones y catálogo · sin confirmar");
+    await expect(inventory).toContainText("Stockfish 19 · sin confirmar");
+  } finally {
+    release();
+  }
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await expect(inventory).toContainText("Lecciones y catálogo · disponible");
+  await expect(inventory).toContainText("Stockfish 19 · sin confirmar");
 });

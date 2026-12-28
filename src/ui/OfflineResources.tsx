@@ -7,17 +7,26 @@ export function OfflineResources({ lang, online }: { lang: Lang; online: boolean
   const [failed, fail] = useState(false);
   const [step, report] = useState<number>();
   const job = useRef<AbortController | null>(null);
+  const revision = useRef(0);
   useEffect(() => {
-    let active = true;
-    inventory()
-      .then((result) => {
-        if (active) set(result);
-      })
-      .catch(() => {
-        if (active) fail(true);
-      });
+    // Settings can mount before the first installation has populated its cache.
+    // Discard older reads if activation or a completed download starts a fresh one.
+    function refresh() {
+      const request = ++revision.current;
+      inventory()
+        .then((result) => {
+          if (request === revision.current) set(result);
+        })
+        .catch(() => {
+          if (request === revision.current) fail(true);
+        });
+    }
+    const worker = navigator.serviceWorker;
+    worker?.addEventListener("controllerchange", refresh);
+    refresh();
     return () => {
-      active = false;
+      worker?.removeEventListener("controllerchange", refresh);
+      revision.current++;
       job.current?.abort();
     };
   }, []);
@@ -29,7 +38,10 @@ export function OfflineResources({ lang, online }: { lang: Lang; online: boolean
     report(0);
     try {
       await downloadEngine(controller.signal, report);
+      controller.signal.throwIfAborted();
+      const request = ++revision.current;
       const result = await inventory();
+      if (request !== revision.current) return;
       if (!result.engine) throw Error("storage");
       set(result);
     } catch {

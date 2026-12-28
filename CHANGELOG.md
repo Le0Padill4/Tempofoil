@@ -31,3 +31,5 @@ Combinación explícita de copias con control de revisiones, carga incremental y
 ## 1.0.0-rc.1 · Candidato de revisión
 
 La demo genera cuatro PGN sintéticos y comprueba su legalidad. Se añadió un recorrido independiente de 100 partidas con pausa y recarga. Se corrigió el reloj en pantallas pequeñas, la separación de la notación, las pestañas horizontales y el mensaje del reintento. La integración continua valida las decisiones únicas, los lotes educativos, las explicaciones de desvíos y la demo. La rama de revisión queda excluida de la publicación automática de Vercel.
+
+En la revisión de Linux se detectó una lectura prematura del estado sin conexión. Ajustes ahora vuelve a consultar la disponibilidad cuando la instalación inicial toma el control de la página.

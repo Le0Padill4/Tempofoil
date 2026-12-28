@@ -74,3 +74,13 @@ Axe recorrió 16 vistas en Chromium a 390 y 1440 px, sin violaciones detectadas 
 - Se comprobaron tamaño y legalidad de PGN, restauración, límites de respuestas, política de contenido y exclusión de las API de la caché sin red. Evitar trazas de cuerpos de petición, rutas con nombres de usuario o backups en sistemas de registro. El sondeo real solo escribe totales.
 - Ningún paquete nuevo de ejecución. npm audit informó cero vulnerabilidades en esta consulta. Se cotejaron los avisos y las huellas de Stockfish 19, su licencia y el archivo de código fuente. Las dos compilaciones pasaron verify-release, con 140 recursos del modo Node y 139 del modo dispositivo.
 - [Condiciones y privacidad](providers.md), [licencias](licenses.md), [operación y recuperación](operations.md). El análisis de código y los ensayos locales no sustituyen una evaluación de capacidad y seguridad de un servicio público.
+
+### Revisión de GitHub y corrección de instalación
+
+El clon anónimo del primer SHA publicado, cdd839e, pasó instalación, verificación, catálogo, auditoría, 72 recorridos de Chromium y ocho comprobaciones de WebKit. El segundo verificador, python-chess 1.11.2, reprodujo 37.700 medias jugadas de una descarga independiente de las cinco tablas de Lichess en la misma revisión y validó las 82 correcciones. Se repitió la matriz de 640 estados con 32 evaluaciones de accesibilidad sobre la compilación tempofoil-830a8172f38127, sin alertas.
+
+Las dos ejecuciones iniciales de GitHub Actions fallaron en el inventario de recursos sin red. En Linux, Ajustes pudo consultar la caché antes de que el primer service worker controlara la página. Una nueva prueba de regresión retiene la respuesta del inventario hasta que el usuario ve el estado inicial. Reprodujo el fallo localmente. Ahora el componente vuelve a consultar la caché al activarse el controlador y descarta lecturas anteriores que terminen tarde. La prueba exige que aparezca el catálogo y que el motor siga sin confirmar hasta su descarga. Se mantuvieron los tiempos de espera de la verificación original.
+
+### Sensibilidad al contenido de las partidas
+
+Para separar la reutilización del coste de analizar datos nuevos se repitió test/performance.mjs en una copia temporal, con `paths.length < count` y exclusión de secuencias repetidas al generar el lote. Se mantuvieron el prefijo de la Italiana, el generador determinista y 60 medias jugadas por partida. En 500 trayectorias diferentes, el parseo pasó de 1.197 a 1.167 ms, la priorización de 1.035 a 1.011 ms y la reapertura de 1.204 a 1.179 ms. Con 100 trayectorias el parseo pasó de 287 a 336 ms y la reapertura de 254 a 250 ms. Son observaciones individuales con otras pruebas activas. No se puede inferir una mejora general de velocidad.
