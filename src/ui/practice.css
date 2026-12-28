@@ -883,3 +883,7 @@
   gap: 8px;
   font-size: 0.9rem;
 }
+
+.tf-board[data-blind] .score-meter {
+  visibility: hidden;
+}

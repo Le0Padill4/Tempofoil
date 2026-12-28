@@ -1,3 +1,5 @@
+import { useState, useMemo } from "react";
+import { notation, notationText } from "../domain/notation";
 import { Play, Pause } from "lucide-react";
 import type { Move, Color } from "chess.js";
 import type { Lang } from "../domain/courses";
@@ -5,16 +7,18 @@ import type { Game } from "../domain/game";
 import type { Analysis } from "../domain/analysis";
 import { CLASSIFICATIONS } from "../domain/classification";
 import { MoveClassificationBadge, classNameFor } from "./MoveClassificationBadge";
-import { type theory, sameOpening } from "../application/theory";
+import { type theory, gamesAt } from "../application/theory";
 import type { AtlasLine } from "../domain/eco";
 import { tr } from "./Practice";
 
 export function Classes({
+  notationLang,
   report,
   lang,
   ply,
   jump,
 }: {
+  notationLang: Lang;
   report: Analysis;
   lang: Lang;
   ply: number;
@@ -75,8 +79,8 @@ export function Classes({
       })}
       {critical && (
         <p>
-          {t("Largest swing", "Mayor cambio")} · {critical.san} (−{critical.loss} pp).{" "}
-          {critical.tactical?.[lang] ?? critical.explanation[lang]}
+          {t("Largest swing", "Mayor cambio")} · {notation(critical.san, notationLang)} (−{critical.loss} pp).{" "}
+          {notationText(critical.tactical?.[lang] ?? critical.explanation[lang], notationLang)}
         </p>
       )}
     </section>
@@ -108,6 +112,7 @@ export type TheoryActions = {
   reviewGame: (game: Game, ply: number) => void;
 };
 export function TheoryPanel({
+  notationLang,
   history,
   recognition,
   game,
@@ -117,6 +122,7 @@ export function TheoryPanel({
   play,
   actions,
 }: {
+  notationLang: Lang;
   history: Move[];
   recognition: ReturnType<typeof theory>;
   game: Game;
@@ -127,10 +133,16 @@ export function TheoryPanel({
   actions: TheoryActions;
 }) {
   const t = tr(lang);
-  const { last, bookEnd, departure, choices, transposed } = recognition;
-  const group = last ? sameOpening(actions.games, last) : [];
-  const won = group.filter((g) => g.result === (g.color === "w" ? "1-0" : "0-1")).length;
-  const drawn = group.filter((g) => g.result === "1/2-1/2").length;
+  const { last, bookEnd, lastBook, returnedAt, departure, choices, transposed } = recognition;
+  const san = (value: string) => notation(value, notationLang);
+  const [order, setOrder] = useState<"exact" | "position">("exact");
+  const [open, setOpen] = useState(false);
+  const group = useMemo(
+    () => (open ? gamesAt(actions.games, game.fen, history, order) : []),
+    [open, order, history, actions.games, game.fen],
+  );
+  const won = group.filter(({ game: g }) => g.result === (g.color === "w" ? "1-0" : "0-1")).length;
+  const drawn = group.filter(({ game: g }) => g.result === "1/2-1/2").length;
   const name = last && (lang === "es" ? last.nameEs : last.name);
   return (
     <div className="rv-theory panel stack">
@@ -138,6 +150,7 @@ export function TheoryPanel({
         <small className="kicker">
           {last?.eco ?? t("Opening", "Apertura")} {transposed && t("· Transposition", "· Transposición")}
         </small>
+        {last && <small> · {lang === "es" ? last.familyEs : last.family}</small>}
         <h2>
           {name ??
             (history.length
@@ -155,14 +168,25 @@ export function TheoryPanel({
             >
               {m.before.split(" ")[5]}
               {m.color === "w" ? "." : "…"}
-              {m.san}
+              {san(m.san)}
             </button>
           ))}
         </div>
       )}
       {bookEnd > 0 && (
         <small>
-          {t("Last consecutive book move", "Última jugada consecutiva de libro")} · {history[bookEnd - 1].san}
+          {t("Last consecutive book move", "Última jugada consecutiva de libro")} ·{" "}
+          {san(history[bookEnd - 1].san)}
+        </small>
+      )}
+      {returnedAt && (
+        <button onClick={() => jump(returnedAt)}>
+          {t("Return to theory", "Regreso a la teoría")} · {san(history[returnedAt - 1].san)}
+        </button>
+      )}
+      {lastBook > bookEnd && (
+        <small>
+          {t("Last book move", "Última jugada de libro")} · {san(history[lastBook - 1].san)}
         </small>
       )}
       {departure && (
@@ -170,7 +194,7 @@ export function TheoryPanel({
           <summary>
             {t("First departure", "Primera desviación")} ·{" "}
             {departure.move.color === "w" ? t("White", "Blancas") : t("Black", "Negras")} ·{" "}
-            {departure.move.san}
+            {san(departure.move.san)}
           </summary>
           <p>
             {t(
@@ -181,7 +205,7 @@ export function TheoryPanel({
           <button onClick={() => jump(departure.index)}>
             {t("Return to decision", "Volver a la decisión")}
           </button>
-          <p>{departure.choices.map((c) => c.san).join(" · ")}</p>
+          <p>{departure.choices.map((c) => san(c.san)).join(" · ")}</p>
         </details>
       )}
       {choices.length > 0 && (
@@ -192,7 +216,7 @@ export function TheoryPanel({
           <div className="row">
             {choices.map((c) => (
               <button key={c.uci} onClick={() => play(c.san)}>
-                {c.san}
+                {san(c.san)}
               </button>
             ))}
           </div>
@@ -212,30 +236,34 @@ export function TheoryPanel({
               {t("Add to my repertoire", "Añadir a mi repertorio")}
             </button>
           </div>
-          <details>
-            <summary>
-              {t("Review my games in this opening", "Revisar mis partidas con esta apertura")} ·{" "}
-              {group.length}
-            </summary>
-            <small>
-              {t("Exact order · wins / draws / losses", "Orden exacto · victorias / tablas / derrotas")} ·{" "}
-              {won} / {drawn} / {group.length - won - drawn}
-            </small>
-            {group.map((g) => (
-              <button
-                key={g.id}
-                onClick={() =>
-                  g.id === game.id && !branch
-                    ? jump(last.moves.length)
-                    : actions.reviewGame(g, last.moves.length)
-                }
-              >
-                {g.white} · {g.black} · {g.result}
-              </button>
-            ))}
-          </details>
         </>
       )}
+      <details onToggle={(e) => setOpen(e.currentTarget.open)}>
+        <summary>{t("My games at this position", "Mis partidas en esta posición")}</summary>
+        <div className="row">
+          <button aria-pressed={order === "exact"} onClick={() => setOrder("exact")}>
+            {t("Exact order", "Orden exacto")}
+          </button>
+          <button aria-pressed={order === "position"} onClick={() => setOrder("position")}>
+            {t("Equivalent position", "Posición equivalente")}
+          </button>
+        </div>
+        <p>
+          {group.length} {t("games", "partidas")} ·{" "}
+          {t("Wins / draws / losses", "Victorias / tablas / derrotas")} · {won} / {drawn} /{" "}
+          {group.length - won - drawn}
+        </p>
+        <div className="rv-position-games stack">
+          {group.map(({ game: g, ply }) => (
+            <button
+              key={g.id}
+              onClick={() => (g.id === game.id && !branch ? jump(ply) : actions.reviewGame(g, ply))}
+            >
+              {g.white} · {g.black} · {g.result}
+            </button>
+          ))}
+        </div>
+      </details>
     </div>
   );
 }

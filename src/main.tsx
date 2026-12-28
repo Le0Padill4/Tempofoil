@@ -581,6 +581,7 @@ function App({ store }: { store: Local }) {
               </div>
               <AnalysisView
                 key={game.id}
+                notationLang={p.notationLang ?? "en"}
                 actions={reviewActions(game)}
                 busy={setManual}
                 game={game}
@@ -725,6 +726,7 @@ function App({ store }: { store: Local }) {
               </a>
             )}
             <Practice
+              notationLang={p.notationLang ?? "en"}
               key={area + String(p.decisions) + "-" + drillRun}
               report={exercise?.source ? p.analyses[exercise.source] : undefined}
               line={studying}

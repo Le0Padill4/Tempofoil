@@ -74,7 +74,7 @@ const assessmentSchema = z.object({
 export const analysisSchema = z
   .object({
     engine: z.literal(ENGINE_VERSION),
-    classifier: z.literal(CLASSIFIER_VERSION).optional(),
+    classifier: z.enum(["tempofoil-wdl/2", CLASSIFIER_VERSION]).optional(),
     settings: settingsSchema,
     positions: z.array(evaluationSchema).max(2049),
     moves: z.array(assessmentSchema).max(2048),

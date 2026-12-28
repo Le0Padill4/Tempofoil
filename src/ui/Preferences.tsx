@@ -257,6 +257,16 @@ export function Preferences({
             {t("Move sound", "Sonido de las jugadas")}
           </label>
           <label>
+            {t("Review notation", "Notación de revisión")}
+            <select
+              value={p.notationLang ?? "en"}
+              onChange={(e) => change({ notationLang: e.target.value === "es" ? "es" : "en" })}
+            >
+              <option value="en">{t("International", "Internacional")} · Nf3</option>
+              <option value="es">Español · Cf3</option>
+            </select>
+          </label>
+          <label>
             {t("Default analysis", "Análisis predeterminado")}
             <select
               value={p.settings.depth}

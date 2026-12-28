@@ -1,7 +1,7 @@
 import { Chess, type Color, type Move, type PieceSymbol } from "chess.js";
 import type { Evaluation, Line, Score } from "./analysis";
 
-export const CLASSIFIER_VERSION = "tempofoil-wdl/2";
+export const CLASSIFIER_VERSION = "tempofoil-wdl/3";
 export const CLASSIFICATIONS = [
   "brilliant",
   "great",
@@ -71,9 +71,19 @@ function gain(m: Move) {
 function balance(moves: Move[], mover: Color) {
   return moves.reduce((sum, m) => sum + (m.color === mover ? 1 : -1) * gain(m), 0);
 }
-function replay(fen: string, pv: readonly string[]) {
+export function verifiedLine(fen: string, pv: readonly string[]) {
   const board = new Chess(fen);
-  return pv.slice(0, 6).map((san) => board.move(san, { strict: true }));
+  try {
+    return pv.slice(0, 6).map((san) => board.move(san, { strict: true }));
+  } catch {
+    // Older data may contain a valid first move but a stale continuation.
+    return [];
+  }
+}
+function validCandidate(fen: string, line: Line) {
+  if (line.pv[0] !== line.san) return false;
+  const [head] = verifiedLine(fen, line.pv);
+  return head?.lan === line.uci;
 }
 
 function fork(m: Move) {
@@ -154,7 +164,7 @@ export function decision(
   const loss = expectedLoss(best, played, mover);
   const top = move.san === best.san;
   const baseline = ordinary(loss, top || equivalent(best, played, mover));
-  const pv = evidence.playedPV?.[0] === move.san ? replay(move.before, evidence.playedPV) : [];
+  const pv = evidence.playedPV?.[0] === move.san ? verifiedLine(move.before, evidence.playedPV) : [];
   const materialSwing = pv.length >= 2 ? balance(pv, mover) : undefined;
   const fallback: Decision = {
     classification: evidence.book && loss < 0.05 ? "book" : baseline,
@@ -162,8 +172,10 @@ export function decision(
     materialSwing,
   };
   if (!evidence.checked || forced || root.depth < 8 || move.san.endsWith("#")) return fallback;
+  if (!validCandidate(move.before, best)) return fallback;
+  const peers = runner && runner.uci !== best.uci && validCandidate(move.before, runner);
   const value = expectedScore(played, mover);
-  const second = runner ? expectedScore(runner, mover) : undefined;
+  const second = peers ? expectedScore(runner, mover) : undefined;
   if (
     top &&
     second !== undefined &&
@@ -187,7 +199,13 @@ export function decision(
       },
     };
   }
-  if (top && second !== undefined && value >= 0.4 && value - second >= 0.15) {
+  if (
+    top &&
+    second !== undefined &&
+    value >= 0.4 &&
+    value - second >= 0.15 &&
+    !equivalent(best, runner, mover)
+  ) {
     return {
       classification: "great",
       materialSwing,
@@ -201,7 +219,12 @@ export function decision(
   if (defense && defense.depth >= 8 && defense.lines.length >= 2 && asksForDefense(move, best, loss)) {
     const [reply, other] = defense.lines;
     const opponent = mover === "w" ? "b" : "w";
-    if (expectedLoss(reply, other, opponent) >= 0.15) {
+    if (
+      reply.uci !== other.uci &&
+      validCandidate(move.after, reply) &&
+      validCandidate(move.after, other) &&
+      expectedLoss(reply, other, opponent) >= 0.15
+    ) {
       const squares = fork(move).join(", ");
       return {
         classification: "tricky",
@@ -214,8 +237,11 @@ export function decision(
     }
   }
   if (!top && loss >= 0.2 && expectedScore(best, mover) >= 0.9 && value <= 0.66) {
-    const forcedWin = best.mate !== undefined;
-    const winning = replay(move.before, best.pv);
+    const forcedWin =
+      best.mate !== undefined &&
+      Math.abs(best.mate) > 0 &&
+      (Math.abs(best.mate) > 1 || new Chess(verifiedLine(move.before, best.pv)[0].after).isCheckmate());
+    const winning = verifiedLine(move.before, best.pv);
     if (forcedWin || (winning.length >= 3 && balance(winning, mover) >= 2)) {
       const path = winning.map((x) => x.san).join(" ");
       return {

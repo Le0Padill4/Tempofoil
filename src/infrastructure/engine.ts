@@ -327,7 +327,11 @@ export class Engine {
                 multiPV: Math.max(2, settings.multiPV),
               };
               const second = await this.compare(position, move, after, extra, token);
-              if (second.root.depth > compared.root.depth || second.root.depth === 22) {
+              // Never promote a shallow/incomplete line to a verified distinction.
+              if (
+                second.root.depth >= 8 &&
+                (second.root.depth > compared.root.depth || second.root.depth === 22)
+              ) {
                 compared = second;
                 evidence.checked = true;
               } else if (expectedLoss(compared.root, compared.played, move.color) >= 0.05) {

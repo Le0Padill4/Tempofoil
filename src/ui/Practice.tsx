@@ -1,3 +1,4 @@
+import { notationText } from "../domain/notation";
 import { useStudyClock } from "./useStudyClock";
 import { clock, estimateSeconds } from "../application/duration";
 import { OpeningCorrection } from "./OpeningCorrection";
@@ -89,6 +90,7 @@ type Props = {
   restart: (session: Session) => void;
   describeAlternative: (q: Exercise, answer: string) => string | undefined;
   report?: Analysis;
+  notationLang?: Lang;
   opening?: AtlasLine;
   trainOpening?: (line: AtlasLine) => void;
   retry?: (items: Exercise[]) => void;
@@ -433,6 +435,7 @@ function Task({
   update,
   line,
   report,
+  notationLang = "en",
   opening: sourceLine,
   automatic,
   replyText,
@@ -462,6 +465,7 @@ function Task({
   const frame = useMemo(() => lessonFrame(q, answer, show, explain), [q, answer, show, explain]);
   const { success, side } = frame;
   const ply = q.ply ?? 0;
+  const blind = q.kind === "game" && !success && !show;
   const played = report?.moves[ply];
   const best = report?.positions[ply]?.lines[0];
   // An opponent's final move belongs to the same board, not an extra decision.
@@ -479,7 +483,11 @@ function Task({
   const blackCourse = course && side === "b";
   const opponent = side === "w" ? t("Black · ", "Negras · ") : t("White · ", "Blancas · ");
   const displayMove = (move: string) =>
-    course || q.line?.startsWith("shuffle-") ? notation(move, lang) : move;
+    q.kind === "game"
+      ? notation(move, notationLang)
+      : course || q.line?.startsWith("shuffle-")
+        ? notation(move, lang)
+        : move;
   const protectedMove = line?.warnings[ply];
   const returnToSource = line?.warnings.some((w, index) => w && index < ply && index % 2 === ply % 2);
   const wrong = !!answer && !success;
@@ -587,7 +595,12 @@ function Task({
               : guidance || q.applied
                 ? (courseStep?.before ?? chapter?.notes[ply]?.[lang] ?? coaching.goal)
                 : question
-        : (frame.idea?.[lang] ?? question);
+        : blind && hint
+          ? t(
+              "Look for checks, captures, and ways to counter the previous move.",
+              "Busca jaques, capturas y formas de contrarrestar la última jugada.",
+            )
+          : notationText(frame.idea?.[lang] ?? question, q.kind === "game" ? notationLang : "en");
   const orientation = flip ? (side === "w" ? "b" : "w") : side;
   const marks = useMemo(
     () =>
@@ -618,18 +631,18 @@ function Task({
   const [en, es] = labels[q.kind];
   return (
     <>
-      <div className="tf-board">
+      <div className="tf-board" data-blind={blind || undefined}>
         <RatedBoard
           fen={shownFen}
           color={orientation}
           lang={lang}
-          estimate={bookEstimate(shownFen, line) ?? starterScore(shownFen)}
+          estimate={blind ? undefined : (bookEstimate(shownFen, line) ?? starterScore(shownFen))}
           score={
-            report && (!success || played?.san === answer)
+            !blind && report && (!success || played?.san === answer)
               ? report.positions[ply + Number(success)]
               : undefined
           }
-          active={!q.line?.startsWith("eco-") || !!line}
+          active={!blind && (!q.line?.startsWith("eco-") || !!line)}
         >
           <Board
             lang={lang}
@@ -675,7 +688,9 @@ function Task({
                 : chapter.recall[lang]
               : guidance && courseStep
                 ? courseStep.title
-                : q.title[lang]}
+                : blind
+                  ? t("Find your move", "Busca tu jugada")
+                  : q.title[lang]}
           </h2>
           <p>
             {course && !protectedMove
@@ -912,16 +927,22 @@ function Task({
                 {played.classification && (
                   <MoveClassificationBadge kind={played.classification} lang={lang} decorative />
                 )}{" "}
-                {played.san} · {played.classification && classNameFor(played.classification, lang)}
+                {t("Original", "Original")} · {displayMove(played.san)} ·{" "}
+                {played.classification && classNameFor(played.classification, lang)}
               </strong>
-              <p>{played.explanation[lang]}</p>
-              {played.tactical && <p>{played.tactical[lang]}</p>}
+              <p>
+                {t("Your retry", "Tu reintento")} · {displayMove(answer)} · {t("Recommended", "Recomendada")}{" "}
+                · {displayMove(best.san)}
+              </p>
+              <p>{notationText(played.explanation[lang], notationLang)}</p>
+              {played.tactical && <p>{notationText(played.tactical[lang], notationLang)}</p>}
               <small>
                 {t("Expected score loss", "Pérdida esperada")} · {played.loss} pp{" "}
                 {played.cpLoss !== undefined ? " · " + played.cpLoss + " cp" : ""}
               </small>
               <strong>
-                {t("Recommended line", "Línea recomendada")} · {best.pv.slice(0, 6).join(" ")}
+                {t("Recommended line", "Línea recomendada")} ·{" "}
+                {best.pv.slice(0, 6).map(displayMove).join(" ")}
               </strong>
               {trainOpening && sourceLine && (
                 <button onClick={() => trainOpening(sourceLine)}>
@@ -962,7 +983,7 @@ function Task({
           )}
           <MoveList moves={course ? history?.map(displayMove) : history} lang={lang} />
           <small className="tf-context">
-            {t(en, es)} · {q.title[lang]} · {q.detail[lang]}
+            {t(en, es)} · {blind ? t("Find your move", "Busca tu jugada") : q.title[lang]} · {q.detail[lang]}
           </small>
         </div>
         {course ? null : queue.length > 0 ? (

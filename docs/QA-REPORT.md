@@ -13,3 +13,7 @@ Con node scripts/decision-metrics.mjs --check se puede reproducir el recuento a 
 ## 0.3
 
 La comprobación aislada de la versión pasó npm run check. En los recorridos iniciales se detectaron contraste durante la transición y la aserción obsoleta que interpretaba 15 minutos como 15 ejercicios. Se corrigió la transición y se amplió la prueba para verificar primero que cambiar la meta mantiene cinco decisiones y después elegir 15 de forma explícita. Se verificaron 20 casos en conjunto y el ajuste del selector de perfil con una repetición individual. Los dos motores se probaron mediante emulación. V03.md documenta medidas y riesgos. La revisión manual detectó que el reloj sobraba durante la etapa Aplica y se limitó a las sesiones libres.
+
+## 0.4
+
+238 pruebas pasaron en el árbol aislado del índice y siete recorridos en Chromium con compilación estática. El PGN de mate omitido con Dd1 muestra la posición antes de la jugada y la alternativa Dxf7#. Prueba táctil a 390 px con el motor local. Las explicaciones de motivos son heurísticas y solo se presentan con condiciones verificables. La regeneración de catalog-coverage.json cambió únicamente la huella de los archivos de entrada. La validación independiente revisó 3.865 secuencias y 125 muestras detalladas.

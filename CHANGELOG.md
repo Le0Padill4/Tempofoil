@@ -7,3 +7,7 @@ El plan separa colores y muestra evidencia, repeticiones y cobertura observada. 
 ## 0.3 · Diseño
 
 Nueva paleta Océano y tablero Jade. Se conserva el estilo clásico. La pantalla de hoy explica el origen de la decisión y mantiene el tablero completo. Comparación de variantes, filtros y resumen de partidas, ajustes de movimiento y contraste.
+
+## 0.4 · Revisión
+
+Antes, jugada real y solución parten de la misma decisión. Se comparan continuaciones, pérdidas y explicaciones. El reintento oculta la respuesta. La notación en español es opcional. Se conserva la lectura de informes de la versión anterior.

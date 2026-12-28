@@ -104,6 +104,7 @@ const data = z.object({
   lang: z.enum(["en", "es"]),
   light: z.boolean(),
   audio: z.boolean().optional(),
+  notationLang: z.enum(["en", "es"]).optional(),
   palette: z.enum(["classic", "ocean"]).optional(),
   board: z.enum(["classic", "jade", "blue", "sage", "walnut", "navy"]).optional(),
   onboarded: z.boolean().optional(),

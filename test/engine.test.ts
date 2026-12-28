@@ -1,3 +1,5 @@
+import { reviewFrame, evaluationHistory } from "../src/application/game-review";
+import { reviewAdvice } from "../src/domain/review-facts";
 import { Worker as Thread } from "node:worker_threads";
 import { Chess } from "chess.js";
 import { expect, test } from "vitest";
@@ -69,6 +71,20 @@ test("real NNUE game review, legal lines, mate loss, exact cache hits and change
       checked: true,
       playedPV: ["g4", "Qh4#"],
     });
+    const white = evaluationHistory(report, "w"),
+      black = evaluationHistory(report, "b");
+    expect(white[0].move).toBeUndefined();
+    expect(white[3]).toMatchObject({ index: 3, critical: true, move: { san: "g4" } });
+    expect(black[3].score.mate).toBe(1);
+    expect(black[4].share).toBe(100);
+    expect(white[4].share).toBe(0);
+    const blunder = reviewFrame(report.moves[2], report.positions[2], "played");
+    expect(blunder?.mark).toBe("blunder");
+    expect(blunder?.move?.to).toBe("g4");
+    expect(
+      reviewAdvice(report.moves[2], report.positions[2])?.consequences.some((f) => f.motif === "mate"),
+    ).toBe(true);
+    expect(reviewFrame(report.moves[3], report.positions[3], "played")?.score?.terminal).toBe("mate");
     expect(report.moves[2].depth).toBeGreaterThan(settings.depth);
     expect(report.moves[2].cpLoss).toBeUndefined();
     expect(report.moves[2].expectedLoss).toBeGreaterThan(0.2);
@@ -174,6 +190,21 @@ test("actual game miss is scored at the pre-Qd1 decision, not after the retreat"
       solutions: ["Qxf7#"],
     });
     expect(miss.tactical?.es).toContain("Qxf7#");
+    for (const [mode, square, turn, ply] of [
+      ["before", "h5", "w", 6],
+      ["played", "d1", "b", 7],
+      ["solution", "f7", "b", 7],
+    ] as const) {
+      const frame = reviewFrame(miss, reviewed.positions[6], mode);
+      if (!frame) throw Error("No frame");
+      const board = new Chess(frame.fen);
+      expect(board.get(square)).toEqual({ type: "q", color: "w" });
+      expect(frame.index).toBe(ply);
+      expect(frame.turn).toBe(turn);
+      expect(board.isCheckmate()).toBe(mode === "solution");
+      expect(frame.score?.terminal === "mate").toBe(mode === "solution");
+    }
+    expect(reviewAdvice(miss, reviewed.positions[6])?.better.some((f) => f.motif === "mate")).toBe(true);
     expect(miss.playedPV?.[0]).toBe("Qd1");
     expect(analysisSchema.parse(JSON.parse(JSON.stringify(reviewed))).moves[6]).toMatchObject({
       classification: "miss",

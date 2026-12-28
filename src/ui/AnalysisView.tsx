@@ -22,19 +22,22 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  CLASSIFIER_VERSION,
   accuracy,
   PRESETS,
   type Analysis,
   type Assessment,
   type Evaluation,
   type Settings,
-  type Score,
 } from "../domain/analysis";
 import type { Game } from "../domain/game";
 import type { Engine } from "../infrastructure/engine";
 import { Board } from "./Board";
 import { RatedBoard } from "./PositionMeter";
-import { whiteShare } from "../domain/position-meter";
+import { notation as renderSan } from "../domain/notation";
+import { ReviewGraph } from "./ReviewGraph";
+import { ReviewDecision, scoreText } from "./ReviewDecision";
+import { reviewFrame, type ReviewStage } from "../application/game-review";
 import "./analysis.css";
 import { MoveClassificationBadge as Badge, classNameFor } from "./MoveClassificationBadge";
 import { AutoPlay, Classes, Player, TheoryPanel, type TheoryActions } from "./ReviewTools";
@@ -58,14 +61,11 @@ interface Props {
   bookmarks: number[];
   onBookmark: (ply: number) => void;
   initialPly?: number;
+  notationLang?: Lang;
 }
 type Translate = (en: string, es: string) => string;
 type Branch = { ply: number; moves: string[] };
 
-function scoreText(s: Score) {
-  if (s.mate !== undefined) return s.mate === 0 ? "#" : `${s.mate < 0 ? "−" : ""}M${Math.abs(s.mate)}`;
-  return (s.cp > 0 ? "+" : "") + (s.cp / 100).toFixed(2);
-}
 function gradeText(grade: Assessment["grade"], t: Translate) {
   return {
     optimal: t("Optimal", "Óptima"),
@@ -114,58 +114,6 @@ function annotated(game: Game, analysis: Analysis, t: Translate) {
   });
   return board.pgn({ maxWidth: 80 });
 }
-function Profile({
-  report,
-  lang,
-  ply,
-  onChange,
-  t,
-}: {
-  report: Analysis;
-  lang: Lang;
-  ply: number;
-  onChange: (ply: number) => void;
-  t: Translate;
-}) {
-  const point = (i: number) => (1000 * i) / report.moves.length;
-  const curve = report.positions.map((p, i) => [point(i), 100 - whiteShare(p)].join(",")).join(" ");
-  return (
-    <div className="rv-chart">
-      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
-        <polygon points={`0,100 ${curve} 1000,100`} fill="var(--accent)" opacity=".22" />
-        <path d="M0,50H1000" stroke="var(--muted)" strokeDasharray="8 8" />
-        <polyline
-          points={curve}
-          fill="none"
-          stroke="var(--accent)"
-          vectorEffect="non-scaling-stroke"
-          strokeWidth="2"
-        />
-        <path
-          d={`M${point(ply)},0V100`}
-          stroke="var(--ink)"
-          vectorEffect="non-scaling-stroke"
-          strokeWidth="2"
-        />
-      </svg>
-      {report.moves[ply]?.classification && (
-        <span className="rv-cursor" style={{ left: Math.min(96, Math.max(4, point(ply) / 10)) + "%" }}>
-          <Badge decorative kind={report.moves[ply].classification} lang={lang} size={18} />
-        </span>
-      )}
-      <input
-        type="range"
-        aria-label={t("White evaluation by half-move", "Evaluación de blancas por media jugada")}
-        min="0"
-        max={report.moves.length}
-        value={ply}
-        aria-valuetext={`${ply} · ${scoreText(report.positions[ply])}`}
-        onChange={(e) => onChange(Number(e.target.value))}
-      />
-    </div>
-  );
-}
-
 function controlsLabel(settings: Settings) {
   return `D${settings.depth} · ${settings.timeMs} ms · ${settings.multiPV} PV`;
 }
@@ -245,11 +193,13 @@ function ReviewSettings({
 }
 
 function Overview({
+  notationLang,
   report,
   color,
   onGo,
   t,
 }: {
+  notationLang: Lang;
   report: Analysis;
   color: Color;
   onGo: (ply: number) => void;
@@ -311,7 +261,7 @@ function Overview({
       {turns.length ? (
         turns.map((m) => (
           <button className="rv-pair" type="button" key={m.ply} onClick={() => onGo(m.ply - 1)}>
-            <b>{label(m.fen, m.san)}</b>
+            <b>{label(m.fen, renderSan(m.san, notationLang))}</b>
             <span>
               {gradeText(m.grade, t)} · −{m.loss}
             </span>
@@ -345,6 +295,7 @@ function Review({
   bookmarks,
   onBookmark,
   initialPly,
+  notationLang = "en",
 }: Props) {
   const t: Translate = (en, es) => (lang === "en" ? en : es);
   const [color, setColor] = useState<Color>(game.color);
@@ -352,6 +303,9 @@ function Review({
     Math.min(game.moves.length, Math.max(0, Number.isInteger(initialPly) ? (initialPly ?? 0) : 0)),
   );
   const [section, tab] = useState<"overview" | "review" | "analysis">("review");
+  const san = (s: string) => renderSan(s, notationLang);
+  const [stage, selectStage] = useState<ReviewStage>("before");
+  const [compared, setCompared] = useState<number>();
   const [auto, play] = useState(false);
   const [ink, annotate] = useState<string[]>([]);
   const [drawing, draw] = useState(false);
@@ -373,35 +327,55 @@ function Review({
   const [partial, preview] = useState<Evaluation[]>([]);
   const main = useMemo(() => replay(game.moves, game.fen), [game]);
   const root = ply ? main[ply - 1].after : game.fen;
-  const { fen, last, finished } = useMemo(
-    () => variation(root, line, main[ply - 1]?.lan),
-    [root, line, main, ply],
-  );
   const branch = !!line.length;
-  const historyMoves = useMemo(() => [...main.slice(0, ply), ...replay(line, root)], [main, ply, line, root]);
+  const move = branch ? undefined : analysis?.moves[ply];
+  const loaded = branch ? undefined : (analysis?.positions[ply] ?? partial[ply]);
+  const decision = move && section === "review" ? move : undefined;
+  const frame = useMemo(
+    () => (decision && loaded ? reviewFrame(decision, loaded, stage) : undefined),
+    [decision, loaded, stage],
+  );
+  const originalScore = useMemo(
+    () =>
+      frame?.move && decision && loaded
+        ? stage === "played"
+          ? frame.score
+          : reviewFrame(decision, loaded, "played")?.score
+        : undefined,
+    [frame, decision, stage, loaded],
+  );
+  const path = useMemo(() => (frame?.move ? [frame.move.san] : line), [frame, line]);
+  const { fen, last, finished } = useMemo(
+    () => variation(root, path, main[ply - 1]?.lan),
+    [root, path, main, ply],
+  );
+  const visibleScore = branch
+    ? lineScore?.fen === fen
+      ? lineScore.score
+      : undefined
+    : frame?.move
+      ? frame.score
+      : loaded;
+  const cursor = frame?.index ?? ply;
+  const historyMoves = useMemo(() => [...main.slice(0, ply), ...replay(path, root)], [main, ply, path, root]);
   const recognition = useMemo(
     () => theory(historyMoves, game.fen, { lookup, continuations, exact }),
     [historyMoves, game.fen],
   );
   const opening = recognition.last;
-  const mark = branch ? undefined : analysis?.moves[ply - 1]?.classification;
-  const loaded = branch
-    ? lineScore?.fen === fen
-      ? lineScore.score
-      : undefined
-    : (analysis?.positions[ply] ?? partial[ply]);
-  const move = branch ? undefined : analysis?.moves[ply];
+  const mark = branch ? undefined : frame ? frame.mark : analysis?.moves[ply - 1]?.classification;
   const moment = analysis && !branch ? nextMoment(analysis, game.color, ply) : undefined;
   const canTrain = useMemo(
-    () => trainable(move, fen, game.moves[ply], loaded),
-    [move, fen, game, ply, loaded],
+    () => trainable(move, root, game.moves[ply], loaded),
+    [move, root, game, ply, loaded],
   );
   const isSaved = saved.includes(ply);
-  const first = loaded?.lines[0];
-  const marker = bookmarks.includes(ply);
+  const first = visibleScore?.lines[0];
+  const marker = bookmarks.includes(cursor);
   const go = useCallback(
     (index: number, path: string[] = []) => {
       revision.current++;
+      selectStage("before");
       annotate([]);
       if (branchTask.current) {
         branchTask.current.abort();
@@ -453,14 +427,14 @@ function Review({
         return;
       if (e.key === "ArrowLeft") {
         if (line.length) go(ply, line.slice(0, -1));
-        else go(ply - 1);
+        else go(cursor - 1);
       } else if (e.key === "ArrowRight") go(ply + 1);
       else return;
       e.preventDefault();
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [ply, go, line]);
+  }, [ply, cursor, go, line]);
   function stop(pause: boolean) {
     const current = task.current;
     task.current = null;
@@ -519,7 +493,7 @@ function Review({
     }
   }
   function explore(san: string) {
-    const path = [...line, san];
+    const path = [...(frame?.move ? [frame.move.san] : line), san];
     if (section === "overview") tab("analysis");
     go(ply, path);
     setVariations((prev) => {
@@ -529,6 +503,12 @@ function Review({
       return [...prev.filter((v) => v.ply !== ply || !prefix(v.moves, path)), { ply, moves: path }];
     });
   }
+  const toggleStage = (next: ReviewStage) => {
+    play(false);
+    annotate([]);
+    setCompared(undefined);
+    selectStage(next);
+  };
   const terminalNames = {
     mate: t("Checkmate", "Jaque mate"),
     repetition: t("Threefold repetition", "Triple repetición"),
@@ -540,7 +520,7 @@ function Review({
     <div className="split rv">
       <div className="stack rv-board">
         <Player game={game} color={color === "w" ? "b" : "w"} />
-        <RatedBoard fen={fen} score={loaded} lang={lang} color={color} active={false}>
+        <RatedBoard fen={fen} score={visibleScore} lang={lang} color={color} active={false}>
           <Board
             lang={lang}
             fen={fen}
@@ -550,14 +530,14 @@ function Review({
             classification={mark}
             onAnnotation={arrow}
             onArrow={drawing && section === "analysis" ? arrow : undefined}
-            arrows={[...ink, ...(arrows && first ? [first.uci] : [])]}
+            arrows={[...ink, ...(arrows && first && (!decision || compared === ply) ? [first.uci] : [])]}
           />
         </RatedBoard>
         <Player game={game} color={color} />
         <div className="rv-nav">
           <button
             type="button"
-            disabled={!ply && !branch}
+            disabled={!cursor && !branch}
             aria-label={t("First position", "Primera posición")}
             onClick={() => go(0)}
           >
@@ -565,9 +545,9 @@ function Review({
           </button>
           <button
             type="button"
-            disabled={!ply && !branch}
+            disabled={!cursor && !branch}
             aria-label={t("Previous move", "Jugada anterior")}
-            onClick={() => (branch ? go(ply, line.slice(0, -1)) : go(ply - 1))}
+            onClick={() => (branch ? go(ply, line.slice(0, -1)) : go(cursor - 1))}
           >
             <ChevronLeft />
           </button>
@@ -596,10 +576,10 @@ function Review({
           </button>
           <button
             type="button"
-            disabled={branch}
+            disabled={branch || (!!frame?.move && stage === "solution")}
             aria-pressed={marker}
             aria-label={t("Bookmark position", "Marcar posición")}
-            onClick={() => onBookmark(ply)}
+            onClick={() => onBookmark(cursor)}
           >
             <Bookmark fill={marker ? "currentColor" : "none"} />
           </button>
@@ -622,13 +602,18 @@ function Review({
         >
           {main.map((m, index) => (
             <button
-              key={label(m.before, m.san)}
+              key={label(m.before, san(frame?.move && index === ply ? frame.move.san : m.san))}
               aria-current={!branch && index === ply ? "step" : undefined}
               onClick={() => go(index)}
             >
-              {label(m.before, m.san)}
+              {label(m.before, san(frame?.move && index === ply ? frame.move.san : m.san))}
               {analysis?.moves[index]?.classification && (
-                <Badge decorative kind={analysis.moves[index].classification} lang={lang} size={18} />
+                <Badge
+                  decorative
+                  kind={index === ply && frame?.mark ? frame.mark : analysis.moves[index].classification}
+                  lang={lang}
+                  size={18}
+                />
               )}
             </button>
           ))}
@@ -636,20 +621,38 @@ function Review({
             aria-current={!branch && ply === main.length ? "step" : undefined}
             onClick={() => go(main.length)}
           >
-            {game.result}
+            {stage === "solution" ? t("Game", "Partida") : game.result}
           </button>
         </section>
-        {analysis && !branch && <Profile report={analysis} lang={lang} ply={ply} onChange={go} t={t} />}
+        {analysis && !branch && (
+          <ReviewGraph
+            report={analysis}
+            lang={lang}
+            notationLang={notationLang}
+            ply={cursor}
+            onChange={go}
+            played={originalScore}
+            alternative={
+              frame?.move && frame.score && stage === "solution"
+                ? { score: frame.score, san: frame.move.san }
+                : undefined
+            }
+          />
+        )}
         <div className="rv-pair muted">
           <span>
-            {branch ? t("Variation", "Variante") : t("Position", "Posición") + " " + ply + "/" + main.length}
+            {branch
+              ? t("Variation", "Variante")
+              : stage === "solution"
+                ? t("Solution", "Solución")
+                : t("Position", "Posición") + " " + cursor + "/" + main.length}
           </span>
           <span aria-live="polite">
             {!analysis && !branch && loaded && t("Partial · ", "Parcial · ")}
-            {loaded?.terminal
-              ? terminalNames[loaded.terminal]
-              : loaded
-                ? `${t("White", "Blancas")} ${scoreText(loaded)} · D${loaded.depth}`
+            {visibleScore?.terminal
+              ? terminalNames[visibleScore.terminal]
+              : visibleScore
+                ? `${t("White", "Blancas")} ${scoreText(visibleScore)} · D${visibleScore.depth} · ${fen.split(" ")[1] === "w" ? t("White to move", "Juegan blancas") : t("Black to move", "Juegan negras")}`
                 : fen.split(" ")[1] === "w"
                   ? t("White to move", "Juegan blancas")
                   : t("Black to move", "Juegan negras")}
@@ -662,6 +665,7 @@ function Review({
             aria-pressed={section === "overview"}
             onClick={() => {
               if (branch) go(ply);
+              selectStage("before");
               tab("overview");
             }}
           >
@@ -676,10 +680,27 @@ function Review({
           >
             {t("Review", "Revisión")}
           </button>
-          <button aria-pressed={section === "analysis"} onClick={() => tab("analysis")}>
+          <button
+            aria-pressed={section === "analysis"}
+            onClick={() => {
+              selectStage("before");
+              tab("analysis");
+            }}
+          >
             {t("Analysis", "Análisis")}
           </button>
         </div>
+        {analysis && (
+          <small className="rv-status">
+            {analysis.classifier === CLASSIFIER_VERSION
+              ? t("Analysis complete", "Análisis completo")
+              : t(
+                  "Earlier analysis · refresh to update grades",
+                  "Análisis anterior · repite para actualizar notas",
+                )}{" "}
+            · {analysis.moves.length} {t("moves", "jugadas")}
+          </small>
+        )}
         {section === "overview" && (
           <>
             <h2>
@@ -707,6 +728,7 @@ function Review({
                 </button>
                 <Classes
                   report={analysis}
+                  notationLang={notationLang}
                   lang={lang}
                   ply={ply}
                   jump={(n) => {
@@ -739,8 +761,8 @@ function Review({
         {branch && (
           <div className="panel stack">
             <strong>
-              <GitBranch size={16} /> {t("Variation", "Variante")} · {label(root, line[0])}{" "}
-              {line.slice(1).join(" ")}
+              <GitBranch size={16} /> {t("Variation", "Variante")} · {label(root, san(line[0]))}{" "}
+              {line.slice(1).map(san).join(" ")}
             </strong>
             <div className="row">
               <button type="button" onClick={() => go(ply)}>
@@ -761,57 +783,18 @@ function Review({
             {t("Next key moment", "Siguiente momento clave")}
           </button>
         )}
-        {move && section === "review" && (
+        {decision && move && loaded && (
           <div className="stack rv-coach">
-            <div className="rv-pair" aria-live="polite">
-              <strong>
-                {move.color === game.color ? t("You played", "Jugaste") : t("Opponent", "Rival")}{" "}
-                {label(move.fen, move.san)}
-              </strong>
-              <b className={move.loss >= 4 ? "rv-error" : "rv-positive"}>
-                {move.classification ? (
-                  <>
-                    <Badge kind={move.classification} lang={lang} decorative />
-                    {classNameFor(move.classification, lang)}
-                  </>
-                ) : (
-                  gradeText(move.grade, t)
-                )}
-              </b>
-            </div>
-            {move.played && first && move.san !== first.san && (
-              <small className="muted rv-comparison">
-                {t("White evaluation", "Evaluación de blancas")} · D{move.depth} · {move.san}{" "}
-                {scoreText(move.played)} / {first.san} {scoreText(first)}
-              </small>
-            )}
-            <p>{move.explanation[lang]}</p>
-            <div className="rv-tactic stack">
-              {move.tactical && <p>{move.tactical[lang]}</p>}
-              <small>
-                {move.cpLoss !== undefined && move.cpLoss + " cp · "}
-                {move.loss} pp {t("expected loss", "de pérdida esperada")}
-                {move.book && move.classification !== "book" ? " · " + t("Book", "De libro") : ""}
-              </small>
-              {first && (
-                <details>
-                  <summary>
-                    {t("Show best move", "Mostrar mejor jugada")} · {first.san}
-                  </summary>
-                  <p>
-                    {t("Recommended", "Recomendada")} · {first.pv.join(" ")}
-                  </p>
-                  {move.playedPV && (
-                    <p>
-                      {t("After your choice", "Tras la jugada")} · {move.playedPV.join(" ")}
-                    </p>
-                  )}
-                  <button onClick={() => explore(first.san)}>
-                    {t("Try this line", "Probar esta línea")}
-                  </button>
-                </details>
-              )}
-            </div>
+            <ReviewDecision
+              move={move}
+              root={loaded}
+              verified={canTrain}
+              own={move.color === game.color}
+              stage={stage}
+              choose={toggleStage}
+              lang={lang}
+              notationLang={notationLang}
+            />
             <div className="row rv-actions">
               {canTrain && (
                 <button type="button" className="primary" onClick={() => onPractice(move)}>
@@ -841,7 +824,7 @@ function Review({
               {moment && (
                 <button type="button" className="plain rv-moment" onClick={() => go(moment.ply - 1)}>
                   <StepForward />
-                  {t("Next key moment", "Siguiente momento clave")} · {label(moment.fen, moment.san)}
+                  {t("Next key moment", "Siguiente momento clave")} · {label(moment.fen, san(moment.san))}
                 </button>
               )}
             </div>
@@ -875,12 +858,15 @@ function Review({
                 {t("Arrow", "Flecha")}
               </button>
             </div>
-            <details>
-              <summary>
-                {t("Compare lines", "Comparar líneas")} · {first.san} · {scoreText(first)}
-              </summary>
+            <details
+              key={ply}
+              onToggle={(e) => {
+                if (e.currentTarget.open) setCompared(ply);
+              }}
+            >
+              <summary>{t("Compare lines", "Comparar líneas")}</summary>
               <div className="rv-pvs">
-                {loaded?.lines.map((l) => (
+                {visibleScore?.lines.map((l) => (
                   <button
                     type="button"
                     key={l.uci}
@@ -891,7 +877,7 @@ function Review({
                     }}
                   >
                     <b>{scoreText(l)}</b>
-                    <span>{l.pv.join(" ")}</span>
+                    <span>{l.pv.map(san).join(" ")}</span>
                   </button>
                 ))}
               </div>
@@ -973,18 +959,25 @@ function Review({
             </>
           )}
         </div>
+        {!branch && stage !== "solution" && cursor > 0 && (
+          <a className="rv-add" href={`#repertoire/${game.id}/${cursor}`}>
+            {t("Edit this game line in my repertoire", "Editar esta línea de partida en mi repertorio")}
+          </a>
+        )}
         <TheoryPanel
+          notationLang={notationLang}
           lang={lang}
           game={game}
           history={historyMoves}
           recognition={recognition}
           actions={actions}
           play={explore}
-          branch={branch}
-          jump={(n) => (n <= ply ? jump(n) : jump(ply, line.slice(0, n - ply)))}
+          branch={branch || !!frame?.move}
+          jump={(n) => (n <= ply ? jump(n) : jump(ply, path.slice(0, n - ply)))}
         />
         {analysis && (
           <Overview
+            notationLang={notationLang}
             report={analysis}
             color={game.color}
             onGo={(n) => {
@@ -1005,16 +998,17 @@ function Review({
           <div className="rv-notation" ref={notation}>
             {main.map((m, index) => {
               const grade = analysis?.moves[index]?.grade;
-              const kind = analysis?.moves[index]?.classification;
-              const warning = grade === "slip" || grade === "mistake" || grade === "major";
+              const kind = index === ply && frame?.mark ? frame.mark : analysis?.moves[index]?.classification;
+              const warning =
+                kind !== "best" && (grade === "slip" || grade === "mistake" || grade === "major");
               return (
                 <button
-                  key={label(m.before, m.san)}
+                  key={label(m.before, san(frame?.move && index === ply ? frame.move.san : m.san))}
                   type="button"
                   aria-pressed={!branch && ply === index}
                   onClick={() => jump(index)}
                 >
-                  {label(m.before, m.san)}{" "}
+                  {label(m.before, san(frame?.move && index === ply ? frame.move.san : m.san))}{" "}
                   {grade && (
                     <small className={warning ? "rv-error" : ""}>
                       {kind ? (
@@ -1036,7 +1030,7 @@ function Review({
               <Bookmark size={16} aria-label={t("Saved", "Guardadas")} />
               {bookmarks.map((n) => (
                 <button key={n} type="button" onClick={() => jump(n)}>
-                  {main[n] ? label(main[n].before, main[n].san) : game.result}
+                  {main[n] ? label(main[n].before, san(main[n].san)) : game.result}
                 </button>
               ))}
             </div>
@@ -1058,7 +1052,7 @@ function Review({
                         jump(v.ply, v.moves.slice(0, i + 1));
                       }}
                     >
-                      {san}
+                      {renderSan(san, notationLang)}
                     </button>
                   ))}
                 </div>
