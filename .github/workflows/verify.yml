@@ -20,6 +20,7 @@ jobs:
       - run: npm run catalog:check
       - run: npm run coach:check
       - run: node scripts/independent-catalog.mjs
+      - run: node scripts/verify-lesson-sample.mjs
       - run: npm run verify:v1
       - run: node scripts/verify-dossiers.mjs --check
       - run: npm run qa

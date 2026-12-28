@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname } from "node:path";
+import { extname, join } from "node:path";
 import { expect, test as base } from "@playwright/test";
 
 // Two releases on the same origin, with real registrations, Cache Storage
@@ -26,21 +26,38 @@ const mime: Record<string, string> = {
   ".txt": "text/plain",
 };
 
+function release(dir: string) {
+  const files = new Map<string, Buffer>();
+  for (const file of readdirSync(dir, { recursive: true, encoding: "utf8" })) {
+    if (mime[extname(file)]) files.set(`/${file.replaceAll("\\", "/")}`, readFileSync(join(dir, file)));
+  }
+  const id = files
+    .get("/sw.js")
+    ?.toString()
+    .match(/tempofoil-[a-f0-9]{14}/)?.[0];
+  if (!id || !files.get("/index.html")?.toString().includes(id))
+    throw Error("The production service worker and page need the same release id");
+  return { files, id };
+}
+
 const test = base.extend<{ site: Site }>({
   site: async ({ page }, use) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    const files = new Map<string, Buffer>();
-    for (const file of readdirSync("dist", { recursive: true, encoding: "utf8" })) {
-      if (mime[extname(file)]) files.set(`/${file.replaceAll("\\", "/")}`, readFileSync(`dist/${file}`));
-    }
-    const current = files
-      .get("/sw.js")
-      ?.toString()
-      .match(/tempofoil-[a-f0-9]{14}/)?.[0];
-    if (!current) throw Error("The production service worker is missing its release id");
-    const next = current.replace(/-[\da-f]/, (digit) => (digit === "-0" ? "-1" : "-0"));
+    // Use a previous trusted production build when available. The default
+    // remains reproducible in CI with one dist and a distinct cache id.
+    const previous = process.env.PWA_PREVIOUS_DIST;
+    const first = release(previous || "dist");
+    let files = first.files;
+    const current = first.id;
+    const candidate = previous ? release("dist") : null;
+    const next = candidate?.id ?? current.replace(/-[\da-f]/, (digit) => (digit === "-0" ? "-1" : "-0"));
+    if (next === current) throw Error("The two releases must be distinct");
     const publish = () => {
+      if (candidate) {
+        files = candidate.files;
+        return;
+      }
       for (const key of ["/sw.js", "/index.html"]) {
         const source = files.get(key)?.toString();
         if (!source?.includes(current)) throw Error(`Missing release id in ${key}`);
