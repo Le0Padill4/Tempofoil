@@ -6,8 +6,8 @@ El estado se refiere a las mejoras solicitadas, no a la disponibilidad de las fu
 |---|---|---|
 |0.2|COMPLETE|7e36816. V02-EVIDENCE.md. Reloj móvil revisado en 0.3|
 |0.3|COMPLETE|008531b. V03.md. Matriz final en 1.0|
-|0.4|COMPLETE|V04-REVIEW.md. Motor y reintento probados|
-|0.5|NOT STARTED|Huecos del repertorio pendientes|
+|0.4|COMPLETE|4b4fc0b. V04-REVIEW.md. Motor y reintento probados|
+|0.5|COMPLETE|V05.md. Huecos y alta desde una partida verificados|
 |0.6|NOT STARTED|Cronología pendiente|
 |0.7|NOT STARTED|Rival y continuación pendientes|
 |0.8|NOT STARTED|Sincronización y recuperación pendientes|

@@ -11,3 +11,7 @@ Nueva paleta Océano y tablero Jade. Se conserva el estilo clásico. La pantalla
 ## 0.4 · Revisión
 
 Antes, jugada real y solución parten de la misma decisión. Se comparan continuaciones, pérdidas y explicaciones. El reintento oculta la respuesta. La notación en español es opcional. Se conserva la lectura de informes de la versión anterior.
+
+## 0.5 · Repertorio
+
+Árbol interactivo por color, detección de primeras respuestas sin preparar, recomendaciones, discrepancias, seguimiento y alta de respuestas desde el análisis.

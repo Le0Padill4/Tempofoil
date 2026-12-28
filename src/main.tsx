@@ -70,6 +70,7 @@ const Welcome = lazy(() => import("./ui/Welcome"));
 const Preferences = lazy(() => import("./ui/Preferences").then((m) => ({ default: m.Preferences })));
 const Games = lazy(() => import("./ui/Games"));
 const AnalysisView = lazy(() => import("./ui/AnalysisView"));
+const RepertoireLab = lazy(() => import("./ui/RepertoireLab"));
 const Repertoire = lazy(() => import("./ui/Repertoire"));
 const Library = lazy(() => import("./ui/Library"));
 const Insights = lazy(() => import("./ui/Insights"));
@@ -679,30 +680,40 @@ function App({ store }: { store: Local }) {
         );
       case "repertoire":
         return (
-          <Repertoire
-            lang={lang}
-            lines={p.lines}
-            onChange={(lines) => {
-              const valid = new Set(
-                lines.flatMap(personalDrills).map((q) => q.line + exerciseKey(q) + q.solutions.join()),
-              );
-              const memory = Object.fromEntries(
-                Object.entries(p.study.memory).filter(([, m]) => {
-                  const q = m.exercise;
-                  return q.kind !== "personal" || valid.has(q.line + exerciseKey(q) + q.solutions.join());
-                }),
-              );
-              const affected = (q: Exercise) =>
-                q.kind === "personal" && !valid.has(q.line + exerciseKey(q) + q.solutions.join());
-              change({
-                lines,
-                study: { ...p.study, memory },
-                session: p.session?.items.some(affected) ? undefined : p.session,
-                drill: p.drill?.items.some(affected) ? undefined : p.drill,
-              });
-            }}
-            onTrain={(l) => start(personalDrills(l), "recall")}
-          />
+          <RepertoireLab
+            p={p}
+            rows={relevant}
+            change={change}
+            start={start}
+            go={go}
+            game={game}
+            ply={n ? Number(n) : undefined}
+          >
+            <Repertoire
+              lang={lang}
+              lines={p.lines}
+              onChange={(lines) => {
+                const valid = new Set(
+                  lines.flatMap(personalDrills).map((q) => q.line + exerciseKey(q) + q.solutions.join()),
+                );
+                const memory = Object.fromEntries(
+                  Object.entries(p.study.memory).filter(([, m]) => {
+                    const q = m.exercise;
+                    return q.kind !== "personal" || valid.has(q.line + exerciseKey(q) + q.solutions.join());
+                  }),
+                );
+                const affected = (q: Exercise) =>
+                  q.kind === "personal" && !valid.has(q.line + exerciseKey(q) + q.solutions.join());
+                change({
+                  lines,
+                  study: { ...p.study, memory },
+                  session: p.session?.items.some(affected) ? undefined : p.session,
+                  drill: p.drill?.items.some(affected) ? undefined : p.drill,
+                });
+              }}
+              onTrain={(l) => start(personalDrills(l), "recall")}
+            />
+          </RepertoireLab>
         );
       case "spar":
         if (fen) return <Spar initialColor={sparColor} fen={fen} lang={lang} engine={engine} elo={p.elo} />;

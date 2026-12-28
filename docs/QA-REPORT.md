@@ -17,3 +17,7 @@ La comprobación aislada de la versión pasó npm run check. En los recorridos i
 ## 0.4
 
 238 pruebas pasaron en el árbol aislado del índice y siete recorridos en Chromium con compilación estática. El PGN de mate omitido con Dd1 muestra la posición antes de la jugada y la alternativa Dxf7#. Prueba táctil a 390 px con el motor local. Las explicaciones de motivos son heurísticas y solo se presentan con condiciones verificables. La regeneración de catalog-coverage.json cambió únicamente la huella de los archivos de entrada. La validación independiente revisó 3.865 secuencias y 125 muestras detalladas.
+
+## 0.5
+
+243 pruebas y dos recorridos de navegador en compilación aislada. Se probó el aviso de borrador, alta de rama, árbol tras recargar, siguiente hueco y guardado idempotente desde la posición de una partida. Las tasas se limitan a las partidas observadas. Las propuestas del catálogo no son garantías de ventaja.

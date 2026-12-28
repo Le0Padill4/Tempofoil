@@ -95,7 +95,7 @@ const drill = checkpoint.safeExtend({
     .string()
     .max(200)
     .regex(
-      /^(today|openings(\/(eco|learn|black))?(\/[a-zA-Z0-9_:-]+)?|training|practice|games|insights|analysis(\/[a-zA-Z0-9_:-]+){1,2}|plans|progress|puzzles|repertoire)$/,
+      /^(today|openings(\/(eco|learn|black))?(\/[a-zA-Z0-9_:-]+)?|training|practice|games|insights|analysis(\/[a-zA-Z0-9_:-]+){1,2}|plans|progress|puzzles|repertoire(\/[a-zA-Z0-9_:-]+\/[0-9]+)?)$/,
     )
     .catch("practice"),
 });

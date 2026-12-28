@@ -1,0 +1,134 @@
+.rl {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.rl-nav {
+  display: flex;
+  gap: 4px;
+  margin: 0 auto 10px;
+  width: min(100%, 510px);
+}
+.rl-nav button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 3px;
+  min-height: 44px;
+}
+.rl-nav svg {
+  width: 16px;
+}
+.rl button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--panel));
+}
+.rl-response {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  scroll-margin-top: 90px;
+}
+.rl-gaps,
+.rl-tree {
+  max-width: 1080px;
+  margin: auto;
+}
+.rl-response h2 {
+  font-size: 1.12rem;
+  margin: 0 0 12px;
+}
+.rl-response .chess {
+  max-width: min(520px, 68svh);
+  margin: auto;
+}
+.rl-response .stack,
+.rl-response > div,
+.rl-tree,
+.rl-gaps {
+  min-width: 0;
+}
+.rl-response button,
+.rl-gaps > button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+  min-height: 44px;
+}
+.rl-gaps > button {
+  text-align: left;
+}
+.rl small {
+  color: var(--muted);
+}
+.rl-pick,
+.rl-leaf {
+  display: grid;
+  gap: 6px;
+}
+.rl-pick {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.rl-pick button {
+  grid-column: 1 / -1;
+  text-align: left;
+}
+.rl-gaps a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rl-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+  gap: 18px;
+}
+.rl-metrics b {
+  display: block;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.rl-branch,
+.rl-leaf {
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+.rl-branch .rl-branch .rl-branch .rl-branch .rl-branch {
+  padding-left: 0;
+  border: 0;
+}
+.rl-leaf {
+  max-width: 420px;
+  margin: 8px 0;
+}
+.rl-branch summary,
+.rl-gaps summary {
+  padding: 12px 3px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.rl-branch summary:hover,
+.rl-gaps summary:hover {
+  color: var(--accent);
+}
+@media (max-width: 780px) {
+  .rl-response {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .rl-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 370px), (max-height: 460px) {
+  .rl-nav svg {
+    display: none;
+  }
+}
