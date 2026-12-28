@@ -64,3 +64,7 @@ Tras el refuerzo de la sesión pasaron 341 pruebas estándar, con una prueba opc
 |15–18|transfer, v06, v07-opponent, middlegame|Fechas posteriores y solapadas, rival con semilla y continuación con motor|
 |19–22|v08-offline, pwa-update, auto-sync, backup|Sin conexión, actualización en sitio, dos contextos, restauración de datos sintéticos|
 |23–25|rc2, share, QA-V13-REVIEW|Acta separada del cálculo, enlace de solo lectura revocable y migración real de compilación RC1 con datos sintéticos|
+
+### Comprobación del recorrido interactivo
+
+En la revisión local de las diez rutas del recorrido sintético, Chromium y WebKit completaron las diez sin desborde a 390 px. Stockfish procesó 49 medias jugadas de ocho partidas. La comparación de Ac4 mostró dos coincidencias en esta muestra ficticia. Se aclaró el texto del procesamiento en una sesión temporal. La nueva prueba de navegador comprueba que no se prometa guardado duradero en ese modo. Pasaron las seis comprobaciones dirigidas y las 27 vistas adicionales.

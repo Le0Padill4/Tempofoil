@@ -8,6 +8,7 @@ import { tr } from "./Practice";
 
 type State = NonNullable<Profile["batch"]>["state"];
 export function Batch({
+  temporary,
   p,
   change,
   active,
@@ -17,6 +18,7 @@ export function Batch({
   plan,
   open,
 }: {
+  temporary: boolean;
   p: Profile;
   change: (patch: Partial<Profile>) => void;
   active?: string;
@@ -123,12 +125,14 @@ export function Batch({
           }
         />
         <small>
-          {first
-            ? t(
-                "Keep this tab open. Completed games are saved.",
-                "Mantén esta pestaña abierta. Cada partida terminada se guarda.",
-              )
-            : t("Both colors · cached on this device", "Ambos colores · guardado en este dispositivo")}
+          {temporary
+            ? t("Temporary analysis · resets on reload", "Análisis temporal · se reinicia al recargar")
+            : first
+              ? t(
+                  "Keep this tab open. Completed games are saved.",
+                  "Mantén esta pestaña abierta. Cada partida terminada se guarda.",
+                )
+              : t("Both colors · cached on this device", "Ambos colores · guardado en este dispositivo")}
         </small>
         {!first && totals.moves > 0 && (
           <small>

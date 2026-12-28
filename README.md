@@ -4,7 +4,7 @@
 
 Aprende aperturas, revisa partidas terminadas y vuelve a jugar las posiciones que te costaron puntos. El tablero, la evaluación de Stockfish y los repasos funcionan en tu dispositivo. Puedes entrenar como invitado, en español o inglés, sin suscripción ni claves privadas.
 
-[Matriz de funciones](docs/IMPLEMENTATION-STATUS-V1.3.md) · [Verificación](docs/QA-REPORT-V1.3.md) · [Arquitectura](docs/ARCHITECTURE-DECISIONS.md) · [Investigación](docs/PRODUCT-RESEARCH.md) · [Cambios](CHANGELOG.md) · [Informe histórico RC1](docs/INFORME-V1.md)
+[Informe de entrega](docs/INFORME-V1.3.md) · [Matriz de funciones](docs/IMPLEMENTATION-STATUS-V1.3.md) · [Verificación](docs/QA-REPORT-V1.3.md) · [Arquitectura](docs/ARCHITECTURE-DECISIONS.md) · [Investigación](docs/PRODUCT-RESEARCH.md) · [Cambios](CHANGELOG.md) · [Informe histórico RC1](docs/INFORME-V1.md)
 
 ![Revisión de una partida sintética en el escritorio](docs/v13/img/final1-1440-review.png)
 

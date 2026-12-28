@@ -20,6 +20,8 @@ test("isolated Spanish tour, real engine, inspectable history and clean exit", a
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
     await expect(page.locator(".tour li")).toHaveCount(10);
     await expect(page.locator(".batch")).toContainText("8/8", { timeout: 40000 });
+    await expect(page.locator(".batch")).toContainText("Análisis temporal · se reinicia al recargar");
+    await expect(page.locator(".batch")).not.toContainText("guardado en este dispositivo");
     await page.locator(".tour li").last().getByRole("link").click();
     await page.getByRole("button", { name: "7 días", exact: true }).click();
     const results = page.locator(".rolling details").first();

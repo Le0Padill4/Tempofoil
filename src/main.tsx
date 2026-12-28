@@ -1143,6 +1143,7 @@ function App({ store }: { store: Local }) {
         )}
         <Recovery profile={p} key={area}>
           <Batch
+            temporary={temporary}
             plan={area === "training"}
             p={p}
             change={change}
