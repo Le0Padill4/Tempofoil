@@ -45,3 +45,7 @@ Permite guardar el perfil tras un error de carga y recuperar la navegación. Con
 ## 1.1.0 · Enseñanza
 
 Guías bilingües por familia, ocho niveles, taller de decisiones, respuestas comparables en el tablero, guardado de intentos y recomendaciones con evidencia. Se conserva la versión del perfil. Se reconoce el origen del taller en sesiones restauradas. No requiere credenciales nuevas.
+
+## 1.2.0 · Práctica adaptativa
+
+Ruta libre, metas y pruebas de dominio, problemas tácticos de partidas terminadas, rival con doce modos, objetivos de continuación y misión diaria. El perfil incorpora preferencias opcionales y evidencia de examen. Las capturas se animan desde la casilla real incluso en passant. La interfaz sigue la preferencia de movimiento reducido.

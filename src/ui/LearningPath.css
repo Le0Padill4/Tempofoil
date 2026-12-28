@@ -1,0 +1,189 @@
+.learning-path {
+  width: min(100%, 960px);
+  margin-inline: auto;
+  align-content: start;
+  padding-bottom: var(--space-5);
+  overflow-wrap: anywhere;
+}
+.learning-path :is(header, nav) {
+  grid-column: 1 / -1;
+}
+.learning-path .lp-links,
+.learning-path .lp-target,
+.learning-path .lp-progress > label,
+.learning-path .lp-progress > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.learning-path .lp-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  border-bottom: 2px solid var(--line);
+  padding-inline: 6px;
+}
+.learning-path .lp-links a:hover {
+  border-color: var(--accent);
+}
+.learning-path .lp-track,
+.learning-path .lp-progress {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-3);
+  background: var(--panel);
+  padding: clamp(12px, 3vw, 22px);
+  border-radius: 16px;
+}
+.learning-path .lp-target {
+  justify-content: space-between;
+}
+.learning-path .lp-picker {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr);
+  gap: var(--space-2);
+}
+.learning-path .lp-picker label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.learning-path select {
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.learning-path .lp-target select {
+  width: auto;
+}
+.learning-path :is(h1, h2, p, ol) {
+  margin: 0;
+}
+.learning-path :is(small, p) {
+  line-height: 1.5;
+  color: var(--muted);
+}
+.learning-path progress {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 10px;
+}
+.learning-path ol {
+  display: grid;
+  list-style: none;
+  padding: 0;
+}
+.learning-path ol li {
+  position: relative;
+}
+.learning-path ol li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 31px;
+  top: calc(50% + 22px);
+  height: calc(100% - 44px);
+  border-inline-start: 2px dashed var(--line);
+  pointer-events: none;
+}
+.learning-path ol button,
+.learning-path .lp-group {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  text-align: start;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 76px;
+  padding: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  white-space: normal;
+}
+.learning-path .lp-group {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  border-radius: 0;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  padding-inline: 0;
+}
+.learning-path ol button:hover,
+.learning-path .lp-group:hover {
+  background: var(--soft);
+}
+.learning-path .lp-icon {
+  display: grid;
+  place-content: center;
+  width: 42px;
+  height: 42px;
+  background: var(--soft);
+  border-radius: 50%;
+}
+.learning-path ol .is-next button {
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+  border-color: var(--accent);
+}
+.learning-path .is-next .lp-icon {
+  color: var(--accent);
+}
+.learning-path ol em {
+  font-style: normal;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.learning-path button small {
+  display: block;
+  font-weight: 400;
+}
+.learning-path :is(svg) {
+  width: 20px;
+  height: 20px;
+}
+.learning-path summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding-block: 10px;
+}
+.learning-path input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.learning-path .lp-goal {
+  justify-content: space-between;
+}
+.learning-path input[type="number"] {
+  max-width: 5rem;
+  min-height: 44px;
+}
+@media (min-width: 860px) {
+  .learning-path.stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .learning-path .lp-track {
+    grid-row: span 2;
+  }
+}
+@media (max-width: 430px) {
+  .learning-path .lp-picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learning-path ol button {
+    gap: 8px;
+  }
+  .learning-path ol .is-next button {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .learning-path ol em {
+    grid-column: 2;
+  }
+}

@@ -1,3 +1,4 @@
+import { replay as replayGame } from "./courses";
 import { DEFAULT_POSITION, type Color } from "chess.js";
 import { positionKey, type AtlasLine } from "./eco";
 import { evidencePolicy, supportedError, uniqueReports } from "./evidence";
@@ -237,4 +238,13 @@ export function addReply(lines: PersonalLine[], game: Game, ply: number, san: st
   if (lines.length >= maxBranches) throw Error("capacity");
   const branch = makeLine(name, game.color, [...prefix, san]);
   return [...lines, branch];
+}
+
+// Return the zero-based decision, so review opens before the move on the PGN.
+export function firstUnprepared(game: Game, lines: PersonalLine[]) {
+  if (!lines.some((l) => l.color === game.color)) return;
+  const saved = indexed(lines);
+  return replayGame(game.moves, game.fen)
+    .map((m, ply) => ({ m, ply }))
+    .find(({ m }) => m.color === game.color && !saved.get(positionKey(m.before))?.has(m.san))?.ply;
 }

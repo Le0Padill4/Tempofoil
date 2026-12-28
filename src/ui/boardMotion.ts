@@ -1,7 +1,7 @@
 import type { PointerEvent as ReactPointerEvent } from "react";
-import { useCallback, useLayoutEffect, useRef } from "react";
-import type { Square } from "chess.js";
-import { displacement } from "../domain/board";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import type { Square, PieceSymbol } from "chess.js";
+import { displacement, readMove } from "../domain/board";
 import type { Color } from "../domain/courses";
 
 type Drag = {
@@ -49,6 +49,12 @@ export function useBoardMotion(
   last: string | undefined,
   { select, drop }: Handlers,
 ) {
+  const [capture, showCapture] = useState<{
+    square: Square;
+    type: PieceSymbol;
+    color: Color;
+    after: string;
+  }>();
   const boardRef = useRef<HTMLFieldSetElement>(null);
   const drag = useRef<Drag | undefined>(undefined);
   const suppressClick = useRef(false);
@@ -104,6 +110,19 @@ export function useBoardMotion(
     // also keeps both paths of a castle on the same pixel grid in WebKit.
     const unit = (root.getBoundingClientRect().width / 8) * (color === "w" ? 1 : -1);
     const cancelFlights: (() => void)[] = [];
+    // Fade the captured piece on the square it occupied. An en passant victim
+    // is on the attacker's original rank. Keep this overlay outside all cells.
+    const move = last ? readMove(old.fen, last) : undefined;
+    if (move?.captured) {
+      const square = move.isEnPassant() ? ((move.to[0] + move.from[1]) as Square) : move.to;
+      showCapture({ square, type: move.captured, color: move.color === "w" ? "b" : "w", after: fen });
+      const retire = () => showCapture(undefined);
+      const end = window.setTimeout(retire, 165);
+      cancelFlights.push(() => {
+        clearTimeout(end);
+        retire();
+      });
+    }
     for (const { from, to } of paths) {
       if (dropped === from + to) continue;
       const piece = root.querySelector<SVGSVGElement>(`[data-square="${to}"] .piece`);
@@ -198,6 +217,7 @@ export function useBoardMotion(
   }
   return {
     boardRef,
+    capture: capture?.after === fen ? capture : undefined,
     submitted,
     down,
     cancel,

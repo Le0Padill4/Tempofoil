@@ -9,6 +9,7 @@ export type Workout = {
   attempt?: Attempt;
   missed?: number[];
   elapsed?: number;
+  masteryTest?: boolean;
   paused?: boolean;
   budget?: number;
   lastSolution?: string;
@@ -36,6 +37,7 @@ export function checkpoint(
     startedAtSecond,
     elapsed: session.elapsed,
     paused: session.paused,
+    masteryTest: session.masteryTest,
     budget: session.budget,
     day: day(at),
     items: session.items,
@@ -52,6 +54,7 @@ export function checkpoint(
     if (slot?.items === session.items && (slot.index !== index || slot.attempt?.answer)) return {};
     progress.study = review(profile.study, first.exercise, first.correct, first.assisted, at);
     const last = progress.study.history.at(-1);
+    if (last && session.masteryTest) last.masteryTest = true;
     if (last && session.elapsed !== undefined)
       last.activeSeconds = Math.max(0, session.elapsed - startedAtSecond);
   }

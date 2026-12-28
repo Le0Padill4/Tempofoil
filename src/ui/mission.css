@@ -1,0 +1,36 @@
+.daily-mission {
+  max-width: 48rem;
+  margin: 20px auto 8px;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+.daily-mission > div,
+.daily-mission a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.daily-mission a,
+.daily-mission button {
+  color: var(--accent);
+  font-weight: 700;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.daily-mission p {
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin: 0;
+}
+.daily-mission progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+}
+.daily-mission svg {
+  width: 18px;
+}

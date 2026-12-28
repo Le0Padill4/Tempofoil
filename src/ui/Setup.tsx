@@ -4,7 +4,8 @@ import type { Profile } from "../application/profile";
 
 import { tr } from "./Practice";
 import { Diagram } from "./Board";
-import { DEFAULT_POSITION } from "chess.js";
+import { replay } from "../domain/courses";
+const italian = replay(["e4", "e5", "Nf3", "Nc6", "Bc4"]).at(-1)?.after;
 
 export type Base = { p: Profile; change: (patch: Partial<Profile>) => void; go: (path: string) => void };
 const choices = [600, 900, 1200, 1500, 1800, 2100];
@@ -19,7 +20,11 @@ export function Rating({ p, change, go }: Base) {
   return (
     <div className="start-screen">
       <div className="opening-art" aria-hidden="true">
-        <Diagram fen={DEFAULT_POSITION} color="w" />
+        {italian && <Diagram fen={italian} color="w" />}
+        <div className="setup-notation">
+          <b>Tempofoil</b>
+          <span>{t("1. e4 e5  2. Nf3 Nc6  3. Bc4", "1. e4 e5  2. Cf3 Cc6  3. Ac4")}</span>
+        </div>
       </div>
       <form
         className="stack rating"
@@ -41,24 +46,24 @@ export function Rating({ p, change, go }: Base) {
         <h1>{t("What’s your Elo?", "¿Cuál es tu Elo?")}</h1>
         <p>
           {t(
-            "Choose a time control and your approximate Chess.com rating. You can change it later.",
-            "Elige tu ritmo y tu nivel aproximado en Chess.com. Podrás ajustarlo después.",
+            "Choose your time control and approximate Chess.com rating. You can change both later.",
+            "Elige tu ritmo y tu Elo aproximado de Chess.com. Puedes cambiar ambos después.",
           )}
         </p>
-        <div className="time-options">
+        <fieldset aria-label={t("Time control", "Ritmo de juego")} className="time-options">
           {(["rapid", "blitz", "bullet", "daily"] as const).map((k, i) => (
             <button type="button" aria-pressed={tempo === k} key={k} onClick={() => select(k)}>
               {t(["Rapid", "Blitz", "Bullet", "Daily"][i], ["Rápidas", "Blitz", "Bala", "Diarias"][i])}
             </button>
           ))}
-        </div>
-        <div className="rating-options">
+        </fieldset>
+        <fieldset aria-label={t("Approximate rating", "Elo aproximado")} className="rating-options">
           {choices.map((n) => (
             <button type="button" aria-pressed={Number(rating) === n} key={n} onClick={() => set(String(n))}>
               {n}
             </button>
           ))}
-        </div>
+        </fieldset>
         <label>
           {t("Exact rating", "Elo exacto")}
           <input

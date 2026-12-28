@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { Chess } from "chess.js";
-import { opponentModel, seeded, styles } from "../src/application/opponent";
+import { opponentModel, seeded, styles, opponents } from "../src/application/opponent";
 import { practiceFor } from "../src/infrastructure/variationPractice";
 import { reports } from "../src/domain/learning";
 import { makeLine } from "../src/domain/repertoire";
@@ -80,4 +80,52 @@ it("replays every seeded style and emits only legal replies", () => {
     const legal = new Chess(london.fen).moves();
     expect(sample.every((s) => s && legal.includes(s))).toBe(true);
   }
+});
+it("separates literal observed draws, named rivals, unseen branches and personal recovery", () => {
+  const model = opponentModel(rows, opts, "w");
+  const draw = (i: number) => model.choose(london, "frequency", "", () => i / 100)?.san;
+  expect(Array.from({ length: 100 }, (_, i) => draw(i)).filter((s) => s === "d5")).toHaveLength(50);
+  expect(model.choose(london, "unfamiliar", "", seeded(12))?.count).toBe(0);
+  expect(model.choose(london, "positional", "", seeded(41))?.san).not.toMatch(/[x+#]/);
+  const rival = opponentModel(
+    rows.map((row, i) => ({ ...row, game: { ...row.game, black: "Player" + i } })),
+    { ...opts, opponent: "pgn · player2" },
+    "w",
+  );
+  expect(rival.games).toBe(1);
+  expect(rival.choose(london, "opponent", "", seeded(88))?.san).toBe("Nf6");
+  const after = replay(["d4", "d5"])[1].after;
+  const adaptive = opponentModel(
+    rows,
+    {
+      ...opts,
+      study: {
+        memory: {},
+        history: [
+          {
+            at: 500,
+            key: "x",
+            correct: false,
+            assisted: false,
+            xp: 0,
+            due: true,
+            decision: { fen: after, kind: "opening", solutions: ["Bf4"] },
+          },
+        ],
+      },
+    },
+    "w",
+  );
+  const weight = (m: typeof model) =>
+    Array.from({ length: 500 }, (_, i) => m.choose(london, "adaptive", "", () => i / 500)).find(
+      (s) => s?.san === "d5",
+    )?.weight ?? 0;
+  expect(weight(adaptive)).toBeGreaterThan(weight(model));
+});
+it("separates homonymous players from different providers and ignores unknown opponents", () => {
+  const sample = (["chess.com", "lichess", "pgn"] as const).map((provider, i) => ({
+    ...rows[i],
+    game: { ...rows[i].game, provider, black: i === 2 ? "?" : "Rival" },
+  }));
+  expect(opponents(sample, "w")).toEqual(["chess.com · rival", "lichess · rival"]);
 });

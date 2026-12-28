@@ -8,5 +8,5 @@
 |RC2 6 y 7|VERIFIED|Importación y atribución temporal|
 |Estable|VERIFIED|Pruebas de recuperación y de regresión en QA-REPORT-V1.3.md|
 |1.1|VERIFIED|Verificador de guías, taller y entrenador. Ver QA-REPORT-V1.3.md|
-|1.2|IN PROGRESS|Ruta y práctica|
-|1.3|NOT STARTED|Servicios opcionales|
+|1.2|VERIFIED|Pruebas de dominio, práctica y diseño en QA-REPORT-V1.3.md|
+|1.3|IN PROGRESS|Servicios opcionales|

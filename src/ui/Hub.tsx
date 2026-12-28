@@ -54,6 +54,16 @@ export function Hub({ p, change, ranked, go, start, spar }: HubProps) {
       </div>
       <div className="columns">
         <section className="stack hub-queue">
+          <button onClick={() => go("path")}>
+            <Route />
+            {t("Learning path", "Ruta de aprendizaje")}
+            <ChevronRight />
+          </button>
+          <button onClick={() => go("tactics")}>
+            <Target />
+            {t("Personal puzzles", "Problemas personales")}
+            <ChevronRight />
+          </button>
           <button onClick={() => go("workshop")}>
             <GraduationCap />
             {t("Decision workshop", "Taller de decisiones")}
@@ -343,17 +353,23 @@ export function Progress({ p, start, go }: HubProps) {
           </section>
           <p>
             {daily.length} {daily.length === 1 ? t("attempt", "intento") : t("attempts", "intentos")} ·{" "}
-            {stats.xp} XP · {stats.streak}{" "}
-            {t("day streak", stats.streak === 1 ? "día de racha" : "días de racha")}
-          </p>
-          <small>
-            {t(
-              "10 XP for an unaided first or due recall. Budget about one minute per position.",
-              "10 XP por recordar sin ayuda una posición nueva o pendiente. Calcula un minuto por posición.",
+            {p.pathSettings?.gamification !== false && (
+              <>
+                {stats.xp} XP · {stats.streak}{" "}
+                {t("day streak", stats.streak === 1 ? "día de racha" : "días de racha")}
+              </>
             )}
-          </small>
+          </p>
+          {p.pathSettings?.gamification !== false && (
+            <small>
+              {t(
+                "10 XP for an unaided first or due recall. Budget about one minute per position.",
+                "10 XP por recordar sin ayuda una posición nueva o pendiente. Calcula un minuto por posición.",
+              )}
+            </small>
+          )}
         </section>
-        <section className="panel stack">
+        <section className="panel stack" hidden={p.pathSettings?.gamification === false}>
           <h2>
             <Medal />
             {t("Milestones", "Hitos")}

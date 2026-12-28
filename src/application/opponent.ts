@@ -7,7 +7,20 @@ import { supportedError, uniqueReports } from "../domain/evidence";
 import { openingHistory, type Report } from "../domain/learning";
 import { replay } from "../domain/repertoire";
 
-export const styles = ["random", "common", "weak", "unprepared", "tactical", "family", "repertoire"] as const;
+export const styles = [
+  "random",
+  "common",
+  "weak",
+  "unprepared",
+  "tactical",
+  "family",
+  "repertoire",
+  "unfamiliar",
+  "positional",
+  "frequency",
+  "opponent",
+  "adaptive",
+] as const;
 export type Style = (typeof styles)[number];
 
 type Observation = { count: number; support: number; errors: number; after: string };
@@ -28,10 +41,35 @@ function sample<T>(items: T[], weight: (item: T) => number, random: () => number
   }
   return items.at(-1);
 }
-type Preferences = Pick<Profile, "elo" | "ratingKnown" | "tempo" | "lines">;
+type Preferences = Pick<Profile, "elo" | "ratingKnown" | "tempo" | "lines"> & {
+  opponent?: string;
+  study?: Profile["study"];
+};
+function rival(g: Report["game"], side: Color) {
+  const name = (side === "w" ? g.black : g.white).trim().toLowerCase();
+  return name && name !== "?" ? g.provider + " · " + name : "";
+}
+export function opponents(rows: Report[], side: Color) {
+  return [
+    ...new Set(
+      rows
+        .filter(({ game: g }) => g.provider !== "demo" && g.color === side)
+        .map(({ game: g }) => rival(g, side))
+        .filter(Boolean),
+    ),
+  ].sort();
+}
 export function opponentModel(rows: Report[], prefs: Preferences, side: Color) {
   const history = new Map<string, Map<string, Observation>>();
-  const data = uniqueReports(rows, side).filter((r) => r.game.provider !== "demo");
+  const data = uniqueReports(rows, side).filter(
+    (r) => r.game.provider !== "demo" && (!prefs.opponent || rival(r.game, side) === prefs.opponent),
+  );
+  const miss = new Map<string, number>();
+  for (const a of prefs.study?.history.slice(-120) ?? []) {
+    if (!a.decision || a.decision.fen.split(" ")[1] !== side) continue;
+    const key = positionKey(a.decision.fen);
+    miss.set(key, Math.max(0, (miss.get(key) ?? 0) + (a.correct ? (a.assisted ? 0.5 : -1) : 1)));
+  }
   for (const row of data) {
     const { game } = row;
     const rating = side === "b" ? game.whiteRating : game.blackRating;
@@ -73,7 +111,11 @@ export function opponentModel(rows: Report[], prefs: Preferences, side: Color) {
   function choose(node: Branch, style: Style, family: string, random = Math.random) {
     const observed = history.get(positionKey(node.fen));
     const total = [...(observed?.values() ?? [])].reduce((sum, m) => sum + m.count, 0);
-    const includeActual = style === "unprepared" || style === "weak" || style === "common";
+    const includeActual =
+      style === "unprepared" ||
+      style === "weak" ||
+      style === "common" ||
+      ["adaptive", "opponent", "frequency"].includes(style);
     const options = new Set(node.next.keys());
     if (includeActual && observed) for (const san of observed.keys()) options.add(san);
     const choices = [...options].flatMap((san) => {
@@ -88,17 +130,29 @@ export function opponentModel(rows: Report[], prefs: Preferences, side: Color) {
       const count = event?.count ?? 0;
       const errors = event?.errors ?? 0;
       const match =
-        style === "unprepared"
-          ? clear
-          : style === "weak"
-            ? errors > 0
-            : style === "tactical"
-              ? tactic
-              : style === "family"
-                ? child?.line.family === family
-                : true;
+        style === "unfamiliar"
+          ? count === 0
+          : style === "frequency" || style === "opponent"
+            ? count > 0
+            : style === "positional"
+              ? !tactic && /^(O-O|[NB][a-h]|[c-f][3456])/.test(san)
+              : style === "unprepared"
+                ? clear
+                : style === "weak"
+                  ? errors > 0
+                  : style === "tactical"
+                    ? tactic
+                    : style === "family"
+                      ? child?.line.family === family
+                      : true;
       // Uniform support for a distinct continuation is a prior, not a human frequency.
-      const weight = (event?.support ?? 0) + (child ? 0.5 : 0);
+      const base = (event?.support ?? 0) + (child ? 0.5 : 0);
+      const weight =
+        style === "adaptive"
+          ? base * (1 + errors * 2 + Math.min(miss.get(positionKey(fen)) ?? 0, 5) + Number(clear))
+          : style === "frequency" || style === "opponent"
+            ? count || 1
+            : base;
       return [{ san, fen, offBook: !child, source: child?.source, total, count, errors, match, weight }];
     });
     const eligible = choices.filter((c) => c.match);

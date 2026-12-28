@@ -80,6 +80,7 @@ const checkpoint = z
     startedAtSecond: z.int().nonnegative().optional(),
     elapsed: z.int().nonnegative().optional(),
     paused: z.boolean().optional(),
+    masteryTest: z.boolean().optional(),
     budget: z.int().positive().optional(),
     lastSolution: z.string().max(12).optional(),
   })
@@ -96,7 +97,7 @@ const drill = checkpoint.safeExtend({
     .string()
     .max(200)
     .regex(
-      /^(today|openings(\/(eco|learn|black))?(\/[a-zA-Z0-9_:-]+)?|training|practice|games|insights|analysis(\/[a-zA-Z0-9_:-]+){1,2}|plans|workshop|progress|puzzles|repertoire(\/[a-zA-Z0-9_:-]+\/[0-9]+)?)$/,
+      /^(today|openings(\/(eco|learn|black))?(\/[a-zA-Z0-9_:-]+)?|training|practice|games|insights|analysis(\/[a-zA-Z0-9_:-]+){1,2}|plans|path|tactics|workshop|progress|puzzles|repertoire(\/[a-zA-Z0-9_:-]+\/[0-9]+)?)$/,
     )
     .catch("practice"),
 });
@@ -109,6 +110,16 @@ const data = z.object({
   palette: z.enum(["classic", "ocean"]).optional(),
   board: z.enum(["classic", "jade", "blue", "sage", "walnut", "navy"]).optional(),
   onboarded: z.boolean().optional(),
+  pathSettings: z
+    .object({
+      daily: z.int().min(1).max(100),
+      weekly: z.int().min(1).max(700),
+      gamification: z.boolean(),
+      recovery: z.boolean(),
+      focus: z.string().max(128).optional(),
+      side: z.enum(["w", "b"]).optional(),
+    })
+    .optional(),
   ratingKnown: z.boolean().optional(),
   tempo: z.enum(["rapid", "blitz", "bullet", "daily"]).optional(),
   favorites: z.array(z.string().max(128)).max(20000).optional(),
@@ -178,6 +189,7 @@ const data = z.object({
             }
           })
           .optional(),
+        masteryTest: z.boolean().optional(),
         activeSeconds: z.int().nonnegative().optional(),
         xp: z.int().min(0).max(10),
       }),

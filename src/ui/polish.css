@@ -1,0 +1,323 @@
+/* The historic palette and all saved boards keep their independent controls. */
+:root {
+  --raised: var(--soft);
+  --success: var(--accent);
+  --warning: var(--gold);
+  --error: var(--bad);
+  --information: var(--secondary);
+  --achievement: var(--lavender);
+  --press: 85ms;
+  --arrive: 210ms;
+  --disclose: 195ms;
+  --complete: 380ms;
+  --celebrate: 620ms;
+  --surface-radius: calc(var(--radius) + 4px);
+  --label-size: clamp(0.85rem, 0.78rem + 0.14vw, 0.94rem);
+}
+:root[data-palette="ocean"][data-theme="dark"] {
+  --soft: #223650;
+  --raised: #293f5b;
+  --ink: #f5f7fa;
+  --focus: #94ccff;
+  --success: #65d69a;
+  --warning: #f3bf65;
+  --error: #ff9595;
+  --information: #91c4ff;
+  --achievement: #c4aeff;
+}
+:root[data-palette="ocean"][data-theme="light"] {
+  --information: #245e96;
+  --achievement: #6544a0;
+  --success: #15623f;
+  --error: #a62727;
+  --warning: #824400;
+  --raised: #e1e9ef;
+}
+:root[data-contrast="true"] {
+  --success: var(--ink);
+  --warning: var(--ink);
+  --error: var(--ink);
+  --information: var(--ink);
+  --achievement: var(--ink);
+}
+:root .shell :is(h1, h2) {
+  text-wrap: balance;
+}
+:root .shell :is(button, a, select, input, summary, textarea) {
+  scroll-margin-block: 12px;
+}
+:root .top nav a[aria-current] {
+  font-weight: 760;
+}
+:root .top nav a:focus-visible {
+  outline-offset: -4px;
+}
+:root .shell a:not(.logo):focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+:root .shell button:not(.cell) {
+  transition-property: color, background-color, border-color, scale;
+}
+:root .shell dialog {
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: var(--surface-radius);
+}
+:root .shell .notice {
+  background: var(--raised);
+  border: 1px solid var(--field);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+:root .shell .setup-notation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  color: var(--muted);
+  background: var(--panel);
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: var(--label-size);
+  white-space: pre-wrap;
+  font-variant-numeric: tabular-nums;
+}
+:root .shell .setup-notation b {
+  font: italic 850 1.12rem var(--title);
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+:root .shell .start-screen .opening-art {
+  border-radius: var(--surface-radius);
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+:root .shell .start-screen .diagram {
+  border-radius: 0;
+}
+:root .shell .start-screen .rating h1 {
+  font-size: clamp(1.85rem, 3.2vw, 2.4rem);
+}
+:root .shell .start-screen .rating-options button {
+  font: 750 1.1rem var(--title);
+  background: var(--panel);
+}
+:root .shell .start-screen .rating-options button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+:root .shell .start-screen .time-options button[aria-pressed="true"] {
+  border-bottom-width: 3px;
+}
+:root .shell button:not(.cell):active:enabled {
+  filter: none;
+}
+:root .shell .workshop select {
+  font-size: 1rem;
+}
+:root .shell .work-feedback strong:not(.work-retry) {
+  color: var(--success);
+}
+:root .shell .work-feedback strong.work-retry {
+  color: var(--warning);
+}
+:root .shell .work-feedback .work-hint {
+  border-color: var(--information);
+}
+:root .shell .tf-finish > .lucide-trophy {
+  color: var(--achievement);
+}
+:root .shell .chess .captured-piece {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 12.5%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+}
+:root .shell .chess .captured-piece .piece {
+  width: 95%;
+}
+:root .shell .chess .file,
+:root .shell .chess .rank {
+  font-size: clamp(9px, 2.55cqw, 17px);
+}
+:root .shell .chess .cell[aria-pressed="true"]:focus-visible {
+  outline-offset: -4px;
+}
+:root .shell .chess .cell[data-key-square] {
+  outline-color: var(--board-focus);
+}
+:root .shell .chess .cell > .move-badge {
+  filter: drop-shadow(0 1px 1px #101b2c80);
+}
+@media (max-width: 780px) {
+  :root .shell :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+    font-size: 1rem;
+  }
+  :root .shell .rating-options button {
+    min-height: 46px;
+  }
+  :root .shell .start-screen .rating > .row {
+    align-items: center;
+  }
+  :root .shell .start-screen .rating h1 {
+    letter-spacing: -0.035em;
+  }
+  :root .shell .work-instructions .work-options button {
+    min-height: 46px;
+  }
+}
+@media (max-width: 400px) {
+  :root .shell .work-switch {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root .shell .work-switch .row {
+    justify-content: space-between;
+  }
+  :root .shell .work-switch .row button {
+    width: 46px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root .shell button:not(.cell):active:enabled {
+    scale: 0.985;
+    transition-duration: var(--press);
+  }
+  :root .shell .chess .captured-piece {
+    animation: piece-taken 155ms ease-out;
+  }
+  :root .shell .chess .cell > :is(.move-badge, .board-badge) {
+    animation-duration: 135ms;
+  }
+  :root .shell .chess .arrows > g {
+    animation: guide-in 175ms ease-out;
+  }
+  :root .shell .tf-finish > svg.lucide:first-child,
+  :root .shell[data-area="progress"] svg.lucide-trophy {
+    animation: earned var(--celebrate) var(--settle);
+  }
+  :root .shell .work-preview,
+  :root .shell .work-feedback strong,
+  :root .shell .notice {
+    animation: response-in var(--arrive) ease-out;
+  }
+  :root .shell details[open] > :not(summary) {
+    animation: response-in var(--disclose) ease-out;
+  }
+  :root .shell :is(.tf-segments i.current, progress[value]) {
+    animation: guide-in var(--complete) ease-out;
+  }
+}
+@keyframes response-in {
+  from {
+    transform: translateY(3px);
+  }
+}
+@keyframes guide-in {
+  from {
+    opacity: 0.44;
+  }
+}
+@keyframes earned {
+  from {
+    opacity: 0.1;
+    transform: scale(0.8);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.055);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes piece-taken {
+  from {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+}
+.start-screen .rating fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* The smallest portrait phones need the space of the whole first row. */
+@media (max-width: 359px) and (min-height: 500px) and (max-height: 749px) {
+  .shell .workout .tf-board {
+    width: 100%;
+  }
+  .shell .workout:has(.study-clock):not(:has(.tf-due)) {
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    grid-template-areas: "progress title clock" "alert alert alert" "board board board" "response response response" "next next next";
+  }
+  .shell .workout:has(.study-clock):not(:has(.tf-due)) .tf-chapter {
+    align-self: center;
+    padding: 0 6px;
+  }
+  .shell .workout:has(.study-clock):not(:has(.tf-due)) .tf-chapter h2 {
+    font-size: 0.98rem;
+    white-space: normal;
+  }
+  .shell .workout .tf-response .tf-cue {
+    font-size: 0.82rem;
+  }
+  .shell .workout .tf-step .tf-segments {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  .shell .workshop.stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: 6px;
+  }
+  .shell .workshop .work-switch {
+    display: contents;
+  }
+  .shell .workshop .work-switch select {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .shell .workshop .work-switch .row {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .shell .workshop .work-pair,
+  .shell .workshop > .panel {
+    grid-column: 1 / -1;
+  }
+  .shell .workshop h1 {
+    font-size: clamp(0.96rem, 4.85vw, 1.2rem);
+  }
+}
+@media (max-width: 359px) and (max-height: 610px) {
+  .shell .workout .tf-response {
+    padding-top: 2px;
+  }
+  .shell .workout .tf-response .tf-cue {
+    line-height: 1.15;
+  }
+  .shell .workout .tf-response .tf-instruction {
+    margin-top: 2px;
+  }
+  .shell .workout .tf-response .taskActions {
+    margin-top: 4px;
+  }
+}
+
+:root .shell .workout :is(.cell, .taskActions button) {
+  scroll-margin-block: 0;
+}
+:root .shell .panel[hidden] {
+  display: none;
+}

@@ -12,7 +12,7 @@ import { practiceFor } from "../infrastructure/variationPractice";
 import { OpeningCorrection } from "./OpeningCorrection";
 import { personalDrills, type Study, type Report } from "../domain/learning";
 import type { Profile } from "../application/profile";
-import { opponentModel, seeded, styles, type Style } from "../application/opponent";
+import { opponentModel, opponents, seeded, styles, type Style } from "../application/opponent";
 import { Chess } from "chess.js";
 import { missedOpenings, nextMistake } from "../application/openingReview";
 import { exact } from "../infrastructure/eco";
@@ -31,7 +31,7 @@ import "./variation-practice.css";
 type Props = {
   profile: Profile;
   rows: Report[];
-  onSpar: (fen: string, color: Color) => void;
+  onSpar: (fen: string, color: Color, source?: string) => void;
   onRepertoire: (items: Exercise[]) => void;
   color: Color;
   lang: Lang;
@@ -89,17 +89,43 @@ function Play({
   onRepertoire,
 }: Props & { practice: NonNullable<ReturnType<typeof practiceFor>> }) {
   const t = (en: string, es: string) => (lang === "es" ? es : en);
-  const [style, selectStyle] = useState<Style>("random");
-  const [seed, setSeed] = useState("");
+  const { group, root, key, reply } = practice;
+  const names = useMemo(() => opponents(rows, color), [rows, color]);
+  const opts = history.state?.model;
+  const [style, selectStyle] = useState<Style>(() =>
+    opts?.key === key && styles.includes(opts.style) ? opts.style : "random",
+  );
+  const [seed, setSeed] = useState<string>(() =>
+    opts?.key === key && typeof opts.seed === "string" ? opts.seed : "",
+  );
+  const [selected, choose] = useState<string>(() =>
+    opts?.key === key && typeof opts.name === "string" ? opts.name : "",
+  );
+  const name = names.includes(selected) ? selected : names[0];
+  useLayoutEffect(() => {
+    history.replaceState({ ...history.state, model: { key, style, seed, name } }, "");
+  }, [key, style, seed, name]);
   const { lines, tempo, elo, ratingKnown } = profile;
   const useModel = style !== "random" || seed !== "";
   const model = useMemo(
-    () => (useModel ? opponentModel(rows, { lines, tempo, elo, ratingKnown }, color) : undefined),
-    [rows, lines, tempo, elo, ratingKnown, color, useModel],
+    () =>
+      useModel
+        ? opponentModel(
+            rows,
+            { lines, tempo, elo, ratingKnown, study, opponent: style === "opponent" ? name : undefined },
+            color,
+          )
+        : undefined,
+    [rows, lines, tempo, elo, ratingKnown, color, useModel, study, style, name],
   );
-  const { group, root, key, reply } = practice;
+
   const labels = {
     random: t("Shuffle without repeats", "Azar sin repeticiones"),
+    positional: t("Positional development", "Desarrollo posicional"),
+    unfamiliar: t("Unfamiliar reply", "Respuesta poco conocida"),
+    frequency: t("Observed frequencies", "Frecuencia observada"),
+    opponent: t("Specific opponent", "Rival concreto"),
+    adaptive: t("Adapt to my misses", "Según mis errores"),
     common: t("Common replies", "Respuestas habituales"),
     weak: t("My weak variations", "Mis variantes difíciles"),
     unprepared: t("Unprepared replies", "Respuestas sin preparar"),
@@ -168,7 +194,18 @@ function Play({
       seed === "" ? Math.random : seeded(Number(seed) + Math.imul(101, round.number) + ply),
     );
     if (!value) return advance(reply(node, moves));
-    if (value.offBook) return onSpar(value.fen, color);
+    if (value.offBook)
+      return onSpar(
+        value.fen,
+        color,
+        notation(value.san, lang) +
+          " · " +
+          value.count +
+          "/" +
+          value.total +
+          " " +
+          t("observed games. Continue with Stockfish.", "partidas observadas. Continúa con Stockfish."),
+      );
     advance(value.san, false, value);
   });
   function grade(preferred: Branch, correct: boolean, assisted: boolean) {
@@ -314,7 +351,7 @@ function Play({
               : t("No personal sample", "Sin muestra propia")}
             {round.selection.errors > 0 &&
               ` · ${round.selection.errors} ${t("confirmed errors", "errores confirmados")}`}
-            {round.selection.total < 5 &&
+            {(round.selection.count === 0 || round.selection.total < 5) &&
               ` · ${round.selection.source === "engine" ? "Stockfish" : t("catalog support", "apoyo del catálogo")}`}
             {!round.selection.match &&
               ` · ${t("No matching reply, alternative drawn", "Sin coincidencias, se sorteó una alternativa")}`}
@@ -474,6 +511,26 @@ function Play({
               ))}
             </select>
           </label>
+          {style === "opponent" &&
+            (names.length ? (
+              <label>
+                {t("Player", "Jugador")}
+                <select
+                  value={name}
+                  onChange={(e) => {
+                    choose(e.target.value);
+                    seek(undefined);
+                    save(fresh(round.number + 1));
+                  }}
+                >
+                  {names.map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <a href="#games">{t("Import completed games first", "Importa partidas terminadas primero")}</a>
+            ))}
           {style === "repertoire" ? (
             model?.branches ? (
               <button
@@ -489,40 +546,60 @@ function Play({
             )
           ) : (
             <small>
-              {style === "random"
+              {style === "adaptive"
                 ? t(
-                    "Unseeded rounds rotate through all replies.",
-                    "Sin semilla, alterna las respuestas sin repetir.",
+                    "Model based on recent misses, unprepared positions and actual mistakes.",
+                    "Modelo que prioriza fallos recientes, posiciones sin preparar y errores observados.",
                   )
-                : style === "weak"
+                : style === "frequency" || style === "opponent"
                   ? t(
-                      "Priority to replies followed by verified errors.",
-                      "Prioriza respuestas seguidas de errores verificados.",
+                      "Draws from game counts where available. Otherwise uses catalog moves.",
+                      "Sortea según partidas observadas. Sin muestra recurre al catálogo.",
                     )
-                  : style === "tactical"
+                  : style === "unfamiliar"
                     ? t(
-                        "Priority to checks, captures and tactical corrections.",
-                        "Prioriza jaques, capturas y correcciones tácticas.",
+                        "Tries moves missing from your sample.",
+                        "Busca jugadas que aún no aparecen en tu muestra.",
                       )
-                    : style === "family"
-                      ? group[lang]
-                      : style === "unprepared"
+                    : style === "positional"
+                      ? t(
+                          "Prefers quiet development, central pawns and castling.",
+                          "Prefiere desarrollar sin capturas, avanzar en el centro o enrocar.",
+                        )
+                      : style === "random"
                         ? t(
-                            "Priority to positions missing from your repertoire.",
-                            "Prioriza posiciones sin respuesta guardada.",
+                            "Unseeded rounds rotate through all replies.",
+                            "Sin semilla, alterna las respuestas sin repetir.",
                           )
-                        : t(
-                            "Weighted by observed replies, time control and ratings.",
-                            "Pondera tus partidas según frecuencia, ritmo y nivel.",
-                          )}
+                        : style === "weak"
+                          ? t(
+                              "Priority to replies followed by verified errors.",
+                              "Prioriza respuestas seguidas de errores verificados.",
+                            )
+                          : style === "tactical"
+                            ? t(
+                                "Priority to checks, captures and tactical corrections.",
+                                "Prioriza jaques, capturas y correcciones tácticas.",
+                              )
+                            : style === "family"
+                              ? group[lang]
+                              : style === "unprepared"
+                                ? t(
+                                    "Priority to positions missing from your repertoire.",
+                                    "Prioriza posiciones sin respuesta guardada.",
+                                  )
+                                : t(
+                                    "Weighted by observed replies, time control and ratings.",
+                                    "Pondera tus partidas según frecuencia, ritmo y nivel.",
+                                  )}
             </small>
           )}
           {model && (
             <small>
               {model.games}{" "}
               {t(
-                "imported games for this side. Catalog moves get equal starting weight. These weights are not human frequencies. A reply outside the tree opens Stockfish.",
-                "partidas importadas de este color. Las opciones del catálogo parten con el mismo peso. El peso no representa frecuencia humana. Si el rival sale del árbol se abre Stockfish.",
+                "imported games for this side. Counts show observations. Other weights are estimates. A reply outside the tree opens Stockfish.",
+                "partidas importadas de este color. Los recuentos son observaciones. El resto son estimaciones. Si el rival sale del árbol se abre Stockfish.",
               )}
             </small>
           )}

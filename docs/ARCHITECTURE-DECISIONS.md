@@ -20,3 +20,7 @@ La clave posicional normalizada mantiene el grafo y sus transposiciones. La memo
 ## 1.1 · Lecciones locales
 
 La fuente ECO permanece inmutable. Las notas educativas se derivan al abrir una guía y se cargan en un módulo separado. El verificador procesa lotes con huella de entradas y emite cobertura por prefijo, posición, familia y fila. Las búsquedas de comparación se cancelan al cambiar de ejercicio. Las prioridades del entrenador no requieren un servicio de IA ni guardar comentarios personales en un servidor.
+
+## 1.2 · Ruta y problemas
+
+El dominio agrupa evidencias y la aplicación prepara las sesiones. El componente de ruta no calcula XP. Las pruebas usan el mismo mecanismo transaccional de sesión, memoria e historial que la práctica normal. Los problemas de partidas utilizan continuaciones legales de Stockfish y una posición previa oculta. Ver [problemas](PERSONAL-TACTICS.md). Se suspenden los análisis de lote al entrar al tablero táctico.

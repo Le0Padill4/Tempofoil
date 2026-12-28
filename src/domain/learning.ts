@@ -20,6 +20,7 @@ export type Attempt = {
   key: string;
   correct: boolean;
   assisted: boolean;
+  masteryTest?: boolean;
   activeSeconds?: number;
   decision?: Pick<
     Exercise,

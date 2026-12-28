@@ -214,7 +214,13 @@ export function Board({
   const [promote, setPromote] = useState<Move[]>();
   const [cursor, setCursor] = useState(52);
   const t = (en: string, es: string) => (lang === "es" ? es : en);
-  const editable = !!(onMove || onArrow);
+  const mate = useMemo(
+    () =>
+      !!board.check &&
+      board.pieces.every((p) => p?.color !== board.turn || board.targets(p.square).length === 0),
+    [board],
+  );
+  const editable = !!((onMove && !mate) || onArrow);
   const legal = selected && !onArrow ? board.targets(selected) : [];
   const targets = [...new Set(legal.map((m) => m.to))];
   const key = [fen, color, editable, !!onArrow].join("/");
@@ -256,10 +262,15 @@ export function Board({
     reject(undefined);
     select(square);
   }, []);
-  const { boardRef, submitted, down, cancel, suppressClick, events } = useBoardMotion(fen, color, last, {
-    select: dragSelect,
-    drop,
-  });
+  const { boardRef, capture, submitted, down, cancel, suppressClick, events } = useBoardMotion(
+    fen,
+    color,
+    last,
+    {
+      select: dragSelect,
+      drop,
+    },
+  );
   useLayoutEffect(() => {
     if (previous.current === key) return;
     previous.current = key;
@@ -282,9 +293,14 @@ export function Board({
     else reject(sq);
   }
 
-  const turn =
-    board.turn === "w" ? t("Turn for White", "Turno de blancas") : t("Turn for Black", "Turno de negras");
-  const check = board.check ? t("Check on ", "Jaque en ") + board.check : "";
+  const turn = mate
+    ? ""
+    : board.turn === "w"
+      ? t("Turn for White", "Turno de blancas")
+      : t("Turn for Black", "Turno de negras");
+  const check = board.check
+    ? (mate ? t("Checkmate on ", "Jaque mate en ") : t("Check on ", "Jaque en ")) + board.check
+    : "";
   const instructions = editable
     ? t(
         "Chessboard. Arrow keys to move, Enter to select, Escape to cancel.",
@@ -321,7 +337,7 @@ export function Board({
       {squares(color).map((sq, i) => {
         const p = board.pieces[color === "w" ? i : 63 - i];
         const own = p?.color === board.turn;
-        const movable = !!onArrow || (!!onMove && own);
+        const movable = !!onArrow || (!!onMove && !mate && own);
         const option = legal.find((m) => m.to === sq);
         const mark = option ? (option.captured ? "capture" : "legal") : "";
         const piece = p ? pieceName(lang, p.type, p.color) : t("empty", "vacía");
@@ -330,7 +346,9 @@ export function Board({
         const verdict =
           invalid === sq ? "illegal" : feedback && marked === sq && !selected ? feedback.kind : "";
         const badge = checked
-          ? "!"
+          ? mate
+            ? "#"
+            : "!"
           : verdict === "illegal"
             ? "×"
             : verdict === "retry"
@@ -343,7 +361,7 @@ export function Board({
           piece,
           moved && t("last move", "última jugada"),
           marks?.includes(sq) && t("key square", "casilla clave"),
-          checked && t("check", "jaque"),
+          checked && (mate ? t("checkmate", "jaque mate") : t("check", "jaque")),
           classification && sq === last?.slice(2, 4) && classNameFor(classification, lang),
           mark === "legal" && t("legal", "legal"),
           mark === "capture" &&
@@ -437,6 +455,19 @@ export function Board({
           </button>
         );
       })}
+      {capture && (
+        <span
+          className="captured-piece"
+          aria-hidden="true"
+          data-captured={capture.square}
+          style={{
+            left: (squares(color).indexOf(capture.square) % 8) * 12.5 + "%",
+            top: Math.floor(squares(color).indexOf(capture.square) / 8) * 12.5 + "%",
+          }}
+        >
+          <Piece type={capture.type} color={capture.color} />
+        </span>
+      )}
       {arrows.length > 0 && <Arrows arrows={arrows} color={color} />}
       {promote && <Promotion options={promote} lang={lang} choose={commit} />}
       <span className="board-message" aria-live="polite" aria-atomic="true">

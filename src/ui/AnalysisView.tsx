@@ -45,7 +45,10 @@ import type { Lang } from "../domain/courses";
 import { lookup, continuations, exact } from "../infrastructure/eco";
 import { theory } from "../application/theory";
 
+import type { PersonalLine } from "../domain/repertoire";
+import { firstUnprepared } from "../domain/repertoire-lab";
 interface Props {
+  lines?: PersonalLine[];
   actions: TheoryActions;
   busy?: (v: boolean) => void;
   game: Game;
@@ -280,6 +283,7 @@ export default function AnalysisView(props: Props) {
   return <Review key={props.game.id} {...props} />;
 }
 function Review({
+  lines = [],
   actions,
   busy,
   game,
@@ -299,6 +303,7 @@ function Review({
 }: Props) {
   const t: Translate = (en, es) => (lang === "en" ? en : es);
   const [color, setColor] = useState<Color>(game.color);
+  const outside = useMemo(() => firstUnprepared(game, lines), [game, lines]);
   const [ply, setPly] = useState(
     Math.min(game.moves.length, Math.max(0, Number.isInteger(initialPly) ? (initialPly ?? 0) : 0)),
   );
@@ -979,6 +984,19 @@ function Review({
           <a className="rv-add" href={`#repertoire/${game.id}/${cursor}`}>
             {t("Edit this game line in my repertoire", "Editar esta línea de partida en mi repertorio")}
           </a>
+        )}
+        {outside !== undefined && (
+          <button
+            className="rv-add"
+            onClick={() => {
+              tab("review");
+              jump(outside);
+            }}
+          >
+            {t("First decision outside my repertoire", "Primera decisión fuera de mi repertorio")} ·{" "}
+            {Math.floor(outside / 2) + 1}
+            {outside % 2 ? "…" : "."}
+          </button>
         )}
         <TheoryPanel
           notationLang={notationLang}

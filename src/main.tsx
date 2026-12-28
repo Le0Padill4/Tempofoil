@@ -1,9 +1,11 @@
+import { Mission } from "./ui/Mission";
 import { Recovery, Screen } from "./ui/Recovery";
 import { queueDemonstration } from "./application/openingReview";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/manrope";
 import "./style.css";
 import "./ui/platform.css";
+import "./ui/polish.css";
 import { Batch } from "./ui/Batch";
 import { registerOffline } from "./infrastructure/appUpdate";
 import { corrections } from "./application/repertoireReview";
@@ -75,6 +77,8 @@ const RepertoireLab = lazy(() => import("./ui/RepertoireLab"));
 const Repertoire = lazy(() => import("./ui/Repertoire"));
 const Library = lazy(() => import("./ui/Library"));
 const TransferPanel = lazy(() => import("./ui/TransferPanel"));
+const LearningPath = lazy(() => import("./ui/LearningPath").then((m) => ({ default: m.LearningPath })));
+const PersonalTactics = lazy(() => import("./ui/PersonalTactics"));
 const Workshop = lazy(() => import("./ui/Workshop").then((m) => ({ default: m.Workshop })));
 const Insights = lazy(() => import("./ui/Insights"));
 type Local = { fresh?: boolean; profile: Profile; save: (p: Profile) => Promise<void> };
@@ -120,7 +124,7 @@ function App({ store }: { store: Local }) {
   const [hash, route] = useState(
     location.hash.slice(1) || (store.fresh || p.onboarded === false ? "rating" : "today"),
   );
-  const gameOrigin: string = ["transfer", "insights", "trends", "path", "tactics"].includes(
+  const gameOrigin: string = ["transfer", "insights", "today", "trends", "path", "tactics"].includes(
     history.state?.reviewFrom,
   )
     ? history.state.reviewFrom
@@ -187,6 +191,8 @@ function App({ store }: { store: Local }) {
       rating: label("Your level", "Tu nivel"),
       connect: label("Connect", "Conecta"),
       training: label("Training plan", "Plan de práctica"),
+      path: label("Learning path", "Ruta de aprendizaje"),
+      tactics: label("Personal puzzles", "Problemas personales"),
       workshop: label("Decision workshop", "Taller de decisiones"),
       today: label("Today", "Hoy"),
       welcome: label("Profile", "Perfil"),
@@ -246,7 +252,7 @@ function App({ store }: { store: Local }) {
   );
   const ranked = useMemo(() => rank(relevant, practiceMemory, time), [relevant, practiceMemory, time]);
   const stats = progress(p.study.history, time);
-  const start = (items: Exercise[], mode: Session["mode"]) => {
+  const start = (items: Exercise[], mode: Session["mode"], masteryTest?: boolean) => {
     if (mode === "mixed" || mode === "timed") items = distinct(items);
     if (mode === "recall" || mode === "guided") items = playableLine(items);
     if (!items.length) {
@@ -265,6 +271,7 @@ function App({ store }: { store: Local }) {
         : {}),
       drill: {
         mode,
+        masteryTest,
         budget: mode === "mixed" ? current.current.sessionSeconds : undefined,
         items,
         index: 0,
@@ -280,7 +287,8 @@ function App({ store }: { store: Local }) {
     if (area === "analysis" || area === "lesson")
       history.replaceState({ ...history.state, reviewFrom: gameOrigin }, "");
   };
-  const spar = (fen: string, color?: "w" | "b") => {
+  const spar = (fen: string, color?: "w" | "b", source?: string) => {
+    if (source) notify(source);
     setSparColor(color);
     sparAt(fen);
     go("spar");
@@ -460,7 +468,7 @@ function App({ store }: { store: Local }) {
       ? "openings"
       : area === "analysis"
         ? gameOrigin
-        : ["lesson", "repertoire", "spar", "puzzles", "plans", "workshop"].includes(area)
+        : ["lesson", "repertoire", "spar", "puzzles", "plans", "workshop", "tactics", "path"].includes(area)
           ? "practice"
           : area;
   const nav = (
@@ -627,12 +635,19 @@ function App({ store }: { store: Local }) {
                     ? t("Applied in your games", "Lo aplicaste en tus partidas")
                     : gameOrigin === "insights"
                       ? t("Insights", "Tendencias")
-                      : t("Games", "Partidas")}
+                      : gameOrigin === "tactics"
+                        ? t("Personal puzzles", "Problemas personales")
+                        : gameOrigin === "path"
+                          ? t("Learning path", "Ruta de aprendizaje")
+                          : gameOrigin === "today"
+                            ? t("Today", "Hoy")
+                            : t("Games", "Partidas")}
                 </button>
               </div>
               <AnalysisView
                 key={game.id}
                 notationLang={p.notationLang ?? "en"}
+                lines={p.lines}
                 actions={reviewActions(game)}
                 busy={setManual}
                 game={game}
@@ -718,6 +733,10 @@ function App({ store }: { store: Local }) {
             />
           </>
         );
+      case "path":
+        return <LearningPath p={p} rows={relevant} start={start} update={change} />;
+      case "tactics":
+        return <PersonalTactics p={p} rows={relevant} change={change} open={openGame} engine={engine} />;
       case "workshop":
         return <Workshop p={p} start={start} />;
       case "practice":
@@ -881,10 +900,13 @@ function App({ store }: { store: Local }) {
               }}
               onDone={() => {
                 if (area === "lesson") change({ drill: undefined });
-                go("progress");
+                go(session.masteryTest ? "path" : "progress");
               }}
               onSpar={spar}
             />
+            {session.mode === "daily" && (
+              <Mission p={p} reports={real} stats={stats} due={due.length} open={openGame} />
+            )}
             {session.mode === "daily" && (
               <div className="row shortcuts">
                 {p.trainingPlan && (
@@ -903,7 +925,8 @@ function App({ store }: { store: Local }) {
                 </a>
                 <a href="#progress">
                   <Trophy />
-                  {t("Progress", "Progreso")} · {stats.xp} XP
+                  {t("Progress", "Progreso")}{" "}
+                  {p.pathSettings?.gamification !== false && "· " + stats.xp + " XP"}
                 </a>
               </div>
             )}
@@ -958,7 +981,7 @@ function App({ store }: { store: Local }) {
             >
               <ChartNoAxesColumn />
               <span>{t("Progress", "Progreso")}</span>
-              {stats.streak > 0 && (
+              {p.pathSettings?.gamification !== false && stats.streak > 0 && (
                 <small>
                   <Flame /> {stats.streak}
                 </small>
@@ -1030,7 +1053,7 @@ function App({ store }: { store: Local }) {
             change={change}
             active={area === "analysis" ? id : undefined}
             saving={!!saving}
-            suspend={area === "spar" || manual || !!error}
+            suspend={area === "tactics" || area === "spar" || manual || !!error}
             show={["training", "games", "insights", "welcome"].includes(area)}
             open={() => go(area === "training" ? "insights" : "training")}
           />
