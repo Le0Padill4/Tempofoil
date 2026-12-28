@@ -61,7 +61,7 @@ const mode = z.enum(["daily", "guided", "recall", "timed", "mixed"]);
 export type Mode = z.infer<typeof mode>;
 const attempt = z.object({
   answer: z.string().max(12),
-  hint: z.int().min(0).max(2),
+  hint: z.int().min(0).max(4),
   flip: z.boolean(),
   autoReply: z.boolean().optional(),
   replyShown: z.boolean().optional(),
@@ -77,6 +77,7 @@ const checkpoint = z
     index: z.int().nonnegative(),
     attempt: attempt.optional(),
     missed: z.array(z.int().nonnegative()).optional(),
+    evidence: z.record(z.string().regex(/^\d+$/), z.int().nonnegative()).optional(),
     startedAtSecond: z.int().nonnegative().optional(),
     elapsed: z.int().nonnegative().optional(),
     paused: z.boolean().optional(),
@@ -97,7 +98,7 @@ const drill = checkpoint.safeExtend({
     .string()
     .max(200)
     .regex(
-      /^(today|openings(\/(eco|learn|black))?(\/[a-zA-Z0-9_:-]+)?|training|practice|games|insights|analysis(\/[a-zA-Z0-9_:-]+){1,2}|plans|path|tactics|workshop|prepare|explore(\/[a-zA-Z0-9_:-]+)?|trends|progress|puzzles|repertoire(\/[a-zA-Z0-9_:-]+\/[0-9]+)?)$/,
+      /^(today|home|learn|openings(\/(eco|learn|black))?(\/[a-zA-Z0-9_:-]+)?|training|practice|games|insights|analysis(\/[a-zA-Z0-9_:-]+){1,2}(\/solution)?|plans|path|tactics|workshop|prepare|explore(\/[a-zA-Z0-9_:-]+)?|trends|progress|puzzles|repertoire(\/[a-zA-Z0-9_:-]+\/[0-9]+)?)$/,
     )
     .catch("practice"),
 });
@@ -113,9 +114,13 @@ const data = z.object({
   lang: z.enum(["en", "es"]),
   light: z.boolean(),
   audio: z.boolean().optional(),
+  haptics: z.boolean().optional(),
+  lastWorkout: z.enum(["daily", "lesson"]).optional(),
+  systemTheme: z.boolean().optional(),
+  pieces: z.enum(["tempo", "club"]).optional(),
   notationLang: z.enum(["en", "es"]).optional(),
-  palette: z.enum(["classic", "ocean"]).optional(),
-  board: z.enum(["classic", "jade", "blue", "sage", "walnut", "navy"]).optional(),
+  palette: z.enum(["classic", "ocean", "olive"]).optional(),
+  board: z.enum(["classic", "jade", "blue", "sage", "walnut", "navy", "linen"]).optional(),
   onboarded: z.boolean().optional(),
   pathSettings: z
     .object({
@@ -206,7 +211,8 @@ export function initial(lang: Lang): Profile {
     version: 2,
     lang,
     light: false,
-    palette: "ocean",
+    palette: "olive",
+    board: "linen",
     contrast: false,
     elo: 1200,
     minutes: 5,

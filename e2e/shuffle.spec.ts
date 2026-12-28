@@ -26,13 +26,16 @@ test("London shuffles Black without repeats and restores only played moves after
     if (i === 0) {
       await move(page, "a2a3");
       await expect(page.locator(".ws-moment")).toContainText("legal");
-      await expect(page.locator(".opening-correction")).toContainText(/Respuesta de la línea · 2\.(Cf3|Af4)/);
+      await expect(page.locator(".opening-correction")).not.toContainText(/Cf3|Af4/);
       await page.reload();
       await expect(page.locator(".ws-moment")).toContainText("legal");
       await expect(page.locator(".variation-strip [aria-current]")).toHaveText(answer);
       await button(page, "Pista").tap();
       await expect(page.locator(".chess .arrows")).toHaveCount(0);
+      await button(page, "Ver pieza").tap();
+      await button(page, "Ver destino").tap();
       await button(page, "Ver jugada").tap();
+      await expect(page.locator(".opening-correction")).toContainText(/Respuesta de la línea · 2\.(Cf3|Af4)/);
       await expect(page.locator(".chess .arrows")).toHaveCount(1);
       await move(page, "g1f3");
       await expect(page.locator(".variation-stats")).toContainText("1/2");
@@ -119,6 +122,7 @@ test("Caro-Kann mistake persists across sessions and disappears after blind reca
   await move(page, "e7e5");
   const fix = page.locator(".opening-correction");
   await expect(fix).toContainText("1…e5");
+  for (const name of ["Pista", "Ver pieza", "Ver destino", "Ver jugada"]) await button(page, name).tap();
   await expect(fix).toContainText("Respuesta de la línea · 1…c6");
   await expect(fix.locator(".engine-reply")).toContainText("Stockfish");
   await move(page, "c7c6");
@@ -146,6 +150,7 @@ test("Offline London review from the initial board survives hints and a failed r
   await context.setOffline(true);
   await link(page, "Variantes al azar").tap();
   await move(page, "b2b4");
+  for (const name of ["Pista", "Ver pieza", "Ver destino", "Ver jugada"]) await button(page, name).tap();
   await expect(page.locator(".opening-correction")).toContainText("1.d4");
   await expect(page.locator(".opening-correction")).toContainText(/polaca/i);
   await move(page, "d2d4");

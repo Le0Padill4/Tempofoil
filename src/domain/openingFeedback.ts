@@ -144,3 +144,40 @@ export function openingFeedback(
   const idea = coach({ fen, solutions: [expected] }, lang).why;
   return { why, idea };
 }
+
+// State only what can be established before showing the model. The opponent's
+// reply is a legal possibility, not a forced continuation or an engine grade.
+export function retryFocus(fen: string, played: string, expected: string, lang: Lang, repertoire = false) {
+  const t = (en: string, es: string) => (lang === "es" ? es : en);
+  const board = new Chess(fen);
+  const move = board.move(played, { strict: true });
+  if (board.isCheckmate())
+    return t(
+      "You delivered mate. This lesson asks for a particular move order.",
+      "Has dado mate. Aquí practicamos un orden concreto.",
+    );
+  if (expected.endsWith("#"))
+    return t(
+      "You had mate in one. Which check covers every escape?",
+      "Tenías mate en una. ¿Qué jaque cubre todas las salidas?",
+    );
+  if (board.moves().some((s) => s.endsWith("#")))
+    return t(
+      "The opponent can now mate in one. Check your king’s safety.",
+      "El rival puede dar mate en una. Revisa la seguridad de tu rey.",
+    );
+  if (repertoire)
+    return t(
+      "A legal move outside your repertoire. Recall the plan you saved.",
+      "Es legal y se aparta de tu repertorio. Recuerda el plan que guardaste.",
+    );
+  const model = new Chess(fen);
+  const target = model.move(expected, { strict: true });
+  if (move.from === target.from)
+    return t(
+      "You picked the right piece. Which other square fits this plan?",
+      "Elegiste la pieza del plan. ¿Qué otra casilla cumple el objetivo?",
+    );
+  const goal = coach({ fen, solutions: [expected] }, lang).goal;
+  return t("This line follows a different plan. ", "Esta línea sigue otro plan. ") + goal;
+}

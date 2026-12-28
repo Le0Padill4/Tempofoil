@@ -8,6 +8,7 @@ export type Workout = {
   start?: number;
   attempt?: Attempt;
   missed?: number[];
+  evidence?: Record<string, number>;
   elapsed?: number;
   masteryTest?: boolean;
   paused?: boolean;
@@ -44,12 +45,16 @@ export function checkpoint(
     index,
     attempt,
     missed,
+    // Refer to the first attempt by index and timestamp. No session totals
+    // are inferred from unrelated attempts made today or from skipped boards.
+    evidence: first ? { ...session.evidence, [index]: at } : session.evidence,
     lastSolution,
   };
   const progress: Partial<Profile> =
     session.mode === "daily"
       ? { session: record }
       : { drill: { ...record, mode: session.mode, origin: profile.drill?.origin ?? "practice" } };
+  progress.lastWorkout = session.mode === "daily" ? "daily" : "lesson";
   if (first) {
     if (slot?.items === session.items && (slot.index !== index || slot.attempt?.answer)) return {};
     progress.study = review(profile.study, first.exercise, first.correct, first.assisted, at);

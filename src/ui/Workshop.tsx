@@ -1,3 +1,4 @@
+import { bishopChallenge, hintAction, hintFor, solutionLevel } from "../domain/teaching";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Lightbulb, RotateCcw, Repeat2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Profile } from "../application/profile";
@@ -142,7 +143,9 @@ function Challenge({ mode, index, lang, start, next }: ChallengeProps) {
     compare(false);
     setStep(0);
   }
-  const nextArrow = !done && help > 1 && !choices;
+  const cue = canPlay && target && help ? hintFor(position, target.san, help, lang) : undefined;
+  const nextArrow = !!cue?.arrow;
+  const spanish = target && mistake === "Bb5" && bishopChallenge(position, target.san);
   const showLine = done && !positionB && !!target;
   const warning =
     lesson.alternate?.san === mistake && lesson.alternate
@@ -179,14 +182,14 @@ function Challenge({ mode, index, lang, start, next }: ChallengeProps) {
           onMove={canPlay ? play : undefined}
           last={positionB ? undefined : before.lan}
           feedback={
-            !choices && mistake
+            !choices && mistake && !spanish
               ? { kind: "retry", move: mistake }
               : done === "solved" && step === 1 && !choices
                 ? { kind: "correct", move: before.lan }
                 : undefined
           }
           arrows={target && (nextArrow || showLine) ? [target.lan] : []}
-          marks={help || done ? lesson.focus : undefined}
+          marks={nextArrow || done || (help && choices) ? lesson.focus : cue?.marks}
         />
         {other && lesson.compare && (
           <div className="work-compare">
@@ -224,9 +227,12 @@ function Challenge({ mode, index, lang, start, next }: ChallengeProps) {
             </>
           ) : failed ? (
             <>
-              <strong className="work-retry">
+              <strong className={spanish ? undefined : "work-retry"}>
                 <RotateCcw />
-                {choices ? mistake : san(mistake)} · {t("Try again", "Vuelve a intentarlo")}
+                {choices ? mistake : san(mistake)} ·{" "}
+                {spanish
+                  ? t("Valid alternative", "Alternativa válida")
+                  : t("Try again", "Vuelve a intentarlo")}
               </strong>
               <p>{warning}</p>
             </>
@@ -239,7 +245,12 @@ function Challenge({ mode, index, lang, start, next }: ChallengeProps) {
               </small>
             )
           )}
-          {help > 0 && !done && <p className="work-hint">{notationText(label(lesson.hint), lang)}</p>}
+          {help > 0 && !done && (
+            <p className="work-hint">
+              {cue?.arrow && target && <strong>{san(target.san)} · </strong>}
+              {cue?.text ?? notationText(label(lesson.hint), lang)}
+            </p>
+          )}
         </div>
         {done ? (
           <>
@@ -295,10 +306,14 @@ function Challenge({ mode, index, lang, start, next }: ChallengeProps) {
             )}
             {!waiting && (
               <div className="row">
-                {help < (choices ? 1 : 2) && (
+                {help < (choices ? 1 : solutionLevel) && (
                   <button onClick={() => hint(help + 1)}>
                     <Lightbulb />
-                    {help ? t("Show arrow", "Ver flecha") : t("Hint", "Pista")}
+                    {help === 3
+                      ? t("Show arrow", "Ver flecha")
+                      : help
+                        ? hintAction(help, lang)
+                        : t("Hint", "Pista")}
                   </button>
                 )}
                 <button className="plain" onClick={() => reveal("shown", step)}>

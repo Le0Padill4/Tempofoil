@@ -8,6 +8,9 @@ test("compare a played alternative, step through a reply and save the original d
   };
   await move("f1", "b5");
   const correction = page.locator(".opening-correction");
+  await expect(correction.locator(".engine-reply")).toHaveCount(0);
+  for (const name of ["Get a hint", "Show piece", "Show square", "Show move"])
+    await page.getByRole("button", { name, exact: true }).click();
   await expect(correction.locator("a")).toHaveAttribute("href", /^#openings\/eco\//);
   await correction.getByText("What can the opponent do?").click();
   await expect(correction.locator(".engine-reply")).toContainText("Stockfish", { timeout: 20000 });

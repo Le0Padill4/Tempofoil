@@ -209,6 +209,7 @@ export default function CourseLesson({ id, lang, elo, study, start, color, onMis
               </strong>
               {other ? (
                 <OpeningCorrection
+                  reveal={demo}
                   played={other}
                   expected={moves[ply]}
                   lang={lang}

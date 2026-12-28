@@ -1,3 +1,4 @@
+import { bishopChallenge, hintAction, hintFor, solutionLevel } from "../domain/teaching";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -154,7 +155,8 @@ function Play({
   const shown = review ?? ply;
   const board = path[shown];
   const suggestion = node.next.values().next().value;
-  const target = turn && hint && suggestion ? explain(node, suggestion, lang) : undefined;
+  const target = turn && hint && suggestion ? hintFor(node.fen, suggestion.san, hint, lang, elo) : undefined;
+  const spanish = suggestion && tried === "Bb5" && bishopChallenge(node.fen, suggestion.san);
   const helped = !!hint;
   const extra = suggestion?.source === "engine";
   const total = repeat ? Number(done) : Math.floor((ply + 1 - side) / 2);
@@ -299,10 +301,10 @@ function Play({
             fen={board.fen}
             last={board.uci || undefined}
             onMove={turn ? move : undefined}
-            arrows={turn && hint === 2 && suggestion ? [suggestion.uci] : undefined}
-            marks={turn && hint === 1 && suggestion ? [suggestion.uci.slice(0, 2)] : undefined}
+            arrows={target?.arrow ? [target.arrow] : undefined}
+            marks={target?.marks}
             feedback={
-              tried
+              tried && !spanish
                 ? { kind: "retry", move: tried }
                 : pending && ply
                   ? { kind: "correct", move: node.uci }
@@ -417,6 +419,7 @@ function Play({
               </strong>
               {tried && suggestion ? (
                 <OpeningCorrection
+                  reveal={hint >= solutionLevel}
                   notationLang={profile.notationLang}
                   lang={lang}
                   fen={node.fen}
@@ -424,7 +427,14 @@ function Play({
                   expected={suggestion.san}
                   extra={extra}
                   context={
-                    extra ? undefined : alternative({ order: moves, ply }, undefined, tried, lang, exact)
+                    spanish
+                      ? t(
+                          "A valid alternative, the Ruy Lopez. Try putting pressure on f7.",
+                          "Alternativa válida, la apertura Española. Busca cómo presionar f7.",
+                        )
+                      : extra
+                        ? undefined
+                        : alternative({ order: moves, ply }, undefined, tried, lang, exact)
                   }
                 />
               ) : (
@@ -442,13 +452,13 @@ function Play({
                   {t("Stockfish exercise beyond the book.", "Ejercicio de Stockfish fuera del libro.")}
                 </small>
               )}
-              {target && suggestion && (!tried || hint === 1) && (
+              {target && suggestion && !(tried && target.arrow) && (
                 <div className="variation-hint">
-                  {hint === 1 ? (
-                    target.piece
+                  {!target.arrow ? (
+                    target.text
                   ) : (
                     <>
-                      <strong>{numbered(suggestion.san, ply, lang)}</strong> {target.why}
+                      <strong>{numbered(suggestion.san, ply, lang)}</strong> {target.text}
                     </>
                   )}
                 </div>
@@ -458,9 +468,12 @@ function Play({
         </div>
         <div className="ws-controls">
           {!done && (
-            <button disabled={!turn || hint === 2} onClick={() => save({ ...round, hint: hint + 1 })}>
+            <button
+              disabled={!turn || hint >= solutionLevel}
+              onClick={() => save({ ...round, hint: hint + 1 })}
+            >
               <Lightbulb aria-hidden="true" />
-              {hint ? t("Show move", "Ver jugada") : t("Hint", "Pista")}
+              {hint ? hintAction(hint, lang) : t("Hint", "Pista")}
             </button>
           )}
           <button className={done ? "primary" : ""} onClick={nextRound}>

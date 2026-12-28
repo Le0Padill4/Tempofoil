@@ -1,3 +1,4 @@
+import { hintAction, hintFor, solutionLevel } from "../domain/teaching";
 import { useMemo, useState, useEffect, useEffectEvent } from "react";
 import { Chess } from "chess.js";
 import { Bookmark, ArrowRight, RotateCcw } from "lucide-react";
@@ -28,7 +29,7 @@ function Tactic({ p, change, open, engine, puzzle, done }: Props & { puzzle: Puz
   const start: Round = { fen: q.fen, last: q.last, lines: puzzle.lines, step: 1 };
   const [round, update] = useState(start);
   const [issue, say] = useState("");
-  const [hint, give] = useState(false);
+  const [hint, give] = useState(0);
   const [mistake, failed] = useState<number>();
   const [finished, complete] = useState(false);
   const [savedScore, record] = useState(false);
@@ -38,6 +39,12 @@ function Tactic({ p, change, open, engine, puzzle, done }: Props & { puzzle: Puz
   const [search, check] = useState(false);
   const saved = p.saved.some((item) => exerciseKey(item) === key);
   const san = (s: string) => notation(s, p.notationLang ?? "en");
+  const grade = (correct: boolean, at: number) => {
+    const study = review(p.study, q, correct, assisted, at);
+    const entry = study.history.at(-1);
+    if (entry) entry.hinted = assisted;
+    change({ study });
+  };
   const finish = (end: Round, note = "") => {
     update(end);
     complete(true);
@@ -53,7 +60,7 @@ function Tactic({ p, change, open, engine, puzzle, done }: Props & { puzzle: Puz
         ];
         change({ study: { ...p.study, history } });
       }
-    } else change({ study: review(p.study, q, true, assisted, now) });
+    } else grade(true, now);
     record(true);
   };
   const play = (answer: string) => {
@@ -74,14 +81,14 @@ function Tactic({ p, change, open, engine, puzzle, done }: Props & { puzzle: Puz
       if (!mistake && !savedScore) {
         const now = Date.now();
         failed(now);
-        change({ study: review(p.study, q, false, assisted, now) });
+        grade(false, now);
       }
       return;
     }
     const board = new Chess(round.fen);
     const played = board.move(answer);
     append([...path, answer]);
-    give(false);
+    give(0);
     say("");
     const next = { ...round, fen: played.after, last: played.lan };
     if (round.step >= 3 || board.isGameOver() || !choice.pv[1]) finish(next);
@@ -132,6 +139,7 @@ function Tactic({ p, change, open, engine, puzzle, done }: Props & { puzzle: Puz
     };
   }, [search, round, engine]);
   const ready = !search && !round.reply && !finished;
+  const cue = ready && hint ? hintFor(round.fen, round.lines[0].san, hint, p.lang, p.elo) : undefined;
   const last = p.study.history.findLast((a) => a.at >= began && a.key === key);
   return (
     <div className="personal-tactic">
@@ -142,7 +150,8 @@ function Tactic({ p, change, open, engine, puzzle, done }: Props & { puzzle: Puz
           lang={p.lang}
           last={round.last}
           onMove={ready ? play : undefined}
-          arrows={ready && hint ? [round.lines[0].uci] : []}
+          marks={cue?.marks}
+          arrows={cue?.arrow ? [cue.arrow] : []}
         />
       </div>
       <div className="stack">
@@ -169,6 +178,13 @@ function Tactic({ p, change, open, engine, puzzle, done }: Props & { puzzle: Puz
                 ? t("Solved", "Resuelto")
                 : t("Find a strong move", "Busca una jugada fuerte")}{" "}
           {issue}
+          {cue && (
+            <span>
+              {" "}
+              {cue.arrow && <strong>{san(round.lines[0].san)} · </strong>}
+              {cue.text}
+            </span>
+          )}
         </p>
         {finished ? (
           <>
@@ -205,12 +221,12 @@ function Tactic({ p, change, open, engine, puzzle, done }: Props & { puzzle: Puz
             {ready && (
               <button
                 onClick={() => {
-                  give(true);
+                  give(hint + 1);
                   help(true);
                 }}
-                disabled={hint}
+                disabled={hint >= solutionLevel}
               >
-                {t("Show a move", "Mostrar una jugada")}
+                {hintAction(hint, p.lang)}
               </button>
             )}
             <button onClick={done}>{t("Skip", "Saltar")}</button>

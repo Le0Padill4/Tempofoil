@@ -1,3 +1,4 @@
+import { safeContext } from "../domain/teaching";
 import { Chess } from "chess.js";
 import { classNameFor, MoveClassificationBadge } from "./MoveClassificationBadge";
 import { LinePreview } from "./LinePreview";
@@ -150,6 +151,7 @@ export function OpeningCorrection({
   expected,
   lang,
   notationLang = lang,
+  reveal,
   extra = false,
   context,
   save,
@@ -161,15 +163,16 @@ export function OpeningCorrection({
   expected: string;
   lang: Lang;
   notationLang?: Lang;
+  reveal: boolean;
   extra?: boolean;
   context?: string;
   save?: () => void;
   saved?: boolean;
   retry?: () => void;
 }) {
-  const { why, idea } = useMemo(
-    () => openingFeedback(fen, played, expected, lang, notationLang),
-    [fen, played, expected, lang, notationLang],
+  const feedback = useMemo(
+    () => (reveal ? openingFeedback(fen, played, expected, lang, notationLang) : undefined),
+    [fen, played, expected, lang, notationLang, reveal],
   );
   const es = lang === "es";
   const threat = useMemo(() => {
@@ -204,7 +207,7 @@ export function OpeningCorrection({
     <div className="opening-correction">
       <p>
         <b>{numbered(played, ply, notationLang)}</b> ·{" "}
-        {context ??
+        {(reveal ? context : safeContext(context, expected)) ??
           (extra
             ? es
               ? "Es legal, pero queda fuera de las respuestas analizadas."
@@ -212,34 +215,45 @@ export function OpeningCorrection({
             : es
               ? "La jugada es legal, pero sale de la línea."
               : "Legal, but outside this line.")}{" "}
-        {why}
+        {feedback?.why}
       </p>
-      <p>
-        <b>
-          {extra ? "Stockfish" : es ? "Respuesta de la línea" : "Line response"} ·{" "}
-          {numbered(expected, ply, notationLang)}
-        </b>{" "}
-        {idea}
-      </p>
+      {feedback && (
+        <p>
+          <b>
+            {extra ? "Stockfish" : es ? "Respuesta de la línea" : "Line response"} ·{" "}
+            {numbered(expected, ply, notationLang)}
+          </b>{" "}
+          {feedback.idea}
+        </p>
+      )}
       <details className="line-contrast">
         <summary>{es ? "¿Qué puede hacer el rival?" : "What can the opponent do?"}</summary>
-        <p>{threat}</p>
+        <p>
+          {reveal
+            ? threat
+            : (safeContext(threat, expected) ??
+              (es
+                ? "Revisa los jaques y las capturas que permites."
+                : "Check the checks and captures you allow."))}
+        </p>
       </details>
-      <EngineReply
-        notationLang={notationLang}
-        key={fen + played + expected}
-        fen={fen}
-        played={played}
-        expected={expected}
-        lang={lang}
-        ply={ply}
-      />
+      {reveal && (
+        <EngineReply
+          notationLang={notationLang}
+          key={fen + played + expected}
+          fen={fen}
+          played={played}
+          expected={expected}
+          lang={lang}
+          ply={ply}
+        />
+      )}
       <small>
         {es
           ? "Inténtalo de nuevo. Repasarás esta posición más adelante."
           : "Try again. This position will come back for review."}
       </small>
-      <Alternative key={fen + played + lang} fen={fen} played={played} lang={lang} />
+      {reveal && <Alternative key={fen + played + lang} fen={fen} played={played} lang={lang} />}
       {retry && (
         <div className="contrast-actions">
           <button onClick={retry}>{es ? "Reintentar" : "Try again"}</button>

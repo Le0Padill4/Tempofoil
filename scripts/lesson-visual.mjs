@@ -133,10 +133,14 @@ async function run(engine) {
       await play("e2", "e4");
       await activate(button("Continuar"));
       await play("b1", "c3");
-      await page.locator(".tf-instruction").filter({ hasText: "vienesa" }).waitFor();
+      await page.locator(".opening-correction").filter({ hasText: "vienesa" }).waitFor();
       await snapshot("alternate");
       await activate(button("Ver pista"));
       await snapshot("hint");
+      await activate(button("Ver pieza"));
+      await snapshot("piece");
+      await activate(button("Ver destino"));
+      await snapshot("destination");
       await activate(button("Ver jugada"));
       await snapshot("reveal");
       await play("g1", "f3");

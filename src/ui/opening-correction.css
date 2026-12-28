@@ -1,3 +1,20 @@
+.session-takeaways {
+  width: min(100%, 33rem);
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  line-height: 1.45;
+  padding-block: 8px;
+  border-block: 1px solid var(--line);
+}
+.session-takeaways p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.session-takeaways strong {
+  color: var(--accent);
+}
+
 .opening-correction {
   display: grid;
   gap: 8px;
@@ -79,4 +96,28 @@
 }
 .opening-correction .contrast-actions button {
   flex: auto;
+}
+
+.tf-response .tf-cue.alternative {
+  color: var(--accent);
+}
+.tf-response .lesson-level {
+  font-size: 0.93rem;
+  text-align: left;
+}
+.lesson-level summary {
+  cursor: pointer;
+  padding-block: 12px;
+  min-height: 44px;
+}
+.lesson-level label {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 12px;
+}
+.lesson-level select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 1rem;
 }

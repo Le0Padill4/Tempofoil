@@ -24,6 +24,9 @@ for (const localized of [false, true]) {
       const correction = page.locator(".opening-correction");
       await expect(page.locator(".tf-cue")).toContainText(bishop + "b5");
       await expect(correction).toContainText("3." + bishop + "b5");
+      await expect(correction).not.toContainText("c4");
+      for (const name of ["Ver pista", "Ver pieza", "Ver destino", "Ver jugada"])
+        await page.getByRole("button", { name, exact: true }).tap();
       await expect(correction).toContainText("que con " + bishop + "c4.");
       await expect(correction).toContainText("Respuesta de la línea · 3." + bishop + "c4");
       await correction.getByRole("button", { name: "Reintentar", exact: true }).tap();

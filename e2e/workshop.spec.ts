@@ -47,6 +47,11 @@ test.describe("Spanish workshop", () => {
     };
     await btn("Pista").tap();
     await expect(page.locator(".work-hint")).toContainText("jaque");
+    await expect(page.locator("[data-key-square]")).toHaveCount(0);
+    await btn("Ver pieza").tap();
+    await expect(page.locator("[data-key-square]")).toHaveCount(1);
+    await btn("Ver destino").tap();
+    await expect(page.locator(".chess .arrows")).toHaveCount(0);
     await btn("Ver flecha").tap();
     await expect(page.locator("[data-key-square]")).toHaveCount(3);
     await touch("c4", "f7");

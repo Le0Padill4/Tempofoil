@@ -66,14 +66,17 @@ async function complete(page: Page, sequence: string) {
       await expect(response).toContainText("La jugada es legal");
       await expect(square(page, "c3")).toHaveAccessibleName(/inténtalo de nuevo/);
       expect(await page.locator(".chess").boundingBox()).toEqual(initial);
-      await expect(response.locator(".opening-correction")).toContainText("Respuesta de la línea · 4.d3");
+      await expect(response.locator(".opening-correction")).not.toContainText("d3");
       await expect(response).toContainText("Repasarás esta posición");
       await expect(arrows).toHaveCount(0);
       await expectBoard(page, chess);
       await button(page, "Ver pista").tap();
       await expect(response).toContainText("Pista");
       await expect(arrows).toHaveCount(0);
+      await button(page, "Ver pieza").tap();
+      await button(page, "Ver destino").tap();
       await button(page, "Ver jugada").tap();
+      await expect(response.locator(".opening-correction")).toContainText("Respuesta de la línea · 4.d3");
       await expect(page.locator(".tf-instruction")).toHaveText("d3");
       await expect(arrows).toBeVisible();
       expect(await page.locator(".chess").boundingBox()).toEqual(initial);

@@ -1,4 +1,15 @@
-import { coachingBand } from "../domain/dossier";
+import { SessionTakeaways } from "./SessionTakeaways";
+import { teachingBands } from "../domain/dossier";
+import {
+  bishopChallenge,
+  hintAction,
+  hintFor,
+  italianWhy,
+  safeContext,
+  solutionLevel,
+  teachingLevel,
+} from "../domain/teaching";
+import { retryFocus } from "../domain/openingFeedback";
 import { lazy, Suspense } from "react";
 const DossierStep = lazy(() => import("./Dossier").then((m) => ({ default: m.DossierStep })));
 import { ContinueStudy } from "./ContinueStudy";
@@ -285,6 +296,7 @@ export function Practice(props: Props) {
         <p>
           {t("Active time", "Tiempo activo")} · {clock(session.elapsed ?? 0)}
         </p>
+        <SessionTakeaways session={session} lang={lang} study={props.study} />
         {stage && (
           <LessonFinish
             session={session}
@@ -473,10 +485,18 @@ function Task({
   const { hint, answer, flip, remaining, wins } = attempt;
   const timed = session.mode === "timed";
   const guidance = session.mode === "guided";
-  const band = coachingBand(elo);
+  const [manual, setManual] = useState<number>();
+  const band = useMemo(
+    () => teachingLevel(elo, study.history, exerciseKey(q), manual),
+    [elo, study.history, q, manual],
+  );
+  const italian = bishopChallenge(q.fen, q.solutions[0]);
+  const model = guidance && !italian;
+  const help = useMemo(() => hintFor(q.fen, q.solutions[0], hint, lang, band.min), [q, hint, lang, band]);
+  const forced = useMemo(() => new Chess(q.fen).moves().length === 1, [q]);
   const expired = timed && remaining === 0;
-  const show = hint >= 2 || expired || (guidance && hint > 0);
-  const explain = guidance || hint > 0;
+  const show = hint >= solutionLevel || expired;
+  const explain = model || show;
   const frame = useMemo(() => lessonFrame(q, answer, show, explain), [q, answer, show, explain]);
   const { success, side } = frame;
   const ply = q.ply ?? 0;
@@ -504,8 +524,13 @@ function Task({
   const moveLang = localizedCourse ? lang : (notationLang ?? "en");
   const displayMove = (move: string) => notation(move, moveLang);
   // A restored title can contain notation. Only use a known, solution-free prompt on retries.
+  const safe = (text: string | undefined) =>
+    success || show || model
+      ? text
+      : q.solutions.reduce<string | undefined>((value, san) => safeContext(value, san), text);
+  const detail = safe(q.detail[lang]) ?? "";
   const prompt = !blind
-    ? q.title[lang]
+    ? (safe(q.title[lang]) ?? t("Find your move", "Busca tu jugada"))
     : q.title.en === "Find a better move"
       ? t("Find a better move", "Busca una mejora")
       : t("Find your move", "Busca tu jugada");
@@ -559,7 +584,7 @@ function Task({
     if (result.record) onRecord(q, result.correct, result.assisted, result.attempt, session.elapsed ?? 0);
     else onAttempt?.(result.attempt, session.elapsed ?? 0);
   }
-  const italian = q.line === "v1-0-0" && q.ply === 4 && q.solutions.includes("Bc4");
+  const spanish = italian && wrong && answer === "Bb5";
   const opening = q.kind === "opening" || q.kind === "personal";
   const coaching = useMemo(
     () =>
@@ -572,70 +597,67 @@ function Task({
     opening && wrong
       ? (chapter && londonDetour(ply, answer, q.solutions[0], lang)) || describeAlternative(q, answer)
       : undefined;
-  const feedback =
-    q.kind === "game"
-      ? loss?.san === answer
-        ? t(
-            "This move scored lower at depth " + loss.depth + ". Try again.",
-            "El motor valoró peor esta jugada a profundidad " + loss.depth + ". Reintenta.",
-          )
-        : t(
-            "Outside the lines verified by this search. Try again.",
-            "No está entre las líneas verificadas. Inténtalo otra vez.",
-          )
-      : t("Try another move that meets the goal.", "Prueba otra jugada que cumpla el objetivo.");
+  const feedback = spanish
+    ? t(
+        "That’s the Spanish Opening (Ruy López). It targets the knight on c6. Here, try to put pressure on f7 with the bishop.",
+        "Es la apertura Española. Atacas el caballo de c6. Aquí queremos presionar f7 con el alfil. Inténtalo otra vez.",
+      )
+    : opening && wrong
+      ? retryFocus(q.fen, answer, q.solutions[0], lang, q.kind === "personal")
+      : q.kind === "game"
+        ? loss?.san === answer
+          ? t(
+              "This move scored lower at depth " + loss.depth + ". Try again.",
+              "El motor valoró peor esta jugada a profundidad " + loss.depth + ". Reintenta.",
+            )
+          : t(
+              "Outside the lines verified by this search. Try again.",
+              "No está entre las líneas verificadas. Inténtalo otra vez.",
+            )
+        : t("Try another move that meets the goal.", "Prueba otra jugada que cumpla el objetivo.");
   const question = italian
     ? t(
-        "Where would you develop your light-squared bishop?",
-        "¿Dónde desarrollarías el alfil de casillas blancas?",
+        "How would you develop the bishop to put pressure on the weak point f7?",
+        "¿Cómo desarrollarías el alfil para presionar el punto débil f7?",
       )
     : q.kind === "game"
       ? t("Can you improve on your move?", "¿Puedes mejorar tu jugada?")
-      : line && q.detail[lang] !== line.eco
-        ? q.detail[lang]
+      : line && detail && detail !== line.eco
+        ? detail
         : opening
           ? t("Which move comes next?", "¿Qué jugada sigue en esta variante?")
-          : q.detail[lang];
+          : detail || t("Find your move", "Busca tu jugada");
   const visual =
     success && guidance
       ? (courseStep?.after ?? (chapter ? londonEffect(answer, lang) : undefined))
       : undefined;
-  const text =
-    wrong && !hint && !expired
-      ? feedback
-      : coaching
-        ? success
-          ? (visual?.why ?? (blackCourse ? courseStep?.after?.why : undefined) ?? coaching.why)
-          : hint === 1 && !show
-            ? coaching.piece
-            : q.applied && q.solutions.length > 1
-              ? t(
-                  "How would you respond? More than one move works.",
-                  "¿Cómo responderías? Hay varias jugadas válidas.",
-                )
-              : guidance || q.applied
-                ? (courseStep?.before ?? chapter?.notes[ply]?.[lang] ?? coaching.goal)
-                : question
-        : blind && hint
-          ? t(
-              "Look for checks, captures, and ways to counter the previous move.",
-              "Busca jaques, capturas y formas de contrarrestar la última jugada.",
-            )
-          : notationText(frame.idea?.[lang] ?? question, moveLang);
+  const bishopSolved = success && italian && answer === "Bc4";
+  const text = success
+    ? bishopSolved
+      ? italianWhy(lang, band.min)
+      : (visual?.why ??
+        (blackCourse ? courseStep?.after?.why : undefined) ??
+        coaching?.why ??
+        notationText(frame.idea?.[lang] ?? question, moveLang))
+    : (help?.text ??
+      (wrong && !expired
+        ? feedback
+        : italian
+          ? question
+          : q.applied && q.solutions.length > 1
+            ? t(
+                "How would you respond? More than one move works.",
+                "¿Cómo responderías? Hay varias jugadas válidas.",
+              )
+            : (model || q.applied) && coaching
+              ? (safe(courseStep?.before ?? chapter?.notes[ply]?.[lang]) ?? coaching.goal)
+              : question));
   const orientation = flip ? (side === "w" ? "b" : "w") : side;
-  const marks = useMemo(
-    () =>
-      success
-        ? coaching?.marks
-        : coaching && hint === 1 && !show
-          ? [new Chess(q.fen).move(q.solutions[0]).from]
-          : undefined,
-    [coaching, success, hint, show, q],
-  );
+  const marks = success ? coaching?.marks : help?.marks;
   const detailed =
     !finalReply &&
     coaching &&
-    (success || guidance) &&
+    (success || model) &&
     (line || q.kind === "personal") &&
     answer === q.solutions[0] &&
     !q.applied
@@ -669,16 +691,20 @@ function Task({
             lang={lang}
             fen={shownFen}
             marks={
-              guidance && success
-                ? (finalReply?.marks ?? visual?.marks ?? marks)?.slice(0, band.marks)
-                : (finalReply?.marks ?? visual?.marks ?? marks)
+              bishopSolved && !finalReply
+                ? ["c4", "d5", "e6", "f7"]
+                : guidance && success
+                  ? (finalReply?.marks ?? visual?.marks ?? marks)?.slice(0, band.marks)
+                  : (finalReply?.marks ?? visual?.marks ?? marks)
             }
             color={orientation}
             onMove={success ? undefined : move}
             last={finalReply?.uci ?? frame.last}
             arrows={finalReply ? finalReply.arrows : (visual?.arrows ?? frame.arrows)}
             feedback={
-              answer && !finalReply ? { move: answer, kind: success ? "correct" : "retry" } : undefined
+              answer && !finalReply && !spanish
+                ? { move: answer, kind: success ? "correct" : "retry" }
+                : undefined
             }
           />
         </RatedBoard>
@@ -712,7 +738,7 @@ function Task({
                 ? chapter.title[lang]
                 : chapter.recall[lang]
               : guidance && courseStep
-                ? courseStep.title
+                ? (safe(courseStep.title) ?? prompt)
                 : prompt}
           </h2>
           <p>
@@ -720,11 +746,11 @@ function Task({
               ? blackCourse
                 ? t("Black", "Negras")
                 : t("White", "Blancas")
-              : notationText(q.detail[lang], moveLang)}
+              : notationText(detail, moveLang)}
           </p>
         </div>
         <div className="tf-response">
-          {guidance && !success && !wrong && !hint && course && (
+          {model && !success && !wrong && !hint && course && (
             <p className="lesson-purpose">
               <strong>
                 {ply
@@ -738,13 +764,29 @@ function Task({
             aria-live="polite"
             aria-atomic="true"
             className="coach-message"
-            data-status={success ? "success" : wrong && !hint ? "other" : hint ? "hint" : "prompt"}
+            data-status={
+              success
+                ? "success"
+                : spanish
+                  ? "alternative"
+                  : wrong && !hint
+                    ? "other"
+                    : hint
+                      ? "hint"
+                      : "prompt"
+            }
           >
             <div key={answer + "-" + hint}>
               <strong
                 className={
                   "tf-cue" +
-                  (wrong && !hint && !expired ? " negative" : success || guidance ? " tf-right" : "")
+                  (spanish
+                    ? " alternative"
+                    : wrong && !hint && !expired
+                      ? " negative"
+                      : success || model
+                        ? " tf-right"
+                        : "")
                 }
               >
                 {finalReply ? (
@@ -753,25 +795,34 @@ function Task({
                   <>
                     <Check aria-hidden="true" />
                     {displayMove(answer)} · {t("Correct", "Correcto")}
+                    {forced
+                      ? t(" · Only legal move", " · Única jugada legal")
+                      : answer !== q.solutions[0] && t(" · Also valid", " · También válida")}
                   </>
                 ) : expired ? (
                   t("Time’s up · play the move", "Tiempo agotado · juega la respuesta")
                 ) : show ? (
                   t("Play this move", "Juega esta opción")
                 ) : hint ? (
-                  t("Hint", "Pista")
+                  t("Hint ", "Pista ") + hint + " / 4"
+                ) : spanish ? (
+                  displayMove(answer) + " · " + t("Valid alternative", "Alternativa válida")
                 ) : wrong ? (
                   displayMove(answer) + " · " + t("Try again", "Vuelve a intentarlo")
-                ) : guidance ? (
+                ) : model ? (
                   t("Play ", "Juega ") + q.solutions.map(displayMove).join(" / ")
                 ) : (
                   t("Your move", "Tu turno")
                 )}
               </strong>
-              {(!wrong || !opening || !!hint || expired) && (
-                <p className={text.length > 55 ? "tf-instruction tf-long" : "tf-instruction"}>
-                  {finalReply?.why ?? (show && !success ? q.solutions.map(displayMove).join(" / ") : text)}
-                </p>
+
+              <p className={text.length > 55 ? "tf-instruction tf-long" : "tf-instruction"}>
+                {finalReply?.why ?? (show && !success ? q.solutions.map(displayMove).join(" / ") : text)}
+              </p>
+              {show && !success && (
+                <small>
+                  {help?.text ?? coaching?.why ?? notationText(frame.idea?.[lang] ?? "", moveLang)}
+                </small>
               )}
             </div>
           </div>
@@ -783,13 +834,13 @@ function Task({
               </button>
             ) : (
               <>
-                <button className="hint" disabled={show} onClick={() => change({ hint: hint + 1 })}>
+                <button
+                  className="hint"
+                  disabled={show}
+                  onClick={() => change({ hint: model ? solutionLevel : hint + 1 })}
+                >
                   <Lightbulb />
-                  {guidance
-                    ? t("Show arrow", "Ver flecha")
-                    : hint
-                      ? t("Show move", "Ver jugada")
-                      : t("Get a hint", "Ver pista")}
+                  {model ? t("Show arrow", "Ver flecha") : hintAction(hint, lang)}
                 </button>
                 {!course && (
                   <button onClick={() => next(i + 1, wins)}>
@@ -823,6 +874,7 @@ function Task({
           {wrong && opening && (
             <div role="status">
               <OpeningCorrection
+                reveal={show || model}
                 notationLang={moveLang}
                 lang={lang}
                 fen={q.fen}
@@ -843,7 +895,7 @@ function Task({
                 line={line}
                 ply={ply}
                 lang={lang}
-                elo={elo}
+                elo={band.min}
               />
             </Suspense>
           )}
@@ -894,7 +946,7 @@ function Task({
                   {t("See the main idea and moves", "Ver la idea y las jugadas desde el inicio")}
                 </a>
               )}
-              {replyText && ply > 0 && !course && (
+              {replyText && safe(replyText) && ply > 0 && !course && (
                 <details
                   onToggle={(e) => {
                     detailsChanged(e.currentTarget);
@@ -1020,9 +1072,30 @@ function Task({
               <p>{detailed ?? text}</p>
             </details>
           )}
+          {opening && (
+            <details className="lesson-level" onToggle={(e) => detailsChanged(e.currentTarget)}>
+              <summary>
+                {t("Explanation level", "Nivel de explicación")} · {band.label}
+              </summary>
+              <label>
+                {t("For this session", "En esta sesión")}
+                <select
+                  value={manual ?? ""}
+                  onChange={(e) => setManual(e.target.value === "" ? undefined : Number(e.target.value))}
+                >
+                  <option value="">{t("Automatic · rating and recall", "Automático · Elo y memoria")}</option>
+                  {teachingBands.map((b) => (
+                    <option key={b.min} value={b.min}>
+                      {b.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </details>
+          )}
           <MoveList moves={history?.map(displayMove)} lang={lang} />
           <small className="tf-context">
-            {t(en, es)} · {prompt} · {q.detail[lang]}
+            {t(en, es)} · {prompt} · {detail}
           </small>
         </div>
         {course ? null : queue.length > 0 ? (
@@ -1037,13 +1110,15 @@ function Task({
                 >
                   <Badge aria-hidden="true" />
                   <span>
-                    {sequence ? t("Decision ", "Decisión ") + (i + offset + 2) : item.title[lang]}
+                    {sequence
+                      ? t("Decision ", "Decisión ") + (i + offset + 2)
+                      : (safe(item.title[lang]) ?? t(a, b))}
                     <small>
                       {sequence && guidance && !protectedMove
                         ? coach(item, lang).goal
                         : sequence
                           ? t("Move ", "Jugada ") + (Math.floor((item.ply ?? 0) / 2) + 1)
-                          : t(a, b) + " · " + item.detail[lang]}
+                          : t(a, b) + (safe(item.detail[lang]) ? " · " + item.detail[lang] : "")}
                     </small>
                   </span>
                   <ChevronRight aria-hidden="true" />
