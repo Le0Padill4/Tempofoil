@@ -157,7 +157,7 @@ export type Recommendation = {
 function index(drills: Exercise[]) {
   const map = new Map<string, Exercise[]>();
   for (const q of drills) {
-    const k = exerciseKey(q);
+    const k = positionKey(q.fen);
     map.set(k, [...(map.get(k) ?? []), q]);
   }
   return map;

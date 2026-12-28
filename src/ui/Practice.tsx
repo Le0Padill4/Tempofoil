@@ -105,7 +105,8 @@ type Props = {
   onMinutes: (n: number) => void;
   study: Study;
   onIndex?: (n: number, attempt: Attempt, elapsed: number) => void;
-  onAttempt?: (attempt: Attempt) => void;
+  onAttempt?: (attempt: Attempt, elapsed: number) => void;
+  onTime?: (seconds: number, paused: boolean) => void;
   due?: number;
   dueReason?: string;
   onDue?: () => void;
@@ -258,6 +259,8 @@ export function Practice(props: Props) {
   const timer = useStudyClock(
     !!q && !(seed.answer && q.solutions.includes(seed.answer)),
     session.elapsed ?? 0,
+    !!session.paused,
+    props.onTime,
   );
   const reached = !stage && !!session.budget && timer.seconds >= session.budget;
   const failed = session.items.filter((_, index) => session.missed?.includes(index));
@@ -527,7 +530,7 @@ function Task({
   function change(patch: Partial<Attempt>) {
     const changed = { ...attempt, ...patch };
     update(changed);
-    onAttempt?.(changed);
+    onAttempt?.(changed, session.elapsed ?? 0);
   }
   const tick = useEffectEvent((turn: number) => {
     if (turn === i && !document.hidden && !success && remaining > 0) change({ remaining: remaining - 1 });
@@ -543,7 +546,7 @@ function Task({
     arm(result.correct);
     update(result.attempt);
     if (result.record) onRecord(q, result.correct, result.assisted, result.attempt, session.elapsed ?? 0);
-    else onAttempt?.(result.attempt);
+    else onAttempt?.(result.attempt, session.elapsed ?? 0);
   }
   const italian = q.line === "v1-0-0" && q.ply === 4 && q.solutions.includes("Bc4");
   const opening = q.kind === "opening" || q.kind === "personal";
@@ -917,7 +920,7 @@ function Task({
                       }
                       const a = { ...attempt, answer: "", hint: 0, tries: Math.max(1, attempt.tries) };
                       update(a);
-                      onAttempt?.(a);
+                      onAttempt?.(a, session.elapsed ?? 0);
                     }}
                   >
                     {t("Undo", "Deshacer")}

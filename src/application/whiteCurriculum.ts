@@ -1,6 +1,6 @@
 import type { AtlasLine } from "../domain/eco";
 import type { CoursePlan } from "../domain/whitePlan";
-import type { Color, Lang } from "../domain/courses";
+import { type Color, type Lang, exerciseKey, legacyExerciseKey } from "../domain/courses";
 import type { Study } from "../domain/learning";
 import { londonLines } from "../domain/london";
 import { whitePlansA } from "../domain/whitePlansA";
@@ -240,7 +240,16 @@ export function courseProgress(study: Study, color: Color) {
   return (line: AtlasLine) => {
     let count = 0;
     for (let i = offset; i < line.moves.length; i += 2) {
-      if (solved.has("eco-" + line.id + "@" + i + "@" + line.keys[i])) count++;
+      const objective = {
+        kind: "opening" as const,
+        line: "eco-" + line.id,
+        ply: i,
+        objective: "exact" as const,
+        fen: line.fens[i],
+        solutions: [line.warnings[i]?.[0] ?? line.moves[i]],
+      };
+      // Old ECO records without decision details still name this exact source ply.
+      if (solved.has(exerciseKey(objective)) || solved.has(legacyExerciseKey(objective))) count++;
     }
     return { count, total: Math.ceil((line.moves.length - offset) / 2) };
   };

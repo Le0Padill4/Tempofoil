@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { Chess } from "chess.js";
-import { gameSchema } from "../domain/game";
+import { gameSchema, validViews } from "../domain/game";
 import { analysisSchema, settingsSchema, PRESETS } from "../domain/analysis";
 import { lineSchema } from "../domain/repertoire";
 import type { Study } from "../domain/learning";
-import { exerciseKey, replay, type Lang } from "../domain/courses";
+import { exerciseKey, legacyExerciseKey, replay, type Lang } from "../domain/courses";
 import { batchParser } from "../domain/pgn";
 const word = z.string().max(1500);
 const text = z.object({ en: word, es: word });
@@ -79,6 +79,7 @@ const checkpoint = z
     missed: z.array(z.int().nonnegative()).optional(),
     startedAtSecond: z.int().nonnegative().optional(),
     elapsed: z.int().nonnegative().optional(),
+    paused: z.boolean().optional(),
     budget: z.int().positive().optional(),
     lastSolution: z.string().max(12).optional(),
   })
@@ -151,7 +152,7 @@ const data = z.object({
     memory: z.record(z.string(), memorySchema),
     history: z.array(
       z.object({
-        key: word,
+        key: z.string().max(16384),
         at: z.int().nonnegative(),
         correct: z.boolean(),
         assisted: z.boolean(),
@@ -205,11 +206,12 @@ export function initial(lang: Lang): Profile {
     saved: [],
   };
 }
-export function migrate(input: unknown): Profile {
+export function migrate(input: unknown, inspectParsed?: (p: Profile) => void): Profile {
   const version = z.object({ version: z.int() }).parse(input).version;
   const p = data.parse(
     version === 1 ? { ...initial("en"), palette: "classic", ...(input as object), version: 2 } : input,
   );
+  inspectParsed?.(p);
   for (const game of p.games)
     if (!game.completedAt && game.provider === "chess.com" && game.date) game.completedAt = game.date;
   const ids = new Set(p.games.map((g) => g.id));
@@ -224,6 +226,7 @@ export function migrate(input: unknown): Profile {
   for (const g of p.games) {
     const parsed = parseOne(g.pgn, g.color);
     if (
+      !validViews(g) ||
       parsed.white !== g.white ||
       parsed.black !== g.black ||
       parsed.id !== g.id ||
@@ -267,7 +270,23 @@ export function migrate(input: unknown): Profile {
       if (start !== q.fen) throw Error("source");
     }
   }
-  for (const [k, v] of Object.entries(p.study.memory))
-    if (k !== exerciseKey(v.exercise)) throw Error("memory");
+  // RC1 stored a single schedule even when several objectives used one board.
+  // Assign that schedule once, to its recorded exercise. An older attempt without
+  // a decision cannot be attributed to a line, so keep its key and XP verbatim.
+  const memory = new Map<string, z.infer<typeof memorySchema>>();
+  for (const [key, entry] of Object.entries(p.study.memory)) {
+    const next = exerciseKey(entry.exercise);
+    if ((key !== next && key !== legacyExerciseKey(entry.exercise)) || memory.has(next))
+      throw Error("memory");
+    memory.set(next, entry);
+  }
+  p.study.memory = Object.fromEntries(memory);
+  for (const attempt of p.study.history) {
+    const q = attempt.decision;
+    if (!q) continue;
+    const next = exerciseKey(q);
+    if (attempt.key !== next && attempt.key !== legacyExerciseKey(q)) throw Error("decision");
+    attempt.key = next;
+  }
   return p;
 }

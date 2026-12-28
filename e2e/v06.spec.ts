@@ -14,7 +14,9 @@ test("only games completed after the lesson transfer, even on reimport and reloa
   const chunk = (hour: string) =>
     '[Event "Transfer"]\n[White "Test"]\n[Black "Case ' +
     hour +
-    '"]\n[Date "2026.05.12"]\n[EndDate "2026.05.12"]\n[EndTime "' +
+    '"]\n[Date "2026.05.12"]\n[StartTime "' +
+    (hour === "08" ? "07:30:00" : "09:30:00") +
+    '"]\n[EndDate "2026.05.12"]\n[EndTime "' +
     hour +
     ':00:00"]\n[Timezone "UTC"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 1/2-1/2';
   await page.getByLabel("PGN text").fill(["08", "10", "10"].map(chunk).join("\n\n"));

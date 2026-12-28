@@ -1,3 +1,4 @@
+import { activeMemory } from "./learner";
 import { supportedError, uniqueReports, evidencePolicy } from "../domain/evidence";
 import type { Profile } from "./profile";
 import type { Report } from "../domain/learning";
@@ -41,11 +42,12 @@ export function subsets(
   }
   const frequent = [...groups.values()].sort((a, b) => b.count - a.count);
   const load = (items: typeof frequent) => items.slice(0, 16).flatMap((g) => train(g.line, g.color));
+  const selectedMemory = activeMemory(p);
   const recent = new Map(p.study.history.map((a) => [a.key, a]));
   const failed = [...recent.values()]
     .filter((a) => !a.correct)
     .sort((a, b) => b.at - a.at)
-    .flatMap((a) => p.study.memory[a.key]?.exercise ?? []);
+    .flatMap((a) => selectedMemory[a.key]?.exercise ?? []);
   const struggles = new Set(
     failed.filter((q) => q.line?.startsWith("eco-")).map((q) => q.line?.slice(4) + "/" + q.fen.split(" ")[1]),
   );
@@ -62,7 +64,7 @@ export function subsets(
     frequentAnswers,
     load(weak),
     failed,
-    dueList(p.study.memory, at),
+    dueList(selectedMemory, at),
   ].map(distinct);
 }
 export function performanceSummary(p: Profile, find: (id: string) => AtlasLine | undefined) {

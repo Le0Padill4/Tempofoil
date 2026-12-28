@@ -1,22 +1,38 @@
 import { supportedError } from "../domain/evidence";
 import { type Exercise, exerciseKey } from "../domain/courses";
 import type { Analysis } from "../domain/analysis";
-import type { Game } from "../domain/game";
+import { activeFor, forProfile, type Game } from "../domain/game";
 import { fromError, newMemory, type Report } from "../domain/learning";
 import type { Profile } from "./profile";
 
 export function studyPool(rows: Report[], sync: Profile["sync"]) {
-  const real = rows.filter(
-    ({ game: g }) =>
-      g.provider === "pgn" ||
-      (g.provider !== "demo" &&
-        (!sync ||
-          (sync.provider === g.provider &&
-            sync.username.toLowerCase() === (g.color === "w" ? g.white : g.black).toLowerCase()))),
-  );
+  const real = rows.filter(({ game }) => activeFor(game, sync));
   return { real, relevant: real.length ? real : rows.filter((r) => r.game.provider === "demo") };
 }
 
+// Selecting a public profile changes automatic recommendations, never historical XP.
+export function activeMemory(p: Pick<Profile, "games" | "study" | "sync">) {
+  const games = new Map(p.games.map((g) => [g.id, g]));
+  return Object.fromEntries(
+    Object.entries(p.study.memory).filter(([, { exercise: q }]) => {
+      if (!q.source) return true;
+      const game = games.get(q.source);
+      return (
+        game &&
+        (game.provider === "demo" ? !p.sync : activeFor(game, p.sync) && game.color === q.fen.split(" ")[1])
+      );
+    }),
+  );
+}
+function seedLosses(game: Game, analysis: Analysis, memory: Profile["study"]["memory"], at: number) {
+  const losses = analysis.moves.filter((m) => supportedError({ game }, m)).sort((a, b) => b.loss - a.loss);
+  for (const m of losses) {
+    const exercise = fromError(game, m);
+    if (!exercise) continue;
+    const key = exerciseKey(exercise);
+    memory[key] ??= newMemory(exercise, at);
+  }
+}
 export function mergeLibrary(p: Profile, games: Game[], sync: Profile["sync"]): Partial<Profile> {
   const kept = new Set(games.map((g) => g.id));
   const keep = (q: Exercise) => !q.source || kept.has(q.source);
@@ -27,8 +43,15 @@ export function mergeLibrary(p: Profile, games: Game[], sync: Profile["sync"]): 
     ),
     memory: Object.fromEntries(Object.entries(p.study.memory).filter(([, m]) => keep(m.exercise))),
   };
+  const current = games.map((g) => forProfile(g, sync));
+  const previous = new Map(p.games.map((g) => [g.id, g]));
+  for (const g of current) {
+    const old = previous.get(g.id);
+    if (old && old.color !== g.color && p.analyses[g.id])
+      seedLosses(g, p.analyses[g.id], study.memory, Date.now());
+  }
   return {
-    games,
+    games: current,
     sync,
     session: p.session?.items.every(keep) ? p.session : undefined,
     drill: p.drill?.items.every(keep) ? p.drill : undefined,
@@ -52,14 +75,21 @@ export function applyReview(
   function refresh(q: Exercise) {
     if (!linked(q)) return q;
     const assessment = analysis.moves[q.ply ?? -1];
-    if (assessment) return fromError(game, assessment);
+    if (assessment)
+      return fromError(
+        assessment.color === game.color ? game : { ...game, color: assessment.color },
+        assessment,
+      );
   }
   const saved = p.saved.flatMap((q) => refresh(q) ?? []);
   for (const [key, entry] of Object.entries(memory)) {
     if (!linked(entry.exercise)) continue;
     const exercise = refresh(entry.exercise);
-    if (exercise) memory[key] = { ...entry, exercise };
-    else delete memory[key];
+    if (exercise && exerciseKey(exercise) === key) memory[key] = { ...entry, exercise };
+    else {
+      delete memory[key];
+      if (exercise) memory[exerciseKey(exercise)] ??= newMemory(exercise, at);
+    }
   }
   // An inconclusive new search must never silently destroy previously validated work.
   if (
@@ -67,13 +97,7 @@ export function applyReview(
     !confirmRemoval()
   )
     return {};
-  const losses = analysis.moves.filter((m) => supportedError({ game }, m)).sort((a, b) => b.loss - a.loss);
-  for (const m of losses) {
-    const exercise = fromError(game, m);
-    if (!exercise) continue;
-    const key = exerciseKey(exercise);
-    memory[key] ??= newMemory(exercise, at);
-  }
+  seedLosses(game, analysis, memory, at);
   return {
     study: { memory, history: p.study.history },
     analyses: { ...p.analyses, [game.id]: analysis },

@@ -4,7 +4,7 @@ import { GitBranch, ListChecks, Pencil } from "lucide-react";
 import type { Base } from "./Setup";
 import { Board } from "./Board";
 import { positionKey } from "../domain/eco";
-import { copy, type Exercise } from "../domain/courses";
+import { copy, exerciseKey, type Exercise } from "../domain/courses";
 import { evidencePolicy } from "../domain/evidence";
 import type { Game } from "../domain/game";
 import { personalDrills, type Report } from "../domain/learning";
@@ -218,7 +218,7 @@ function Tree({ p, start }: Lab) {
         {node.lines.map((line) => {
           const items = personalDrills(line);
           const practiced = items.map((q) => {
-            const key = positionKey(q.fen);
+            const key = exerciseKey(q);
             const memory = p.study.memory[key];
             if (!memory?.exercise.solutions.includes(q.solutions[0])) return undefined;
             return {

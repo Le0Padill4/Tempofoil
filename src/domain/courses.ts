@@ -277,13 +277,42 @@ export function lineDrills(line: Line): Exercise[] {
         ],
   );
 }
-export function exerciseKey(q: Exercise) {
+type Objective = Pick<Exercise, "fen" | "solutions" | "kind" | "line" | "ply" | "objective" | "applied">;
+
+// Only for upgrading RC1 snapshots. Never schedule or deduplicate using this key.
+export function legacyExerciseKey(q: Objective) {
   const key = positionKey(q.fen);
   // An identical board can ask for different moves in two opening repertoires.
   if (q.line?.startsWith("shuffle-")) return q.line + "@" + key;
   if (q.applied) return "apply@" + key;
   return q.line?.startsWith("eco-") ? [q.line, q.ply, key].join("@") : key;
 }
+// FSRS v2. The position already includes side, castling and legal en passant.
+// Keep source/ply for exact curricula, not for the same tactic in two games.
+// Both answer order and the last displayed hint can change during a review.
+export function exerciseKey(q: Objective) {
+  const eco = q.kind === "opening" && q.line?.startsWith("eco-");
+  const shuffle = q.kind === "opening" && q.line?.startsWith("shuffle-");
+  const objective =
+    q.objective ?? (q.kind === "personal" || eco ? "exact" : q.kind === "game" ? "tactic" : "decision");
+  const context = shuffle
+    ? [q.line]
+    : eco || q.kind === "personal" || objective === "exact" || objective === "recognition"
+      ? [q.line, q.ply]
+      : [];
+  return (
+    "fsrs:2:" +
+    JSON.stringify([
+      positionKey(q.fen),
+      q.kind,
+      objective,
+      !!q.applied,
+      context,
+      [...new Set(q.solutions)].sort(),
+    ])
+  );
+}
+
 // Session equivalence does not re-key FSRS cards or conflate unrelated goals.
 export function questionKey(q: Exercise) {
   const kind = q.applied

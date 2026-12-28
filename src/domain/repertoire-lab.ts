@@ -76,7 +76,22 @@ function indexed(lines: PersonalLine[]) {
 
 export function preparation(rows: Report[], lines: PersonalLine[], study?: Study) {
   const saved = indexed(lines);
-  const latest = new Map(study?.history.map((a) => [a.key, a]));
+  // A failed tactic on the same board is not a failed repertoire decision.
+  const latest = new Map<string, boolean>();
+  for (const attempt of study?.history ?? []) {
+    const q = attempt.decision ?? study?.memory[attempt.key]?.exercise;
+    if (q?.kind !== "personal" || !q.line) continue;
+    const key = positionKey(q.fen);
+    if (
+      q.solutions.some((move) =>
+        saved
+          .get(key)
+          ?.get(move)
+          ?.some((line) => line.id === q.line),
+      )
+    )
+      latest.set(key, attempt.correct);
+  }
   const sample = uniqueReports(rows);
   const gaps = new Map<string, Gap>(),
     observed = new Set<string>(),
@@ -124,7 +139,7 @@ export function preparation(rows: Report[], lines: PersonalLine[], study?: Study
           mistake: row.errors.some(
             (a) => a.ply === ply + 1 && positionKey(a.fen) === key && supportedError(row, a),
           ),
-          failed: latest.get(key)?.correct === false,
+          failed: latest.get(key) === false,
         });
       } else if (!found && ply > 0) {
         // A missing starting move for White isn't an opponent response.

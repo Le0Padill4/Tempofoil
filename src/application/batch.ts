@@ -1,18 +1,11 @@
 import type { Profile } from "./profile";
-import type { Game } from "../domain/game";
+import { hasPerspective, type Game } from "../domain/game";
 import type { Analysis } from "../domain/analysis";
 import { applyReview } from "./learner";
 
 export function queueFor(games: Game[], sync?: Profile["sync"]): Profile["batch"] {
   const ids = games
-    .filter(
-      (g) =>
-        g.provider !== "demo" &&
-        (!sync
-          ? g.provider === "pgn"
-          : g.provider === sync.provider &&
-            (g.color === "w" ? g.white : g.black).toLowerCase() === sync.username.toLowerCase()),
-    )
+    .filter((g) => hasPerspective(g, sync))
     .sort((a, b) => b.date - a.date || a.id.localeCompare(b.id))
     .slice(0, 100)
     .map((g) => g.id);

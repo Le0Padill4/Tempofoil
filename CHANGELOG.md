@@ -33,3 +33,7 @@ Combinación explícita de copias con control de revisiones, carga incremental y
 La demo genera cuatro PGN sintéticos y comprueba su legalidad. Se añadió un recorrido independiente de 100 partidas con pausa y recarga. Se corrigió el reloj en pantallas pequeñas, la separación de la notación, las pestañas horizontales y el mensaje del reintento. La integración continua valida las decisiones únicas, los lotes educativos, las explicaciones de desvíos y la demo. La rama de revisión queda excluida de la publicación automática de Vercel.
 
 En la revisión de Linux se detectó una lectura prematura del estado sin conexión. Ajustes ahora vuelve a consultar la disponibilidad cuando la instalación inicial toma el control de la página.
+
+## 1.0.0-rc.2
+
+Corregidos los siete fallos de memoria, línea registrada, reintentos sincronizados, reloj de estudio, enlace desde transferencia, perspectivas de una partida compartida y atribución temporal. Antes de actualizar ambas partes guardar una copia del perfil. Ver [migración de memoria](docs/RC2-MEMORY.md) y [partidas](docs/RC2-GAMES.md).

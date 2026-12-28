@@ -15,6 +15,8 @@ export function scoreText(s: Score) {
 interface Props {
   move: Assessment;
   root: Evaluation;
+  recorded: string[];
+  visit: (count: number, variation?: string[]) => void;
   stage: ReviewStage;
   choose: (stage: ReviewStage) => void;
   verified: boolean;
@@ -22,7 +24,18 @@ interface Props {
   lang: Lang;
   notationLang: Lang;
 }
-export function ReviewDecision({ move, root, stage, choose, verified, own, lang, notationLang }: Props) {
+export function ReviewDecision({
+  move,
+  root,
+  recorded,
+  visit,
+  stage,
+  choose,
+  verified,
+  own,
+  lang,
+  notationLang,
+}: Props) {
   const t = tr(lang),
     text = (s: string) => notationText(s, notationLang),
     san = (s: string) => notation(s, notationLang);
@@ -74,6 +87,25 @@ export function ReviewDecision({ move, root, stage, choose, verified, own, lang,
             );
   const consequences = solution ? facts?.better : facts?.consequences;
   const path = solution ? facts?.best : facts?.played;
+  const sequence = (kind: "record" | "reply" | "best", label: string, moves: string[]) => (
+    <div className="rv-sequence" data-line={kind}>
+      <small>{label}</small>
+      <div className="row">
+        {moves.map((s, index) => (
+          <button
+            key={String(index) + s}
+            type="button"
+            onClick={() => visit(index + 1, kind === "record" ? undefined : moves.slice(0, index + 1))}
+          >
+            {san(s)}
+          </button>
+        ))}
+      </div>
+      {kind === "record" && moves.length === 1 && (
+        <small>{t("Last recorded move", "Última jugada registrada")}</small>
+      )}
+    </div>
+  );
   const compare = (
     <>
       <small>
@@ -88,13 +120,20 @@ export function ReviewDecision({ move, root, stage, choose, verified, own, lang,
         {t("expected loss", "de pérdida esperada")}
         {move.cpLoss !== undefined && " · " + move.cpLoss + " cp"}
       </small>
-      {facts && (
-        <p>
-          {t("Game", "Partida")} · {facts.played.map((m) => san(m.san)).join(" ")}
-          <br />
-          {t("Solution", "Solución")} · {facts.best.map((m) => san(m.san)).join(" ")}
-        </p>
-      )}
+      {sequence("record", t("Recorded game", "Partida registrada"), recorded)}
+      {facts &&
+        facts.played.length > 1 &&
+        sequence(
+          "reply",
+          t("Stockfish after the move · hypothetical", "Stockfish tras la jugada · hipótesis"),
+          facts.played.map((m) => m.san),
+        )}
+      {facts &&
+        sequence(
+          "best",
+          t("Stockfish recommendation · hypothetical", "Recomendación de Stockfish · hipótesis"),
+          facts.best.map((m) => m.san),
+        )}
       {move.tactical && <p>{text(move.tactical[lang])}</p>}
     </>
   );

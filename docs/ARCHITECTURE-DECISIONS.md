@@ -12,3 +12,7 @@
 - El motor ejecuta búsquedas abortables en un trabajador. Las vistas de revisión cambian una posición visible derivada de la misma decisión. La presentación de la notación no cambia el almacenamiento SAN.
 - El perfil sigue usando el esquema 2 con campos opcionales. La migración se valida en memoria antes de guardar. La versión anterior y la actual pueden abrir un respaldo previo. Para volver atrás, exportar primero, usar el commit anterior con su lockfile y restaurar una copia anterior, ya que aquella versión desconoce los campos nuevos. SQLite mantiene su versión 1.
 - Los navegadores guardan IndexedDB con revisión y el servidor SQLite hace comparación de revisión. Las diferencias de cuenta se combinan en un trabajador. Las cronologías divergentes se bloquean en vez de recalcular FSRS sin evidencia.
+
+## RC2 · La posición y la decisión son entidades distintas
+
+La clave posicional normalizada mantiene el grafo y sus transposiciones. La memoria añade objetivo, ejercicio, soluciones y contexto de línea. Las tarjetas anteriores se migran al leer y se conservan los eventos. Un acierto posterior completa el mismo intento. La sincronización acepta el cambio monotónico sin duplicar XP. La partida y sus variantes de motor tienen historiales distintos. La perspectiva del alumno cambia sin copiar el PGN. La transferencia exige inicio posterior demostrable. Ver [memoria](RC2-MEMORY.md) y [partidas](RC2-GAMES.md).

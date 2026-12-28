@@ -8,6 +8,21 @@ function timestamp(date: string, time: string) {
   return value > 0 && new Date(value).toISOString().startsWith(iso) ? value : 0;
 }
 
+// Only explicit UTC or numeric offsets unambiguously identify an instant.
+// A bare date, locale abbreviation or DST-sensitive zone cannot prove order.
+function instant(date: string, time: string, zone: string) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(time)) return;
+  const base = timestamp(date, time);
+  if (!base) return;
+  if (/^(?:UTC|GMT|Z|[+]00:?00)$/i.test(zone)) return { at: base, source: "pgn-utc" as const };
+  const match = /^(?:UTC|GMT)?([+-])(\d\d):?([0-5]\d)$/i.exec(zone);
+  if (!match || Number(match[2]) > 14 || (match[2] === "14" && match[3] !== "00")) return;
+  const minutes = Number(match[2]) * 60 + Number(match[3]);
+  if (minutes === 0) return;
+  const at = base - (match[1] === "+" ? 1 : -1) * minutes * 60000;
+  return at > 0 ? { at, source: "pgn-offset" as const } : undefined;
+}
+
 function rating(input?: string) {
   return input && /^\d{1,4}$/.test(input) ? Number(input) : undefined;
 }
@@ -129,13 +144,23 @@ function parse(pgn: string, color: "w" | "b", username?: string, cache?: Map<str
     tags.get("utcdate") || tags.get("date") || "",
     tags.get("utctime") || tags.get("starttime") || "",
   );
-  // A start date or an import date is not a game completion timestamp.
-  const end = tags.get("utcendtime") ?? tags.get("endtime") ?? "";
-  const trusted = tags.has("utcendtime") || /^(?:UTC|GMT|Z|[+]00:?00)$/i.test(tags.get("timezone") ?? "");
-  const completed =
-    trusted && /^\d\d:\d\d:\d\d$/.test(end)
-      ? timestamp(tags.get("utcenddate") ?? tags.get("enddate") ?? "", end)
-      : 0;
+  const zone = tags.get("timezone") ?? "";
+  const starts = [
+    instant(tags.get("utcdate") ?? "", tags.get("utctime") ?? "", "UTC"),
+    instant(tags.get("date") ?? "", tags.get("starttime") ?? "", zone),
+    instant(tags.get("date") ?? "", tags.get("time") ?? "", zone),
+  ].filter((item) => item !== undefined);
+  const finishes = [
+    instant(tags.get("utcenddate") ?? "", tags.get("utcendtime") ?? "", "UTC"),
+    instant(tags.get("enddate") ?? "", tags.get("endtime") ?? "", zone),
+  ].filter((item) => item !== undefined);
+  const start = starts[0];
+  const completed = finishes[0];
+  const conflict =
+    starts.some((t) => t.at !== start.at) ||
+    finishes.some((t) => t.at !== completed.at) ||
+    (start && completed && start.at > completed.at);
+  // Keep the RC1 sort/identity field stable, including its date-only fallback.
   const id = gameId(
     JSON.stringify([
       white.toLowerCase(),
@@ -154,7 +179,11 @@ function parse(pgn: string, color: "w" | "b", username?: string, cache?: Map<str
   return gameSchema.parse({
     id,
     provider: "pgn",
-    completedAt: completed && completed >= date ? completed : undefined,
+    startedAt: start?.at,
+    startSource: start?.source,
+    completedAt: completed?.at,
+    finishSource: completed?.source,
+    confidence: conflict ? "conflict" : start ? "declared" : "unknown",
     white,
     black,
     color,

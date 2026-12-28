@@ -263,7 +263,7 @@ async function exercise(engine) {
           await p
             .getByLabel("Texto PGN")
             .fill(
-              '[Event "Tempofoil QA"]\n[White "Estudio"]\n[Black "Prueba"]\n[Date "2026.05.12"]\n[EndDate "2026.05.12"]\n[EndTime "10:00:00"]\n[Timezone "UTC"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 1/2-1/2',
+              '[Event "Tempofoil QA"]\n[White "Estudio"]\n[Black "Prueba"]\n[Date "2026.05.12"]\n[StartTime "09:30:00"]\n[UTCDate "2026.05.12"]\n[UTCTime "09:30:00"]\n[EndDate "2026.05.12"]\n[EndTime "10:00:00"]\n[Timezone "UTC"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 1/2-1/2',
             );
           await hit(btn("Importar PGN"));
           await p.locator(".tf-game").filter({ hasText: "Prueba" }).first().waitFor();

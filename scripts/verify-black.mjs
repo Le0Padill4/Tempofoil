@@ -20,7 +20,7 @@ try {
   const { studyUrl } = await load("application/whiteCourse");
   const { lesson } = await load("domain/education");
   const { blackReason } = await load("domain/blackReason");
-  const { exerciseKey } = await load("domain/courses");
+  const { exerciseKey, legacyExerciseKey } = await load("domain/courses");
   const languages = ["es", "en"];
   const all = courseSearch("", "es", "", "b");
   const official = atlas.filter((l) => l.moves.length > 1);
@@ -86,7 +86,13 @@ try {
       assert.equal(q.fen.split(" ")[1], "b");
       assert.equal(q.last, line.uci[ply - 1]);
       assert.equal(q.solutions[0], warnings[ply]?.[0] ?? moves[ply]);
-      assert.equal(exerciseKey(q), ["eco-" + id, ply, line.keys[ply]].join("@"));
+      assert.equal(legacyExerciseKey(q), ["eco-" + id, ply, line.keys[ply]].join("@"));
+      assert.equal(
+        exerciseKey(q),
+        "fsrs:2:" +
+          JSON.stringify([line.keys[ply], "opening", "exact", false, ["eco-" + id, ply], q.solutions]),
+      );
+      assert.equal(exerciseKey(q), exerciseKey(recall[i]));
       if (warnings[ply]) {
         assert.notEqual(q.solutions[0], moves[ply]);
         assert(new Chess(q.fen).move(q.solutions[0], { strict: true }));

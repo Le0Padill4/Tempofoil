@@ -801,3 +801,14 @@
     font-size: 0.74rem;
   }
 }
+.rv-sequence {
+  border-inline-start: 2px dashed var(--muted);
+  padding-inline-start: 0.65rem;
+}
+.rv-sequence[data-line="record"] {
+  border-inline-start: 3px solid var(--accent);
+}
+.rv .rv-comparison .rv-sequence button {
+  min-height: 38px;
+  padding: 0.3rem 0.6rem;
+}

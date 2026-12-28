@@ -1,3 +1,5 @@
+import { combineGame, forProfile } from "../domain/game";
+import { exerciseKey, legacyExerciseKey } from "../domain/courses";
 import type { PersonalLine } from "../domain/repertoire";
 import type { Attempt, Study } from "../domain/learning";
 import { migrate, type Profile } from "./profile";
@@ -29,6 +31,26 @@ function indexAttempts(history: Attempt[]) {
   return byKey;
 }
 
+// The first submission is immutable. A retry only supplies a success time.
+// Two devices may solve the same missed event. The earliest completion is
+// the first known success. Never replay a grade or repair competing attempts.
+function reconcileEvent(a: Attempt, b: Attempt): Attempt {
+  if (equal(a, b)) return a;
+  if (!a.decision || !b.decision || a.correct || b.correct) conflict("reviewConflict");
+  const { completed: x, ...left } = a.decision;
+  const { completed: y, ...right } = b.decision;
+  if (
+    !equal({ ...a, decision: left }, { ...b, decision: right }) ||
+    (x !== undefined && x < a.at) ||
+    (y !== undefined && y < b.at)
+  )
+    conflict("reviewConflict");
+  return {
+    ...a,
+    decision: { ...left, completed: x === undefined ? y : y === undefined ? x : Math.min(x, y) },
+  };
+}
+
 // Each decision has its own chronology. A strict extension already includes its
 // prefix's XP and FSRS state. Divergent reviews must not be counted twice.
 function combineStudy(a: Study, b: Study): Study {
@@ -45,8 +67,8 @@ function combineStudy(a: Study, b: Study): Study {
     const first = x.length >= y.length;
     const longer = first ? x : y,
       shorter = first ? y : x;
-    if (!shorter.every((event, i) => equal(event, longer[i]))) conflict("reviewConflict");
-    for (const event of longer) history.push(event);
+    for (const [i, event] of longer.entries())
+      history.push(i < shorter.length ? reconcileEvent(event, shorter[i]) : event);
     const card = first ? leftCards.get(key) : rightCards.get(key),
       prior = first ? rightCards.get(key) : leftCards.get(key);
     if (card && prior && x.length === y.length && !equal(card, prior)) conflict("reviewConflict");
@@ -54,7 +76,10 @@ function combineStudy(a: Study, b: Study): Study {
     const finalCard = card ?? prior;
     if (finalCard) memory.set(key, finalCard);
   }
-  return { memory: Object.fromEntries(memory), history: history.sort((l, r) => l.at - r.at) };
+  return {
+    memory: Object.fromEntries(memory),
+    history: history.sort((l, r) => l.at - r.at || (l.key < r.key ? -1 : l.key > r.key ? 1 : 0)),
+  };
 }
 
 function combineLines(a: PersonalLine[], b: PersonalLine[]) {
@@ -98,33 +123,22 @@ export type SettingsSource = "device" | "server";
 // This is explicit additive reconciliation, never implicit deletion propagation.
 // The selected snapshot owns scalar preferences and in-progress session controls.
 export function mergeProfiles(device: Profile, server: unknown, prefer: SettingsSource): Profile {
-  const local = migrate(device),
-    remote = migrate(server);
-  // A newer client may have stored fields unknown to this build. Do not silently
-  // strip them by serializing a partial parse back to the account.
-  const original = server as Profile;
-  const comparable = remote.games.map((game, i) =>
-    original.games[i].completedAt === undefined ? { ...game, completedAt: undefined } : game,
-  );
-  if (!equal(server, { ...remote, games: comparable })) conflict("corrupt");
+  const local = migrate(device);
+  // Compare before migrations, so authorized re-keying and timestamp recovery
+  // cannot hide fields introduced by a newer client.
+  const remote = migrate(server, (parsed) => {
+    if (!equal(server, parsed)) conflict("corrupt");
+  });
   const [chosen, extra] = prefer === "device" ? [local, remote] : [remote, local];
   const games = new Map(chosen.games.map((g) => [g.id, g]));
   for (const g of extra.games) {
     const prior = games.get(g.id);
-    if (prior) {
-      const completedAt = prior.completedAt ?? g.completedAt;
-      if (
-        (prior.completedAt && g.completedAt && prior.completedAt !== g.completedAt) ||
-        !equal({ ...prior, completedAt }, { ...g, completedAt })
-      )
-        conflict();
-      games.set(g.id, { ...g, completedAt });
-    } else games.set(g.id, g);
+    games.set(g.id, prior ? combineGame(g, prior, true) : g);
   }
   const saved = new Map([...chosen.saved, ...extra.saved].map((q) => [value(q), q]));
   return migrate({
     ...chosen,
-    games: [...games.values()].sort((a, b) => b.date - a.date),
+    games: [...games.values()].map((g) => forProfile(g, chosen.sync)).sort((a, b) => b.date - a.date),
     lines: combineLines(chosen.lines, extra.lines),
     favorites: union(chosen.favorites, extra.favorites),
     recent: union(chosen.recent, extra.recent).slice(0, 100),
@@ -150,11 +164,18 @@ export function syncPatch(before: Profile, after: Profile) {
   const unset = Object.keys(before).filter(
     (k) => !maps.includes(k) && (!Object.hasOwn(rest, k) || rest[k as keyof typeof rest] === undefined),
   );
+  const rekey: Record<string, string> = {};
+  for (const [key, { exercise }] of Object.entries(before.study.memory)) {
+    if (Object.hasOwn(study.memory, key)) continue;
+    const next = exerciseKey(exercise);
+    if (key === legacyExerciseKey(exercise) && Object.hasOwn(study.memory, next)) rekey[key] = next;
+  }
   const extendsHistory = before.study.history.every((a, i) => equal(a, study.history[i]));
   return {
     set,
     unset,
     memory: changed(before.study.memory, study.memory),
+    ...(Object.keys(rekey).length ? { rekey } : {}),
     analyses: changed(before.analyses, analyses),
     bookmarks: changed(before.bookmarks, bookmarks),
     ...(extendsHistory

@@ -40,7 +40,7 @@ import { alternative, applyLine, guidedFrom, recapLine } from "./application/les
 import { freshAttempt } from "./application/practice";
 import { checkpoint, reviewReason, recordedLoss } from "./application/training";
 import { type Profile, initial, type Attempt } from "./application/profile";
-import { applyReview, studyPool, mergeLibrary } from "./application/learner";
+import { activeMemory, applyReview, studyPool, mergeLibrary } from "./application/learner";
 import type { Game } from "./domain/game";
 import { type Exercise, exerciseKey, playableLine } from "./domain/courses";
 import {
@@ -118,7 +118,11 @@ function App({ store }: { store: Local }) {
   const [hash, route] = useState(
     location.hash.slice(1) || (store.fresh || p.onboarded === false ? "rating" : "today"),
   );
-  const gameOrigin = useRef("games");
+  const gameOrigin: string = ["transfer", "insights", "trends", "path", "tactics"].includes(
+    history.state?.reviewFrom,
+  )
+    ? history.state.reviewFrom
+    : "games";
   const visits = useRef<{ games: Visit; insights: Visit }>({ games: {}, insights: {} });
   const [fen, sparAt] = useState("");
   const [sparColor, setSparColor] = useState<"w" | "b">();
@@ -233,7 +237,11 @@ function App({ store }: { store: Local }) {
     [catalog, p.games, p.analyses, p.lines],
   );
   const { relevant, real } = useMemo(() => studyPool(rows, p.sync), [rows, p.sync]);
-  const ranked = useMemo(() => rank(relevant, p.study.memory, time), [relevant, p.study.memory, time]);
+  const practiceMemory = useMemo(
+    () => activeMemory({ games: p.games, study: p.study, sync: p.sync }),
+    [p.games, p.study, p.sync],
+  );
+  const ranked = useMemo(() => rank(relevant, practiceMemory, time), [relevant, practiceMemory, time]);
   const stats = progress(p.study.history, time);
   const start = (items: Exercise[], mode: Session["mode"]) => {
     if (mode === "mixed" || mode === "timed") items = distinct(items);
@@ -311,12 +319,13 @@ function App({ store }: { store: Local }) {
     },
   });
   const openGame = (g: Game, ply?: number) => {
-    gameOrigin.current = area === "insights" ? "insights" : "games";
+    const reviewFrom = area;
     go("analysis/" + g.id + (ply === undefined ? "" : "/" + ply));
+    history.replaceState({ ...history.state, reviewFrom }, "");
   };
   const game = p.games.find((g) => g.id === id);
   const bookmarks = p.bookmarks[id] ?? [];
-  const due = useMemo(() => dueList(p.study.memory, time), [p.study.memory, time]);
+  const due = useMemo(() => dueList(practiceMemory, time), [practiceMemory, time]);
   const savedSession = p.session && p.session.index < p.session.items.length ? p.session : undefined;
   const planned = useMemo(() => {
     if (!p.trainingPlan || !education || !catalog) return [];
@@ -327,9 +336,10 @@ function App({ store }: { store: Local }) {
   }, [catalog, education, p.trainingPlan, p.decisions, p.elo]);
   const daily = {
     mode: "daily" as const,
-    items: savedSession?.items ?? workout(p.study.memory, ranked, p.decisions ?? 5, time, planned),
+    items: savedSession?.items ?? workout(practiceMemory, ranked, p.decisions ?? 5, time, planned),
     budget: savedSession ? savedSession.budget : p.sessionSeconds,
     elapsed: savedSession?.elapsed,
+    paused: savedSession?.paused,
     start: savedSession?.index,
     attempt: savedSession?.attempt,
     missed: savedSession?.missed,
@@ -403,8 +413,34 @@ function App({ store }: { store: Local }) {
   }
   const original = exercise?.source ? rows.find((row) => row.game.id === exercise.source) : undefined;
   const [drillRun, runDrill] = useState(0);
-  const saveAttempt = (attempt: Attempt) =>
-    change(checkpoint(current.current, session, Date.now(), at, attempt));
+  const saveAttempt = (attempt: Attempt, elapsed: number) =>
+    change(checkpoint(current.current, { ...session, elapsed }, Date.now(), at, attempt));
+  const saveTime = (elapsed: number, paused: boolean) => {
+    const profile = current.current;
+    const daily = session.mode === "daily";
+    const slot = daily ? profile.session : profile.drill;
+    // Ignore obsolete timers on replay, navigation or a completed session.
+    if (
+      slot !== (daily ? p.session : p.drill) ||
+      !exercise ||
+      (slot && slot.index !== at && slot.index < slot.items.length)
+    )
+      return;
+    if (slot && slot.index === at) {
+      if ((slot.elapsed ?? 0) > elapsed || (slot.elapsed === elapsed && !!slot.paused === paused)) return;
+      if (daily) change({ session: { ...slot, elapsed, paused } });
+      else if (profile.drill) change({ drill: { ...profile.drill, elapsed, paused } });
+    } else if (daily)
+      change(
+        checkpoint(
+          profile,
+          { ...session, elapsed, paused },
+          Date.now(),
+          at,
+          session.attempt ?? freshAttempt(),
+        ),
+      );
+  };
   const exit = area === "lesson" ? drill?.origin : area === "spar" ? "practice" : undefined;
   const hub = { p, change, ranked, go, spar, start };
   const sections = [
@@ -418,7 +454,7 @@ function App({ store }: { store: Local }) {
     area === "lesson" && drill?.origin.startsWith("openings")
       ? "openings"
       : area === "analysis"
-        ? gameOrigin.current
+        ? gameOrigin
         : ["lesson", "repertoire", "spar", "puzzles", "plans"].includes(area)
           ? "practice"
           : area;
@@ -578,9 +614,13 @@ function App({ store }: { store: Local }) {
                   {t("Game analysis", "Análisis de partida")}
                   {game.provider === "demo" && <small> · Demo</small>}
                 </h1>
-                <button className="plain" onClick={() => go(gameOrigin.current)}>
+                <button className="plain" onClick={() => go(gameOrigin)}>
                   <ChevronLeft />
-                  {gameOrigin.current === "insights" ? t("Insights", "Tendencias") : t("Games", "Partidas")}
+                  {gameOrigin === "transfer"
+                    ? t("Applied in your games", "Lo aplicaste en tus partidas")
+                    : gameOrigin === "insights"
+                      ? t("Insights", "Tendencias")
+                      : t("Games", "Partidas")}
                 </button>
               </div>
               <AnalysisView
@@ -664,7 +704,7 @@ function App({ store }: { store: Local }) {
               lang={lang}
               onReview={openGame}
               onPractice={(q) => start([q], "recall")}
-              memory={p.study.memory}
+              memory={practiceMemory}
               onImport={() => go("games")}
             />
           </>
@@ -771,7 +811,7 @@ function App({ store }: { store: Local }) {
                 change(
                   checkpoint(
                     current.current,
-                    { ...completed, elapsed: 0, missed: [] },
+                    { ...completed, elapsed: 0, paused: false, missed: [] },
                     Date.now(),
                     0,
                     freshAttempt(),
@@ -795,6 +835,7 @@ function App({ store }: { store: Local }) {
               loss={recordedLoss(p, session.items[at])}
               onDue={() => start(due, "mixed")}
               onAttempt={saveAttempt}
+              onTime={saveTime}
               session={session}
               lang={lang}
               minutes={p.minutes}

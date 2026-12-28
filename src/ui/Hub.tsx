@@ -1,3 +1,4 @@
+import { activeMemory } from "../application/learner";
 import { clock, estimateSeconds } from "../application/duration";
 import { SessionControls } from "./SessionControls";
 import { missedOpenings } from "../application/openingReview";
@@ -37,7 +38,7 @@ type HubProps = {
 export function Hub({ p, change, ranked, go, start, spar }: HubProps) {
   const t = tr(p.lang);
   const now = Date.now();
-  const due = dueList(p.study.memory, now);
+  const due = dueList(activeMemory(p), now);
   const missed = missedOpenings(p.study);
   const pool = [...puzzles, ...extras];
   const challenge = pool[day(now) % pool.length];
@@ -274,7 +275,7 @@ export function Progress({ p, start, go }: HubProps) {
   const cards = Object.values(p.study.memory).sort((a, b) => +a.card.dueAt - +b.card.dueAt);
   const stats = progress(p.study.history, now);
   const mastered = cards.filter((c) => c.card.scheduledDays >= 14).length;
-  const due = dueList(p.study.memory, now);
+  const due = dueList(activeMemory(p), now);
   const daily = p.study.history.filter((a) => day(a.at) === day(now));
   const active = daily.reduce((n, a) => n + (a.activeSeconds ?? 0), 0);
   const reliable = p.study.history.filter((a) => a.due);

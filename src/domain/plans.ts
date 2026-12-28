@@ -1,5 +1,6 @@
 import { Chess, type Square } from "chess.js";
-import { book, type Exercise, exerciseKey, type Text } from "./courses";
+import { positionKey } from "./eco";
+import { book, type Exercise, type Text } from "./courses";
 import type { Recommendation } from "./learning";
 type Goal = { text: Text; targets: Square[] };
 const goal = (en: string, es: string, ...targets: Square[]): Goal => ({ text: { en, es }, targets });
@@ -173,7 +174,7 @@ function options(q: Exercise) {
 
 const matches = new Map<string, Exercise[]>();
 for (const exercise of book) {
-  const key = exerciseKey(exercise);
+  const key = positionKey(exercise.fen);
   matches.set(key, [...(matches.get(key) ?? []), exercise]);
 }
 
@@ -187,7 +188,7 @@ function shuffle<T>(items: T[]) {
 }
 
 export function planQuestion(q: Exercise) {
-  const courses = matches.get(exerciseKey(q)) ?? [];
+  const courses = matches.get(positionKey(q.fen)) ?? [];
   const accepted = courses.filter((c) => q.solutions.includes(c.solutions[0]));
   const line = accepted.find((c) => c.line === q.line) ?? accepted[0];
   if (!line) return;
@@ -202,7 +203,9 @@ export function planQuestion(q: Exercise) {
 export function planDeck(ranked: Recommendation[]) {
   const imported = ranked
     .map((r) => r.exercise)
-    .filter((q) => !!q.source && (q.kind === "opening" || q.kind === "game") && matches.has(exerciseKey(q)));
+    .filter(
+      (q) => !!q.source && (q.kind === "opening" || q.kind === "game") && matches.has(positionKey(q.fen)),
+    );
   const examples = new Map<string, Exercise>();
   for (const q of shuffle(book)) {
     if (!examples.has(q.title.en) && (q.ply ?? 0) >= 4) examples.set(q.title.en, q);
@@ -210,7 +213,7 @@ export function planDeck(ranked: Recommendation[]) {
   const seen = new Set<string>();
   const deck = [];
   for (const q of [...imported, ...examples.values()]) {
-    const key = exerciseKey(q);
+    const key = positionKey(q.fen);
     if (seen.has(key)) continue;
     const question = planQuestion(q);
     if (!question) continue;

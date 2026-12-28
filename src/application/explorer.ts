@@ -101,6 +101,9 @@ const blank = (): Count => ({ attempted: 0, learned: 0, due: 0 });
 // Index cards rather than generating the full educational content on a search.
 export function masteryIndex(index: Index, study: Study, now: number) {
   const counts = new Map<string, Record<Color, Count>>();
+  // Multiple independent tasks can target one ECO ply. Report one result for
+  // that source decision, with any due task taking precedence over mastery.
+  const positions = new Map<string, { side: Count; due: boolean; learned: boolean }>();
   for (const { exercise: q, card } of Object.values(study.memory)) {
     if (!card.reps || !q.line?.startsWith("eco-") || q.ply === undefined) continue;
     const line = index.byId.get(q.line.slice(4));
@@ -113,9 +116,16 @@ export function masteryIndex(index: Index, study: Study, now: number) {
     const pair = counts.get(line.id) ?? { w: blank(), b: blank() };
     counts.set(line.id, pair);
     const side = pair[q.ply % 2 ? "b" : "w"];
+    const id = line.id + "@" + q.ply;
+    const item = positions.get(id) ?? { side, due: false, learned: true };
+    item.due ||= +card.dueAt <= now;
+    item.learned &&= card.scheduleStatus === "review";
+    positions.set(id, item);
+  }
+  for (const { side, due, learned } of positions.values()) {
     side.attempted++;
-    if (+card.dueAt <= now) side.due++;
-    else if (card.scheduleStatus === "review") side.learned++;
+    if (due) side.due++;
+    else if (learned) side.learned++;
   }
   return (line: AtlasLine, color: Side) => {
     const pair = counts.get(line.id);

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { CloudDownload, FileText, RefreshCw } from "lucide-react";
-import type { Game } from "../domain/game";
+import { activeFor, type Game } from "../domain/game";
 import { type Sync, importGames } from "../infrastructure/providers";
 import { type ImportResult, mergeGames } from "../infrastructure/import";
 import "./games.css";
@@ -146,7 +146,8 @@ export default function Games({
             limit,
           };
       if (report.games.length || !local) onImport(all, newSync, report.games);
-      if (added) history.setFilters({ ...initialFilters, source: local ? "pgn" : provider });
+      if (added || (!local && !linked))
+        history.setFilters({ ...initialFilters, source: local ? "pgn" : provider });
       const duplicate = report.games.length - added;
       setMessage(
         [
@@ -389,6 +390,7 @@ export default function Games({
           disabled={busy}
           onClick={() => {
             setUsername("");
+            history.setFilters(initialFilters);
             onDisconnect();
           }}
         >
@@ -398,7 +400,7 @@ export default function Games({
       {!setup && (
         <GameHistory
           lang={lang}
-          games={games}
+          games={games.filter((g) => g.provider === "demo" || activeFor(g, sync))}
           visit={visit}
           history={history}
           local={local}

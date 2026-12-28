@@ -10,6 +10,18 @@ type Decision = NonNullable<Attempt["decision"]>;
 export function completion(g: Game) {
   return g.completedAt ?? (g.provider === "chess.com" ? g.date : undefined);
 }
+// A game must have started strictly after the lesson. In particular the
+// finish, archive cursor, import and clock countdown are not decision times.
+export function timingIssue(g: Game, lesson: number) {
+  const end = completion(g);
+  if (!end) return "finish";
+  if (g.confidence === "conflict" || (g.startedAt && g.startedAt > end)) return "conflict";
+  if (!g.startedAt || !g.startSource || !g.confidence || g.confidence === "unknown") return "start";
+  if (g.startedAt <= lesson) return "overlap";
+}
+export function afterPractice(g: Game, lesson: number) {
+  return !timingIssue(g, lesson);
+}
 const allMoves = new WeakMap<Game, ReturnType<typeof replay>>();
 function turns(g: Game) {
   if (g.moves.length <= 52) return openingHistory(g);
@@ -73,6 +85,7 @@ export function transfer(
   const returned = new Set<string>(),
     mistakes = new Map<string, Set<string>>();
   let ambiguous = 0;
+  const uncertain = { overlap: 0, start: 0, conflict: 0, finish: 0 };
   for (const game of selected) {
     if (!training.size) break;
     const playedAt = completion(game) ?? 0;
@@ -80,12 +93,19 @@ export function transfer(
     for (const [ply, m] of turns(game).entries()) {
       if (m.color !== game.color) continue;
       const key = positionKey(m.before);
-      const eligible = training
+      const candidates = training
         .get(key)
-        ?.filter((d) => d.source !== game.id && (d.completed ?? Infinity) < playedAt);
-      const d = eligible?.[0];
-      if (!eligible || !d || counted.has(key)) continue;
+        ?.filter((d) => d.source !== game.id && (d.completed ?? Infinity) <= playedAt);
+      if (!candidates?.length || counted.has(key)) continue;
       counted.add(key);
+      // Do not let a rehearsal during this game erase a genuine earlier practice.
+      const eligible = candidates.filter((d) => afterPractice(game, d.completed ?? Infinity));
+      const d = eligible[0];
+      if (!d) {
+        const issue = timingIssue(game, candidates[0].completed ?? Infinity);
+        if (issue) uncertain[issue]++;
+        continue;
+      }
       // Multiple incompatible repertoire goals cannot be resolved from a FEN alone.
       if (eligible.some((x) => !x.solutions.some((s) => d.solutions.includes(s)))) {
         ambiguous++;
@@ -134,6 +154,7 @@ export function transfer(
     selected,
     unknown: games.filter((g) => !completion(g)).length,
     ambiguous,
+    uncertain,
     encounters,
     applied: encounters.filter((e) => e.applied).length,
     recurring: [...mistakes.values()].filter((ids) => ids.size >= 2).length,

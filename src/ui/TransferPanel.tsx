@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import type { Profile } from "../application/profile";
 import type { Report } from "../domain/learning";
 import type { Game } from "../domain/game";
-import { completion, indicators, transfer, weekly } from "../domain/transfer";
+import { afterPractice, completion, indicators, transfer, weekly } from "../domain/transfer";
 import { Diagram } from "./Board";
 import { tr } from "./Practice";
 import "./transfer.css";
@@ -54,8 +54,8 @@ export default function TransferPanel({
     const groups = pivot
       ? [
           sample,
-          sample.filter((r) => (completion(r.game) ?? 0) <= pivot),
-          sample.filter((r) => (completion(r.game) ?? 0) > pivot),
+          sample.filter((r) => (completion(r.game) ?? 0) < pivot && r.game.confidence !== "conflict"),
+          sample.filter((r) => afterPractice(r.game, pivot)),
         ]
       : [sample, [], []];
     return groups.map((s) => indicators(s, p.analyses, p.lines));
@@ -164,11 +164,25 @@ export default function TransferPanel({
           ? t("Too few encounters to infer a trend.", "Pocos encuentros para inferir una tendencia.")
           : t("Observed association only.", "La coincidencia no demuestra causalidad.")}
       </p>
+      {report.uncertain.start + report.uncertain.overlap + report.uncertain.conflict > 0 && (
+        <p className="muted">
+          {t("Uncertain encounters excluded", "Encuentros inciertos excluidos")} ·{" "}
+          {[
+            [report.uncertain.start, t("unknown start", "inicio desconocido")],
+            [report.uncertain.overlap, t("already in play or equal time", "en curso o a la misma hora")],
+            [report.uncertain.conflict, t("conflicting times", "horas incompatibles")],
+          ]
+            .filter(([n]) => n)
+            .map(([n, text]) => text + " (" + n + ")")
+            .join(" · ")}
+          .
+        </p>
+      )}
       {!e ? (
         <p>
           {t(
-            "Solve a position, then import a completed game with a verified end time where you reached it again as the same side. Demo games are excluded.",
-            "Resuelve una posición e importa una partida posterior con hora de fin verificable donde vuelvas a alcanzarla con el mismo color. Se excluyen las partidas demo.",
+            "Solve a position, then play it again on the same side in a game started later. Include start and end times with a time zone. Demo games are excluded.",
+            "Resuelve una posición y vuelve a jugarla con el mismo color en una partida iniciada después. Incluye inicio y fin con zona horaria. Se excluyen las partidas demo.",
           )}
         </p>
       ) : (
@@ -214,7 +228,7 @@ export default function TransferPanel({
                 fen={e.after}
                 label={t("Resulting position", "Posición resultante")}
               />
-              <button onClick={() => open(e.game, e.ply + 1)}>
+              <button onClick={() => open(e.game, e.ply)}>
                 {e.san} · {displayDate(e.game)}
               </button>
               <small>
@@ -300,13 +314,13 @@ export default function TransferPanel({
         )}
       </small>
       {week.gain && (
-        <button onClick={() => open(week.gain.e.game, week.gain.e.ply + 1)}>
+        <button onClick={() => open(week.gain.e.game, week.gain.e.ply)}>
           {t("Largest drop in loss", "Mayor reducción de pérdida")} · {week.gain.e.san} ·{" "}
           {week.gain.gain.toFixed(1)}
         </button>
       )}
       {week.repeated && old && slip && (
-        <button onClick={() => open(old, slip.ply)}>
+        <button onClick={() => open(old, slip.ply - 1)}>
           {t("Recurring error", "Error repetido")} · {slip.san} × {week.repeated[1].size}
         </button>
       )}

@@ -13,7 +13,9 @@ function game(time: string, color: "w" | "b" = "w", moves = "1. d4 d5 2. e4 c6 3
   return parseOne(
     '[White "W' +
       time +
-      '"]\n[Black "B"]\n[Date "2026.05.15"]\n[EndDate "2026.05.15"]\n[EndTime "' +
+      '"]\n[Black "B"]\n[Date "2026.05.15"]\n[StartTime "' +
+      time +
+      '"]\n[EndDate "2026.05.15"]\n[EndTime "' +
       time +
       '"]\n[Timezone "UTC"]\n\n' +
       moves,

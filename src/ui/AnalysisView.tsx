@@ -335,6 +335,9 @@ function Review({
     () => (decision && loaded ? reviewFrame(decision, loaded, stage) : undefined),
     [decision, loaded, stage],
   );
+  // A solution diverges at this decision. Do not append the recorded replies to it.
+  const previewing = stage === "solution" && !!frame?.move;
+  const sheetMoves = previewing ? main.slice(0, ply + 1) : main;
   const originalScore = useMemo(
     () =>
       frame?.move && decision && loaded
@@ -598,9 +601,13 @@ function Review({
               e.currentTarget.scrollLeft = el.offsetLeft - (e.currentTarget.clientWidth - el.clientWidth) / 2;
             }
           }}
-          aria-label={t("Game line", "Partida")}
+          aria-label={
+            frame?.move && stage === "solution"
+              ? t("Solution preview", "Vista de la solución")
+              : t("Game line", "Partida")
+          }
         >
-          {main.map((m, index) => (
+          {sheetMoves.map((m, index) => (
             <button
               key={label(m.before, san(frame?.move && index === ply ? frame.move.san : m.san))}
               aria-current={!branch && index === ply ? "step" : undefined}
@@ -619,9 +626,9 @@ function Review({
           ))}
           <button
             aria-current={!branch && ply === main.length ? "step" : undefined}
-            onClick={() => go(main.length)}
+            onClick={() => go(previewing ? ply : main.length)}
           >
-            {stage === "solution" ? t("Game", "Partida") : game.result}
+            {previewing ? t("Return to game", "Volver a la partida") : game.result}
           </button>
         </section>
         {analysis && !branch && (
@@ -787,6 +794,15 @@ function Review({
           <div className="stack rv-coach">
             <ReviewDecision
               move={move}
+              recorded={game.moves.slice(ply, ply + 8)}
+              visit={(count, path) => {
+                play(false);
+                if (path) jump(ply, path);
+                else {
+                  jump(ply + count - 1);
+                  selectStage("played");
+                }
+              }}
               root={loaded}
               verified={canTrain}
               own={move.color === game.color}
@@ -988,7 +1004,11 @@ function Review({
           />
         )}
         <div className="panel stack">
-          <strong>{t("Game notation", "Notación de la partida")}</strong>
+          <strong>
+            {previewing
+              ? t("Solution preview", "Vista de la solución")
+              : t("Game notation", "Notación de la partida")}
+          </strong>
           <small className="muted">
             {t(
               "Select a move to see the preceding position. Use ← and → to navigate. Play on the board to explore branches.",
@@ -996,7 +1016,7 @@ function Review({
             )}
           </small>
           <div className="rv-notation" ref={notation}>
-            {main.map((m, index) => {
+            {sheetMoves.map((m, index) => {
               const grade = analysis?.moves[index]?.grade;
               const kind = index === ply && frame?.mark ? frame.mark : analysis?.moves[index]?.classification;
               const warning =

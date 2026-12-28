@@ -9,6 +9,7 @@ export type Workout = {
   attempt?: Attempt;
   missed?: number[];
   elapsed?: number;
+  paused?: boolean;
   budget?: number;
   lastSolution?: string;
 };
@@ -34,6 +35,7 @@ export function checkpoint(
   const record = {
     startedAtSecond,
     elapsed: session.elapsed,
+    paused: session.paused,
     budget: session.budget,
     day: day(at),
     items: session.items,
