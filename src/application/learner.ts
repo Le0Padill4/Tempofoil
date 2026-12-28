@@ -44,6 +44,25 @@ export function mergeLibrary(p: Profile, games: Game[], sync: Profile["sync"]): 
     memory: Object.fromEntries(Object.entries(p.study.memory).filter(([, m]) => keep(m.exercise))),
   };
   const current = games.map((g) => forProfile(g, sync));
+  // A tactic may be independently supported by several games. Deleting
+  // the displayed source removes its references, not an equivalent schedule.
+  // Never attach the old event itself to a game the learner did not study.
+  const removed = new Set(
+    Object.keys(p.study.memory).filter(
+      (key) => p.study.memory[key].exercise.kind === "game" && !Object.hasOwn(study.memory, key),
+    ),
+  );
+  for (const game of current) {
+    if (!removed.size) break;
+    if (game.provider === "demo" || !activeFor(game, sync)) continue;
+    for (const move of p.analyses[game.id]?.moves ?? []) {
+      if (!supportedError({ game }, move)) continue;
+      const exercise = fromError(game, move);
+      if (!exercise) continue;
+      const key = exerciseKey(exercise);
+      if (removed.delete(key)) study.memory[key] = { ...p.study.memory[key], exercise };
+    }
+  }
   const previous = new Map(p.games.map((g) => [g.id, g]));
   for (const g of current) {
     const old = previous.get(g.id);

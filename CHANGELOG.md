@@ -37,3 +37,7 @@ En la revisión de Linux se detectó una lectura prematura del estado sin conexi
 ## 1.0.0-rc.2
 
 Corregidos los siete fallos de memoria, línea registrada, reintentos sincronizados, reloj de estudio, enlace desde transferencia, perspectivas de una partida compartida y atribución temporal. Antes de actualizar ambas partes guardar una copia del perfil. Ver [migración de memoria](docs/RC2-MEMORY.md) y [partidas](docs/RC2-GAMES.md).
+
+## 1.0.0 · Base verificada en desarrollo
+
+Permite guardar el perfil tras un error de carga y recuperar la navegación. Conserva los filtros al regresar desde un ejercicio, el repaso al borrar una partida con un problema compartido y la cola correspondiente al perfil elegido. No hay cambio destructivo de esquema. Se añade medición local en tres motores de navegador.

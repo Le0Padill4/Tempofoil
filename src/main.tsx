@@ -1,3 +1,4 @@
+import { Recovery, Screen } from "./ui/Recovery";
 import { queueDemonstration } from "./application/openingReview";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/manrope";
@@ -274,6 +275,8 @@ function App({ store }: { store: Local }) {
     });
     runDrill((v) => v + 1);
     go("lesson");
+    if (area === "analysis" || area === "lesson")
+      history.replaceState({ ...history.state, reviewFrom: gameOrigin }, "");
   };
   const spar = (fen: string, color?: "w" | "b") => {
     setSparColor(color);
@@ -471,9 +474,11 @@ function App({ store }: { store: Local }) {
   function gamesChanged(games: Game[], sync = p.sync, imported?: Game[]) {
     sparAt("");
     const latest = current.current;
-    const batch = imported?.length
-      ? queueFor(games, imported[0].provider === "pgn" ? undefined : sync)
-      : latest.batch;
+    const switching = sync?.provider !== latest.sync?.provider || sync?.username !== latest.sync?.username;
+    const batch =
+      imported?.length || switching
+        ? queueFor(games, imported?.[0]?.provider === "pgn" ? undefined : sync)
+        : latest.batch;
     change({ ...mergeLibrary(latest, games, sync), batch });
     if (area === "connect" && imported?.length) go("training");
   }
@@ -854,7 +859,11 @@ function App({ store }: { store: Local }) {
                 change(checkpoint(current.current, { ...session, elapsed }, Date.now(), index, attempt));
                 window.scrollTo(0, 0);
               }}
-              onSource={(q) => go("analysis/" + q.source + "/" + (q.ply ?? 0))}
+              onSource={(q) => {
+                go("analysis/" + q.source + "/" + (q.ply ?? 0));
+                if (drill?.origin.split("/")[1] === q.source)
+                  history.replaceState({ ...history.state, reviewFrom: gameOrigin }, "");
+              }}
               onDone={() => {
                 if (area === "lesson") change({ drill: undefined });
                 go("progress");
@@ -999,17 +1008,21 @@ function App({ store }: { store: Local }) {
             {notice}
           </p>
         )}
-        <Batch
-          plan={area === "training"}
-          p={p}
-          change={change}
-          active={area === "analysis" ? id : undefined}
-          saving={!!saving}
-          suspend={area === "spar" || manual || !!error}
-          show={["training", "games", "insights", "welcome"].includes(area)}
-          open={() => go(area === "training" ? "insights" : "training")}
-        />
-        <Suspense fallback={<progress aria-label={t("Loading", "Cargando")} />}>{render()}</Suspense>
+        <Recovery profile={p} key={area}>
+          <Batch
+            plan={area === "training"}
+            p={p}
+            change={change}
+            active={area === "analysis" ? id : undefined}
+            saving={!!saving}
+            suspend={area === "spar" || manual || !!error}
+            show={["training", "games", "insights", "welcome"].includes(area)}
+            open={() => go(area === "training" ? "insights" : "training")}
+          />
+          <Suspense fallback={<progress aria-label={t("Loading", "Cargando")} />}>
+            <Screen draw={render} />
+          </Suspense>
+        </Recovery>
       </main>
     </>
   );

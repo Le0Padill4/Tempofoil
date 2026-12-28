@@ -186,26 +186,34 @@ it("preserves the only known line and ply of an older ECO event without inventin
   expect(courseProgress(restored.study, "w")(seed)).toEqual({ count: 1, total: 1 });
   expect(restored.study.memory).toEqual({});
 });
-it("keeps the shared schedule if its original game is deleted but a matching verified tactic remains",async()=>{
- const {Chess}=await import("chess.js");
- const {assess, PRESETS, ENGINE_VERSION}=await import("../src/domain/analysis");
- const {parseOne}=await import("../src/domain/pgn");
- const {applyReview,mergeLibrary}=await import("../src/application/learner");
- const games=["A","B"].map(player=>parseOne('[White "'+player+'"]\n[Black "Test"]\n\n1. f3 0-1',"w"));
- expect(games[0].id).not.toEqual(games[1].id);
- const position={depth:7,cp:5,lines:[{cp:5,uci:"e2e4",san:"e4",pv:["e4"]}]};
- const loss=assess(new Chess().move('f3'),1,position,{cp:-220},false);
- const analysis={engine:ENGINE_VERSION,settings:PRESETS.quick,moves:[loss],positions:[position,{depth:7,cp:-220,lines:[]}],accuracy:{w:10,b:null}};
- let p={...initial("es"),games};
- for(const g of games) p={...p,...applyReview(p,g,analysis,at)};
- const [q]=dueList(p.study.memory,at);
- expect(q.source).toBe(games[0].id);
- p.study=review(p.study,q,true,false,at+1);
- const reduced=migrate(wire({...p,...mergeLibrary(p,[games[1]],undefined)}));
- const card=reduced.study.memory[exerciseKey(q)];
- expect(card?.exercise.source).toBe(games[1].id);
- expect(card?.card).toEqual(p.study.memory[exerciseKey(q)].card);
- expect(reduced.study.history[0].decision).toBeUndefined();
- expect(reduced.study.history[0].xp).toBe(10);
- expect(mergeLibrary(reduced,[],undefined).study.memory).toEqual({});
+it("keeps the shared schedule if its original game is deleted but a matching verified tactic remains", async () => {
+  const { Chess } = await import("chess.js");
+  const { assess, PRESETS, ENGINE_VERSION } = await import("../src/domain/analysis");
+  const { parseOne } = await import("../src/domain/pgn");
+  const { applyReview, mergeLibrary } = await import("../src/application/learner");
+  const games = ["A", "B"].map((player) =>
+    parseOne('[White "' + player + '"]\n[Black "Test"]\n\n1. f3 0-1', "w"),
+  );
+  expect(games[0].id).not.toEqual(games[1].id);
+  const position = { depth: 7, cp: 5, lines: [{ cp: 5, uci: "e2e4", san: "e4", pv: ["e4"] }] };
+  const loss = assess(new Chess().move("f3"), 1, position, { cp: -220 }, false);
+  const analysis = {
+    engine: ENGINE_VERSION,
+    settings: PRESETS.quick,
+    moves: [loss],
+    positions: [position, { depth: 7, cp: -220, lines: [] }],
+    accuracy: { w: 10, b: null },
+  };
+  let p = { ...initial("es"), games };
+  for (const g of games) p = { ...p, ...applyReview(p, g, analysis, at) };
+  const [q] = dueList(p.study.memory, at);
+  expect(q.source).toBe(games[0].id);
+  p.study = review(p.study, q, true, false, at + 1);
+  const reduced = migrate(wire({ ...p, ...mergeLibrary(p, [games[1]], undefined) }));
+  const card = reduced.study.memory[exerciseKey(q)];
+  expect(card?.exercise.source).toBe(games[1].id);
+  expect(card?.card).toEqual(p.study.memory[exerciseKey(q)].card);
+  expect(reduced.study.history[0].decision).toBeUndefined();
+  expect(reduced.study.history[0].xp).toBe(10);
+  expect(mergeLibrary(reduced, [], undefined).study.memory).toEqual({});
 });

@@ -2,7 +2,7 @@
 
 - [x] Verificar Git, historial y arquitectura de la base.
 - [x] Validar cada corrección antes y después.
-- [ ] Probar recuperación y sincronización.
+- [x] Probar recuperación y sincronización.
 - [ ] Verificar contenido y legalidad.
 - [ ] Revisar imágenes, accesibilidad y rendimiento.
 - [ ] Comprobar secretos y licencias.
