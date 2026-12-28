@@ -101,7 +101,10 @@ export default function Games({
 }: Props) {
   const t = (en: string, es: string) => (lang === "es" ? es : en);
   const importPanel = useRef<HTMLDivElement>(null);
-  const [returning] = useState(games.length > 0);
+  // Back from review restores the same button and scroll offset in the original layout.
+  const [returning] = useState(
+    visit.offset === undefined ? games.length > 0 : (visit.historyFirst ?? games.length > 0),
+  );
   const historyFirst = !setup && returning && games.length > 0;
   const [choice, selectChoice] = useState(false);
   const [local, setLocal] = useState(visit.pgn ?? false);
@@ -225,7 +228,10 @@ export default function Games({
       local={local}
       analyzed={analyzed}
       analyses={analyses}
-      onReview={onReview}
+      onReview={(game) => {
+        visit.historyFirst = historyFirst;
+        onReview(game);
+      }}
       opening={opening}
     />
   );
@@ -253,7 +259,9 @@ export default function Games({
           <button
             className="add-games14"
             onClick={() => {
-              importPanel.current?.focus({ preventScroll: true });
+              importPanel.current
+                ?.querySelector<HTMLButtonElement>("button:enabled")
+                ?.focus({ preventScroll: true });
               importPanel.current?.scrollIntoView({ block: "start" });
             }}
           >
@@ -263,7 +271,7 @@ export default function Games({
           {list}
         </>
       )}
-      <div className="game-import14 stack" ref={importPanel} tabIndex={-1}>
+      <div className="game-import14" ref={importPanel}>
         <section className="panel stack tf-import" aria-label={t("Import", "Importación")}>
           <div className="row tf-modes">
             <button

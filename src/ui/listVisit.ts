@@ -8,6 +8,7 @@ export interface Visit {
   filters?: Filters;
   visible?: number;
   pgn?: boolean;
+  historyFirst?: boolean;
   offset?: number;
   open?: number[];
   trigger?: number;

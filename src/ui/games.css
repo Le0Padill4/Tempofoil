@@ -410,9 +410,21 @@
   flex: 1 1 auto;
 }
 
+/* Avoid nested intrinsic grid sizing on WebKit as the history fills in. */
+.tf-games .game-import14,
+.tf-games .tf-import {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (max-width: 919px) {
+  .tf-games.stack {
+    display: flex;
+    flex-direction: column;
+  }
+}
 .tf-games .game-import14 {
   min-width: 0;
-  align-content: start;
   align-self: start;
   scroll-margin-top: 12px;
 }

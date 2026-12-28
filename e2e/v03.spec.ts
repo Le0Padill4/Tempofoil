@@ -60,6 +60,16 @@ test("history sorting and progress reflect the visible games and persist across 
   await expect(rows.last().locator("strong")).toHaveText(first);
 });
 
+test("returning from a keyboard review restores the same game after the first import", async ({ page }) => {
+  await page.goto("/#games");
+  await page.getByRole("button", { name: "Cargar demo" }).tap();
+  const review = page.locator(".tf-game").first().getByRole("button");
+  await review.focus();
+  await review.press("Enter");
+  await page.locator(".review-heading").getByRole("button").first().tap();
+  await expect(review).toBeFocused();
+});
+
 test("a hidden guided lesson cancels the automatic reply and resumes with a full delay", async ({ page }) => {
   await page.clock.install();
   await page.goto("/#openings");
