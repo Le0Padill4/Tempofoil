@@ -1,6 +1,6 @@
 import type { Lang } from "./courses";
 
-export const dossierVersion = "1.1.0";
+export const dossierVersion = "1.4.0";
 export const teachingBands = [
   { label: "<800", min: 0, depth: 1, candidates: 1, marks: 3, hint: "square" },
   { label: "800–999", min: 800, depth: 2, candidates: 1, marks: 3, hint: "piece" },
@@ -20,6 +20,7 @@ export function translated(text: DossierCopy, lang: Lang) {
   return text[lang === "es" ? 0 : 1];
 }
 export type EditorialSeries = {
+  edition?: "1.4";
   family: string;
   // The line must end at an actual Lichess node, even if some later
   // moves continue under a different family name.

@@ -1,3 +1,4 @@
+import { extendedSeries } from "./dossier-extended";
 import type { EditorialSeries } from "./dossier";
 
 // Tempofoil editorial notes. The verifier independently reconstructs every
@@ -798,4 +799,5 @@ export const series: EditorialSeries[] = [
       "With symmetrical development, the first exchange on c6 or c3 changes the files and pawn structure. Check for an intermediate check before copying the opponent.",
     ],
   },
+  ...extendedSeries,
 ];

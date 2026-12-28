@@ -9,14 +9,17 @@ import { coachingBand, type DossierCopy, translated } from "./dossier";
 import { cause } from "./dossier-cause";
 import { series } from "./dossier-editorial";
 
-const editorial = new Map<string, DossierCopy>();
+const editorial = new Map<string, { copy: DossierCopy; source: "editorial-1.1" | "editorial-1.4" }>();
 function index() {
   if (editorial.size) return;
   for (const set of series) {
     const board = new Chess();
     for (const san of set.prefix.split(" ")) board.move(san, { strict: true });
     for (const [san, es, en] of set.moves) {
-      editorial.set(positionKey(board.fen()) + " " + san, [es, en]);
+      editorial.set(positionKey(board.fen()) + " " + san, {
+        copy: [es, en],
+        source: set.edition ? "editorial-1.4" : "editorial-1.1",
+      });
       board.move(san, { strict: true });
     }
   }
@@ -25,7 +28,7 @@ function index() {
 export function noteFor(move: Move, lang: Lang) {
   index();
   const note = editorial.get(positionKey(move.before) + " " + move.san);
-  if (note) return { source: "editorial-1.1", text: translated(note, lang) } as const;
+  if (note) return { source: note.source, text: translated(note.copy, lang) } as const;
   const idea = teachingIdea(move);
   if (idea) return { source: "editorial-legacy", text: translated(idea.why, lang) } as const;
 }

@@ -42,7 +42,8 @@ it("chooses exactly eight instructional bands without gating a variant", () => {
 });
 it("uses all literal source families, including London aliases, with legal course links", () => {
   expect(groups.size).toBe(totals.families);
-  expect(series).toHaveLength(19);
+  expect(series.filter((s) => !s.edition)).toHaveLength(19);
+  expect(series.filter((s) => s.edition === "1.4")).toHaveLength(12);
   for (const rows of groups.values()) {
     const d = dossierFor(rows[0], "en", 1200);
     expect(lessonLine(d.white.id)).toBeDefined();
