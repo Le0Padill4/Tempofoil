@@ -2,7 +2,14 @@ import type { Profile, Attempt, Mode } from "./profile";
 import { copy, exerciseKey, type Exercise } from "../domain/courses";
 import { day, review } from "../domain/learning";
 
-export type Workout = { mode: Mode; items: Exercise[]; start?: number; attempt?: Attempt };
+export type Workout = {
+  mode: Mode;
+  items: Exercise[];
+  start?: number;
+  attempt?: Attempt;
+  missed?: number[];
+  lastSolution?: string;
+};
 
 // A checkpoint and the FSRS result for the first submission share a single profile revision.
 export function checkpoint(
@@ -13,7 +20,13 @@ export function checkpoint(
   attempt: Attempt,
   first?: { exercise: Exercise; correct: boolean; assisted: boolean },
 ): Partial<Profile> {
-  const record = { day: day(at), items: session.items, index, attempt };
+  const missed = first && !first.correct ? [...new Set([...(session.missed ?? []), index])] : session.missed;
+  const answer = session.attempt?.answer;
+  const lastSolution =
+    index === session.items.length && answer && session.items.at(-1)?.solutions.includes(answer)
+      ? answer
+      : undefined;
+  const record = { day: day(at), items: session.items, index, attempt, missed, lastSolution };
   const progress: Partial<Profile> =
     session.mode === "daily"
       ? { session: record }

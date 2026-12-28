@@ -65,6 +65,7 @@ type Props = {
   onMove?: (san: string) => void;
   last?: string;
   arrows?: string[];
+  marks?: string[];
   lang: Lang;
   onAnnotation?: (uci: string) => void;
   onArrow?: (uci: string) => void;
@@ -199,6 +200,7 @@ export function Board({
   onMove,
   last,
   arrows = [],
+  marks,
   lang,
   onArrow,
   onAnnotation,
@@ -339,6 +341,7 @@ export function Board({
           sq,
           piece,
           moved && t("last move", "última jugada"),
+          marks?.includes(sq) && t("key square", "casilla clave"),
           checked && t("check", "jaque"),
           mark === "legal" && t("legal", "legal"),
           mark === "capture" &&
@@ -354,6 +357,7 @@ export function Board({
             type="button"
             key={sq}
             data-square={sq}
+            data-key-square={marks?.includes(sq) || undefined}
             aria-label={label}
             aria-pressed={editable ? selected === sq : undefined}
             aria-disabled={!editable || undefined}

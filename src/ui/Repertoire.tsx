@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { bookEstimate } from "../application/lessonPath";
 import { positionKey } from "../domain/eco";
 import {
   annotate,
@@ -32,6 +33,8 @@ import {
   saveBranch,
 } from "../domain/repertoire";
 import { Board } from "./Board";
+import { RatedBoard } from "./PositionMeter";
+import { through } from "../infrastructure/eco";
 import "./repertoire.css";
 
 type Props = {
@@ -101,6 +104,7 @@ export default function Repertoire({ lang, lines, onChange, onTrain }: Props) {
   const mark = draft.marks.find((m) => m.ply === ply) ?? { ply, note: "", arrows: [] };
   const positions = useMemo(() => replay(draft.moves), [draft.moves]);
   const { fen, last } = positions[ply];
+  const estimate = useMemo(() => bookEstimate(fen, through(fen)[0]), [fen]);
   const graph = useBranches(lines, side);
   const routes = (graph?.get(positionKey(fen)) ?? []).filter((r) => r.line.id !== draft.id || r.ply !== ply);
   const path = draft.moves.slice(0, ply).join(" ");
@@ -320,15 +324,17 @@ export default function Repertoire({ lang, lines, onChange, onTrain }: Props) {
       </div>
       <div className="split">
         <section className="stack rep-board" aria-label={t("Branch editor", "Editor de variante")}>
-          <Board
-            fen={fen}
-            color={side}
-            lang={lang}
-            last={last}
-            arrows={mark.arrows}
-            onArrow={drawing ? arrow : undefined}
-            onMove={drawing ? undefined : move}
-          />
+          <RatedBoard fen={fen} color={side} lang={lang} estimate={estimate}>
+            <Board
+              fen={fen}
+              color={side}
+              lang={lang}
+              last={last}
+              arrows={mark.arrows}
+              onArrow={drawing ? arrow : undefined}
+              onMove={drawing ? undefined : move}
+            />
+          </RatedBoard>
           <div className="rep-navigation">
             <button
               type="button"

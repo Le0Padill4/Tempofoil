@@ -25,6 +25,13 @@ for (const [name, expected] of [
 assert.match(read("dist/engine/Copying.txt"), /GNU GENERAL PUBLIC LICENSE/);
 const sw = read("dist/sw.js");
 assert.ok(sw.includes("startsWith('/api/')"));
+const version = read("dist/index.html").match(
+  /<meta name="tempofoil-version" content="(tempofoil-[a-f0-9]{14})">/,
+);
+assert.ok(
+  version && sw.includes('const current="' + version[1] + '"'),
+  "Document and worker versions must agree",
+);
 for (const path of readdirSync("dist/assets")) assert.ok(sw.includes("/assets/" + path));
 for (const path of readdirSync("dist", { recursive: true }))
   assert.doesNotMatch(path, /\.sqlite|\.env|\.pem|\.map$/);

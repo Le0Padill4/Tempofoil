@@ -202,3 +202,21 @@ test("real engine distinguishes an accepted queen sacrifice from the follow-up o
     engine.dispose();
   }
 });
+
+test("contrast a learner's move with the line at the same depth and from the mover's side", async () => {
+  const { engine } = harness();
+  try {
+    const board = new Chess();
+    board.move("f3");
+    board.move("e5");
+    const lost = await engine.trainingContrast(board.fen(), "g4", "e4");
+    expect(lost?.delta).toBeGreaterThan(1000);
+    expect(lost?.reply[0]).toBe("Qh4#");
+    board.move("g4");
+    const missed = await engine.trainingContrast(board.fen(), "Nf6", "Qh4#");
+    expect(missed?.delta).toBeGreaterThan(1000);
+    expect(missed?.mate).toBe(true);
+  } finally {
+    engine.dispose();
+  }
+});

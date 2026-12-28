@@ -2,15 +2,15 @@
   font-family: "DM Sans Variable", system-ui, sans-serif;
   line-height: 1.5;
   color-scheme: dark;
-  --bg: #101b2c;
-  --panel: #18263a;
-  --secondary: #5688eb;
-  --soft: #223349;
-  --line: #384d67;
-  --ink: #f5f7fa;
-  --muted: #a6b5c8;
-  --accent: #36bfa5;
-  --on-accent: #071e25;
+  --bg: #242320;
+  --panel: #302f2b;
+  --secondary: #96bbeb;
+  --soft: #3d3c37;
+  --line: #53524b;
+  --ink: #faf9f4;
+  --muted: #bebdb4;
+  --accent: #a3ce65;
+  --on-accent: #17210f;
   --bad: #ffab98;
   --gold: #ffb768;
   --lavender: #c4b6ff;
@@ -18,8 +18,8 @@
   --focus: #ffbc67;
   --board-pale: #f4efdf;
   --board-deep: #84a7c4;
-  --board-radius: 10px;
-  --field: #7991ad;
+  --board-radius: 6px;
+  --field: #959588;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -29,6 +29,7 @@
   --radius: 10px;
   --elevation: 0 12px 30px #0003;
   --fast: 130ms;
+  --settle: cubic-bezier(0.17, 0.66, 0.3, 1);
   --rail: 0px;
   --footer: calc(60px + env(safe-area-inset-bottom));
   --heading: clamp(1.5rem, 3vw, 2rem);
@@ -40,17 +41,18 @@
   color-scheme: light;
   --bg: #f7f5f0;
   --panel: #fff;
-  --soft: #e9eef4;
-  --line: #c6cfda;
-  --ink: #182d40;
-  --muted: #546575;
-  --accent: #405f82;
+  --secondary: #315d87;
+  --soft: #edeee7;
+  --line: #cccec2;
+  --ink: #242820;
+  --muted: #555d4e;
+  --accent: #3e681f;
   --on-accent: #fff;
   --bad: #a52722;
   --gold: #955007;
   --lavender: #6340a7;
   --focus: #9e4400;
-  --field: #65798b;
+  --field: #747c69;
 }
 * {
   box-sizing: border-box;
@@ -109,7 +111,9 @@ button {
   transition:
     background-color var(--fast),
     border-color var(--fast),
-    color var(--fast);
+    color var(--fast),
+    box-shadow var(--fast) var(--settle),
+    scale var(--fast) var(--settle);
 }
 button:disabled {
   opacity: 0.54;
@@ -129,9 +133,22 @@ button.primary {
   color: var(--on-accent);
   background: var(--accent);
   border-color: transparent;
+  font-weight: 750;
+  box-shadow: inset 0 -3px 0 #14250636;
 }
-button.primary:where(:hover:not(:disabled)) {
-  background: color-mix(in srgb, var(--accent) 89%, var(--ink));
+@media (hover: hover) and (pointer: fine) {
+  button.primary:where(:hover:not(:disabled)) {
+    background: color-mix(in srgb, var(--accent) 89%, var(--ink));
+  }
+}
+button.primary:active:enabled {
+  box-shadow: inset 0 1px 2px #14250640;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button.primary:active:enabled {
+    scale: 0.988;
+    transition-duration: 65ms;
+  }
 }
 button.danger,
 .negative {
@@ -323,9 +340,6 @@ fieldset,
 }
 button:not(.cell):active:not(:disabled) {
   filter: brightness(0.92);
-}
-button.primary {
-  font-weight: 750;
 }
 .page {
   margin-top: 20px;
@@ -786,6 +800,10 @@ main.shell .plan-quiz .panel > button {
   }
 }
 
+:root[data-board="classic"] {
+  --board-pale: #f3efd6;
+  --board-deep: #779b55;
+}
 :root[data-board="sage"] {
   --board-pale: #efe4ca;
   --board-deep: #8aab8e;
@@ -797,8 +815,11 @@ main.shell .plan-quiz .panel > button {
 :root[data-board="navy"] {
   --board-pale: #a5b7ca;
   --board-deep: #425c7a;
+  /* Black keeps the silhouette above 3:1 on the darkest slate squares. */
+  --board-outline: #000;
 }
-:root[data-board="navy"] .cell.deep:not(.chosen, .moved) {
+:root[data-board="navy"] .cell.deep:not(.chosen, .moved, .check) {
   --board-coordinate: #fff;
   --board-target: #f6f1ce;
+  --board-focus: #ffdf4a;
 }

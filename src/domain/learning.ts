@@ -14,7 +14,7 @@ const scheduler = await DefaultScheduler({
   learningSteps: ["1m", "10m"],
   relearningSteps: ["10m"],
 });
-export type Memory = { card: DefaultSchedulerCard; exercise: Exercise };
+export type Memory = { demoMiss?: boolean; card: DefaultSchedulerCard; exercise: Exercise };
 export type Attempt = {
   at: number;
   key: string;
@@ -52,7 +52,9 @@ export function review(state: Study, q: Exercise, correct: boolean, assisted: bo
   // Following guidance is exposure, not a lapse. Preserve prior evidence on the same board.
   const retain = existing && correct && (assisted || !due);
   const memory = retain
-    ? state.memory
+    ? existing.demoMiss && !assisted
+      ? { ...state.memory, [key]: { card: existing.card, exercise: existing.exercise } }
+      : state.memory
     : {
         ...state.memory,
         [key]: {

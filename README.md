@@ -4,9 +4,9 @@
 
 Aprende aperturas, revisa partidas terminadas y vuelve a jugar las posiciones que te costaron puntos. El tablero, la evaluación de Stockfish y los repasos funcionan en tu dispositivo. Puedes entrenar como invitado, en español o inglés, sin suscripción ni claves privadas.
 
-[Galería y pruebas](docs/platform/README.md) · [Catálogo](docs/eco.md) · [Motor](docs/engine.md) · [Arquitectura](docs/architecture.md) · [Datos públicos y PGN](docs/providers.md)
+[Entrenador de aperturas y capturas](docs/coach/README.md) · [Investigación](docs/coach/research.md) · [Galería y pruebas](docs/platform/README.md) · [Catálogo](docs/eco.md) · [Motor](docs/engine.md) · [Arquitectura](docs/architecture.md) · [Datos públicos y PGN](docs/providers.md)
 
-![Revisión de una partida de demostración con tablero, gráfico y alternativa](docs/platform/after/1440-analysis.png)
+![La Italiana en Tempofoil con la barra de evaluación, las casillas que controla el alfil y el recorrido de práctica](docs/coach/chromium-1440-why.png)
 
 ## Ejecutar desde el código fuente
 
@@ -31,7 +31,47 @@ Abre [Tempofoil en tu navegador](http://127.0.0.1:4173/). Usa Ctrl+C para cerrar
 5. Abre una partida analizada. Selecciona una categoría en **Resumen** o toca un punto del gráfico. En **Revisión** intenta corregir el error y guárdalo. Usa **Análisis** para comparar alternativas sin alterar la partida.
 6. Vuelve a **Hoy** para el repaso espaciado. Los aciertos sin ayuda en ejercicios nuevos o vencidos suman XP. Puedes repetir tantas veces como quieras.
 
+Desde **Hoy**, elige **Aprender esta apertura** para iniciar una lección sobre la posición diaria. También puedes ir a **Aperturas**, elegir variante y color, y pulsar **Lección guiada**. Comprueba la idea en el tablero, repite sin pistas y usa **Aplicar lo aprendido** para afrontar una respuesta distinta del rival cuando haya una disponible. La barra sitúa la ventaja junto al color que la tiene. El signo positivo favorece a las blancas.
+
+### Aprende con blancas
+
+Abre **Aperturas → Aprende con blancas** (`#openings/white`). Busca por apertura, variante, ECO o jugadas. También puedes filtrar por el primer movimiento de la línea principal. La versión actual reúne las 149 familias del catálogo en 147 cursos. Las tres etiquetas del Sistema Londres y sus distintos órdenes de jugadas comparten un itinerario.
+
+1. **Entiende el plan.** Cada curso tiene una secuencia de referencia elegida por su valor didáctico. Empieza desde la posición inicial. Juega las blancas o pulsa **Mostrar**. La explicación se apoya en las casillas y las relaciones entre las piezas. **Continuar** muestra una respuesta de las negras. Recorre la notación para volver a ver un paso. La demostración no concede XP.
+2. **Practica la línea.** Al final, **Practicar la línea** vuelve a la posición inicial sin pistas. **Lección guiada** proporciona ayuda si la necesitas. Si el motor señaló un error histórico de blancas, estudia el peligro en la demostración y juega la corrección en la práctica. Las decisiones posteriores se presentan desde sus posiciones originales.
+3. **Compara variantes.** Responde la pregunta sobre el plan y elige otra línea. La introducción señala la primera diferencia con la principal. **Ver las demás líneas** permite buscar en el resto de las secuencias de la familia. Los cursos de una sola línea pueden sugerir otros cursos con el mismo inicio. Solo se cuentan como recordadas las decisiones acertadas sin ayuda.
+
+En el Londres (`#openings/london`) el alfil sale antes de jugar e3. En la Italiana se prepara d4 con c3 para poder recuperar en d4 atacando al alfil de c5. Estas referencias son elecciones pedagógicas. Para estudiar un orden concreto, abre su ficha en la biblioteca y elige **Entender la línea desde la primera jugada**.
+
+Los módulos `whitePlansA/B` y `whiteChecksA/B` vinculan los planes y preguntas en español e inglés con identificadores estables del catálogo. Las explicaciones de jugadas combinan notas específicas y reglas de posición en `whiteReason`. Al actualizar los datos, comprueba los identificadores, las ramas destacadas y la legalidad con `npm run coach:check`. El paso `node scripts/verify-white.mjs` genera el informe por secuencia en `output/white-coverage.json`.
+
+### Aprende con negras
+
+En **Aperturas → Aprende con negras** (`#openings/black`), elige una defensa o filtra por la primera jugada de las blancas. Los 147 cursos tienen planes y preguntas propios en ambos idiomas. Desde la ficha de una línea, elige **Negras** para entrar por la principal o ver esa variante concreta desde el inicio. El tablero y la barra de evaluación se orientan hacia tu lado.
+
+1. **Lee la posición.** Las blancas empiezan solas. La lección te explica qué persiguen y qué consigue tu respuesta. Puedes jugarla o tocar **Mostrar**. Toca una jugada de la lista para detenerte allí. **Continuar** adelanta la respuesta. El interruptor de respuesta automática permite avanzar a tu ritmo.
+2. **Practica la línea.** Juega de memoria desde la primera decisión negra. Solo se califican tus respuestas. La jugada final del rival, si existe, se muestra sin añadir un turno. Las correcciones de errores históricos se practican desde la posición anterior al error.
+3. **Compara las variantes.** Comprueba el plan, elige otra línea y observa en qué cambia la partida. Por ejemplo, después de la Caro-Kann clásica puedes probar el avance, el cambio y el ataque Panov. El progreso de negras se calcula por línea y posición, separado del de blancas.
+
+En esta revisión del catálogo hay 3.845 secuencias con respuesta negra y 17.901 decisiones negras. Las 20 entradas que acaban en la primera jugada blanca remiten al curso correspondiente. Solo la apertura Zaragoza (`1.c3`) carece de cualquier continuación en las tablas. Sus tres ejemplos propios están identificados como material de Tempofoil. Sus nueve decisiones se revisaron con Stockfish 19 Lite a profundidad 14 y se cuentan por separado. La identificación de aperturas y las cifras de Lichess conservan exclusivamente las secuencias oficiales.
+
+Los planes y las preguntas están en `blackPlansA/B`, `blackChecksA/B` y los módulos del curso de Zaragoza. Las explicaciones por jugada combinan notas para negras con relaciones geométricas del tablero. Ejecuta `node scripts/verify-black.mjs` para comprobar descubrimiento, turnos, correcciones y contenido bilingüe. El informe `output/black-coverage.json` distingue las líneas oficiales de los ejemplos propios. Esta validación automatizada no constituye una revisión humana individual de cada explicación.
+
 Toca origen y destino o arrastra la pieza. Con teclado, usa las flechas para elegir casilla y Entrar o Espacio para confirmar. El panel de análisis admite flechas, giro y reproducción. En Ajustes puedes elegir tema, paleta de tablero, contraste y sonido.
+
+### Variantes al azar
+
+En **Práctica → Variantes al azar** (`#openings/shuffle`), elige blancas o negras y busca una apertura. También puedes empezar desde un curso, el explorador o el final de una práctica de memoria. El ejercicio cubre la apertura completa, incluso si entras desde una variante concreta.
+
+Juega desde la posición inicial. El rival responde solo. Cada vez que regresas al mismo orden de jugadas, el rival elige al azar entre las opciones que aún no has visto en ese punto. Al agotarlas vuelve a mezclarlas, sin repetir inmediatamente la última. El sorteo se conserva por curso y color en la pestaña. Se aceptan las continuaciones del árbol que mantienen la apertura o la posición corregida. Una jugada legal fuera del ejercicio permite reintentar sin mover las piezas. **Pista** indica la pieza y **Ver jugada** añade la flecha y una explicación. Solo se registra el primer intento para el repaso espaciado. Al terminar puedes revisar cada jugada, ver otras respuestas y pulsar **Otra ronda**.
+
+Si tu respuesta sale de la variante, la corrección compara los dos tableros, explica la jugada esperada y señala consecuencias concretas, como un mate inmediato o una captura sin recaptura. Una alternativa legal puede ser igual de buena. Cuando el motor está disponible se comparan ambas jugadas en la misma posición a igual profundidad y se muestra una continuación posible.
+
+Al pulsar **Otra ronda** puede aparecer una posición fallada de la misma apertura y color. Se conserva el orden de las jugadas. Resuélvela sin ayuda o pulsa **Más tarde**. Si vuelves a fallar, se intercala otra ronda. En **Práctica → Repasar errores de apertura** se reúnen también los errores de las lecciones. Los intentos de la demostración se guardan sin calificación. El error sale de la lista cuando aciertas al primer intento sin ayuda en una práctica posterior. El calendario de FSRS sigue funcionando por separado.
+
+El árbol parte de los órdenes exactos del curso y sus prolongaciones en el catálogo. Se excluyen los errores históricos verificados del jugador y se ofrece su corrección. Si todas las respuestas del rival terminan sin una decisión posterior, se usa la continuación analizada del catálogo cuando existe. Para los recorridos en los que el rival aún no tuvo elección, `node scripts/practice-replies.mjs` genera ejercicios adicionales en `catalog/practice-replies.json` con Stockfish 19 Lite, MultiPV 3 a profundidad 13. Ante cada respuesta del rival se admiten las candidatas analizadas a menos de 36 centipeones de la primera, con los mates valorados aparte. Estos ejercicios se indican en pantalla, funcionan sin conexión y se mantienen fuera del catálogo oficial. Al actualizar los datos, regenera el archivo y ejecuta `npm test -- test/variation-practice.test.ts` para verificar la legalidad de todas las rutas.
+
+Para comprobar las cinco tablas con un segundo motor de reglas, instala `chess==1.11.2` en un entorno virtual de Python 3 y ejecuta `python scripts/audit-openings.py` desde la raíz del repositorio con Node 24 disponible. Puedes pasar una carpeta con copias independientes de `a.tsv` a `e.tsv` y, como segundo argumento, una ruta CSV nueva para guardar el resultado por línea. El informe JSON contrasta los archivos, el orden, la notación, las posiciones y las jugadas del catálogo, junto con las correcciones y continuaciones guardadas. La comprobación de legalidad no certifica que todas las jugadas históricas sean óptimas. Para ensayar un desvío legal por cada decisión que lo permita en ambos idiomas, ejecuta `node scripts/verify-opening-feedback.mjs`.
 
 ## Datos, motor y límites
 
@@ -40,6 +80,7 @@ Toca origen y destino o arrastra la pieza. Con teclado, usa las flechas para ele
 - Se importa el historial público con la [API publicada de Chess.com](https://www.chess.com/news/view/published-data-api). También se admite Lichess. El nombre público no autentica la identidad. No se piden contraseñas de esos servicios. No hay credenciales OAuth preconfiguradas.
 - Stockfish 19 Lite analiza ambos colores de hasta 100 partidas recientes por lote. Se puede volver a analizar con mayor profundidad. Las once clasificaciones y la precisión son cálculos propios. Una búsqueda sin evidencia suficiente queda sin clasificar. Usa la aplicación únicamente para estudio y partidas terminadas.
 - El perfil se guarda en IndexedDB. La cuenta local opcional de Tempofoil permite transferir una copia explícita al servidor. [Copias, conflictos y borrado](docs/backend.md). Antes de cambiar de navegador o borrar datos, exporta tu perfil desde Ajustes. Los perfiles y las partidas personales quedan fuera del repositorio.
+- En el iPhone abre **Ajustes → Actualizar a la última versión**. Tempofoil comprueba la versión publicada, descarga los recursos y recarga la ventana en cuanto la actualización está lista. La versión visible es el inicio del identificador de la compilación. Si ya estás al día, la ventana permanece abierta. Si la descarga falla, puedes reintentarla con internet. Las versiones anteriores a este botón requieren abrir la app con internet, cerrarla por completo y volverla a abrir tras la primera publicación.
 - Para entrenar sin conexión, abre la compilación una vez con red y deja que se instale la caché. Haz un análisis para guardar el motor. La disponibilidad de instalación como PWA y la retención de datos dependen del navegador.
 
 ## Desarrollo y pruebas
@@ -52,6 +93,7 @@ No hacen falta variables de entorno. [La plantilla](.env.example) documenta las 
 npx playwright install chromium webkit
 npm run check
 npm run catalog:check
+npm run coach:check
 node scripts/independent-catalog.mjs
 npm run qa
 npm audit --audit-level=high

@@ -1,0 +1,45 @@
+a.shuffle-link,
+.ws-guide > a.shuffle-link {
+  display: flex;
+  align-items: center;
+  margin: 10px 0 0;
+  padding: 10px 15px;
+  gap: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line));
+  background: color-mix(in srgb, var(--accent) 9%, var(--panel));
+  color: var(--accent);
+  font: 750 1rem / 1.3 var(--title);
+  text-decoration: none;
+  min-height: 48px;
+  border-radius: 10px;
+  width: 100%;
+}
+a.shuffle-link:hover {
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+}
+a.shuffle-link svg:last-child {
+  margin-left: auto;
+}
+.ws-start > a.shuffle-link {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+  text-align: center;
+  padding: 7px 5px;
+}
+.ws-start > a.shuffle-link svg:last-child {
+  display: none;
+}
+@media (max-width: 1120px) {
+  .ws-start > button,
+  .ws-start > a.shuffle-link {
+    padding-inline: 4px;
+    font-size: 0.92rem;
+    min-width: 0;
+    white-space: normal;
+  }
+  .ws-start svg {
+    display: none;
+  }
+}

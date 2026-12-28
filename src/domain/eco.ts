@@ -34,6 +34,8 @@ export function openingIndex<T extends Opening>(catalog: readonly T[]) {
 /** Index zero in fens/keys is the starting position. Moves and UCI start at ply zero. */
 export interface AtlasLine extends Opening {
   id: string;
+  /** Original catalog row for a separately labelled teaching example. */
+  sourceId?: string;
   nameEs: string;
   familyEs: string;
   fens: string[];

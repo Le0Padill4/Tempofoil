@@ -1,3 +1,4 @@
+import { ShuffleLink } from "./ShuffleLink";
 import { DEFAULT_POSITION } from "chess.js";
 import {
   ArrowLeft,
@@ -38,7 +39,9 @@ import {
 } from "../domain/courses";
 import type { Opening } from "../domain/eco";
 import type { Study } from "../domain/learning";
-import { catalog, identify } from "../infrastructure/eco";
+import { atlas, catalog, identify } from "../infrastructure/eco";
+import { CourseEntry } from "./WhiteEntry";
+import { courseSearch } from "../infrastructure/whiteBook";
 import { Board, Diagram } from "./Board";
 
 export { branchDrills } from "../application/library-progress";
@@ -322,6 +325,7 @@ function Detail({
 }) {
   const t = language(lang);
   const reference = line.id.startsWith("eco-");
+  const selectedOpening = reference ? atlas[Number(line.id.split("-")[1])] : byLine.get(line.id);
   const branches = reference ? [line] : familyLines(line.title.en);
   const split = commonPrefix(branches);
   const drills = useMemo(() => (reference ? lineDrills(line) : decisionsFor(line)), [line, reference]);
@@ -518,6 +522,7 @@ function Detail({
               </button>
             </div>
           </div>
+          {selectedOpening && <ShuffleLink id={selectedOpening.id} color={line.color} lang={lang} />}
           <p>{line.idea[lang]}</p>
           {!reference && (
             <section className="lib-branches">
@@ -618,6 +623,7 @@ function Catalog({
   const { search, side, filter, tab, limit } = filters;
   const needle = normalize(search.trim());
   const ecotab = tab === "eco";
+  const showCourses = !ecotab && filter === "all" && (!needle || courseSearch(search, lang).length > 0);
   const results = useMemo(
     () => (ecotab ? ecoEntries.filter((row) => row.key.includes(needle)) : []),
     [needle, ecotab],
@@ -699,7 +705,8 @@ function Catalog({
           </>
         )}
       </div>
-      {(ecotab ? !results.length : !groups.length) ? (
+      {showCourses && <CourseEntry side={side} lang={lang} query={search} />}
+      {(ecotab ? !results.length : !groups.length && !showCourses) ? (
         <div className="lib-empty" role="status">
           <strong>{t("No openings match these filters.", "No hay aperturas con estos filtros.")}</strong>
           <button type="button" onClick={() => update({ ...clear, tab })}>
@@ -823,14 +830,13 @@ export default function Library(props: Props) {
   }
   useLayoutEffect(() => {
     const back = history.state?.openingReturn;
-    const frame = requestAnimationFrame(() => {
-      const heading = document.querySelector<HTMLElement>(".lib-detail h1,.lib-quiz h1,.library h1");
-      const button =
-        !id && back ? document.querySelector<HTMLElement>(`[data-course="${CSS.escape(back.key)}"]`) : null;
-      if (id || back) (button ?? heading)?.focus({ preventScroll: true });
-      window.scrollTo(0, !id && back ? back.scroll : 0);
-    });
-    return () => cancelAnimationFrame(frame);
+    // Restore synchronously after React commits the list. A deferred focus
+    // can steal the first keystroke from the search field on a quick return.
+    const heading = document.querySelector<HTMLElement>(".lib-detail h1,.lib-quiz h1,.library h1");
+    const button =
+      !id && back ? document.querySelector<HTMLElement>(`[data-course="${CSS.escape(back.key)}"]`) : null;
+    if (id || back) (button ?? heading)?.focus({ preventScroll: true });
+    window.scrollTo(0, !id && back ? back.scroll : 0);
   }, [id]);
   if (current)
     return (

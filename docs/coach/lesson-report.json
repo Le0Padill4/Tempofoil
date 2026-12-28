@@ -1,0 +1,45 @@
+{
+  "revision": "48a8c0e733facfdc9a3723fe882e51ec28014074",
+  "elo": 1200,
+  "lines": 3865,
+  "sourcePlies": 37700,
+  "skippedBlack": 20,
+  "trainablePairs": 7710,
+  "pass": 7710,
+  "failed": 0,
+  "appliedCards": 7723,
+  "distinctPositions": 1903,
+  "solutions": 10501,
+  "byKind": {
+    "changed": {
+      "pairs": 7204,
+      "white": 3636,
+      "black": 3568,
+      "cards": 7204,
+      "finalReply": 2036,
+      "multipleSolutions": 2601,
+      "previousAnswerAccepted": 496,
+      "crossFamily": 1667
+    },
+    "extension": {
+      "pairs": 473,
+      "white": 196,
+      "black": 277,
+      "cards": 473,
+      "finalReply": 0,
+      "multipleSolutions": 177,
+      "previousAnswerAccepted": 0,
+      "crossFamily": 45
+    },
+    "fallback": {
+      "pairs": 33,
+      "white": 33,
+      "black": 0,
+      "cards": 46,
+      "finalReply": 0,
+      "multipleSolutions": 0,
+      "previousAnswerAccepted": 0,
+      "crossFamily": 0
+    }
+  }
+}

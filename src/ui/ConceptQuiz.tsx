@@ -1,8 +1,10 @@
 import { ArrowLeft, ArrowLeftRight, ArrowRight, CheckCircle2, RotateCcw } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ConceptQuestion } from "../application/explorer";
+import { bookEstimate } from "../application/lessonPath";
 import type { Color, Lang } from "../domain/courses";
 import { Board } from "./Board";
+import { RatedBoard } from "./PositionMeter";
 
 type Props = {
   questions: ConceptQuestion[];
@@ -51,13 +53,15 @@ export function ConceptQuiz({ questions, lang, color, close }: Props) {
       </div>
       <div className="atl-study">
         <div className="atl-board">
-          <Board
-            fen={line.fen}
-            color={side}
-            lang={lang}
-            last={line.uci.at(-1)}
-            arrows={picked && arrow ? [arrow] : []}
-          />
+          <RatedBoard fen={line.fen} color={side} lang={lang} estimate={bookEstimate(line.fen, line)}>
+            <Board
+              fen={line.fen}
+              color={side}
+              lang={lang}
+              last={line.uci.at(-1)}
+              arrows={picked && arrow ? [arrow] : []}
+            />
+          </RatedBoard>
           <p className="atl-quiz-pgn">{line.pgn}</p>
         </div>
         <section className="atl-notes">

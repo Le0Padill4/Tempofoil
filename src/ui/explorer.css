@@ -507,7 +507,7 @@
     width: 100%;
     gap: 2px;
   }
-  .atl-board .chess {
+  .atl-board .rated-board {
     width: min(100%, max(198px, calc(100dvh - var(--footer) - 278px - env(safe-area-inset-top))));
     justify-self: center;
   }
@@ -540,7 +540,7 @@
   .atl-board {
     width: 100%;
   }
-  .atl-board .chess {
+  .atl-board .rated-board {
     width: min(100%, max(148px, 100dvh - 168px));
     justify-self: center;
   }
@@ -615,7 +615,7 @@
 }
 
 @media (max-width: 759px) and (orientation: portrait) {
-  .atl-concepts:has(.atl-choices:not(.squares)) .atl-board .chess {
+  .atl-concepts:has(.atl-choices:not(.squares)) .atl-board .rated-board {
     width: min(100%, max(174px, calc(100dvh - var(--footer) - 435px - env(safe-area-inset-top))));
     justify-self: center;
   }

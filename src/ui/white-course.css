@@ -1,0 +1,547 @@
+.ws-spotlight {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 10px 14px 10px 10px;
+  min-width: 0;
+}
+.ws-spotlight:hover {
+  background: var(--soft);
+}
+.ws-spotlight .diagram {
+  width: 60px;
+  flex: none;
+}
+.ws-spotlight strong {
+  color: var(--ink);
+  font: 800 1.05rem / 1.25 var(--title);
+  display: block;
+}
+.ws-spotlight small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.ws-spotlight > svg {
+  margin-left: auto;
+  color: var(--accent);
+  flex: none;
+}
+.white-study {
+  margin: auto;
+  display: grid;
+  max-width: 1110px;
+  grid-template-columns: minmax(0, min(57%, max(345px, 100dvh - 185px))) minmax(0, 1fr);
+  grid-template-areas: "board heading" "board guide";
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  column-gap: clamp(20px, 4vw, 56px);
+  padding-top: clamp(8px, 2.2vh, 22px);
+}
+.ws-heading {
+  grid-area: heading;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.ws-heading a,
+.ws-guide > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+}
+.ws-heading a {
+  color: var(--muted);
+  justify-content: center;
+  min-width: 44px;
+  border-radius: 50%;
+  background: var(--panel);
+}
+.ws-heading h1 {
+  font: 800 clamp(1.38rem, 2.45vw, 2.1rem) / 1.17 var(--title);
+  letter-spacing: -0.04em;
+  outline: none;
+  text-wrap: balance;
+}
+.ws-heading small {
+  font-size: 0.9rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+.ws-board {
+  grid-area: board;
+  min-width: 0;
+}
+.ws-moves {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 2px;
+  overflow: auto;
+  scrollbar-width: thin;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ws-moves button {
+  flex: none;
+  padding: 7px 10px;
+  background: transparent;
+  color: var(--muted);
+  border-color: transparent;
+}
+.ws-moves [data-side="w"] {
+  color: var(--ink);
+}
+.ws-moves button:where(:hover) {
+  background: var(--panel);
+}
+.ws-moves :where(button)[aria-current] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.ws-guide {
+  grid-area: guide;
+  min-width: 0;
+}
+.ws-plan,
+.ws-moment {
+  font-size: clamp(1.01rem, 1.4vw, 1.18rem);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.ws-plan {
+  border-block: 1px solid var(--line);
+  padding: 15px 0;
+}
+.ws-plan strong {
+  display: block;
+  margin: 4px 0;
+}
+.ws-plan h2 {
+  font: 800 1.04rem / 1.4 var(--title);
+}
+.ws-guide p {
+  margin: 4px 0 0;
+}
+.ws-moment {
+  display: grid;
+  gap: 12px;
+  padding: 16px 0;
+}
+.ws-moment strong,
+.ws-plan strong {
+  color: var(--accent);
+}
+.ws-moment .ws-reply strong {
+  color: var(--secondary);
+}
+.ws-moment small,
+.ws-guide > small,
+.ws-plan p,
+.ws-reply p {
+  color: var(--muted);
+}
+.ws-controls,
+.ws-start {
+  display: flex;
+  gap: 8px;
+}
+.ws-controls .primary,
+.ws-start button {
+  flex: 1;
+}
+.ws-controls button {
+  min-height: 50px;
+}
+.ws-start {
+  margin-top: 10px;
+}
+.ws-start button {
+  padding-inline: 8px;
+}
+.ws-guide > small {
+  display: block;
+  margin-block: 12px 4px;
+  font-size: 0.925rem;
+}
+.ws-guide > a {
+  font-weight: 650;
+  text-decoration: none;
+  margin-right: 1rem;
+}
+@media (max-width: 939px) and (orientation: portrait), (max-width: 639px) {
+  .white-study {
+    max-width: min(600px, max(368px, 100dvh - 405px));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "heading" "board" "guide";
+    grid-template-rows: auto auto auto;
+    padding-top: 0;
+  }
+  .ws-heading {
+    margin-bottom: 7px;
+  }
+  .ws-board {
+    width: min(100%, max(225px, 100dvh - 390px));
+    margin-inline: auto;
+  }
+  .ws-heading small {
+    display: block;
+    line-height: 1.3;
+    font-size: 0.82rem;
+  }
+  .ws-plan {
+    padding: 9px 0;
+  }
+  .ws-plan h2,
+  .ws-plan p,
+  .ws-plan strong,
+  .ws-reply p {
+    display: inline;
+  }
+  .ws-plan strong {
+    margin-right: 6px;
+  }
+  .ws-plan h2 {
+    font-size: 0.96rem;
+    margin-right: 6px;
+  }
+  .ws-moves {
+    margin-block: 3px;
+  }
+  .ws-moves button {
+    font-size: 0.89rem;
+    padding-inline: 7px;
+  }
+  .ws-moment,
+  .ws-plan {
+    font-size: 1rem;
+    line-height: 1.32;
+  }
+  .ws-moment {
+    padding: 10px 0;
+    gap: 8px;
+  }
+  .ws-guide p {
+    margin-top: 2px;
+  }
+  .ws-moment small {
+    font-size: 0.92rem;
+  }
+}
+@media (max-width: 359px) {
+  .ws-spotlight {
+    gap: 10px;
+    padding: 8px;
+  }
+  .ws-spotlight .diagram {
+    width: 47px;
+  }
+  .ws-spotlight strong {
+    font-size: 0.96rem;
+  }
+  .ws-start svg {
+    display: none;
+  }
+}
+@media (min-width: 640px) and (max-height: 530px) and (orientation: landscape) {
+  .white-study {
+    grid-template-columns: minmax(0, 43%) minmax(0, 1fr);
+    gap: 0 18px;
+  }
+  .ws-board {
+    position: sticky;
+    top: 6px;
+  }
+  .ws-moment,
+  .ws-plan {
+    font-size: 0.96rem;
+    padding-block: 6px;
+  }
+  .ws-start svg {
+    display: none;
+  }
+}
+
+@media (max-height: 749px) and (max-width: 939px) and (orientation: portrait) {
+  .ws-plan,
+  .ws-moment {
+    font-size: 0.94rem;
+    padding-block: 6px;
+  }
+  .ws-moment p {
+    display: inline;
+  }
+  .ws-moment strong {
+    margin-right: 5px;
+  }
+  .ws-controls button {
+    min-height: 44px;
+  }
+  .ws-moves button {
+    padding: 5px 7px;
+  }
+  .ws-heading h1 {
+    font-size: 1.17rem;
+  }
+  .ws-heading small {
+    font-size: 0.78rem;
+  }
+  .ws-heading {
+    gap: 7px;
+  }
+}
+
+.ws-entry,
+.ws-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ws-entry a.ws-index {
+  background: color-mix(in srgb, var(--accent) 11%, var(--panel));
+  padding-left: 16px;
+}
+.ws-side {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #799556;
+}
+.ws-side[data-color="b"] {
+  background: #eeeed2;
+}
+.ws-side .piece {
+  position: static;
+  width: 90%;
+  height: 90%;
+}
+.ws-entry .ws-spotlight,
+.ws-shelf .ws-spotlight {
+  min-height: 82px;
+  height: 100%;
+}
+.ws-library {
+  max-width: 1050px;
+  margin-inline: auto;
+  padding-block: 16px 24px;
+}
+.ws-library > p {
+  font-size: 1.02rem;
+  max-width: 64ch;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.ws-find {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 18px;
+}
+.ws-find label {
+  position: relative;
+}
+.ws-find :where(label) svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.ws-find input {
+  width: 100%;
+  padding-left: 42px;
+}
+.ws-find select,
+.ws-find input {
+  min-height: 46px;
+}
+.ws-results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+}
+.ws-shelf {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ws-shelf .ws-count {
+  font-weight: 700;
+  color: var(--accent);
+}
+.ws-spotlight span,
+.ws-shelf li,
+.ws-find label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ws-shelf .ws-spotlight {
+  padding-block: 14px;
+}
+.ws-shelf .diagram {
+  width: 72px;
+}
+.ws-more {
+  margin: 14px auto;
+  display: flex;
+}
+.ws-course-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  border-radius: 10px;
+  font-weight: 750;
+  text-decoration: none;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+.ws-course-link svg {
+  flex: none;
+}
+.ws-related {
+  margin-top: 14px;
+}
+.lesson-branches .ws-related > strong {
+  color: var(--muted);
+  display: block;
+  margin-bottom: 8px;
+}
+.ws-risk {
+  display: block;
+  line-height: 1.35;
+  margin-top: 6px;
+}
+.ws-toggle {
+  width: 100%;
+  justify-content: space-between;
+  margin: 4px 0;
+}
+.ws-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.ws-other input {
+  width: 100%;
+  margin: 8px 0;
+}
+.lesson-branches {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lesson-branches a span {
+  min-width: 0;
+}
+.ws-heading > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1150px) {
+  .ws-shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 719px) {
+  .ws-entry,
+  .ws-shelf {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .ws-entry .ws-spotlight {
+    padding-block: 8px;
+    min-height: 68px;
+  }
+  .ws-entry :where(.ws-spotlight) .diagram {
+    width: 52px;
+  }
+  .ws-library {
+    padding-top: 0;
+  }
+  .ws-find select {
+    max-width: 98px;
+  }
+  .ws-shelf .diagram {
+    width: 64px;
+  }
+  .ws-shelf .ws-spotlight {
+    padding-block: 10px;
+  }
+}
+
+@media (max-width: 460px) and (orientation: portrait) {
+  .ws-moment p,
+  .ws-moment strong {
+    display: inline;
+  }
+  .ws-moment strong {
+    margin-right: 5px;
+  }
+  .ws-moment {
+    padding-block: 8px;
+  }
+  .ws-heading h1 {
+    font-size: 1.22rem;
+  }
+  .ws-plan {
+    padding-block: 7px;
+  }
+  .ws-library .ws-heading h1 {
+    font-size: 1.4rem;
+  }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  .white-study .ws-heading {
+    margin-bottom: 4px;
+  }
+  .white-study .ws-moves button {
+    min-height: 35px;
+  }
+  .ws-moment,
+  .ws-plan {
+    line-height: 1.23;
+  }
+}
+.ws-auto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 0.94rem;
+}
+.ws-auto input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.ws-index > svg:last-child {
+  width: 20px;
+  height: 20px;
+}
+.white-study[data-side="b"] .ws-moves [data-side="b"]:not([aria-current]) {
+  color: var(--ink);
+}
+.white-study[data-side="b"] .ws-moves [data-side="w"]:not([aria-current]) {
+  color: var(--muted);
+}
+.ws-colors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-block: 14px 12px;
+}
+.ws-colors button[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+}

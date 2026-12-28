@@ -1,3 +1,5 @@
+import { OpeningCorrection } from "./OpeningCorrection";
+import { useAutoReply } from "./useAutoReply";
 import { useState, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -22,7 +24,20 @@ import {
   Undo2,
   ArrowLeftRight,
 } from "lucide-react";
+import { Chess } from "chess.js";
 import { Board } from "./Board";
+import { RatedBoard, starterScore } from "./PositionMeter";
+import { LessonFinish, Stages, lessonStage, type Follow } from "./LessonPath";
+import { bookEstimate, matchingCourse } from "../application/lessonPath";
+import { coach, type Coaching } from "../domain/coach";
+import {
+  exploreUrl,
+  londonChapter,
+  londonDetour,
+  londonEffect,
+  notation,
+  studyUrl,
+} from "../application/whiteCourse";
 import type { Analysis } from "../domain/analysis";
 import type { AtlasLine } from "../domain/eco";
 import { MoveClassificationBadge, classNameFor } from "./MoveClassificationBadge";
@@ -39,8 +54,10 @@ import {
   sparReply,
 } from "../application/practice";
 
+import type { CourseStep } from "../application/whiteLesson";
 import type { Workout } from "../application/training";
 import "./practice.css";
+import "./coach.css";
 
 export type Session = Workout;
 export const tr = (lang: Lang) => (en: string, es: string) => (lang === "en" ? en : es);
@@ -62,6 +79,13 @@ type Props = {
   session: Session;
   line?: AtlasLine;
   replyText?: string;
+  courseStudy?: boolean;
+  courseStep?: CourseStep;
+  courseCheck?: Coaching["check"];
+  endLine?: AtlasLine;
+  follow: Follow;
+  restart: (session: Session) => void;
+  describeAlternative: (q: Exercise, answer: string) => string | undefined;
   report?: Analysis;
   opening?: AtlasLine;
   trainOpening?: (line: AtlasLine) => void;
@@ -71,11 +95,11 @@ type Props = {
   onRecord: (q: Exercise, correct: boolean, assisted: boolean, attempt: Attempt) => void;
   onDone: () => void;
   onSource: (q: Exercise) => void;
-  onSpar: (fen: string) => void;
+  onSpar: (fen: string, color?: Color) => void;
   minutes: number;
   onMinutes: (n: number) => void;
   study: Study;
-  onIndex?: (n: number, wins: number) => void;
+  onIndex?: (n: number, attempt: Attempt) => void;
   onAttempt?: (attempt: Attempt) => void;
   due?: number;
   dueReason?: string;
@@ -213,22 +237,23 @@ function MoveList({ moves, lang }: { moves?: string[]; lang: Lang }) {
 }
 
 export function Practice(props: Props) {
-  const { session, lang, onDone } = props;
-  const [automatic, toggle] = useState(true);
+  const { lang, onDone } = props;
+  const [finished, finish] = useState<Session>();
+  const session = finished ?? props.session;
+  const stage = lessonStage(session);
   const [position, setPosition] = useState(() => ({
     i: session.start ?? 0,
     seed: session.attempt ?? freshAttempt(),
   }));
   const { i, seed } = position;
+  const automatic = seed.autoReply ?? (!!props.courseStudy && session.items[0]?.fen.split(" ")[1] === "b");
   const t = tr(lang);
   const total = session.items.length;
   const q = session.items[i];
-  const failed = session.items.filter(
-    (item) => props.study.history.findLast((entry) => entry.key === exerciseKey(item))?.correct === false,
-  );
+  const failed = session.items.filter((_, index) => session.missed?.includes(index));
   if (!q)
     return (
-      <section className="tf-finish">
+      <section className="tf-finish" data-lesson={!!stage || undefined}>
         <Trophy aria-hidden="true" />
         <h1>{t("Session complete", "Sesión completada")}</h1>
         <p>
@@ -237,45 +262,59 @@ export function Practice(props: Props) {
             : seed.wins + " " + t("unassisted in this session", "sin ayuda en esta sesión")}{" "}
           · {total} {total === 1 ? t("position", "posición") : t("positions", "posiciones")}
         </p>
+        {stage && (
+          <LessonFinish
+            session={session}
+            line={props.endLine}
+            courseStudy={props.courseStudy}
+            courseCheck={props.courseCheck}
+            replyExplanation={props.courseStep?.finalReply?.why}
+            lang={lang}
+            follow={props.follow}
+            study={props.study}
+            onSpar={props.onSpar}
+          />
+        )}
         {failed.length > 0 && props.retry && (
           <button onClick={() => props.retry?.(failed)}>
             {t("Practice missed positions", "Practicar posiciones falladas")} · {failed.length}
           </button>
         )}
-        <button
-          onClick={() => {
-            setPosition({ i: 0, seed: freshAttempt() });
-            props.onIndex?.(0, 0);
-          }}
-        >
-          {t("Replay session", "Repetir sesión")}
-        </button>
-        <button className="primary" onClick={onDone}>
+        <button onClick={() => props.restart(session)}>{t("Replay session", "Repetir sesión")}</button>
+        <button className={stage ? "plain" : "primary"} onClick={onDone}>
           {t("View progress", "Ver progreso")} <ArrowRight />
         </button>
       </section>
     );
   const [en, es] = modes[session.mode];
   return (
-    <div className="workout">
+    <div className="workout" data-lesson={stage}>
       <div className="tf-session">
         <h1>
           <Zap aria-hidden="true" />
-          {t(en, es)}
+          {stage === "apply" ? t("Apply what you learned", "Aplicar lo aprendido") : t(en, es)}
         </h1>
+        {stage && (
+          <Stages
+            stage={stage}
+            lang={lang}
+            course={props.courseStudy || (!!londonChapter(q.line?.slice(4)) && q.fen.split(" ")[1] === "w")}
+          />
+        )}
         {session.mode === "daily" && <Minutes {...props} />}
       </div>
       <Task
-        key={i + q.fen}
         {...props}
         i={i}
         q={q}
         automatic={automatic}
-        toggle={toggle}
-        seed={seed}
+        attempt={seed}
+        update={(attempt) => setPosition({ i, seed: attempt })}
         next={(index, wins) => {
-          setPosition({ i: index, seed: freshAttempt(wins) });
-          props.onIndex?.(index, wins);
+          if (index === total) finish({ ...session, lastSolution: session.attempt?.answer });
+          const fresh = { ...freshAttempt(wins), flip: !!stage && seed.flip, autoReply: seed.autoReply };
+          setPosition({ i: index, seed: fresh });
+          props.onIndex?.(index, fresh);
         }}
       />
     </div>
@@ -346,27 +385,30 @@ function Task({
   onSpar,
   study,
   onAttempt,
-  seed,
+  attempt,
+  update,
   line,
   report,
   opening: sourceLine,
   automatic,
-  toggle,
   replyText,
+  courseStep,
   trainOpening,
+  follow,
+  describeAlternative,
+  restart,
   due,
   dueReason,
   onDue,
 }: Props & {
   automatic: boolean;
-  toggle: (v: boolean) => void;
   q: Exercise;
   i: number;
-  seed: Attempt;
+  attempt: Attempt;
+  update: (attempt: Attempt) => void;
   next: (index: number, wins: number) => void;
 }) {
   const t = tr(lang);
-  const [attempt, update] = useState(seed);
   const { hint, answer, flip, remaining, wins } = attempt;
   const timed = session.mode === "timed";
   const guidance = session.mode === "guided";
@@ -378,7 +420,22 @@ function Task({
   const ply = q.ply ?? 0;
   const played = report?.moves[ply];
   const best = report?.positions[ply]?.lines[0];
-  const history = line ? [...line.moves.slice(0, ply), ...(success ? [answer] : [])] : frame.moves;
+  // An opponent's final move belongs to the same board, not an extra decision.
+  const lastShown = !!attempt.replyShown;
+  const showLast = (replyShown: boolean) => change({ replyShown });
+  const finalReply = success && lastShown ? courseStep?.finalReply : undefined;
+  const waiting = success && !lastShown && !!courseStep?.finalReply;
+  const shownFen = finalReply?.fen ?? frame.fen;
+  const history = line
+    ? [...line.moves.slice(0, ply), ...(success ? [answer] : []), ...(finalReply ? [finalReply.san] : [])]
+    : frame.moves;
+  const chapter =
+    side === "w" && (guidance || session.mode === "recall") ? londonChapter(q.line?.slice(4)) : undefined;
+  const course = !!chapter || !!courseStep;
+  const blackCourse = course && side === "b";
+  const opponent = side === "w" ? t("Black · ", "Negras · ") : t("White · ", "Blancas · ");
+  const displayMove = (move: string) =>
+    course || q.line?.startsWith("shuffle-") ? notation(move, lang) : move;
   const protectedMove = line?.warnings[ply];
   const returnToSource = line?.warnings.some((w, index) => w && index < ply && index % 2 === ply % 2);
   const wrong = !!answer && !success;
@@ -389,40 +446,38 @@ function Task({
     following?.line === q.line &&
     following?.ply === ply + 2 &&
     following.fen === line.fens[ply + 2];
-  const [justPlayed, arm] = useState(false);
-  const advance = useEffectEvent(() => next(i + 1, wins));
+  const [justPlayed, arm] = useState(() => blackCourse && success && !lastShown);
+  const [reading, setReading] = useState<number>();
+  function detailsChanged(details: HTMLDetailsElement) {
+    setReading(details.closest(".tf-response")?.querySelector("details[open]") ? i : undefined);
+  }
   const pending = !!(
     automatic &&
+    reading !== i &&
     success &&
     justPlayed &&
-    linked &&
+    (linked || waiting) &&
     !protectedMove &&
     answer === line?.moves[ply]
   );
-  useEffect(() => {
-    if (!pending) return;
-    const timer = setTimeout(
-      () => {
-        if (!document.hidden) advance();
-        else arm(false);
-      },
-      guidance ? 5200 : 1900,
-    );
-    return () => clearTimeout(timer);
-  }, [pending, guidance]);
+  const replyDelay = blackCourse ? (guidance ? 3100 : 1000) : guidance ? 5200 : 1900;
+  useAutoReply(i, pending, replyDelay, () => {
+    if (waiting) showLast(true);
+    else if (linked) next(i + 1, wins);
+  });
   function change(patch: Partial<Attempt>) {
     const changed = { ...attempt, ...patch };
     update(changed);
     onAttempt?.(changed);
   }
-  const tick = useEffectEvent(() => {
-    if (!document.hidden && !success && remaining > 0) change({ remaining: remaining - 1 });
+  const tick = useEffectEvent((turn: number) => {
+    if (turn === i && !document.hidden && !success && remaining > 0) change({ remaining: remaining - 1 });
   });
   useEffect(() => {
     if (!timed || success || expired) return;
-    const timer = setInterval(tick, 1000);
+    const timer = setInterval(() => tick(i), 1000);
     return () => clearInterval(timer);
-  }, [success, timed, expired]);
+  }, [success, timed, expired, i]);
   function move(san: string) {
     if (success) return;
     const result = submitMove(q, session.mode, attempt, san);
@@ -433,9 +488,19 @@ function Task({
   }
   const italian = q.line === "v1-0-0" && q.ply === 4 && q.solutions.includes("Bc4");
   const opening = q.kind === "opening" || q.kind === "personal";
-  const feedback = opening
-    ? t("This is legal, but outside the line.", "La jugada es legal, pero no sigue esta línea.")
-    : q.kind === "game"
+  const coaching = useMemo(
+    () =>
+      q.kind === "opening" || q.kind === "personal"
+        ? coach(success ? { ...q, solutions: [answer] } : q, lang)
+        : undefined,
+    [q, lang, success, answer],
+  );
+  const alt =
+    opening && wrong
+      ? (chapter && londonDetour(ply, answer, q.solutions[0], lang)) || describeAlternative(q, answer)
+      : undefined;
+  const feedback =
+    q.kind === "game"
       ? loss?.san === answer
         ? t(
             "This move scored lower at depth " + loss.depth + ". Try again.",
@@ -458,34 +523,93 @@ function Task({
         : opening
           ? t("Which move comes next?", "¿Qué jugada sigue en esta variante?")
           : q.detail[lang];
-  const text = wrong && !hint && !expired ? feedback : (frame.idea?.[lang] ?? question);
-  const summary = text.length > 65 ? (text.match(/^.+?[.!?](?=\s)/)?.[0] ?? text) : text;
-  const short = summary.length > 78 ? summary.slice(0, 75).replace(/\s+\S*$/, "") + "…" : summary;
+  const visual =
+    success && guidance
+      ? (courseStep?.after ?? (chapter ? londonEffect(answer, lang) : undefined))
+      : undefined;
+  const text =
+    wrong && !hint && !expired
+      ? feedback
+      : coaching
+        ? success
+          ? (visual?.why ?? (blackCourse ? courseStep?.after?.why : undefined) ?? coaching.why)
+          : hint === 1 && !show
+            ? coaching.piece
+            : q.applied && q.solutions.length > 1
+              ? t(
+                  "How would you respond? More than one move works.",
+                  "¿Cómo responderías? Hay varias jugadas válidas.",
+                )
+              : guidance || q.applied
+                ? (courseStep?.before ?? chapter?.notes[ply]?.[lang] ?? coaching.goal)
+                : question
+        : (frame.idea?.[lang] ?? question);
+  const orientation = flip ? (side === "w" ? "b" : "w") : side;
+  const marks = useMemo(
+    () =>
+      success
+        ? coaching?.marks
+        : coaching && hint === 1 && !show
+          ? [new Chess(q.fen).move(q.solutions[0]).from]
+          : undefined,
+    [coaching, success, hint, show, q],
+  );
+  const detailed =
+    !finalReply &&
+    coaching &&
+    (success || guidance) &&
+    (line || q.kind === "personal") &&
+    answer === q.solutions[0] &&
+    !q.applied
+      ? q.hint[lang]
+      : undefined;
   const memory = study.memory[exerciseKey(q)];
   const total = session.items.length;
   const queue = session.items.slice(i + 1, i + 3);
+  const finishedBoard = useMemo(() => success && new Chess(shownFen).isGameOver(), [success, shownFen]);
+  const changeOfPlan = useMemo(() => {
+    if (!q.applied || !line || !ply || !success) return;
+    return coach({ ...q, fen: line.fens[ply - 1], solutions: [line.moves[ply - 1]] }, lang).why;
+  }, [line, q, success, lang, ply]);
   const [en, es] = labels[q.kind];
   return (
     <>
       <div className="tf-board">
-        <Board
+        <RatedBoard
+          fen={shownFen}
+          color={orientation}
           lang={lang}
-          fen={frame.fen}
-          color={flip ? (side === "w" ? "b" : "w") : side}
-          onMove={success ? undefined : move}
-          last={frame.last}
-          arrows={frame.arrows}
-          feedback={answer ? { move: answer, kind: success ? "correct" : "retry" } : undefined}
-        />
+          estimate={bookEstimate(shownFen, line) ?? starterScore(shownFen)}
+          score={
+            report && (!success || played?.san === answer)
+              ? report.positions[ply + Number(success)]
+              : undefined
+          }
+          active={!q.line?.startsWith("eco-") || !!line}
+        >
+          <Board
+            lang={lang}
+            fen={shownFen}
+            marks={finalReply?.marks ?? visual?.marks ?? marks}
+            color={orientation}
+            onMove={success ? undefined : move}
+            last={finalReply?.uci ?? frame.last}
+            arrows={finalReply ? finalReply.arrows : (visual?.arrows ?? frame.arrows)}
+            feedback={
+              answer && !finalReply ? { move: answer, kind: success ? "correct" : "retry" } : undefined
+            }
+          />
+        </RatedBoard>
         <BoardTools
           lang={lang}
           side={side}
           solved={success}
-          moves={history}
+          moves={course ? history?.map(displayMove) : history}
           flip={() => change({ flip: !flip })}
         />
       </div>
-      <section className="task">
+      {/* Keep the board mounted across turns so the reply has a real starting position. */}
+      <section key={i + q.fen} className="task">
         <Step
           i={i}
           total={total}
@@ -499,43 +623,80 @@ function Task({
           className="tf-chapter"
           data-long={q.title[lang].length + q.detail[lang].length > 35 || undefined}
         >
-          <h2>{q.title[lang]}</h2>
-          <p>{q.detail[lang]}</p>
+          <h2>
+            {chapter
+              ? guidance
+                ? chapter.title[lang]
+                : chapter.recall[lang]
+              : guidance && courseStep
+                ? courseStep.title
+                : q.title[lang]}
+          </h2>
+          <p>
+            {course && !protectedMove
+              ? blackCourse
+                ? t("Black", "Negras")
+                : t("White", "Blancas")
+              : q.detail[lang]}
+          </p>
         </div>
         <div className="tf-response">
-          <div aria-live="polite" aria-atomic="true">
-            <strong
-              className={
-                "tf-cue" + (wrong && !hint && !expired ? " negative" : success || guidance ? " tf-right" : "")
-              }
-            >
-              {success ? (
-                <>
-                  <Check aria-hidden="true" />
-                  {answer} · {t("Correct", "Correcto")}
-                </>
-              ) : expired ? (
-                t("Time’s up · play the move", "Tiempo agotado · juega la respuesta")
-              ) : show ? (
-                t("Play this move", "Juega esta opción")
-              ) : hint ? (
-                t("Hint", "Pista")
-              ) : wrong ? (
-                answer + " · " + t("Try again", "Vuelve a intentarlo")
-              ) : guidance ? (
-                t("Play ", "Juega ") + q.solutions.join(" / ")
-              ) : (
-                t("Your move", "Tu turno")
-              )}
-            </strong>
-            <p className={short.length > 55 ? "tf-instruction tf-long" : "tf-instruction"}>
-              {show && !success ? q.solutions.join(" / ") : short}
+          {guidance && !success && !wrong && !hint && course && (
+            <p className="lesson-purpose">
+              <strong>
+                {ply
+                  ? opponent + displayMove(line?.moves[ply - 1] ?? chapter?.moves[ply - 1] ?? "")
+                  : t("Main idea", "Idea principal")}
+              </strong>{" "}
+              {courseStep?.context ?? (ply ? chapter?.notes[ply - 1]?.[lang] : chapter?.plan[lang])}
             </p>
+          )}
+          <div
+            aria-live="polite"
+            aria-atomic="true"
+            className="coach-message"
+            data-status={success ? "success" : wrong && !hint ? "other" : hint ? "hint" : "prompt"}
+          >
+            <div key={answer + "-" + hint}>
+              <strong
+                className={
+                  "tf-cue" +
+                  (wrong && !hint && !expired ? " negative" : success || guidance ? " tf-right" : "")
+                }
+              >
+                {finalReply ? (
+                  opponent + displayMove(finalReply.san)
+                ) : success ? (
+                  <>
+                    <Check aria-hidden="true" />
+                    {displayMove(answer)} · {t("Correct", "Correcto")}
+                  </>
+                ) : expired ? (
+                  t("Time’s up · play the move", "Tiempo agotado · juega la respuesta")
+                ) : show ? (
+                  t("Play this move", "Juega esta opción")
+                ) : hint ? (
+                  t("Hint", "Pista")
+                ) : wrong ? (
+                  displayMove(answer) + " · " + t("Try again", "Vuelve a intentarlo")
+                ) : guidance ? (
+                  t("Play ", "Juega ") + q.solutions.map(displayMove).join(" / ")
+                ) : (
+                  t("Your move", "Tu turno")
+                )}
+              </strong>
+              {(!wrong || !opening || !!hint || expired) && (
+                <p className={text.length > 55 ? "tf-instruction tf-long" : "tf-instruction"}>
+                  {finalReply?.why ?? (show && !success ? q.solutions.map(displayMove).join(" / ") : text)}
+                </p>
+              )}
+            </div>
           </div>
           <div className="taskActions">
             {success ? (
-              <button className="primary" onClick={() => next(i + 1, wins)}>
-                {i + 1 === total ? t("Finish", "Terminar") : t("Continue", "Continuar")} <ArrowRight />
+              <button className="primary" onClick={() => (waiting ? showLast(true) : next(i + 1, wins))}>
+                {!waiting && i + 1 === total ? t("Finish", "Terminar") : t("Continue", "Continuar")}{" "}
+                <ArrowRight />
               </button>
             ) : (
               <>
@@ -547,23 +708,78 @@ function Task({
                       ? t("Show move", "Ver jugada")
                       : t("Get a hint", "Ver pista")}
                 </button>
-                <button onClick={() => next(i + 1, wins)}>
-                  {t("Skip", "Saltar")} <SkipForward />
-                </button>
+                {!course && (
+                  <button onClick={() => next(i + 1, wins)}>
+                    {t("Skip", "Saltar")} <SkipForward />
+                  </button>
+                )}
               </>
             )}
           </div>
+          {wrong && opening && (
+            <div role="status">
+              <OpeningCorrection
+                lang={lang}
+                fen={q.fen}
+                played={answer}
+                expected={q.solutions[0]}
+                context={alt}
+              />
+            </div>
+          )}
+          {(waiting || linked) && success && !automatic && !protectedMove && (
+            <p className="lesson-continue">
+              {side === "w"
+                ? t("Continue to see Black’s reply.", "Al continuar, las negras responden automáticamente.")
+                : t("Continue to see White’s reply.", "Al continuar, las blancas responden automáticamente.")}
+            </p>
+          )}
+          {session.mode === "daily" &&
+            q.kind === "opening" &&
+            (q.line?.startsWith("eco-") || matchingCourse(q)) && (
+              <button className="learn-opening" onClick={() => follow("guided", [q])}>
+                <BookOpen aria-hidden="true" />
+                {t("Learn this opening", "Aprender esta apertura")}
+                <ChevronRight aria-hidden="true" />
+              </button>
+            )}
+          {changeOfPlan && line && (
+            <div className="change-of-plan">
+              <strong>
+                {t("Their idea", "La idea del rival")} · {line.moves[ply - 1]}
+              </strong>
+              <p>{changeOfPlan}</p>
+            </div>
+          )}
           {line && (
             <div className="lesson-tools">
-              {linked && !protectedMove && (
+              {(linked || waiting) && !protectedMove && (!course || blackCourse) && (
                 <label className="auto-reply">
-                  <input type="checkbox" checked={automatic} onChange={(e) => toggle(e.target.checked)} />
-                  {t("Automatic reply", "Respuesta automática")}
-                  {pending && " · " + line.moves[ply + 1]}
+                  <input
+                    type="checkbox"
+                    checked={automatic}
+                    onChange={(e) => {
+                      change({ autoReply: e.target.checked });
+                      arm(success);
+                    }}
+                  />
+                  {blackCourse
+                    ? t("Automatic White moves", "Respuesta automática de las blancas")
+                    : t("Automatic reply", "Respuesta automática")}
+                  {pending && !blackCourse && " · " + line.moves[ply + 1]}
                 </label>
               )}
-              {replyText && ply > 0 && (
-                <details>
+              {guidance && (
+                <a href={studyUrl(line.id, side)}>
+                  {t("See the main idea and moves", "Ver la idea y las jugadas desde el inicio")}
+                </a>
+              )}
+              {replyText && ply > 0 && !course && (
+                <details
+                  onToggle={(e) => {
+                    detailsChanged(e.currentTarget);
+                  }}
+                >
                   <summary>
                     {t("Opponent", "Rival")} · {line.moves[ply - 1]}
                   </summary>
@@ -571,7 +787,7 @@ function Task({
                 </details>
               )}
               {sequence && success && !following && (
-                <a href={"#openings/eco/" + line.id}>
+                <a href={exploreUrl(line, side)}>
                   {t("Replay the full line", "Reproducir la línea completa")}
                 </a>
               )}
@@ -580,18 +796,27 @@ function Task({
               )}
               {protectedMove && (success || show) && (
                 <p>
-                  {t("The historical move", "La jugada histórica")} {line.moves[ply]}{" "}
+                  {t("The historical move", "La jugada histórica")} {displayMove(line.moves[ply])}{" "}
                   {t("was weaker. Practise the correction.", "era inferior. Practica la corrección.")}
+                  {following &&
+                    t(
+                      " The next exercise returns to the original position after the historical move.",
+                      " El siguiente ejercicio retoma la partida original después de esa jugada.",
+                    )}
                 </p>
               )}
               <div className="row">
-                <button disabled={i === 0} onClick={() => next(i - 1, Math.max(0, wins - 1))}>
+                <button
+                  disabled={i === 0}
+                  onClick={() => {
+                    next(i - 1, Math.max(0, wins - 1));
+                  }}
+                >
                   {t("Previous position", "Posición anterior")}
                 </button>
                 <button
                   onClick={() => {
-                    update(freshAttempt());
-                    next(0, 0);
+                    restart(session);
                   }}
                 >
                   {t("Replay line", "Repetir variante")}
@@ -599,6 +824,11 @@ function Task({
                 {success && (
                   <button
                     onClick={() => {
+                      if (finalReply) {
+                        arm(false);
+                        showLast(false);
+                        return;
+                      }
                       const a = { ...attempt, answer: "", hint: 0, tries: Math.max(1, attempt.tries) };
                       update(a);
                       onAttempt?.(a);
@@ -654,18 +884,22 @@ function Task({
               )}
             </small>
           )}
-          {(text !== short || (show && !success)) && (
-            <details>
+          {(detailed || (show && !success)) && (
+            <details
+              onToggle={(e) => {
+                detailsChanged(e.currentTarget);
+              }}
+            >
               <summary>{t("Full explanation", "Explicación completa")}</summary>
-              <p>{text}</p>
+              <p>{detailed ?? text}</p>
             </details>
           )}
-          <MoveList moves={history} lang={lang} />
+          <MoveList moves={course ? history?.map(displayMove) : history} lang={lang} />
           <small className="tf-context">
             {t(en, es)} · {q.title[lang]} · {q.detail[lang]}
           </small>
         </div>
-        {queue.length > 0 ? (
+        {course ? null : queue.length > 0 ? (
           <aside className="tf-queue">
             <h3>{t("Up next", "A continuación")}</h3>
             {queue.map((item, offset) => {
@@ -677,9 +911,13 @@ function Task({
                 >
                   <Badge aria-hidden="true" />
                   <span>
-                    {item.title[lang]}
+                    {sequence ? t("Decision ", "Decisión ") + (i + offset + 2) : item.title[lang]}
                     <small>
-                      {t(a, b)} · {item.detail[lang]}
+                      {sequence && guidance && !protectedMove
+                        ? coach(item, lang).goal
+                        : sequence
+                          ? t("Move ", "Jugada ") + (Math.floor((item.ply ?? 0) / 2) + 1)
+                          : t(a, b) + " · " + item.detail[lang]}
                     </small>
                   </span>
                   <ChevronRight aria-hidden="true" />
@@ -687,8 +925,8 @@ function Task({
               );
             })}
           </aside>
-        ) : (
-          <button className="tf-spar-link" onClick={() => onSpar(q.fen)}>
+        ) : finishedBoard ? null : (
+          <button className="tf-spar-link" onClick={() => onSpar(shownFen, side)}>
             <Swords />
             {t("Play from here", "Jugar desde aquí")}
           </button>
@@ -699,6 +937,7 @@ function Task({
 }
 
 export function Spar({
+  initialColor,
   fen,
   lang,
   engine,
@@ -707,6 +946,7 @@ export function Spar({
   fen: string;
   lang: Lang;
   engine: SparEngine;
+  initialColor?: Color;
   elo: number;
 }) {
   const t = tr(lang);
@@ -715,7 +955,7 @@ export function Spar({
   const [error, setError] = useState(false);
   const [flip, setFlip] = useState(false);
   const frame = useMemo(() => sparFrame(fen, moves), [fen, moves]);
-  const [human, side] = useState(frame.firstSide);
+  const [human, side] = useState(initialColor ?? frame.firstSide);
   const think = frame.turn !== human && !frame.over;
   const current = frame.fen;
   useEffect(() => {

@@ -20,9 +20,17 @@ export const exerciseSchema = z
     line: word.optional(),
     ply: z.int().nonnegative().optional(),
     source: word.optional(),
+    applied: z.boolean().optional(),
+    order: z.array(z.string().min(2).max(12)).max(256).optional(),
   })
   .refine((q) => {
     try {
+      if (q.order) {
+        if (q.order.length !== q.ply || !q.line?.startsWith("shuffle-")) return false;
+        const b = new Chess();
+        for (const san of q.order) b.move(san, { strict: true });
+        if (b.fen() !== q.fen) return false;
+      }
       const legal = new Chess(q.fen).moves();
       return q.solutions.every((m) => legal.includes(m));
     } catch {
@@ -30,6 +38,7 @@ export const exerciseSchema = z
     }
   });
 const memorySchema = z.object({
+  demoMiss: z.boolean().optional(),
   exercise: exerciseSchema,
   card: z.object({
     cardId: word,
@@ -52,6 +61,8 @@ const attempt = z.object({
   answer: z.string().max(12),
   hint: z.int().min(0).max(2),
   flip: z.boolean(),
+  autoReply: z.boolean().optional(),
+  replyShown: z.boolean().optional(),
   tries: z.int().nonnegative(),
   remaining: z.int().min(0).max(30),
   wins: z.int().nonnegative(),
@@ -63,10 +74,13 @@ const checkpoint = z
     items: z.array(exerciseSchema),
     index: z.int().nonnegative(),
     attempt: attempt.optional(),
+    missed: z.array(z.int().nonnegative()).optional(),
+    lastSolution: z.string().max(12).optional(),
   })
   .refine(
     (c) =>
       c.index <= c.items.length &&
+      !c.missed?.some((index) => index >= c.items.length) &&
       (!c.attempt?.answer ||
         (c.items[c.index] && new Chess(c.items[c.index].fen).moves().includes(c.attempt.answer))),
   );
@@ -76,7 +90,7 @@ const drill = checkpoint.safeExtend({
     .string()
     .max(200)
     .regex(
-      /^(openings(\/eco)?(\/[a-zA-Z0-9_:-]+)?|training|practice|games|insights|analysis(\/[a-zA-Z0-9_:-]+){1,2}|plans|progress|puzzles|repertoire)$/,
+      /^(today|openings(\/(eco|learn|black))?(\/[a-zA-Z0-9_:-]+)?|training|practice|games|insights|analysis(\/[a-zA-Z0-9_:-]+){1,2}|plans|progress|puzzles|repertoire)$/,
     )
     .catch("practice"),
 });
@@ -85,7 +99,7 @@ const data = z.object({
   lang: z.enum(["en", "es"]),
   light: z.boolean(),
   audio: z.boolean().optional(),
-  board: z.enum(["blue", "sage", "walnut", "navy"]).optional(),
+  board: z.enum(["classic", "blue", "sage", "walnut", "navy"]).optional(),
   onboarded: z.boolean().optional(),
   ratingKnown: z.boolean().optional(),
   tempo: z.enum(["rapid", "blitz", "bullet", "daily"]).optional(),

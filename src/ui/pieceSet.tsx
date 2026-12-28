@@ -1,50 +1,69 @@
 import type { PieceSymbol } from "chess.js";
 import type { ReactNode } from "react";
+
 // Registries contain trusted SVG children only. Never inject untrusted SVG markup or remote URLs.
 export type PieceSet = Record<PieceSymbol, ReactNode>;
+
+// Original Tempofoil drawings on a 48-unit grid. Keep the outline unbroken and
+// use separate inlays so small pieces remain legible in both wood finishes.
 export const forms = {
-  p: <path d="M11 40q0-8 8-12l1-4a9 9 0 1 1 8 0l1 4q8 4 8 12z" />,
+  p: (
+    <>
+      <path d="M10 42v-2c0-4 3-6 6-7 2-2 3-5 3-8a9 9 0 1 1 10 0c0 3 1 6 3 8 3 1 6 3 6 7v2Z" />
+      <path
+        className="shade"
+        d="M27 10a8 8 0 0 1 1 14q0 6 3 10 6 2 6 7H11v-2h21q0-2-4-4-3-4-3-12c6-3 6-9 2-13Z"
+      />
+      <path className="etch" d="M16 34h16" />
+    </>
+  ),
   n: (
     <>
-      <path d="M9 41l3-6q10-3 12-13l-9 8-7-1-3-6 8-9 2-9 6 5 5-5 1 6q13 4 13 30z" />
-      <path d="M29 16q6 6 6 17M12 24l-2 2" className="etch" />
-      <circle cx="17" cy="17" r="1.8" className="eye" />
+      <path d="M8 42v-2c0-5 4-8 9-11 3-2 5-4 6-8l-5 3-5 5-5-1-3-5 8-11 2-2 1-6 5 4 6-4-1 5c11 3 15 14 13 28l1 3v2Z" />
+      <path className="shade" d="M26 10q15 5 12 27l1 4H9v-2h25q2-20-8-29Z" />
+      <path className="etch" d="M28 14q7 6 6.5 18M11 36.5h27M21 22q4-1 4-5M9 24l1-1" />
+      <path className="eye" d="M15 16q1-3 5-2c-1 3-3 4-5 2Z" />
     </>
   ),
   r: (
     <>
-      <path d="M8 7h7v6h6V7h6v6h6V7h7v12l-5 4 1 11 4 4v3H8v-3l4-4 1-11-5-4z" />
-      <path className="etch" d="M12 19h24M15 23h18M14 34h20" />
+      <path d="M8 42v-4l4-5 1-12-5-4V7h7v5h6V7h6v5h6V7h7v10l-5 4 1 12 4 5v4Z" />
+      <path className="shade" d="M36 8h3v9l-5 4 1 12 4 5v3H9v-2h25l-3-6-1-13 6-4Z" />
+      <path className="etch" d="M10 17h28M14 21h20M13 33h22M10 37.5h28" />
     </>
   ),
   b: (
     <>
-      <path d="M8 41v-4l10-5-2-4c-9-9 0-15 8-21 8 6 17 12 8 21l-2 4 10 5v4z" />
-      <circle cx="24" cy="6" r="3.3" />
-      <path className="etch" d="m31 13-8 9m-6 6h14m-12 4h10" />
+      <path d="M8 42v-3q1-3 6-4l3-5c-10-8-5-15 7-23 12 8 17 15 7 23l3 5q5 1 6 4v3Z" />
+      <path className="shade" d="M26 10q16 12 4 20l3 6q6 1 6 5H9v-2h25l-5-3-3-7q11-8 0-19Z" />
+      <circle cx="24" cy="6.5" r="3.35" />
+      <path className="etch" d="m30.5 13-8 10M17 30h14M14 35h20" />
     </>
   ),
   k: (
     <>
-      <path d="M24 4v12M19 8h10" strokeWidth="3.5" />
-      <path d="M11 40v-7C-4 12 14 10 21 19l3-5 3 5c7-9 25-7 10 14v7Q24 38 11 40Z" />
-      <path className="etch" d="M13 32q11-4 22 0M13 36q11-4 22 0M24 17v10" />
+      <path d="M22 15V9h-4V5.5h4V2h4v3.5h4V9h-4v6Z" />
+      <path d="M9 42v-4l3-5C-4 12 13 9 20 17q4-10 8 0c7-8 24-5 8 16l3 5v4Z" />
+      <path className="shade" d="M37 15c7 3 4 11-2 18l3 5v3H10v-2h23l-3-7q11-11 7-17Z" />
+      <path className="etch" d="M20 17q4 4 4 10 0-6 4-10M13 32q11-4 22 0M11 37q13-4 26 0" />
     </>
   ),
   q: (
     <>
-      <path d="M11 40v-5L5 13l11 11-1-15 6 13 3-16 4 16 6-13-1 15 10-11-6 22v5q-13-2-26 0Z" />
-      <path className="etch" d="M13 31q11-4 22 0M13 35q11-4 22 0" />
+      <path d="M9 42v-4l3-5-7-19 11 9-2-13 7 12 3-15 3 15 7-12-2 13 11-9-7 19 3 5v4Z" />
+      <path className="shade" d="M41 17 35 33l3 5v3H10v-2h23l-3-7 4-10Z" />
+      <path className="etch" d="M12 32q12-4 24 0M11 37q13-4 26 0" />
       {[
-        [5, 13],
-        [15, 9],
-        [24, 6],
+        [5, 14],
+        [14, 9],
+        [24, 5.5],
         [34, 9],
-        [43, 13],
+        [43, 14],
       ].map(([x, y]) => (
-        <circle key={x} cx={x} cy={y} r="2.7" />
+        <circle key={x} cx={x} cy={y} r="2.9" />
       ))}
     </>
   ),
-};
+} satisfies PieceSet;
+
 export const pieceSets: Record<string, PieceSet> = { tempo: forms };

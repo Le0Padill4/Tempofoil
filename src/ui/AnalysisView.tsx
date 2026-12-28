@@ -33,9 +33,11 @@ import {
 import type { Game } from "../domain/game";
 import type { Engine } from "../infrastructure/engine";
 import { Board } from "./Board";
+import { RatedBoard } from "./PositionMeter";
+import { whiteShare } from "../domain/position-meter";
 import "./analysis.css";
 import { MoveClassificationBadge as Badge, classNameFor } from "./MoveClassificationBadge";
-import { AutoPlay, Classes, Meter, Player, TheoryPanel, type TheoryActions } from "./ReviewTools";
+import { AutoPlay, Classes, Player, TheoryPanel, type TheoryActions } from "./ReviewTools";
 import type { Lang } from "../domain/courses";
 import { lookup, continuations, exact } from "../infrastructure/eco";
 import { theory } from "../application/theory";
@@ -126,9 +128,7 @@ function Profile({
   t: Translate;
 }) {
   const point = (i: number) => (1000 * i) / report.moves.length;
-  const curve = report.positions
-    .map((p, i) => [point(i), 50 - 46 * Math.tanh(p.cp / 400)].join(","))
-    .join(" ");
+  const curve = report.positions.map((p, i) => [point(i), 100 - whiteShare(p)].join(",")).join(" ");
   return (
     <div className="rv-chart">
       <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
@@ -540,8 +540,7 @@ function Review({
     <div className="split rv">
       <div className="stack rv-board">
         <Player game={game} color={color === "w" ? "b" : "w"} />
-        <div className="rv-field">
-          <Meter score={loaded} lang={lang} color={color} />
+        <RatedBoard fen={fen} score={loaded} lang={lang} color={color} active={false}>
           <Board
             lang={lang}
             fen={fen}
@@ -553,7 +552,7 @@ function Review({
             onArrow={drawing && section === "analysis" ? arrow : undefined}
             arrows={[...ink, ...(arrows && first ? [first.uci] : [])]}
           />
-        </div>
+        </RatedBoard>
         <Player game={game} color={color} />
         <div className="rv-nav">
           <button

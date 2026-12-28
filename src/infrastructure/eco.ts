@@ -1,7 +1,9 @@
-import { localName } from "../domain/catalog-names";
-import { type Opening, type AtlasLine, type Continuation, openingIndex, positionKey } from "../domain/eco";
-import data from "./eco-data.json";
-import engine from "../../catalog/engine.json";
+import { notation } from "../domain/notation.ts";
+import { zaragoza, zaragozaExamples } from "../domain/zaragoza.ts";
+import { localName } from "../domain/catalog-names.ts";
+import { type Opening, type AtlasLine, type Continuation, openingIndex, positionKey } from "../domain/eco.ts";
+import data from "./eco-data.json" with { type: "json" };
+import engine from "../../catalog/engine.json" with { type: "json" };
 const general = engine.general as unknown as Record<string, [number, string]>;
 const flagged = engine.flagged as unknown as Record<string, [string, number, number]>;
 const principal = engine.principal as Record<string, string[]>;
@@ -61,6 +63,8 @@ export const atlas: AtlasLine[] = (data.rows as [string, string, string, string,
 );
 export const catalog: Opening[] = atlas;
 export const byId = new Map(atlas.map((line) => [line.id, line]));
+export const examples = zaragozaExamples(byId.get(zaragoza));
+export const lessonLine = (id: string) => byId.get(id) ?? examples.find((l) => l.id === id);
 export const { lookup, identify } = openingIndex(atlas);
 const edges = new Map<string, Map<string, Continuation>>();
 const paths = new Map<string, AtlasLine[]>();
@@ -111,23 +115,26 @@ const normalize = (s: string) =>
     .replace(/\d+\.{1,3}/g, " ")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
-const esPieces: Record<string, string> = { K: "R", Q: "D", R: "T", B: "A", N: "C" };
+function searchTerms(l: AtlasLine) {
+  return [
+    l.eco,
+    l.name,
+    l.nameEs,
+    l.moves.join(" "),
+    l.moves.map((s) => notation(s, "es")).join(" "),
+    l.uci.join(" "),
+  ]
+    .map(normalize)
+    .join("|");
+}
+export function matchesLine(line: AtlasLine, query: string) {
+  return searchTerms(line).includes(normalize(query));
+}
 let terms: string[] | undefined;
 export function searchCatalog(query: string) {
   const q = normalize(query);
   if (!q) return atlas;
-  terms ??= atlas.map((l) =>
-    [
-      l.eco,
-      l.name,
-      l.nameEs,
-      l.moves.join(" "),
-      l.moves.map((s) => s.replace(/^[KQRBN]/, (c) => esPieces[c])).join(" "),
-      l.uci.join(" "),
-    ]
-      .map(normalize)
-      .join("|"),
-  );
+  terms ??= atlas.map(searchTerms);
   const values = terms;
   return atlas.filter((_, i) => values[i].includes(q));
 }

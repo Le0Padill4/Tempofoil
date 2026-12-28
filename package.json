@@ -12,6 +12,7 @@
     "start": "node server/index.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "coach:check": "node scripts/verify-coach.mjs && node scripts/verify-lesson-path.mjs && node scripts/verify-white.mjs && node scripts/verify-black.mjs",
     "catalog:check": "node scripts/eco-build.mjs --check && node scripts/catalog-coverage.mjs --check",
     "e2e": "playwright test",
     "lint": "biome lint src test e2e server scripts --diagnostic-level=warn --error-on-warnings",

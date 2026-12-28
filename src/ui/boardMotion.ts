@@ -26,7 +26,6 @@ function at(root: HTMLElement, drag: Drag, x: number, y: number) {
 
 function stopTransition(piece: SVGSVGElement) {
   for (const animation of piece.getAnimations()) animation.cancel();
-  piece.style.removeProperty("transition");
   piece.style.removeProperty("z-index");
 }
 
@@ -95,33 +94,34 @@ export function useBoardMotion(
     let paths = displacement(old.fen, fen, last);
     if (!paths.length)
       paths = displacement(fen, old.fen, old.last).map(({ from, to }) => ({ from: to, to: from }));
-    const pieces: SVGSVGElement[] = [];
+    if (!paths.length) return;
+
+    // The destination already owns the SVG. Move its image from the old square
+    // without changing hit targets or blocking the next tap. One board read
+    // also keeps both paths of a castle on the same pixel grid in WebKit.
+    const unit = (root.getBoundingClientRect().width / 8) * (color === "w" ? 1 : -1);
+    const cancelFlights: (() => void)[] = [];
     for (const { from, to } of paths) {
       if (dropped === from + to) continue;
       const piece = root.querySelector<SVGSVGElement>(`[data-square="${to}"] .piece`);
-      if (!piece) continue;
-      const sign = color === "w" ? 1 : -1;
-      const dx = (from.charCodeAt(0) - to.charCodeAt(0)) * sign;
-      const dy = (Number(to[1]) - Number(from[1])) * sign;
-      piece.style.transform = `translate(${12.5 * dx}cqw, ${12.5 * dy}cqw)`;
+      if (!piece?.animate) continue;
+      const x = (from.charCodeAt(0) - to.charCodeAt(0)) * unit;
+      const y = (Number(to[1]) - Number(from[1])) * unit;
       piece.style.zIndex = "4";
-      pieces.push(piece);
+      const flight = piece.animate(
+        [{ transform: `translate3d(${x}px, ${y}px, 0)` }, { transform: "translate3d(0, 0, 0)" }],
+        { duration: 250, easing: "ease-in-out" },
+      );
+      const restore = () => piece.style.removeProperty("z-index");
+      flight.onfinish = restore;
+      cancelFlights.push(() => {
+        flight.onfinish = null;
+        flight.cancel();
+        restore();
+      });
     }
-    // Commit the start style once. A new position or a new grab interrupts
-    // the transition immediately, without a timeout on accepting input.
-    if (!pieces.length) return;
-    root.getBoundingClientRect();
-    for (const piece of pieces) {
-      piece.style.transition = "transform 130ms cubic-bezier(.17,.66,.3,1)";
-      piece.style.removeProperty("transform");
-    }
-    function finish() {
-      for (const piece of pieces) stopTransition(piece);
-    }
-    const timer = window.setTimeout(finish, 155);
     return () => {
-      clearTimeout(timer);
-      finish();
+      for (const stop of cancelFlights) stop();
     };
   }, [fen, color, last]);
 

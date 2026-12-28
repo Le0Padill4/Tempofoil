@@ -1,0 +1,179 @@
+import { once } from "node:events";
+import { readdirSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { extname } from "node:path";
+import { expect, test as base } from "@playwright/test";
+
+// Two releases on the same origin, with real registrations, Cache Storage
+// and IndexedDB. Never change dist or the server used by other test suites.
+type Site = { origin: string; current: string; next: string; publish: () => void; incomplete: boolean };
+const mime: Record<string, string> = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".webmanifest": "application/manifest+json",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".woff2": "font/woff2",
+  ".wasm": "application/wasm",
+  ".txt": "text/plain",
+};
+
+const test = base.extend<{ site: Site }>({
+  site: async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const files = new Map<string, Buffer>();
+    for (const file of readdirSync("dist", { recursive: true, encoding: "utf8" })) {
+      if (mime[extname(file)]) files.set(`/${file.replaceAll("\\", "/")}`, readFileSync(`dist/${file}`));
+    }
+    const current = files
+      .get("/sw.js")
+      ?.toString()
+      .match(/tempofoil-[a-f0-9]{14}/)?.[0];
+    if (!current) throw Error("The production service worker is missing its release id");
+    const next = current.replace(/-[\da-f]/, (digit) => (digit === "-0" ? "-1" : "-0"));
+    const publish = () => {
+      for (const key of ["/sw.js", "/index.html"]) {
+        const source = files.get(key)?.toString();
+        if (!source?.includes(current)) throw Error(`Missing release id in ${key}`);
+        files.set(key, Buffer.from(source.replaceAll(current, next)));
+      }
+    };
+    const site = { origin: "", current, next, publish, incomplete: false };
+    const server = createServer((req, res) => {
+      const path = req.url?.split("?")[0] || "/";
+      const key = path === "/" ? "/index.html" : path;
+      if (site.incomplete && key === "/licenses.txt")
+        return res.writeHead(503, { "Cache-Control": "no-store" }).end();
+      const content = files.get(key);
+      if (!content) return res.writeHead(404).end();
+      res.writeHead(200, { "Content-Type": mime[extname(key)], "Cache-Control": "no-cache" });
+      res.end(content);
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    try {
+      const address = server.address();
+      if (!address || typeof address === "string") throw Error("Missing loopback address");
+      site.origin = `http://127.0.0.1:${address.port}`;
+      await use(site);
+      expect(errors).toEqual([]);
+    } finally {
+      server.close();
+      server.closeAllConnections();
+    }
+  },
+});
+test.use({
+  locale: "es-EC",
+  viewport: { width: 390, height: 844 },
+  isMobile: true,
+  hasTouch: true,
+  serviceWorkers: "allow",
+});
+const meta = 'meta[name="tempofoil-version"]';
+
+// Bypass HTTP cache, so offline success requires the active service worker.
+async function engineBytes() {
+  return Promise.all(
+    ["js", "wasm"].map(async (ext) => {
+      const response = await fetch(`/engine/stockfish-19-lite-single.${ext}`, { cache: "no-store" });
+      if (!response.ok) throw Error(`Unavailable engine asset ${ext}`);
+      const bytes = await response.arrayBuffer();
+      return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
+    }),
+  );
+}
+
+test("Updating from Settings reloads once, keeps saved training and works offline", async ({
+  page,
+  context,
+  site,
+}) => {
+  await page.goto(`${site.origin}/#openings/london`);
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  const engine = await page.evaluate(engineBytes);
+  await page.getByRole("button", { name: "De memoria", exact: true }).tap();
+  for (const square of ["d2", "d4"]) await page.locator(`[data-square="${square}"]`).tap();
+  await page.getByRole("button", { name: "Continuar", exact: true }).tap();
+  await expect(page.locator(".tf-step .count")).toHaveText("2 / 6");
+  await page.getByRole("link", { name: "Ajustes", exact: true }).tap();
+  const update = page.locator(".app-update");
+  const button = update.getByRole("button");
+  const elo = page.getByLabel("Elo estimado");
+  await elo.fill("1463");
+  await elo.blur();
+  await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+  await expect(page.locator(meta)).toHaveAttribute("content", site.current);
+  await expect(update).toContainText(site.current.split("-")[1].slice(0, 7));
+
+  let reloads = 0;
+  page.on("load", () => reloads++);
+  site.publish();
+  await button.tap();
+  await expect(page.locator(meta)).toHaveAttribute("content", site.next, { timeout: 20000 });
+  await expect(update).toContainText(site.next.split("-")[1].slice(0, 7));
+  await expect(elo).toHaveValue("1463");
+  await expect(update.getByRole("status")).toHaveText("Tempofoil se actualizó correctamente.");
+  await expect(page).toHaveURL(`${site.origin}/#settings`);
+  await button.tap();
+  await expect(update.getByRole("status")).toHaveText("Ya tienes la última versión.");
+  await expect(button).toBeEnabled();
+  expect(reloads).toBe(1);
+
+  await context.setOffline(true);
+  await expect(page.locator(".offline")).toBeVisible();
+  if (await button.isEnabled()) await button.tap();
+  await expect(update).toContainText(/sin conexión|conéctate|internet/i);
+  expect(reloads).toBe(1);
+  await page.reload();
+  await expect(page.locator(meta)).toHaveAttribute("content", site.next);
+  await expect(elo).toHaveValue("1463");
+  expect(await page.evaluate(engineBytes)).toEqual(engine);
+  await page.goto(`${site.origin}/#lesson`);
+  await expect(page.locator(".tf-step .count")).toHaveText("2 / 6");
+  await expect(page.locator('[data-square="d5"]')).toHaveAccessibleName(/peón negro, última jugada/);
+});
+
+test("A downloaded update waits for a tap and activates without closing the app", async ({ page, site }) => {
+  await page.goto(`${site.origin}/#settings`);
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  site.publish();
+  await page.evaluate(async () => {
+    await (await navigator.serviceWorker.ready).update();
+  });
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).waiting, undefined, {
+    timeout: 15000,
+  });
+  await expect(page.locator(meta)).toHaveAttribute("content", site.current);
+  await page.locator(".app-update").getByRole("button").tap();
+  await expect(page.locator(meta)).toHaveAttribute("content", site.next, { timeout: 15000 });
+  await expect(page.locator(".app-update")).toBeVisible();
+  expect(await page.evaluate(async () => !!(await navigator.serviceWorker.ready).waiting)).toBe(false);
+});
+
+test("An incomplete download keeps the installed version usable and can be retried", async ({
+  page,
+  site,
+}) => {
+  await page.goto(`${site.origin}/#settings`);
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  const update = page.locator(".app-update");
+  const button = update.getByRole("button");
+  site.incomplete = true;
+  site.publish();
+  await button.tap();
+  await expect(update.getByRole("status")).toHaveText(
+    "No se pudo actualizar. Revisa la conexión y vuelve a intentarlo.",
+    { timeout: 15000 },
+  );
+  await expect(page.locator(meta)).toHaveAttribute("content", site.current);
+  expect(await page.evaluate(async () => (await fetch("/licenses.txt", { cache: "no-store" })).ok)).toBe(
+    true,
+  );
+  site.incomplete = false;
+  await button.tap();
+  await expect(page.locator(meta)).toHaveAttribute("content", site.next, { timeout: 20000 });
+  await expect(update.getByRole("status")).toHaveText("Tempofoil se actualizó correctamente.");
+});

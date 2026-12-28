@@ -1,0 +1,134 @@
+import { Chess, SQUARES, type Move, type Square } from "chess.js";
+import type { Lang } from "./courses";
+import { coach } from "./coach";
+import { notation } from "./notation";
+
+const central: Square[] = ["e4", "d4", "e5", "d5"];
+const worth = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+const names = {
+  p: ["pawn", "peón"],
+  n: ["knight", "caballo"],
+  b: ["bishop", "alfil"],
+  r: ["rook", "torre"],
+  q: ["queen", "dama"],
+  k: ["king", "rey"],
+};
+
+// Describe differences on the two actual boards. A repertoire mismatch by
+// itself says nothing about the engine evaluation of the player's move.
+export function contrastMoves(fen: string, played: string, expected: string, lang: Lang) {
+  const es = lang === "es";
+  const t = (en: string, spanish: string) => (es ? spanish : en);
+  const actual = new Chess(fen);
+  const model = new Chess(fen);
+  const tried = actual.move(played, { strict: true });
+  const good = model.move(expected, { strict: true });
+  const side = good.color;
+  const answer = notation(good.san, lang);
+  const replies = actual.moves({ verbose: true });
+  const mate = replies.find((r) => r.san.endsWith("#"));
+  if (tried.san.endsWith("#"))
+    return t(
+      "Your move is checkmate. This exercise follows a specific move order.",
+      "Tu jugada da mate. Aquí practicamos un orden concreto.",
+    );
+  if (good.san.endsWith("#"))
+    return t(
+      "You had mate in one. This move misses it.",
+      "Tenías mate en una. Tu jugada deja pasar esa oportunidad.",
+    );
+  if (mate && !model.moves().some((s) => s.endsWith("#")))
+    return t(
+      `Your opponent can now play ${mate.san}. ${answer} prevents that mate.`,
+      `El rival puede dar mate con ${notation(mate.san, lang)}. ${answer} evita ese mate.`,
+    );
+  // Concrete unreciprocated capture, including moves that leave a piece
+  // behind. Do not assert a forced material loss or rule out compensation.
+  const captures = replies
+    .filter((m): m is Move & { captured: NonNullable<Move["captured"]> } => !!m.captured && !m.isEnPassant())
+    .sort((a, b) => worth[b.captured] - worth[a.captured]);
+  if (captures.length) {
+    const other = model.moves({ verbose: true });
+    for (const capture of captures) {
+      if (other.some((m) => m.to === capture.to && m.captured)) continue;
+      const after = new Chess(capture.after);
+      if (after.moves({ verbose: true }).some((m) => m.to === capture.to && m.captured)) continue;
+      const victim = names[capture.captured][Number(es)];
+      return t(
+        `${capture.san} takes your ${victim} on ${capture.to}. You cannot recapture there immediately.`,
+        `Con ${notation(capture.san, lang)} el rival captura tu ${victim} de ${capture.to} y no puedes recapturar allí de inmediato.`,
+      );
+    }
+  }
+  if (good.isKingsideCastle() || good.isQueensideCastle())
+    return t(
+      `This line castles now to put the king on ${good.to}. Your king is on ${actual.findPiece({ type: "k", color: side })[0]}.`,
+      `Esta línea enroca ahora para llevar el rey a ${good.to}. Tu rey está en ${actual.findPiece({ type: "k", color: side })[0]}.`,
+    );
+  if (good.captured && !good.isEnPassant() && actual.get(good.to)?.color === actual.turn())
+    return t(
+      `You leave the opposing ${names[good.captured][0]} on ${good.to}. This line takes it immediately.`,
+      `Dejas en ${good.to} la pieza rival que esta línea captura de inmediato.`,
+    );
+  if (good.san.endsWith("+") && !actual.inCheck())
+    return t(
+      "You miss a check that would force the opponent to deal with the threat to their king.",
+      "Pierdes la ocasión de dar jaque y obligar al rival a defender su rey.",
+    );
+  // A legal sliding move had a clear path before the attempt. If the
+  // slider remained on its square, only a new blocker can interrupt it.
+  if (
+    ["b", "r", "q"].includes(good.piece) &&
+    actual.get(good.from)?.type === good.piece &&
+    actual.get(good.from)?.color === side &&
+    !actual.attackers(good.to, side).includes(good.from)
+  ) {
+    const reason = good.piece === "b" ? "diagonal" : "línea";
+    return t(
+      `You block the path of your ${names[good.piece][0]} from ${good.from} to ${good.to}. Play ${answer} while the path is clear.`,
+      `Tu jugada bloquea la ${reason} entre ${good.from} y ${good.to}. Juega ${answer} mientras el camino está libre.`,
+    );
+  }
+  const difference = (sq: Square) =>
+    model.attackers(sq, side).includes(good.to) &&
+    model.attackers(sq, side).length > actual.attackers(sq, side).length;
+  const defended = SQUARES.find(
+    (sq) =>
+      model.get(sq)?.color === side &&
+      actual.get(sq)?.color === side &&
+      actual.isAttacked(sq, actual.turn()) &&
+      difference(sq),
+  );
+  const protectedUnit = defended && actual.get(defended);
+  if (defended && protectedUnit)
+    return t(
+      `Your ${names[protectedUnit.type][0]} on ${defended} is under attack. ${answer} gives it more support.`,
+      `Tu ${names[protectedUnit.type][1]} de ${defended} está bajo ataque. ${answer} le da más apoyo.`,
+    );
+  const key = central.find(difference);
+  if (key)
+    return t(
+      `From ${tried.to} you have less control of ${key} than after ${answer}.`,
+      `Con tu jugada controlas menos la casilla ${key} que con ${answer}.`,
+    );
+  if (tried.from === good.from && tried.to === good.to && tried.promotion && good.promotion)
+    return t(
+      `You reached the promotion square. The line calls for a ${names[good.promotion][0]}.`,
+      `Llegaste a la casilla de promoción. La línea pide coronar en ${names[good.promotion][1]}.`,
+    );
+  if (tried.from !== good.from)
+    return t(
+      `Your move leaves the ${names[good.piece][0]} on ${good.from}. The plan needs it on ${good.to} now.`,
+      `Tu jugada deja en ${good.from} la pieza que el plan necesita ahora en ${good.to}.`,
+    );
+  return t(
+    `You chose the right piece. The plan calls for ${good.to} rather than ${tried.to}.`,
+    `Elegiste la pieza correcta. La llevaste a ${tried.to} y este plan requiere que llegue a ${good.to}.`,
+  );
+}
+
+export function openingFeedback(fen: string, played: string, expected: string, lang: Lang) {
+  const why = contrastMoves(fen, played, expected, lang);
+  const idea = coach({ fen, solutions: [expected] }, lang).why;
+  return { why, idea };
+}

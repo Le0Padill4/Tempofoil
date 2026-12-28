@@ -2,7 +2,7 @@ import { Play, Pause } from "lucide-react";
 import type { Move, Color } from "chess.js";
 import type { Lang } from "../domain/courses";
 import type { Game } from "../domain/game";
-import type { Analysis, Evaluation } from "../domain/analysis";
+import type { Analysis } from "../domain/analysis";
 import { CLASSIFICATIONS } from "../domain/classification";
 import { MoveClassificationBadge, classNameFor } from "./MoveClassificationBadge";
 import { type theory, sameOpening } from "../application/theory";
@@ -80,19 +80,6 @@ export function Classes({
         </p>
       )}
     </section>
-  );
-}
-export function Meter({ score, color, lang }: { score?: Evaluation; color: Color; lang: Lang }) {
-  const white = score ? Math.round(50 + 49 * Math.tanh(score.cp / 400)) : 50;
-  return (
-    <div
-      className="score-meter"
-      aria-hidden="true"
-      title={tr(lang)("White advantage", "Ventaja blanca")}
-      style={{ opacity: score ? 1 : 0.35 }}
-    >
-      <span style={{ height: white + "%", [color === "w" ? "bottom" : "top"]: 0 }} />
-    </div>
   );
 }
 export function Player({ game, color }: { game: Game; color: Color }) {

@@ -29,18 +29,59 @@ const urls = [
   "/licenses.txt",
   ...readdirSync("dist/assets").map((s) => "/assets/" + s),
 ];
+// The document and worker must identify the very same build, even when
+// the offline step is run twice without another Vite build.
+const page = readFileSync("dist/index.html", "utf8").replace(
+  /<meta name="tempofoil-version" content="tempofoil-[a-f0-9]{14}">\n?/g,
+  "",
+);
 const hash = createHash("sha256");
-for (const f of urls) hash.update(f).update(readFileSync("dist" + f));
+for (const f of urls) hash.update(f).update(f === "/index.html" ? page : readFileSync("dist" + f));
 hash.update(readFileSync("scripts/offline.mjs"));
 const version = "tempofoil-" + hash.digest("hex").slice(0, 14);
+writeFileSync(
+  "dist/index.html",
+  page.replace("</head>", '<meta name="tempofoil-version" content="' + version + '">\n</head>'),
+);
 writeFileSync(
   "dist/sw.js",
   `
 const current=${JSON.stringify(version)}
 const urls=${JSON.stringify(urls)}
-self.addEventListener('install',event=>event.waitUntil(caches.open(current).then(c=>c.addAll(urls))))
+const engineCache='tempofoil-stockfish-19-lite-single'
+const enginePath='/engine/stockfish-19-lite-single.'
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(current)
+ try{
+   const html=await fetch('/index.html',{cache:'no-store'})
+   if(!html.ok||!(await html.clone().text()).includes('name="tempofoil-version" content="'+current+'"'))throw Error('Release changed')
+   await cache.addAll(urls.filter(url=>url!=='/index.html'))
+   await cache.put('/index.html',html)
+ }catch(error){
+   // Do not evict the working release if a download is interrupted.
+   if(!(await cache.match('/index.html')))await caches.delete(current)
+   throw error
+ }
+})()))
+self.addEventListener('message',event=>{
+ if(event.data?.type==='TEMPOFOIL_VERSION')event.ports[0]?.postMessage(current)
+ if(event.data?.type==='TEMPOFOIL_ACTIVATE'&&event.data.version===current)event.waitUntil(self.skipWaiting())
+})
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
- for(const key of await caches.keys())if(key.startsWith('tempofoil-')&&key!==current)await caches.delete(key)
+ const previous=(await caches.keys()).filter(key=>/^tempofoil-[a-f0-9]{14}$/.test(key)&&key!==current)
+ const engines=await caches.open(engineCache)
+ // Older releases stored the lazy engine in the app cache. Move only
+ // these versioned resources so a lesson stays playable offline.
+ for(const suffix of ['js','wasm']){
+   const path=enginePath+suffix
+   if(await engines.match(path))continue
+   const saved=await caches.match(path)
+   if(saved)await engines.put(path,saved).catch(()=>{})
+ }
+ // Other tabs may still request a lazy chunk referenced by the old HTML.
+ const tabs=await self.clients.matchAll({type:'window',includeUncontrolled:true})
+ if(tabs.length>1)previous.pop()
+ await Promise.all(previous.map(key=>caches.delete(key)))
  await self.clients.claim()
 })()))
 self.addEventListener('fetch',event=>{
@@ -48,10 +89,14 @@ self.addEventListener('fetch',event=>{
  const u=new URL(req.url)
  if(u.origin!==location.origin||req.method!=='GET'||u.pathname.startsWith('/api/'))return
  const path=req.mode==='navigate'&&u.pathname==='/'?'/index.html':u.pathname
- const engine=path.startsWith('/engine/stockfish-19-lite-single.')
- if(!engine&&!urls.includes(path))return
+ if(path==='/index.html'&&u.searchParams.has('tempofoil-update'))return
+ const engine=path.startsWith(enginePath)
+ if(!engine&&!urls.includes(path)){
+   if(path.startsWith('/assets/'))event.respondWith(caches.match(path).then(hit=>hit||fetch(req)))
+   return
+ }
  event.respondWith((async()=>{
- const cache=await caches.open(current)
+ const cache=await caches.open(engine?engineCache:current)
  const hit=await cache.match(path)
  if(hit)return hit
  const r=await fetch(req)

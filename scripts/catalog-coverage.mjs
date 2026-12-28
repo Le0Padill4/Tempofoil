@@ -15,6 +15,7 @@ const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const read = (file) => readFileSync(file, "utf8");
 const inputs = [
   "src/domain/eco.ts",
+  "src/domain/notation.ts",
   "src/domain/education.ts",
   "src/domain/catalog-names.ts",
   "src/domain/catalog-patterns.ts",

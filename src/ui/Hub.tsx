@@ -1,3 +1,4 @@
+import { missedOpenings } from "../application/openingReview";
 import { PersonalLab, Retention } from "./PersonalLab";
 import { Diagram } from "./Board";
 import "./hub.css";
@@ -9,6 +10,7 @@ import {
   CalendarClock,
   ChevronRight,
   Clock3,
+  Shuffle,
   Flag,
   Compass,
   GraduationCap,
@@ -33,6 +35,7 @@ export function Hub({ p, ranked, go, start, spar }: HubProps) {
   const t = tr(p.lang);
   const now = Date.now();
   const due = dueList(p.study.memory, now);
+  const missed = missedOpenings(p.study);
   const pool = [...puzzles, ...extras];
   const challenge = pool[day(now) % pool.length];
   const mistakes = distinct([...ranked.filter((r) => r.loss > 0).map((r) => r.exercise), ...p.saved]);
@@ -51,11 +54,18 @@ export function Hub({ p, ranked, go, start, spar }: HubProps) {
             <CalendarClock />
             {t("Review queue", "Repasos pendientes")} · {due.length}
           </h2>
+          {missed.length > 0 && (
+            <button onClick={() => start(missed, "mixed")}>
+              <BrainCircuit />
+              {t("Review opening mistakes", "Repasar errores de apertura")} · {missed.length}
+              <ChevronRight />
+            </button>
+          )}
           {due.length > 0 ? (
             <button className="primary" onClick={() => start(due, "mixed")}>
               {t("Review due positions", "Repasar pendientes")} <ChevronRight />
             </button>
-          ) : (
+          ) : missed.length ? null : (
             <p>
               {t(
                 "All caught up. Missed moves return for review.",
@@ -77,6 +87,21 @@ export function Hub({ p, ranked, go, start, spar }: HubProps) {
           <button onClick={() => start(distinct([...book.slice(2), ...pool]).slice(0, 10), "timed")}>
             <Clock3 />
             {t("30-second drills", "Ejercicios de 30 segundos")}
+          </button>
+          <button onClick={() => go("openings/shuffle")}>
+            <Shuffle />
+            {t("Random variations", "Variantes al azar")}
+            <ChevronRight />
+          </button>
+          <button onClick={() => go("openings/white")}>
+            <BookOpen />
+            {t("Learn as White", "Aprende con blancas")}
+            <ChevronRight />
+          </button>
+          <button onClick={() => go("openings/black")}>
+            <BookOpen />
+            {t("Learn as Black", "Aprende con negras")}
+            <ChevronRight />
           </button>
           <button onClick={() => go("plans")}>
             <Compass />

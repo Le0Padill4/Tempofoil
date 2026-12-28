@@ -29,6 +29,13 @@ type Factory = () => Worker;
 
 const abortError = () => new DOMException("Analysis cancelled", "AbortError");
 const WORKER_URL = "/engine/stockfish-19-lite-single.js";
+// An unvisited offline installation has the lesson bundle but may not yet
+// have cached Stockfish. Avoid a failed worker request on every new board.
+export async function hasOfflineEngine() {
+  if (!("caches" in globalThis)) return false;
+  const worker = await caches.match(WORKER_URL);
+  return !!worker && !!(await caches.match(WORKER_URL.replace(/\.js$/, ".wasm")));
+}
 const UCI_MOVE = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 
 // UCI may repeat old bounds for the in-progress root. Only keep exact scores.
@@ -234,6 +241,32 @@ export class Engine {
       : root.lines.find((l) => l.uci === move.lan);
     if (!played) throw Error("Missing played move");
     return { root, played, playedPV: played.pv };
+  }
+
+  // Compare two training moves at the same root, search budget and
+  // completed depth. Neither move is assumed to be the engine's best.
+  async trainingContrast(fen: string, played: string, expected: string, signal?: AbortSignal) {
+    const board = checkedBoard(fen);
+    const settings = { depth: 13, timeMs: 500, multiPV: 1 };
+    const lan = (san: string) => new Chess(fen).move(san, { strict: true }).lan;
+    const turn = board.turn();
+    return this.session(async (token) => {
+      const search = (san: string) =>
+        this.search("position fen " + board.fen(), turn, settings, token, lan(san));
+      const attempt = await search(played);
+      const model = await search(expected);
+      const depth = Math.max(...[...attempt.keys()].filter((d) => model.has(d)));
+      if (depth < 9) return;
+      const a = evaluation(fen, attempt, depth).lines[0];
+      const b = evaluation(fen, model, depth).lines[0];
+      if (a.san !== played || b.san !== expected) return;
+      return {
+        depth,
+        reply: a.pv.slice(1, 4),
+        delta: (b.cp - a.cp) * (turn === "w" ? 1 : -1),
+        mate: a.mate !== undefined || b.mate !== undefined,
+      };
+    }, signal);
   }
 
   async position(fen: string, options: Settings, signal?: AbortSignal): Promise<Evaluation> {

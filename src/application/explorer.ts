@@ -1,4 +1,5 @@
 import { Chess, DEFAULT_POSITION, SQUARES, type Square } from "chess.js";
+import { londonMain } from "./whiteCourse";
 import { teach } from "../domain/education";
 import type { Color, Lang } from "../domain/courses";
 import { type AtlasLine, positionKey } from "../domain/eco";
@@ -169,6 +170,7 @@ const starts = [
   "e4 e5 Nf3 Nc6 Bb5",
   "e4 c6 d4 d5 e5",
   "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6",
+  londonMain.moves.join(" "),
 ];
 const starter = new Map(starts.map((san, i) => [san, i]));
 export function browse(

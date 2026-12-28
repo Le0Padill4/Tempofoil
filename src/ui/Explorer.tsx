@@ -15,6 +15,8 @@ import type { Profile } from "../application/profile";
 import type { Exercise, Lang } from "../domain/courses";
 import type { AtlasLine } from "../domain/eco";
 import { atlas, searchCatalog } from "../infrastructure/eco";
+import { CourseEntry } from "./WhiteEntry";
+
 import { Diagram } from "./Board";
 import { Detail } from "./ExplorerDetail";
 import "./explorer.css";
@@ -25,6 +27,7 @@ export type ExplorerProps = {
   start: (items: Exercise[], mode: "guided" | "recall" | "mixed") => void;
   go: (route: string) => void;
   id?: string;
+  asBlack?: boolean;
 };
 
 const index = catalogIndex(atlas);
@@ -225,6 +228,14 @@ function Directory({ book, update }: { book: Sheet; update: (v: Partial<Filters>
             : t("No matches", "Sin resultados")}
         </small>
       </div>
+      {!f.difficulty && !f.progress && f.group === "all" && matches.length > 0 && (
+        <CourseEntry
+          side={f.color}
+          lang={p.lang}
+          query={f.query}
+          selected={f.family ? matches[0].line : undefined}
+        />
+      )}
       {records.demo && (
         <small>{t("Game counts use the demo history.", "Los recuentos usan las partidas de ejemplo.")}</small>
       )}
@@ -330,7 +341,7 @@ export default function Explorer(props: ExplorerProps) {
         { ...history.state, atlasBack: { id: key, y: window.scrollY }, atlasFilters: filters },
         "",
       );
-    go(route(key));
+    go(route(props.asBlack ? "b:" + key : key));
     history.replaceState({ ...history.state, atlasFilters: filters, atlasParent: !id }, "");
   }
   function update(v: Partial<Filters>) {
@@ -360,7 +371,7 @@ export default function Explorer(props: ExplorerProps) {
     );
   return line ? (
     <Detail
-      key={line.id}
+      key={line.id + String(props.asBlack)}
       line={line}
       book={book}
       back={close}

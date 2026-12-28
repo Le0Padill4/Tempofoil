@@ -1,5 +1,5 @@
 import { Chess, DEFAULT_POSITION } from "chess.js";
-import { positionKey } from "./eco";
+import { positionKey } from "./eco.ts";
 export type Lang = "en" | "es";
 export type Color = "w" | "b";
 export type Text = { en: string; es: string };
@@ -251,6 +251,9 @@ export type Exercise = {
   line?: string;
   ply?: number;
   source?: string;
+  applied?: boolean;
+  /** Exact moves before a shuffled decision, for later blind review. */
+  order?: string[];
 };
 export function lineDrills(line: Line): Exercise[] {
   const moves = replay(line.moves);
@@ -274,6 +277,9 @@ export function lineDrills(line: Line): Exercise[] {
 }
 export function exerciseKey(q: Exercise) {
   const key = positionKey(q.fen);
+  // An identical board can ask for different moves in two opening repertoires.
+  if (q.line?.startsWith("shuffle-")) return q.line + "@" + key;
+  if (q.applied) return "apply@" + key;
   return q.line?.startsWith("eco-") ? [q.line, q.ply, key].join("@") : key;
 }
 export const book = courses.flatMap(lineDrills);

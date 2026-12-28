@@ -5,13 +5,18 @@ import { PRESETS } from "../domain/analysis";
 import { type AccountSnapshot, account } from "../infrastructure/account";
 import { download, largeProfile, readBackup } from "../infrastructure/storage";
 import { tr } from "./Practice";
+import { AppUpdate } from "./AppUpdate";
 export function Preferences({
   p,
   change,
   replace,
   onLink,
+  storageBlocked,
+  offline,
 }: {
   p: Profile;
+  storageBlocked: boolean;
+  offline: boolean;
   change: (values: Partial<Profile>) => void;
   replace: (p: Profile) => Promise<void>;
   onLink: () => void;
@@ -127,6 +132,7 @@ export function Preferences({
   return (
     <div className="stack">
       <h1>{t("Your profile", "Tu perfil")}</h1>
+      <AppUpdate lang={p.lang} blocked={busy || storageBlocked} offline={offline} />
       <div className="columns">
         <section className="panel stack">
           <h2>{t("Training goals", "Objetivos")}</h2>
@@ -187,9 +193,10 @@ export function Preferences({
           <label>
             {t("Board palette", "Colores del tablero")}
             <select
-              value={p.board ?? "blue"}
+              value={p.board ?? "classic"}
               onChange={(e) => change({ board: e.target.value as Profile["board"] })}
             >
+              <option value="classic">{t("Classic green and cream", "Verde clásico y crema")}</option>
               <option value="blue">{t("Blue and ivory", "Azul y marfil")}</option>
               <option value="sage">{t("Sage and sand", "Verde y arena")}</option>
               <option value="walnut">{t("Walnut and cream", "Nogal y crema")}</option>

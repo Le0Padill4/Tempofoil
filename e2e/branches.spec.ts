@@ -66,7 +66,8 @@ async function complete(page: Page, sequence: string) {
       await expect(response).toContainText("La jugada es legal");
       await expect(square(page, "c3")).toHaveAccessibleName(/inténtalo de nuevo/);
       expect(await page.locator(".chess").boundingBox()).toEqual(initial);
-      await expect(page.locator("main")).not.toContainText(/\bd3\b/);
+      await expect(response.locator(".opening-correction")).toContainText("Respuesta de la línea · 4.d3");
+      await expect(response).toContainText("Repasarás esta posición");
       await expect(arrows).toHaveCount(0);
       await expectBoard(page, chess);
       await button(page, "Ver pista").tap();

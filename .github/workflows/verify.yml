@@ -18,6 +18,7 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run check
       - run: npm run catalog:check
+      - run: npm run coach:check
       - run: node scripts/independent-catalog.mjs
       - run: npm run qa
       - run: npm audit --audit-level=high

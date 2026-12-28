@@ -1,14 +1,20 @@
+import { queueDemonstration } from "./application/openingReview";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/manrope";
 import "./style.css";
 import "./ui/platform.css";
 import { Batch } from "./ui/Batch";
+import { registerOffline } from "./infrastructure/appUpdate";
 import { corrections } from "./application/repertoireReview";
 import { blend } from "./application/plan";
 import { queueFor } from "./application/batch";
 const Rating = lazy(() => import("./ui/Setup").then((m) => ({ default: m.Rating })));
 const Connection = lazy(() => import("./ui/Setup").then((m) => ({ default: m.Connection })));
 const TrainingPlan = lazy(() => import("./ui/TrainingPlan").then((m) => ({ default: m.TrainingPlan })));
+import { londonMain } from "./application/whiteCourse";
+const CourseLibrary = lazy(() => import("./ui/WhiteLibrary"));
+const VariationPractice = lazy(() => import("./ui/VariationPractice"));
+const CourseLesson = lazy(() => import("./ui/WhiteCourse"));
 const Explorer = lazy(() => import("./ui/Explorer"));
 import { useLayoutEffect, useEffect, useMemo, useState, lazy, Suspense, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -30,6 +36,7 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import type { Visit } from "./ui/listVisit";
+import { alternative, applyLine, guidedFrom, recapLine } from "./application/lessonPath";
 import { freshAttempt } from "./application/practice";
 import { checkpoint, reviewReason, recordedLoss } from "./application/training";
 import { type Profile, initial, type Attempt } from "./application/profile";
@@ -43,6 +50,7 @@ import {
   personalDrills,
   progress,
   rank,
+  review,
   reports,
   dueList,
   workout,
@@ -111,6 +119,7 @@ function App({ store }: { store: Local }) {
   const gameOrigin = useRef("games");
   const visits = useRef<{ games: Visit; insights: Visit }>({ games: {}, insights: {} });
   const [fen, sparAt] = useState("");
+  const [sparColor, setSparColor] = useState<"w" | "b">();
   const [time, refresh] = useState(Date.now);
   const [notice, notify] = useState("");
   const [offline, disconnect] = useState(!navigator.onLine);
@@ -158,7 +167,7 @@ function App({ store }: { store: Local }) {
       .querySelector("meta[name=theme-color]")
       ?.setAttribute("content", p.light ? "#f7f5f0" : "#101b2c");
     document.documentElement.dataset.audio = String(p.audio ?? false);
-    document.documentElement.dataset.board = p.board ?? "blue";
+    document.documentElement.dataset.board = p.board ?? "classic";
     document.documentElement.dataset.theme = p.light ? "light" : "dark";
     document.documentElement.dataset.contrast = String(p.contrast);
   }, [lang, p.light, p.contrast, p.board, p.audio]);
@@ -204,6 +213,9 @@ function App({ store }: { store: Local }) {
   }, [needEducation, education]);
   const needCatalog = !!(
     p.games.length ||
+    area === "openings" ||
+    area === "lesson" ||
+    p.session?.attempt?.answer ||
     p.lines.length ||
     p.drill?.items.some((q) => q.line?.startsWith("eco-")) ||
     p.session?.items.some((q) => q.line?.startsWith("eco-")) ||
@@ -228,7 +240,11 @@ function App({ store }: { store: Local }) {
       return;
     }
     if (mode === "daily") return go("today");
-    const newLines = items.flatMap((q) => (q.line?.startsWith("eco-") ? [q.line.slice(4)] : []));
+    const newLines = items.flatMap((q) => {
+      if (!q.line?.startsWith("eco-")) return [];
+      const id = q.line.slice(4);
+      return [catalog?.lessonLine(id)?.sourceId ?? id];
+    });
     change({
       ...(newLines.length
         ? { recent: [...new Set([...newLines, ...(current.current.recent ?? [])])].slice(0, 30) }
@@ -247,7 +263,8 @@ function App({ store }: { store: Local }) {
     runDrill((v) => v + 1);
     go("lesson");
   };
-  const spar = (fen: string) => {
+  const spar = (fen: string, color?: "w" | "b") => {
+    setSparColor(color);
     sparAt(fen);
     go("spar");
   };
@@ -309,6 +326,7 @@ function App({ store }: { store: Local }) {
     items: savedSession?.items ?? workout(p.study.memory, ranked, p.minutes, time, planned),
     start: savedSession?.index,
     attempt: savedSession?.attempt,
+    missed: savedSession?.missed,
   };
   const drill = p.drill;
   const base: Session = area === "lesson" && drill ? { ...drill, start: drill.index } : daily;
@@ -324,7 +342,59 @@ function App({ store }: { store: Local }) {
   const resume = area === "today" && drill?.items[drill.index];
   const at = session.start ?? 0;
   const exercise = session.items[at];
-  const studying = exercise?.line?.startsWith("eco-") ? catalog?.byId.get(exercise.line.slice(4)) : undefined;
+  const studying = exercise?.line?.startsWith("eco-")
+    ? catalog?.lessonLine(exercise.line.slice(4))
+    : undefined;
+  const lineFor = (q: Exercise) =>
+    q.line?.startsWith("eco-") ? catalog?.lessonLine(q.line.slice(4)) : undefined;
+  const lastItem = session.items.at(-1);
+  const courseColor = session.items[0]?.fen.split(" ")[1] === "b" ? "b" : "w";
+  const courseStudy =
+    area === "lesson" &&
+    (session.mode === "guided" || session.mode === "recall") &&
+    !!drill &&
+    (courseColor === "b"
+      ? drill.origin.startsWith("openings/black/") || drill.origin.startsWith("openings/eco/")
+      : drill.origin === "openings/london" || drill.origin.startsWith("openings/learn/"));
+  const [materials, setMaterials] = useState<typeof import("./infrastructure/whiteTraining")>();
+  useEffect(() => {
+    if (courseStudy && !materials) void import("./infrastructure/whiteTraining").then(setMaterials);
+  }, [courseStudy, materials]);
+  const endLine =
+    lastItem && catalog && at === session.items.length
+      ? recapLine(lastItem, lineFor(lastItem), session.lastSolution, catalog.exact)
+      : undefined;
+  const activeLine = studying ?? endLine;
+  const activePly = (exercise ?? lastItem)?.ply;
+  const step = useMemo(() => {
+    if (!courseStudy || !materials || !activeLine || activePly === undefined) return;
+    return materials.courseStep(
+      materials.bookFor(courseColor).family(activeLine),
+      activeLine,
+      activePly,
+      lang,
+      p.elo,
+      courseColor,
+    );
+  }, [courseStudy, materials, activeLine, activePly, lang, p.elo, courseColor]);
+  async function followLesson(stage: "guided" | "recall" | "apply", previous: Exercise[]) {
+    const hash = location.hash;
+    const [source, lessons] = await Promise.all([
+      catalog ?? import("./infrastructure/eco"),
+      education ?? import("./domain/education"),
+    ]);
+    if (hash !== location.hash) return;
+    const first = previous[0];
+    const line = first.line?.startsWith("eco-") ? source.lessonLine(first.line.slice(4)) : undefined;
+    if (stage === "guided") start(guidedFrom(first, line, source.exact, lessons.lesson, p.elo), "guided");
+    else if (stage === "recall")
+      start(
+        line ? lessons.lesson(line, first.fen.split(" ")[1] === "w" ? "w" : "b", "recall", p.elo) : previous,
+        "recall",
+      );
+    else start(applyLine(previous, line, source.exact, lessons.lesson, p.elo), "mixed");
+    window.scrollTo(0, 0);
+  }
   const original = exercise?.source ? rows.find((row) => row.game.id === exercise.source) : undefined;
   const [drillRun, runDrill] = useState(0);
   const saveAttempt = (attempt: Attempt) =>
@@ -392,7 +462,55 @@ function App({ store }: { store: Local }) {
       case "plans":
         return <PlanQuiz ranked={ranked} lang={lang} start={start} />;
       case "openings":
-        if (!id || id === "eco") return <Explorer p={p} patch={change} start={start} go={go} id={n} />;
+        if (id === "shuffle" && !n)
+          return <CourseLibrary key={id} shuffle color="w" study={p.study} lang={lang} />;
+        if (id === "shuffle" && n) {
+          const [side, selected] = n.split(":");
+          return (
+            <VariationPractice
+              key={n}
+              study={p.study}
+              color={side === "b" ? "b" : "w"}
+              id={selected}
+              lang={lang}
+              record={(exercise, correct, assisted, sourceId) => {
+                const previous = current.current;
+                change({
+                  study: review(previous.study, exercise, correct, assisted, Date.now()),
+                  recent: [...new Set([sourceId, ...(previous.recent ?? [])])].slice(0, 30),
+                });
+              }}
+            />
+          );
+        }
+        if (id === "white" || (id === "black" && !n))
+          return <CourseLibrary key={id} color={id === "black" ? "b" : "w"} study={p.study} lang={lang} />;
+        if (id === "london" || id === "learn" || id === "black") {
+          const selected = id === "london" ? londonMain.id : n;
+          return (
+            <CourseLesson
+              onMiss={(q) => change({ study: queueDemonstration(current.current.study, q, Date.now()) })}
+              color={id === "black" ? "b" : "w"}
+              study={p.study}
+              key={id + selected}
+              id={selected}
+              lang={lang}
+              elo={p.elo}
+              start={start}
+            />
+          );
+        }
+        if (!id || id === "eco")
+          return (
+            <Explorer
+              p={p}
+              patch={change}
+              start={start}
+              go={go}
+              asBlack={n?.startsWith("b:")}
+              id={n?.replace(/^b:/, "")}
+            />
+          );
         return (
           <>
             {id === "courses" && (
@@ -540,7 +658,16 @@ function App({ store }: { store: Local }) {
       case "progress":
         return <Progress {...hub} />;
       case "settings":
-        return <Preferences p={p} change={change} replace={restore} onLink={() => go("games")} />;
+        return (
+          <Preferences
+            p={p}
+            change={change}
+            replace={restore}
+            onLink={() => go("games")}
+            storageBlocked={saving > 0 || !!error}
+            offline={offline}
+          />
+        );
       case "repertoire":
         return (
           <Repertoire
@@ -569,9 +696,11 @@ function App({ store }: { store: Local }) {
           />
         );
       case "spar":
-        if (fen) return <Spar fen={fen} lang={lang} engine={engine} elo={p.elo} />;
+        if (fen) return <Spar initialColor={sparColor} fen={fen} lang={lang} engine={engine} elo={p.elo} />;
         return <Hub {...hub} />;
       default:
+        if (courseStudy && (!materials || !catalog))
+          return <progress aria-label={t("Loading the lesson", "Cargando la lección")} />;
         if (exercise?.kind === "personal" && p.lines.length && !catalog)
           return <progress aria-label={t("Checking your line", "Verificando tu línea")} />;
         return (
@@ -591,6 +720,31 @@ function App({ store }: { store: Local }) {
               key={area + String(p.minutes) + "-" + drillRun}
               report={exercise?.source ? p.analyses[exercise.source] : undefined}
               line={studying}
+              endLine={endLine}
+              courseStep={step}
+              courseStudy={courseStudy}
+              courseCheck={
+                courseStudy && endLine ? materials?.planCheck(endLine.id, lang, courseColor) : undefined
+              }
+              follow={(stage, items) =>
+                void followLesson(stage, items).catch(() =>
+                  notify(
+                    t(
+                      "Could not load this lesson. Try again.",
+                      "No se pudo cargar la lección. Inténtalo de nuevo.",
+                    ),
+                  ),
+                )
+              }
+              describeAlternative={(q, san) => catalog && alternative(q, studying, san, lang, catalog.exact)}
+              restart={(completed) => {
+                if (completed.mode !== "daily") return start(completed.items, completed.mode);
+                change(
+                  checkpoint(current.current, { ...completed, missed: [] }, Date.now(), 0, freshAttempt()),
+                );
+                runDrill((v) => v + 1);
+                window.scrollTo(0, 0);
+              }}
               replyText={
                 studying && exercise.ply && session.mode === "guided"
                   ? education?.teach(studying, exercise.ply - 1, lang, p.elo)
@@ -620,8 +774,8 @@ function App({ store }: { store: Local }) {
                   }),
                 );
               }}
-              onIndex={(index, wins) => {
-                change(checkpoint(current.current, session, Date.now(), index, freshAttempt(wins)));
+              onIndex={(index, attempt) => {
+                change(checkpoint(current.current, session, Date.now(), index, attempt));
                 window.scrollTo(0, 0);
               }}
               onSource={(q) => go("analysis/" + q.source + "/" + (q.ply ?? 0))}
@@ -816,4 +970,4 @@ localStore(lang)
     ),
   );
 if (import.meta.env.PROD && "serviceWorker" in navigator)
-  navigator.serviceWorker.register("/sw.js").catch(() => console.warn("Offline installation failed"));
+  registerOffline().catch(() => console.warn("Offline installation failed"));

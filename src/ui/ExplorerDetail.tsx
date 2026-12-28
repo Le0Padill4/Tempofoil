@@ -1,3 +1,4 @@
+import { ShuffleLink } from "./ShuffleLink";
 import {
   ArrowLeft,
   BookOpen,
@@ -31,9 +32,13 @@ import {
 } from "../application/explorer";
 import type { Color, Lang } from "../domain/courses";
 import type { AtlasLine } from "../domain/eco";
+import { studyUrl } from "../application/whiteCourse";
+import { bookFor } from "../infrastructure/whiteBook";
 import { lesson, overview, teach } from "../domain/education";
 
 import { continuations, exact, through } from "../infrastructure/eco";
+import { RatedBoard } from "./PositionMeter";
+import { bookEstimate } from "../application/lessonPath";
 import { Board } from "./Board";
 import { ConceptQuiz } from "./ConceptQuiz";
 import type { Sheet } from "./Explorer";
@@ -239,11 +244,43 @@ function Record({ line, book, color }: { line: AtlasLine; book: Sheet; color: Co
 function Training({ line, color, book }: { line: AtlasLine; color: Color; book: Sheet }) {
   const { p, patch, start } = book;
   const t = text(p.lang);
+  const course = bookFor(color).family(line);
+  if (color === "b" && line.moves.length < 2)
+    return (
+      <>
+        <p>
+          {t(
+            "This entry ends with White’s first move. Open the course to learn a response.",
+            "Esta línea termina con la primera jugada blanca. Abre el curso para aprender a responder.",
+          )}
+        </p>
+        <a className="ws-course-link" href={studyUrl(course.main.id, "b")}>
+          <BookOpen aria-hidden="true" />
+          {t("Learn as Black", "Aprende con negras")} · {course[p.lang]}
+        </a>
+      </>
+    );
   const { saved, capacity, critical, replacement, add } = repertoireAction(line, color, p);
   const train = (mode: "guided" | "recall" | "puzzle") =>
     start(lesson(line, color, mode, p.elo), mode === "puzzle" ? "mixed" : mode);
   return (
     <>
+      <a className="ws-course-link" href={studyUrl(course.main.id, color)}>
+        <BookOpen aria-hidden="true" />
+        {course[p.lang]} · {t("Learn the main line", "Aprender la línea principal")}
+      </a>
+      {line.moves.length === 1 && (
+        <a className="atl-link" href={studyUrl(bookFor("b").family(line).main.id, "b")}>
+          {t("Learn how to reply as Black", "Aprender a responder con negras")}
+        </a>
+      )}
+      {course.main.id !== line.id && (
+        <a className="atl-link" href={studyUrl(line.id, color)}>
+          <BookOpen aria-hidden="true" />
+          {t("Understand the line from move one", "Entender la línea desde la primera jugada")}
+        </a>
+      )}
+
       <div className="atl-launch">
         <button className="primary" onClick={() => train("guided")}>
           <BookOpen aria-hidden="true" />
@@ -258,6 +295,7 @@ function Training({ line, color, book }: { line: AtlasLine; color: Color; book: 
           {t("Puzzles", "Ejercicios")}
         </button>
       </div>
+      <ShuffleLink id={line.id} color={color} lang={p.lang} />
       {saved ? (
         <a className="atl-link" href="#repertoire">
           <Check aria-hidden="true" />
@@ -292,7 +330,9 @@ export function Detail({
   const { p, index, filters } = book;
   const lang = p.lang;
   const t = text(lang);
-  const [color, setColor] = useState<Color>(filters.color === "b" && line.moves.length > 1 ? "b" : "w");
+  const [color, setColor] = useState<Color>(
+    book.asBlack || (filters.color === "b" && line.moves.length > 1) ? "b" : "w",
+  );
   const [flip, setFlip] = useState(false);
   const [auto, setAuto] = useState(false);
   const [quiz, setQuiz] = useState<number | null>(null);
@@ -304,12 +344,13 @@ export function Detail({
   const frame = useMemo(() => explore(index, trail), [index, trail]);
   const branched = trail.moves !== line.moves;
   const selected = branched && frame.line ? frame.line : line;
-  const side = selected.moves.length < 2 ? "w" : color;
+  const side = selected.moves.length < 2 && !book.asBlack ? "w" : color;
   const notes = useMemo(() => overview(selected, lang, p.elo), [selected, lang, p.elo]);
   const questions = useMemo(
     () => conceptQuestions(index, selected, lang, p.elo, quiz ?? 0),
     [index, selected, lang, p.elo, quiz],
   );
+  const orientation = flip ? (side === "b" ? "w" : "b") : side;
   const available = through(frame.fen);
   const matches = exact(trail.moves.slice(0, trail.at));
   const ended = trail.at === trail.moves.length;
@@ -398,7 +439,7 @@ export function Detail({
           }}
         >
           <option value="w">{t("White", "Blancas")}</option>
-          <option value="b" disabled={selected.moves.length < 2}>
+          <option value="b" disabled={selected.moves.length < 2 && !book.asBlack}>
             {t("Black", "Negras")}
           </option>
         </select>
@@ -406,13 +447,20 @@ export function Detail({
       </div>
       <div className="atl-study">
         <div className="atl-board">
-          <Board
+          <RatedBoard
             fen={frame.fen}
-            color={flip ? (side === "b" ? "w" : "b") : side}
-            last={frame.last}
+            color={orientation}
             lang={lang}
-            onMove={frame.limited ? undefined : play}
-          />
+            estimate={bookEstimate(frame.fen, supported ?? available[0])}
+          >
+            <Board
+              fen={frame.fen}
+              color={orientation}
+              last={frame.last}
+              lang={lang}
+              onMove={frame.limited ? undefined : play}
+            />
+          </RatedBoard>
           <div className="atl-control">
             <button
               aria-label={t("First position", "Primera posición")}
