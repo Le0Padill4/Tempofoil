@@ -1,5 +1,15 @@
 # Decisiones de ingeniería
 
+## 1.4 · Sesión, evidencia y presentación
+
+- La portada deriva una propuesta con `application/daily-guide.ts`. El usuario la fija al empezar. La sesión pendiente prevalece aunque se complete otro análisis. El reloj y el intento actualizan el origen de la última práctica.
+- La migración conserva la versión del perfil y añade campos opcionales. `lastWorkout` decide qué práctica continuar. `evidence` vincula cada índice con el primer registro del historial. Si no se puede hacer ese enlace de forma fiable se omite la mejora. Las preferencias de aspecto y vibración se guardan junto a las existentes.
+- `domain/evidence.ts` identifica posición y SAN para contar el error exacto. `domain/error-patterns.ts` usa reglas separadas para familias de errores. La selección de muestras usa el final documentado y conserva las fechas necesarias para comprobar transferencia.
+- `domain/review-facts.ts` y `application/game-review.ts` separan la partida registrada, las posiciones hipotéticas y la selección en pantalla. Los gráficos, la barra y la notación se derivan de la misma posición. La cola de motor se detiene con la página oculta y retoma el primer juego sin informe. Se conservan los resultados terminados y la versión del motor.
+- Tanto las pruebas de interfaz como la importación delegan el análisis real a trabajadores. La compilación estática conserva el perfil en el dispositivo. El servidor Node mantiene el almacenamiento SQLite y las integraciones opcionales. La ruta de actualización de la PWA se comprueba por inventario de archivos y versión.
+
+## Decisiones previas
+
 - Conservar React, TypeScript, Vite, chess.js, FSRS, IndexedDB, SQLite y el motor local. La URL de producción sigue en main. La rama de desarrollo nace del árbol público para excluir la historia local privada.
 - Las vistas consumen reglas puras. Cargar por ruta las funciones intensivas, mantener cálculos derivados fuera de los efectos y leer el tiempo con referencias. Decisiones basadas en las guías de React y diseño accesible.
 - El catálogo conserva su revisión, secuencias, derechos de enroque y captura al paso legal. Las claves de memoria existentes no se migran a claves de sesión. Los campos nuevos son opcionales para leer perfiles anteriores. Probar con copias y conservar el respaldo original para poder retroceder.

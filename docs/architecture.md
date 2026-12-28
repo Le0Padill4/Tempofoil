@@ -1,6 +1,6 @@
 # Architecture and storage
 
-Tempofoil 0.1 · 2026-12-27 · [Decision log](plan.md)
+Tempofoil 1.4 RC1 · [Decision log](ARCHITECTURE-DECISIONS.md) · [Learning and persistence](V14-LEARNING-SYSTEM.md)
 
 ```mermaid
 flowchart TB

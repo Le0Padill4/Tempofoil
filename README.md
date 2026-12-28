@@ -1,12 +1,10 @@
-# Tempofoil · 1.3.0 · Rama de revisión
-
-[![Verificación](https://github.com/Le0Padill4/Tempofoil/actions/workflows/verify.yml/badge.svg?branch=dev%2Ftempofoil-v1)](https://github.com/Le0Padill4/Tempofoil/actions/workflows/verify.yml)
+# Tempofoil · 1.4.0-rc.1 · Revisión local
 
 Aprende aperturas, revisa partidas terminadas y vuelve a jugar las posiciones que te costaron puntos. El tablero, la evaluación de Stockfish y los repasos funcionan en tu dispositivo. Puedes entrenar como invitado, en español o inglés, sin suscripción ni claves privadas.
 
-[Informe de entrega](docs/INFORME-V1.3.md) · [Matriz de funciones](docs/IMPLEMENTATION-STATUS-V1.3.md) · [Verificación](docs/QA-REPORT-V1.3.md) · [Arquitectura](docs/ARCHITECTURE-DECISIONS.md) · [Investigación](docs/PRODUCT-RESEARCH.md) · [Cambios](CHANGELOG.md) · [Informe histórico RC1](docs/INFORME-V1.md)
+[Informe 1.4](docs/V14-QA-REPORT.md) · [Matriz de funciones y estado](docs/V14-IMPLEMENTATION-STATUS.md) · [Cómo enseña](docs/V14-LEARNING-SYSTEM.md) · [Revisión de partidas](docs/V14-GAME-ANALYSIS.md) · [Capturas](docs/v14/README.md)
 
-![Revisión de una partida sintética en el escritorio](docs/v13/img/final1-1440-review.png)
+![Inicio para escritorio](docs/v14/img/desktop-home.png)
 
 **Aprende, recuerda, aplica y continúa.** Aprende el motivo de cada movimiento, juega de memoria y responde a variantes del rival. Tras la apertura puedes seguir contra Stockfish, comparar planes y ver si usaste lo aprendido en partidas posteriores. La preparación se calcula por color. El repertorio muestra la primera posición que no habías preparado y permite guardar tu propia respuesta.
 
@@ -25,31 +23,31 @@ Esta rama es un candidato de revisión. Para combinar el progreso de dos disposi
 Instala Node.js 24 con npm y Git. El entorno de referencia usa Node 24.14.0.
 
 ```sh
-git clone --branch dev/tempofoil-v1 https://github.com/Le0Padill4/Tempofoil.git
-cd Tempofoil
+# Desde la raíz de la copia local de la rama dev/tempofoil-v1.4
+git branch --show-current
 npm ci
 npm run demo:v1
 npm run build
-npm start
+PORT=5140 npm start
 ```
 
-Abre [Tempofoil en tu navegador](http://127.0.0.1:4173/). Usa Ctrl+C para cerrar el servidor. El primer arranque crea la base SQLite en `data/`. Node puede mostrar un aviso sobre el módulo experimental SQLite. El enlace local funciona en el equipo que ejecuta el servidor. Los comandos anteriores solo levantan el servidor local.
+Abre [Tempofoil en tu navegador](http://127.0.0.1:5140/). Usa Ctrl+C para cerrar el servidor. El primer arranque crea la base SQLite en `data/`. Node puede mostrar un aviso sobre el módulo experimental SQLite. El enlace local funciona en el equipo que ejecuta el servidor. Los comandos anteriores solo levantan el servidor local.
 
-### Demostración interactiva de 1.3
+### Demostración interactiva
 
-Abre [el recorrido con ocho partidas sintéticas](http://127.0.0.1:4173/?tour=1#rating). Elige el Elo y pulsa Continuar. El recorrido vive en memoria y se reinicia al recargar. Espera a que Stockfish analice los ejemplos, revisa el mate omitido, prueba una variante y abre los indicadores de 7, 30 y 90 días. En el encabezado puedes regresar al índice de ejercicios. El perfil habitual queda separado.
+Abre [el recorrido con ocho partidas sintéticas](http://127.0.0.1:5140/?tour=1#rating). Elige el Elo y pulsa Continuar. El recorrido vive en memoria y se reinicia al recargar. Espera a que Stockfish analice los ejemplos, revisa el mate omitido, prueba una variante y abre los indicadores de 7, 30 y 90 días. En el encabezado puedes regresar al índice de ejercicios. El perfil habitual queda separado.
 
-Abre [la galería](docs/v13/index.html) desde tu copia local para comparar seis pantallas de RC1 y 1.3 en móvil y escritorio y explorar las vistas nuevas. En GitHub puedes consultar [las imágenes](docs/v13/img).
+[Compara las pantallas de 1.3 y 1.4](docs/v14/README.md). Abre [la galería anterior](docs/v13/index.html) desde tu copia local para comparar seis pantallas de RC1 y 1.3 en móvil y escritorio y explorar las vistas nuevas. En GitHub puedes consultar [las imágenes](docs/v13/img).
 
 Consulta [las guías](docs/DOSSIERS.md), [el taller](docs/WORKSHOP.md), [la ruta](docs/LEARNING-PATH.md), [el entrenador](docs/PERSONAL-COACH.md), [la preparación](docs/PREPARATION-EXPLORER.md), [los enlaces de repertorio](docs/REPERTOIRE-SHARING.md) y [la sincronización opcional](docs/AUTOMATIC-SYNC.md). Las cuentas requieren Node y almacenamiento persistente. Antes de actualizar exporta el perfil y respalda el volumen. La entrada pública no autentica al titular. Para probar OAuth de Lichess hace falta [configurar el servidor HTTPS](docs/ARCHITECTURE-DECISIONS.md).
 
-### Demo manual de RC1 por archivo PGN
+### Demostración con un archivo PGN
 
 Usa un perfil de navegador nuevo para mantener separados los datos de prueba. El comando `npm run demo:v1` genera y valida cuatro partidas sintéticas en `output/demo-v1/partidas.pgn`.
 
-1. Elige 1200 y rápidas. En **Pegar PGN → Archivo PGN** abre el archivo generado, elige blancas y pulsa **Importar PGN**. El jugador de prueba es Nube.
-2. Una vez terminado el análisis, abre la partida contra Sol. En **Revisión**, toca 4.Qd1, compara **Antes**, **Tu jugada** y **Solución**. En **Practicar posición**, mueve la dama de h5 a f7.
-3. Busca el mate contra Luna. Compara los dos órdenes que llevan a la Caro-Kann del avance contra Jade y Cobre. Explora **Práctica → Mi repertorio → Huecos** y guarda una respuesta.
+1. Elige 1200 y rápidas. En **Partidas → Pegar PGN → Archivo PGN** abre el archivo generado, elige blancas y pulsa **Importar PGN**. El jugador de prueba es Nube.
+2. Una vez terminado el análisis, abre la partida contra Sol. En **Revisión**, toca 4.Qd1, compara **Antes** y **Tu jugada**, luego elige **Ver mejor jugada**. Vuelve a la partida y toca **Reintentar** para mover la dama de h5 a f7.
+3. Busca el mate contra Luna. Compara los dos órdenes que llevan a la Caro-Kann del avance contra Jade y Cobre. Explora **Aprender → Mi repertorio → Huecos** y guarda una respuesta.
 4. Para ver la transferencia de una lección a una partida posterior, ejecuta `npx playwright test e2e/v06.spec.ts --headed` tras instalar Chromium. El reloj de esa prueba está controlado. Los PGN fijos de la demo no demuestran aprendizaje posterior.
 
 ### Primer recorrido
@@ -57,11 +55,11 @@ Usa un perfil de navegador nuevo para mantener separados los datos de prueba. El
 1. Indica tu ritmo y Elo o elige **No sé mi Elo**. Puedes cambiar el idioma en esta pantalla.
 2. Introduce un usuario público de Chess.com, carga un PGN de partidas terminadas o entra como invitado. Para explorar datos de ejemplo entra en **Partidas → Cargar demo**.
 3. Si importas partidas, deja la pestaña abierta para ver el avance del análisis local. Puedes pausar, reanudar o abrir una partida. Espera a que termine el guardado antes de cerrar la pestaña.
-4. En **Tendencias**, compara lo que juegas con lo que te juegan. Elige color, variantes y tiempo de práctica. En **Aperturas** busca `B12` o `1.e4 c6 2.d4 d5 3.e5` y prueba una lección, memoria o una decisión sobre el tablero.
+4. En **Partidas → Ver mi informe**, compara lo que juegas con lo que te juegan. Elige color, variantes y tiempo de práctica. En **Aprender → Aperturas** busca `B12` o `1.e4 c6 2.d4 d5 3.e5` y prueba una lección, memoria o una decisión sobre el tablero.
 5. Abre una partida analizada. Selecciona una categoría en **Resumen** o toca un punto del gráfico. En **Revisión** intenta corregir el error y guárdalo. Usa **Análisis** para comparar alternativas sin alterar la partida.
 6. Vuelve a **Hoy** para el repaso espaciado. Los aciertos sin ayuda en ejercicios nuevos o vencidos suman XP. Puedes repetir tantas veces como quieras.
 
-Desde **Hoy**, elige **Aprender esta apertura** para iniciar una lección sobre la posición diaria. También puedes ir a **Aperturas**, elegir variante y color, y pulsar **Lección guiada**. Comprueba la idea en el tablero, repite sin pistas y usa **Aplicar lo aprendido** para afrontar una respuesta distinta del rival cuando haya una disponible. La barra sitúa la ventaja junto al color que la tiene. El signo positivo favorece a las blancas.
+Desde **Hoy**, inicia la sesión y elige **Aprender esta apertura** para iniciar una lección sobre la posición diaria. También puedes ir a **Aperturas**, elegir variante y color, y pulsar **Lección guiada**. Comprueba la idea en el tablero, repite sin pistas y usa **Aplicar lo aprendido** para afrontar una respuesta distinta del rival cuando haya una disponible. La barra sitúa la ventaja junto al color que la tiene. El signo positivo favorece a las blancas.
 
 ### Aprende con blancas
 
@@ -103,6 +101,12 @@ El árbol parte de los órdenes exactos del curso y sus prolongaciones en el cat
 
 Para comprobar las cinco tablas con un segundo motor de reglas, instala `chess==1.11.2` en un entorno virtual de Python 3 y ejecuta `python scripts/audit-openings.py` desde la raíz del repositorio con Node 24 disponible. Puedes pasar una carpeta con copias independientes de `a.tsv` a `e.tsv` y, como segundo argumento, una ruta CSV nueva para guardar el resultado por línea. El informe JSON contrasta los archivos, el orden, la notación, las posiciones y las jugadas del catálogo, junto con las correcciones y continuaciones guardadas. La comprobación de legalidad no certifica que todas las jugadas históricas sean óptimas. Para ensayar un desvío legal por cada decisión que lo permita en ambos idiomas, ejecuta `node scripts/verify-opening-feedback.mjs`.
 
+## PWA en iPhone
+
+Para instalarla, abre un origen HTTPS autorizado en Safari, toca Compartir y selecciona Añadir a pantalla de inicio. Abre el icono con red, consulta los recursos en Ajustes y comprueba su disponibilidad antes de desconectarte. Para actualizar conserva el mismo icono y origen y elige **Ajustes → Actualizar a la última versión**. La copia de seguridad JSON es recomendable antes de cambiar de dispositivo.
+
+La dirección 127.0.0.1 del ejemplo sirve en el equipo que ejecuta Node. La rama 1.4 se entrega localmente. El icono instalado desde el sitio público seguirá recibiendo las versiones de ese sitio.
+
 ## Datos, motor y límites
 
 - El [índice de Lichess](docs/eco.md) conserva las cinco tablas oficiales, las secuencias exactas y el grafo de transposiciones. El [informe por fila](docs/catalog-coverage.json) y la [auditoría independiente](docs/platform/independent-catalog.md) permiten verificar la cobertura.
@@ -126,7 +130,10 @@ npm run catalog:check
 npm run coach:check
 node scripts/independent-catalog.mjs
 npm run verify:v1
+node scripts/verify-dossiers.mjs --check
 npm run qa
+node scripts/learning-visual.mjs dist v14
+node scripts/v14-visual.mjs
 npm audit --audit-level=high
 ```
 

@@ -1,5 +1,16 @@
 # Cambios de Tempofoil
 
+## 1.4.0-rc.1 · Candidata local
+
+- Hoy permite iniciar y retomar en un toque. Aprender, Partidas y Progreso separan la biblioteca, los informes y la evolución del repaso.
+- El inicio pide Elo aproximado y ofrece acceso de invitado. Las partidas públicas se ordenan antes de seleccionar la muestra y se distinguen las decisiones de cada lado.
+- La enseñanza distingue una alternativa válida de un fallo, ofrece cuatro ayudas y presenta el resumen de cada sesión. Se añaden 12 series ES/EN y explicaciones de consecuencias legales en todo el catálogo.
+- El informe agrupa el mismo error por posición y jugada en partidas distintas. Los patrones temáticos conservan sus propias pruebas y contraejemplos.
+- La revisión permite pasar del intento a la solución animada y comparar variantes sin alterar el PGN. Se conserva el historial de intentos, las perspectivas y la memoria FSRS.
+- Paleta Oliva, tablero Oliva y lino, piezas Club, apariencia del sistema y vibración opcional. El análisis por lotes descansa con la pestaña oculta.
+
+[Pruebas y límites](docs/V14-QA-REPORT.md) · [Cambios visuales](docs/v14/README.md)
+
 ## 1.3.0 · Revisión para desarrollo
 
 - RC2 separó la memoria de líneas, la partida y sus hipótesis, y las perspectivas. Corrigió reintentos sincronizados, enlaces, reloj y transferencia temporal.

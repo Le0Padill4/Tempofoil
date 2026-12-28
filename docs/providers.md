@@ -1,5 +1,11 @@
 # Public histories and PGN
 
+## 1.4 review build
+
+The guest, PGN and public import paths work without credentials. During onboarding choose Import from Chess.com, Lichess or Paste PGN. Returning users can jump from Games to the import form below their history. Every monthly Chess.com archive is sorted by the supplied end time before limiting the eligible sample. A test deliberately reverses the input order across two archives. It checks the exact 100 retained PGNs out of 102, the player's 64 king-pawn decisions and the 64 Sicilian replies. The corresponding [release evidence](V14-QA-REPORT.md) separates fixtures and live results.
+
+Chess.com sign-in needs approved application access. Public import makes no identity claim and has no password field. The optional Lichess flow uses the persistent Node server, its configured origin and client identifier. No OAuth login was attempted with private credentials. The device build relies on the archive adapter for public requests and leaves server accounts, multi-device synchronization, provider token handling and hosted sharing to the Node deployment.
+
 Checked 2026-12-27 UTC. Tempofoil is an independent study tool. Chess.com and Lichess are referenced only as sources. Linking a name loads public games and establishes no identity. No provider passwords, tokens, OAuth, browser extensions, scraping, live feeds, webhooks, background polling or account actions are involved.
 
 ## API decisions and release boundary
