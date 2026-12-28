@@ -1,3 +1,5 @@
+import { clock } from "../application/duration";
+import { SessionControls } from "./SessionControls";
 import { missedOpenings } from "../application/openingReview";
 import { PersonalLab, Retention } from "./PersonalLab";
 import { Diagram } from "./Board";
@@ -25,13 +27,14 @@ import { book, exerciseKey, puzzles, type Exercise } from "../domain/courses";
 import { type Recommendation, day, distinct, dueList, progress } from "../domain/learning";
 import { type Session, tr } from "./Practice";
 type HubProps = {
+  change: (x: Partial<Profile>) => void;
   p: Profile;
   ranked: Recommendation[];
   go: (url: string) => void;
   start: (items: Exercise[], mode: Session["mode"]) => void;
   spar: (fen: string) => void;
 };
-export function Hub({ p, ranked, go, start, spar }: HubProps) {
+export function Hub({ p, change, ranked, go, start, spar }: HubProps) {
   const t = tr(p.lang);
   const now = Date.now();
   const due = dueList(p.study.memory, now);
@@ -73,10 +76,14 @@ export function Hub({ p, ranked, go, start, spar }: HubProps) {
               )}
             </p>
           )}
+          <SessionControls p={p} change={change} />
           <button
             onClick={() =>
               start(
-                distinct([...due, ...ranked.map((r) => r.exercise), ...pool, ...book]).slice(0, 10),
+                distinct([...due, ...ranked.map((r) => r.exercise), ...pool, ...book]).slice(
+                  0,
+                  p.decisions ?? 5,
+                ),
                 "mixed",
               )
             }
@@ -84,7 +91,9 @@ export function Hub({ p, ranked, go, start, spar }: HubProps) {
             <BrainCircuit />
             {t("Mixed review", "Repaso mixto")}
           </button>
-          <button onClick={() => start(distinct([...book.slice(2), ...pool]).slice(0, 10), "timed")}>
+          <button
+            onClick={() => start(distinct([...book.slice(2), ...pool]).slice(0, p.decisions ?? 5), "timed")}
+          >
             <Clock3 />
             {t("30-second drills", "Ejercicios de 30 segundos")}
           </button>
@@ -250,6 +259,7 @@ export function Progress({ p, start, go }: HubProps) {
   const mastered = cards.filter((c) => c.card.scheduledDays >= 14).length;
   const due = dueList(p.study.memory, now);
   const daily = p.study.history.filter((a) => day(a.at) === day(now));
+  const active = daily.reduce((n, a) => n + (a.activeSeconds ?? 0), 0);
   const reliable = p.study.history.filter((a) => a.due);
   const week = Array.from({ length: 7 }, (_, i) => day(now) - 6 + i);
   const recalled = new Map(week.map((d) => [d, new Set<string>()]));
@@ -271,9 +281,13 @@ export function Progress({ p, start, go }: HubProps) {
             {t("Daily recall", "Recuerdo diario")}
           </h2>
           <strong>
-            {stats.today} / {p.minutes} {t("unaided positions", "posiciones sin ayuda")}
+            {clock(active)} / {p.minutes} min · {stats.today} {t("unaided positions", "posiciones sin ayuda")}
           </strong>
-          <progress aria-label={t("Daily recall", "Recuerdo diario")} value={stats.today} max={p.minutes} />
+          <progress
+            aria-label={t("Daily active time", "Tiempo activo diario")}
+            value={Math.min(active, p.minutes * 60)}
+            max={p.minutes * 60}
+          />
           <section
             className="week"
             aria-label={t(
@@ -286,7 +300,17 @@ export function Progress({ p, start, go }: HubProps) {
               return (
                 <div key={d}>
                   <b>{count}</b>
-                  <i style={{ height: Math.max(3, Math.min(48, (48 * count) / p.minutes)) }} />
+                  <i
+                    style={{
+                      height: Math.max(
+                        3,
+                        Math.min(
+                          48,
+                          (48 * count) / Math.max(1, ...[...recalled.values()].map((s) => s.size)),
+                        ),
+                      ),
+                    }}
+                  />
                   <small>
                     {new Date(d * 86400000).toLocaleDateString(p.lang, { weekday: "short", timeZone: "UTC" })}
                   </small>

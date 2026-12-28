@@ -1,3 +1,4 @@
+import { supportedError, uniqueReports } from "./evidence";
 import type { Game } from "./game";
 import { positionKey } from "./eco";
 import type { Report } from "./learning";
@@ -39,8 +40,8 @@ export function groups(rows: Report[], key: (r: Report) => string) {
 // Count each game once for each signal. Position plus played SAN matters:
 // two different deviations from the same position are not the same habit.
 export function repeatedFirst(rows: Report[], mode: "error" | "departure") {
-  const first = rows.flatMap((row) => {
-    const error = row.errors.find((e) => e.phase === "opening");
+  const first = uniqueReports(rows).flatMap((row) => {
+    const error = row.errors.find((e) => e.phase === "opening" && supportedError(row, e));
     const q = mode === "departure" ? row.departure : error;
     if (!q || q.ply === undefined) return [];
     const ply = q.ply - (mode === "error" ? 1 : 0);

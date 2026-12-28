@@ -1,3 +1,5 @@
+import { useStudyClock } from "./useStudyClock";
+import { clock } from "../application/duration";
 import { OpeningCorrection } from "./OpeningCorrection";
 import { useAutoReply } from "./useAutoReply";
 import { useState, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef } from "react";
@@ -92,14 +94,14 @@ type Props = {
   retry?: (items: Exercise[]) => void;
   loss?: { san: string; depth: number };
   lang: Lang;
-  onRecord: (q: Exercise, correct: boolean, assisted: boolean, attempt: Attempt) => void;
+  onRecord: (q: Exercise, correct: boolean, assisted: boolean, attempt: Attempt, elapsed: number) => void;
   onDone: () => void;
   onSource: (q: Exercise) => void;
   onSpar: (fen: string, color?: Color) => void;
   minutes: number;
   onMinutes: (n: number) => void;
   study: Study;
-  onIndex?: (n: number, attempt: Attempt) => void;
+  onIndex?: (n: number, attempt: Attempt, elapsed: number) => void;
   onAttempt?: (attempt: Attempt) => void;
   due?: number;
   dueReason?: string;
@@ -250,6 +252,11 @@ export function Practice(props: Props) {
   const t = tr(lang);
   const total = session.items.length;
   const q = session.items[i];
+  const timer = useStudyClock(
+    !!q && !(seed.answer && q.solutions.includes(seed.answer)),
+    session.elapsed ?? 0,
+  );
+  const reached = !!session.budget && timer.seconds >= session.budget;
   const failed = session.items.filter((_, index) => session.missed?.includes(index));
   if (!q)
     return (
@@ -261,6 +268,9 @@ export function Practice(props: Props) {
             ? t("Guided practice", "Práctica guiada")
             : seed.wins + " " + t("unassisted in this session", "sin ayuda en esta sesión")}{" "}
           · {total} {total === 1 ? t("position", "posición") : t("positions", "posiciones")}
+        </p>
+        <p>
+          {t("Active time", "Tiempo activo")} · {clock(session.elapsed ?? 0)}
         </p>
         {stage && (
           <LessonFinish
@@ -286,6 +296,17 @@ export function Practice(props: Props) {
         </button>
       </section>
     );
+  if (timer.paused)
+    return (
+      <section className="tf-finish">
+        <h1>
+          {t("Paused", "En pausa")} · {clock(timer.seconds)}
+        </h1>
+        <button className="primary" onClick={() => timer.pause(false)}>
+          {t("Resume", "Reanudar")}
+        </button>
+      </section>
+    );
   const [en, es] = modes[session.mode];
   return (
     <div className="workout" data-lesson={stage}>
@@ -302,19 +323,42 @@ export function Practice(props: Props) {
           />
         )}
         {session.mode === "daily" && <Minutes {...props} />}
+        {(session.mode === "daily" || session.mode === "mixed") && (
+          <button
+            className="plain study-clock"
+            aria-label={t("Pause", "Pausar")}
+            onClick={() => timer.pause(true)}
+          >
+            {t("Pause", "Pausar")} · {clock(timer.seconds)}
+            {session.budget ? " / " + clock(session.budget) : ""}
+          </button>
+        )}
+        {reached && (
+          <small role="status">
+            {t("Time reached. Finish this position.", "Tiempo cumplido. Termina esta posición.")}
+          </small>
+        )}
       </div>
       <Task
         {...props}
+        session={{ ...session, elapsed: timer.seconds }}
         i={i}
         q={q}
         automatic={automatic}
         attempt={seed}
         update={(attempt) => setPosition({ i, seed: attempt })}
         next={(index, wins) => {
-          if (index === total) finish({ ...session, lastSolution: session.attempt?.answer });
+          const end = reached ? total : index;
+          if (end === total)
+            finish({
+              ...session,
+              items: session.items.slice(0, index),
+              elapsed: timer.seconds,
+              lastSolution: session.attempt?.answer,
+            });
           const fresh = { ...freshAttempt(wins), flip: !!stage && seed.flip, autoReply: seed.autoReply };
-          setPosition({ i: index, seed: fresh });
-          props.onIndex?.(index, fresh);
+          setPosition({ i: end, seed: fresh });
+          props.onIndex?.(end, fresh, timer.seconds);
         }}
       />
     </div>
@@ -483,7 +527,7 @@ function Task({
     const result = submitMove(q, session.mode, attempt, san);
     arm(result.correct);
     update(result.attempt);
-    if (result.record) onRecord(q, result.correct, result.assisted, result.attempt);
+    if (result.record) onRecord(q, result.correct, result.assisted, result.attempt, session.elapsed ?? 0);
     else onAttempt?.(result.attempt);
   }
   const italian = q.line === "v1-0-0" && q.ply === 4 && q.solutions.includes("Bc4");

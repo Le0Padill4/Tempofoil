@@ -42,7 +42,7 @@ import { checkpoint, reviewReason, recordedLoss } from "./application/training";
 import { type Profile, initial, type Attempt } from "./application/profile";
 import { applyReview, studyPool, mergeLibrary } from "./application/learner";
 import type { Game } from "./domain/game";
-import { type Exercise, exerciseKey } from "./domain/courses";
+import { type Exercise, exerciseKey, playableLine } from "./domain/courses";
 import {
   day,
   distinct,
@@ -235,6 +235,8 @@ function App({ store }: { store: Local }) {
   );
   const stats = progress(p.study.history, time);
   const start = (items: Exercise[], mode: Session["mode"]) => {
+    if (mode === "mixed" || mode === "timed") items = distinct(items);
+    if (mode === "recall" || mode === "guided") items = playableLine(items);
     if (!items.length) {
       notify(t("No moves for this side.", "No hay jugadas para este lado."));
       return;
@@ -251,6 +253,7 @@ function App({ store }: { store: Local }) {
         : {}),
       drill: {
         mode,
+        budget: mode === "mixed" ? current.current.sessionSeconds : undefined,
         items,
         index: 0,
         day: day(Date.now()),
@@ -302,7 +305,7 @@ function App({ store }: { store: Local }) {
           .filter((l) => l.family === line.family && l.id !== line.id)
           .sort((a, b) => a.moves.length - b.moves.length);
         const items = [line, ...relatives.slice(0, 6)].flatMap((l) => lesson(l, color, "puzzle", p.elo));
-        start(items.slice(0, p.minutes), "mixed");
+        start(distinct(items).slice(0, p.decisions ?? 5), "mixed");
       }
     },
   });
@@ -316,14 +319,16 @@ function App({ store }: { store: Local }) {
   const savedSession = p.session && p.session.index < p.session.items.length ? p.session : undefined;
   const planned = useMemo(() => {
     if (!p.trainingPlan || !education || !catalog) return [];
-    return blend(p.trainingPlan, p.minutes, p.elo, (id, color, elo) => {
+    return blend(p.trainingPlan, p.decisions ?? 5, p.elo, (id, color, elo) => {
       const line = catalog.byId.get(id);
       return line ? education.lesson(line, color, "puzzle", elo) : [];
     });
-  }, [catalog, education, p.trainingPlan, p.minutes, p.elo]);
+  }, [catalog, education, p.trainingPlan, p.decisions, p.elo]);
   const daily = {
     mode: "daily" as const,
-    items: savedSession?.items ?? workout(p.study.memory, ranked, p.minutes, time, planned),
+    items: savedSession?.items ?? workout(p.study.memory, ranked, p.decisions ?? 5, time, planned),
+    budget: savedSession ? savedSession.budget : p.sessionSeconds,
+    elapsed: savedSession?.elapsed,
     start: savedSession?.index,
     attempt: savedSession?.attempt,
     missed: savedSession?.missed,
@@ -400,7 +405,7 @@ function App({ store }: { store: Local }) {
   const saveAttempt = (attempt: Attempt) =>
     change(checkpoint(current.current, session, Date.now(), at, attempt));
   const exit = area === "lesson" ? drill?.origin : area === "spar" ? "practice" : undefined;
-  const hub = { p, ranked, go, spar, start };
+  const hub = { p, change, ranked, go, spar, start };
   const sections = [
     ["today", House, t("Today", "Hoy")],
     ["openings", BookOpen, t("Openings", "Aperturas")],
@@ -638,6 +643,7 @@ function App({ store }: { store: Local }) {
               </p>
             )}
             <Insights
+              lines={p.lines}
               visit={visits.current.insights}
               rows={relevant}
               analyses={p.analyses}
@@ -717,7 +723,7 @@ function App({ store }: { store: Local }) {
               </a>
             )}
             <Practice
-              key={area + String(p.minutes) + "-" + drillRun}
+              key={area + String(p.decisions) + "-" + drillRun}
               report={exercise?.source ? p.analyses[exercise.source] : undefined}
               line={studying}
               endLine={endLine}
@@ -740,7 +746,13 @@ function App({ store }: { store: Local }) {
               restart={(completed) => {
                 if (completed.mode !== "daily") return start(completed.items, completed.mode);
                 change(
-                  checkpoint(current.current, { ...completed, missed: [] }, Date.now(), 0, freshAttempt()),
+                  checkpoint(
+                    current.current,
+                    { ...completed, elapsed: 0, missed: [] },
+                    Date.now(),
+                    0,
+                    freshAttempt(),
+                  ),
                 );
                 runDrill((v) => v + 1);
                 window.scrollTo(0, 0);
@@ -764,18 +776,18 @@ function App({ store }: { store: Local }) {
               lang={lang}
               minutes={p.minutes}
               study={p.study}
-              onMinutes={(minutes) => change({ minutes, session: undefined })}
-              onRecord={(exercise, correct, assisted, attempt) => {
+              onMinutes={(minutes) => change({ minutes })}
+              onRecord={(exercise, correct, assisted, attempt, elapsed) => {
                 change(
-                  checkpoint(current.current, session, Date.now(), at, attempt, {
+                  checkpoint(current.current, { ...session, elapsed }, Date.now(), at, attempt, {
                     exercise,
                     correct,
                     assisted,
                   }),
                 );
               }}
-              onIndex={(index, attempt) => {
-                change(checkpoint(current.current, session, Date.now(), index, attempt));
+              onIndex={(index, attempt, elapsed) => {
+                change(checkpoint(current.current, { ...session, elapsed }, Date.now(), index, attempt));
                 window.scrollTo(0, 0);
               }}
               onSource={(q) => go("analysis/" + q.source + "/" + (q.ply ?? 0))}

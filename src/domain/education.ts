@@ -305,6 +305,8 @@ export function lesson(
       fen,
       solutions,
       kind: "opening",
+      objective: mode === "puzzle" ? "decision" : "exact",
+      correction,
       title: { en: title("en"), es: title("es") },
       detail:
         mode === "puzzle" || correction

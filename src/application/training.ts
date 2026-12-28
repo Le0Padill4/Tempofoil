@@ -8,6 +8,8 @@ export type Workout = {
   start?: number;
   attempt?: Attempt;
   missed?: number[];
+  elapsed?: number;
+  budget?: number;
   lastSolution?: string;
 };
 
@@ -26,15 +28,30 @@ export function checkpoint(
     index === session.items.length && answer && session.items.at(-1)?.solutions.includes(answer)
       ? answer
       : undefined;
-  const record = { day: day(at), items: session.items, index, attempt, missed, lastSolution };
+  const slot = session.mode === "daily" ? profile.session : profile.drill;
+  const startedAtSecond =
+    index === 0 ? 0 : slot?.index === index ? (slot.startedAtSecond ?? 0) : (session.elapsed ?? 0);
+  const record = {
+    startedAtSecond,
+    elapsed: session.elapsed,
+    budget: session.budget,
+    day: day(at),
+    items: session.items,
+    index,
+    attempt,
+    missed,
+    lastSolution,
+  };
   const progress: Partial<Profile> =
     session.mode === "daily"
       ? { session: record }
       : { drill: { ...record, mode: session.mode, origin: profile.drill?.origin ?? "practice" } };
   if (first) {
-    const slot = session.mode === "daily" ? profile.session : profile.drill;
     if (slot?.items === session.items && (slot.index !== index || slot.attempt?.answer)) return {};
     progress.study = review(profile.study, first.exercise, first.correct, first.assisted, at);
+    const last = progress.study.history.at(-1);
+    if (last && session.elapsed !== undefined)
+      last.activeSeconds = Math.max(0, session.elapsed - startedAtSecond);
   }
   return progress;
 }

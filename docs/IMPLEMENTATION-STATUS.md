@@ -4,7 +4,7 @@ El estado se refiere a las mejoras solicitadas, no a la disponibilidad de las fu
 
 | Versión | Estado | Pruebas y riesgos |
 |---|---|---|
-|0.2|PARTIALLY COMPLETE|Reproducción inicial. Riesgo de cambiar historiales de memoria|
+|0.2|PARTIALLY COMPLETE|Regresiones corregidas y pruebas aprobadas. Pendiente el ajuste del reloj móvil en 0.3|
 |0.3|NOT STARTED|Temas y matriz visual pendientes|
 |0.4|NOT STARTED|Estados del análisis pendientes|
 |0.5|NOT STARTED|Huecos del repertorio pendientes|

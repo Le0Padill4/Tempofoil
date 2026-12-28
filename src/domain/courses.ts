@@ -252,6 +252,8 @@ export type Exercise = {
   ply?: number;
   source?: string;
   applied?: boolean;
+  objective?: "decision" | "exact" | "recognition" | "tactic";
+  correction?: boolean;
   /** Exact moves before a shuffled decision, for later blind review. */
   order?: string[];
 };
@@ -281,6 +283,21 @@ export function exerciseKey(q: Exercise) {
   if (q.line?.startsWith("shuffle-")) return q.line + "@" + key;
   if (q.applied) return "apply@" + key;
   return q.line?.startsWith("eco-") ? [q.line, q.ply, key].join("@") : key;
+}
+// Session equivalence does not re-key FSRS cards or conflate unrelated goals.
+export function questionKey(q: Exercise) {
+  const kind = q.applied
+    ? "apply"
+    : (q.objective ?? (q.kind === "personal" ? "exact" : q.kind === "game" ? "tactic" : q.kind));
+  const context = kind === "exact" ? [q.line, q.ply] : kind === "recognition" ? [q.detail.en] : [];
+  return JSON.stringify([positionKey(q.fen), kind, ...context, [...new Set(q.solutions)].sort()]);
+}
+export function playableLine(items: Exercise[]) {
+  const stop = items.findIndex(
+    (q, i) =>
+      q.correction && !!q.line && q.line === items[i + 1]?.line && (q.ply ?? 0) + 2 === items[i + 1]?.ply,
+  );
+  return stop < 0 ? items : items.slice(0, stop + 1);
 }
 export const book = courses.flatMap(lineDrills);
 export const puzzles: Exercise[] = [

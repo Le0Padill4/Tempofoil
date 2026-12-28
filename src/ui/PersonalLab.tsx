@@ -8,14 +8,23 @@ import { MoveClassificationBadge as Badge } from "./MoveClassificationBadge";
 import { lesson } from "../domain/education";
 import { lookup, byId, identify } from "../infrastructure/eco";
 import { reports, distinct } from "../domain/learning";
+import { estimateSeconds } from "../application/duration";
+import { uniqueReports } from "../domain/evidence";
 import { studyPool } from "../application/learner";
 export function PersonalLab({ p, start }: { p: Profile; start: (items: Exercise[], mode: "mixed") => void }) {
   const t = tr(p.lang);
-  const [limit, number] = useState(5);
+  const [limit, number] = useState(p.decisions ?? 5);
+  const [color, setColor] = useState<"w" | "b" | "both">("both");
   const groups = useMemo(() => {
     const rows = studyPool(reports(p.games, p.analyses, p.lines, identify), p.sync);
-    return subsets(p, rows.relevant, Date.now(), (l, c) => lesson(l, c, "puzzle", p.elo), lookup);
-  }, [p]);
+    return subsets(
+      p,
+      uniqueReports(rows.relevant, color),
+      Date.now(),
+      (l, c) => lesson(l, c, "puzzle", p.elo),
+      lookup,
+    ).map((list) => list.filter((q) => color === "both" || q.fen.split(" ")[1] === color));
+  }, [p, color]);
   const names = [
     t("My opening mistakes", "Mis errores de apertura"),
     t("My blunders", "Mis errores graves"),
@@ -33,9 +42,17 @@ export function PersonalLab({ p, start }: { p: Profile; start: (items: Exercise[
       <div className="row spread">
         <h2>{t("Personal training", "Práctica personalizada")}</h2>
         <label>
+          {t("Your pieces", "Tus piezas")}
+          <select value={color} onChange={(e) => setColor(e.target.value as typeof color)}>
+            <option value="both">{t("Both sides", "Ambos colores")}</option>
+            <option value="w">{t("White", "Blancas")}</option>
+            <option value="b">{t("Black", "Negras")}</option>
+          </select>
+        </label>
+        <label>
           {t("Session size", "Tamaño de sesión")}
           <select value={limit} onChange={(e) => number(Number(e.target.value))}>
-            {[5, 10, 15, 30].map((n) => (
+            {[...new Set([3, 5, 10, 15, 30, p.decisions ?? 5])].map((n) => (
               <option key={n} value={n}>
                 {n} {t("positions", "posiciones")}
               </option>
@@ -45,7 +62,8 @@ export function PersonalLab({ p, start }: { p: Profile; start: (items: Exercise[
       </div>
       {all.length > 0 ? (
         <button className="primary" onClick={() => start(all.slice(0, limit), "mixed")}>
-          {t("Mixed session", "Sesión mixta")} · {Math.min(limit, all.length)}
+          {t("Mixed session", "Sesión mixta")} · {Math.min(limit, all.length)} · ≈{" "}
+          {Math.ceil((estimateSeconds(p) * Math.min(limit, all.length)) / 60)} min
         </button>
       ) : (
         <a href="#games">
@@ -55,6 +73,12 @@ export function PersonalLab({ p, start }: { p: Profile; start: (items: Exercise[
           )}
         </a>
       )}
+      <small>
+        {t(
+          "Difficult variations require confirmed opening errors in at least two games on the same side, or a missed training position still awaiting recall.",
+          "Una variante que te cuesta exige errores de apertura verificados en dos partidas del mismo color o un fallo de práctica aún pendiente.",
+        )}
+      </small>
       <div className="lab-menu">
         {groups.map((items, i) => {
           const kind = ([undefined, "blunder", "miss", "inaccuracy", "mistake"] as const)[i];

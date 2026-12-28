@@ -1,7 +1,7 @@
 import { extras } from "./extras";
 import { Chess } from "chess.js";
 import { DefaultScheduler, Rating, type DefaultSchedulerCard } from "ts-fsrs";
-import { type Exercise, copy, book, puzzles, exerciseKey, lineDrills, replay } from "./courses";
+import { type Exercise, copy, book, puzzles, exerciseKey, questionKey, lineDrills, replay } from "./courses";
 import { type Opening, positionKey } from "./eco";
 import type { PersonalLine } from "./repertoire";
 import type { Game } from "./game";
@@ -20,6 +20,7 @@ export type Attempt = {
   key: string;
   correct: boolean;
   assisted: boolean;
+  activeSeconds?: number;
   xp: number;
   due: boolean;
 };
@@ -175,8 +176,8 @@ export function reports(
         last: moves[i - 1]?.lan,
         solutions: Array.from(new Set(options.flatMap((x) => x.solutions))),
       };
-      if (match) covered++;
-      else if (!departure) departure = suggestion;
+      if (match && personal.has(key)) covered++;
+      else if (!match && !departure) departure = suggestion;
     }
     const errors =
       analyses[game.id]?.moves.filter(
@@ -208,7 +209,7 @@ export function rank(rows: Report[], memory: Study["memory"], now: number): Reco
       recent: Math.max(date, old?.recent ?? 0),
     });
   }
-  for (const r of rows) {
+  for (const r of new Map(rows.map((row) => [row.game.id, row])).values()) {
     const seen = new Set<string>();
     for (const e of r.errors) {
       const q = fromError(r.game, e);
@@ -240,7 +241,7 @@ export const dueList = (memory: Study["memory"], now: number) =>
 export function distinct(items: Exercise[]) {
   const seen = new Set<string>();
   return items.filter((q) => {
-    const key = exerciseKey(q);
+    const key = questionKey(q);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -249,12 +250,12 @@ export function distinct(items: Exercise[]) {
 export function workout(
   memory: Study["memory"],
   ranked: Recommendation[],
-  minutes: number,
+  count: number,
   now: number,
   planned: Exercise[] = [],
 ) {
   const due = dueList(memory, now);
-  const count = minutes;
+
   const priority = ranked.map((r) => r.exercise).filter((q) => !memory[exerciseKey(q)]);
   const practice = [...puzzles, ...extras];
   const challenge = practice[day(now) % practice.length];

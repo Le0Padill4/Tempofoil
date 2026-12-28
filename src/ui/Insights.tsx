@@ -1,3 +1,5 @@
+import { observedCoverage } from "../domain/evidence";
+import type { PersonalLine } from "../domain/repertoire";
 import { OpeningStats } from "./OpeningStats";
 import { Diagram } from "./Board";
 import { type Visit, useVisit } from "./listVisit";
@@ -19,6 +21,7 @@ type Props = {
   onReview: (g: Game, ply?: number) => void;
   onPractice: (q: Exercise) => void;
   memory: Study["memory"];
+  lines?: PersonalLine[];
   onImport: () => void;
 };
 
@@ -40,6 +43,7 @@ export default function Insights({
   onReview: open,
   onPractice: practice,
   memory,
+  lines = [],
   onImport,
 }: Props) {
   const t = (en: string, es: string) => (lang === "es" ? es : en);
@@ -61,7 +65,9 @@ export default function Insights({
   const selected = rows.filter((r) => ids.has(r.game.id));
   const candidate = rank(selected, memory, Date.now())[0];
   const topSource = candidate && selected.find((r) => r.game.id === candidate.exercise.source)?.game;
-  const overall = aggregate(selected);
+  const prep = observedCoverage(selected, lines, memory, Date.now());
+  const percentage = prep.total ? Math.round((100 * prep.prepared) / prep.total) : null;
+  const fraction = (n: number, d: number) => (d ? n + "/" + d : "—");
   const series = monthly(selected);
   const dates = selected
     .map((r) => r.game.date)
@@ -155,18 +161,51 @@ export default function Insights({
               <div className="tf-coverage">
                 <div>
                   <small>{t("Repertoire coverage", "Cobertura del repertorio")}</small>
-                  <strong>{overall.coverage === null ? "—" : `${overall.coverage}%`}</strong>
+                  <strong>{percentage === null ? "—" : percentage + "%"}</strong>
                 </div>
                 <div>
-                  <Meter percent={overall.coverage || 0} />
+                  <Meter percent={percentage || 0} />
                   <small className="muted">
+                    {fraction(prep.prepared, prep.total)}{" "}
                     {t(
-                      `${overall.covered} of ${overall.total} moves followed your lines or the starter book in the first 10 moves.`,
-                      `${overall.covered} de ${overall.total} jugadas propias siguieron tu repertorio o el curso inicial en las primeras 10 jugadas.`,
+                      "decisions had a prepared reply in your first ten moves.",
+                      "decisiones con respuesta preparada en tus diez primeras jugadas.",
                     )}
                   </small>
                 </div>
               </div>
+              <details>
+                <summary>{t("Preparation and recall", "Preparación y memoria")}</summary>
+                <p>
+                  {t("Following your repertoire", "Seguimiento del repertorio")} ·{" "}
+                  {fraction(prep.adherent, prep.prepared)}
+                </p>
+                <p>
+                  {t("Starter course coverage", "Cobertura del curso inicial")} ·{" "}
+                  {fraction(prep.course, prep.total)}
+                </p>
+                <p>
+                  {t("Recognized games", "Partidas reconocidas")} · {fraction(prep.recognized, prep.games)}
+                </p>
+                <p>
+                  {t(
+                    "Unprepared positions after an opponent response",
+                    "Posiciones sin preparar tras una respuesta rival",
+                  )}{" "}
+                  · {fraction(prep.unprepared, prep.observed)}
+                </p>
+                <p>
+                  {t("Opening cards retained for 14+ days", "Tarjetas de apertura retenidas a 14 días")} ·{" "}
+                  {fraction(prep.mastered, prep.cards)} · {t("Due", "Pendientes")} ·{" "}
+                  {fraction(prep.due, prep.cards)}
+                </p>
+                <small>
+                  {t(
+                    "Preparation is measured in filtered games. Recall includes all your opening cards.",
+                    "La preparación se mide en las partidas filtradas. La memoria incluye todas tus tarjetas de apertura.",
+                  )}
+                </small>
+              </details>
               {selected.length < 10 && <small className="muted">{small}</small>}
             </>
           )}

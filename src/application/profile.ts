@@ -21,6 +21,8 @@ export const exerciseSchema = z
     ply: z.int().nonnegative().optional(),
     source: word.optional(),
     applied: z.boolean().optional(),
+    objective: z.enum(["decision", "exact", "recognition", "tactic"]).optional(),
+    correction: z.boolean().optional(),
     order: z.array(z.string().min(2).max(12)).max(256).optional(),
   })
   .refine((q) => {
@@ -75,6 +77,9 @@ const checkpoint = z
     index: z.int().nonnegative(),
     attempt: attempt.optional(),
     missed: z.array(z.int().nonnegative()).optional(),
+    startedAtSecond: z.int().nonnegative().optional(),
+    elapsed: z.int().nonnegative().optional(),
+    budget: z.int().positive().optional(),
     lastSolution: z.string().max(12).optional(),
   })
   .refine(
@@ -106,7 +111,14 @@ const data = z.object({
   favorites: z.array(z.string().max(128)).max(20000).optional(),
   recent: z.array(z.string().max(128)).max(100).optional(),
   trainingPlan: z
-    .object({ ids: z.array(z.string().max(128)).max(100), color: z.enum(["w", "b", "both"]) })
+    .object({
+      ids: z.array(z.string().max(128)).max(100),
+      sides: z
+        .array(z.enum(["w", "b"]))
+        .max(100)
+        .optional(),
+      color: z.enum(["w", "b", "both"]),
+    })
     .optional(),
   batch: z
     .object({
@@ -116,6 +128,8 @@ const data = z.object({
     .optional(),
   contrast: z.boolean(),
   elo: z.int().min(100).max(3500),
+  decisions: z.int().min(1).max(100).optional(),
+  sessionSeconds: z.int().min(1).max(86400).optional(),
   minutes: z.number().refine((n) => [5, 10, 15, 30].includes(n)),
   settings: settingsSchema,
   games: z.array(gameSchema),
@@ -140,12 +154,13 @@ const data = z.object({
         correct: z.boolean(),
         assisted: z.boolean(),
         due: z.boolean(),
+        activeSeconds: z.int().nonnegative().optional(),
         xp: z.int().min(0).max(10),
       }),
     ),
   }),
   saved: z.array(exerciseSchema),
-  session: checkpoint.refine((c) => c.items.length <= 30).optional(),
+  session: checkpoint.refine((c) => c.items.length <= 100).optional(),
   drill: drill.optional(),
 });
 export type Profile = Omit<z.infer<typeof data>, "study"> & { study: Study };

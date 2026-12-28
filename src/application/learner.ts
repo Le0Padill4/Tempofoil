@@ -1,3 +1,4 @@
+import { supportedError } from "../domain/evidence";
 import { type Exercise, exerciseKey } from "../domain/courses";
 import type { Analysis } from "../domain/analysis";
 import type { Game } from "../domain/game";
@@ -63,14 +64,7 @@ export function applyReview(
     !confirmRemoval()
   )
     return {};
-  const losses = analysis.moves
-    .filter(
-      (m) =>
-        m.color === game.color &&
-        ["slip", "mistake", "major"].includes(m.grade) &&
-        !m.solutions.includes(m.san),
-    )
-    .sort((a, b) => b.loss - a.loss);
+  const losses = analysis.moves.filter((m) => supportedError({ game }, m)).sort((a, b) => b.loss - a.loss);
   for (const m of losses) {
     const exercise = fromError(game, m);
     if (!exercise) continue;

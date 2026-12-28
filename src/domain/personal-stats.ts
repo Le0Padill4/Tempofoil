@@ -1,3 +1,4 @@
+import { supportedError } from "./evidence";
 import type { Move } from "chess.js";
 import { accuracy, type Analysis, type Assessment } from "./analysis";
 import { type AtlasLine, type Continuation, positionKey } from "./eco";
@@ -158,7 +159,7 @@ export function personalStats(rows: Report[], reports: Reports, index: Catalog) 
       }
     }
     for (const a of reports[game.id]?.moves ?? []) {
-      if (a.color !== game.color || a.grade === "forced" || a.grade === "uncertain") continue;
+      if (!supportedError(row, a)) continue;
       const signal = { game, index: a.ply - 1, san: a.san, assessment: a };
       if (a.classification === "miss") {
         missCount++;

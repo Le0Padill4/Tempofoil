@@ -1,3 +1,4 @@
+import { supportedError, uniqueReports, evidencePolicy } from "../domain/evidence";
 import type { Profile } from "./profile";
 import type { Report } from "../domain/learning";
 import { distinct, fromError, dueList } from "../domain/learning";
@@ -18,8 +19,10 @@ export function subsets(
     slip: Exercise[] = [],
     other: Exercise[] = [];
   const groups = new Map<string, { line: AtlasLine; color: "w" | "b"; count: number; losses: number }>();
-  for (const { game, opening: book, errors } of rows) {
+  for (const row of uniqueReports(rows)) {
+    const { game, opening: book, errors } = row;
     for (const m of errors) {
+      if (!supportedError(row, m)) continue;
       const q = fromError(game, m);
       if (!q || m.color !== game.color || q.solutions.includes(m.san)) continue;
       if (m.phase === "opening") opening.push(q);
@@ -33,11 +36,7 @@ export function subsets(
     const key = line.id + "/" + game.color;
     const g = groups.get(key) ?? { line, color: game.color, count: 0, losses: 0 };
     g.count++;
-    if (
-      errors.some((m) => m.phase === "opening") ||
-      (game.result !== "1/2-1/2" && (game.result === "1-0") !== (game.color === "w"))
-    )
-      g.losses++;
+    if (errors.some((m) => m.phase === "opening" && supportedError(row, m))) g.losses++;
     groups.set(key, g);
   }
   const frequent = [...groups.values()].sort((a, b) => b.count - a.count);
@@ -47,7 +46,12 @@ export function subsets(
     .filter((a) => !a.correct)
     .sort((a, b) => b.at - a.at)
     .flatMap((a) => p.study.memory[a.key]?.exercise ?? []);
-  const weak = frequent.filter((g) => g.losses > 0).sort((a, b) => b.losses - a.losses);
+  const struggles = new Set(
+    failed.filter((q) => q.line?.startsWith("eco-")).map((q) => q.line?.slice(4) + "/" + q.fen.split(" ")[1]),
+  );
+  const weak = frequent
+    .filter((g) => g.losses >= evidencePolicy.recurringGames || struggles.has(g.line.id + "/" + g.color))
+    .sort((a, b) => b.losses - a.losses);
   const frequentAnswers = load(frequent.filter((g) => g.count >= 2 && g.line.moves.length > 1));
   return [
     opening,
