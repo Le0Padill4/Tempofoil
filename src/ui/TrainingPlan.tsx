@@ -1,3 +1,4 @@
+import { CoachReport } from "./CoachReport";
 import { useState, useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 import type { Base } from "./Setup";
@@ -173,6 +174,7 @@ export function TrainingPlan({
           </details>
         </div>
       )}
+      <CoachReport compact p={p} rows={sample} side={color} start={(items) => start(items, "mixed")} />
       <div className="selection-list">
         {options
           .filter((o, i) => expanded || i < 3 || ids.includes(o.id))

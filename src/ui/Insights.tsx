@@ -1,3 +1,6 @@
+import { CoachReport } from "./CoachReport";
+import type { Profile } from "../application/profile";
+import { useMemo } from "react";
 import { observedCoverage } from "../domain/evidence";
 import type { PersonalLine } from "../domain/repertoire";
 import { OpeningStats } from "./OpeningStats";
@@ -12,6 +15,8 @@ import { type Report, type Study, rank } from "../domain/learning";
 import { Filter, filter } from "./Games";
 
 type Props = {
+  p: Profile;
+  onSession: (items: Exercise[]) => void;
   visit: Visit;
   rows: Report[];
   analyses?: Record<string, Analysis>;
@@ -34,6 +39,8 @@ function Meter({ percent }: { percent: number }) {
 }
 
 export default function Insights({
+  p,
+  onSession,
   visit,
   rows,
   analyses = {},
@@ -56,13 +63,15 @@ export default function Insights({
     remember();
     practice(q);
   };
-  const ids = new Set(
-    filter(
-      rows.map((r) => r.game),
-      filters,
-    ).map((g) => g.id),
-  );
-  const selected = rows.filter((r) => ids.has(r.game.id));
+  const selected = useMemo(() => {
+    const ids = new Set(
+      filter(
+        rows.map((r) => r.game),
+        filters,
+      ).map((g) => g.id),
+    );
+    return rows.filter((r) => ids.has(r.game.id));
+  }, [rows, filters]);
   const candidate = rank(selected, memory, Date.now())[0];
   const topSource = candidate && selected.find((r) => r.game.id === candidate.exercise.source)?.game;
   const prep = observedCoverage(selected, lines, memory, Date.now());
@@ -105,6 +114,16 @@ export default function Insights({
   return (
     <div ref={root} className="stack tf-insights">
       <h1>{t("Opening insights", "Informe de aperturas")}</h1>
+      <CoachReport
+        p={p}
+        rows={selected}
+        open={onReview}
+        side={filters.color === "b" || filters.color === "w" ? filters.color : "both"}
+        start={(items) => {
+          remember();
+          onSession(items);
+        }}
+      />
       {selected.length > 0 && (
         <>
           {candidate && topSource ? (

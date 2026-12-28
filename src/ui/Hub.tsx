@@ -54,6 +54,11 @@ export function Hub({ p, change, ranked, go, start, spar }: HubProps) {
       </div>
       <div className="columns">
         <section className="stack hub-queue">
+          <button onClick={() => go("workshop")}>
+            <GraduationCap />
+            {t("Decision workshop", "Taller de decisiones")}
+            <ChevronRight />
+          </button>
           <h2>
             <CalendarClock />
             {t("Review queue", "Repasos pendientes")} · {due.length}

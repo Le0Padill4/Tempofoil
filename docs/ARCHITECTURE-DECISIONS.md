@@ -16,3 +16,7 @@
 ## RC2 · La posición y la decisión son entidades distintas
 
 La clave posicional normalizada mantiene el grafo y sus transposiciones. La memoria añade objetivo, ejercicio, soluciones y contexto de línea. Las tarjetas anteriores se migran al leer y se conservan los eventos. Un acierto posterior completa el mismo intento. La sincronización acepta el cambio monotónico sin duplicar XP. La partida y sus variantes de motor tienen historiales distintos. La perspectiva del alumno cambia sin copiar el PGN. La transferencia exige inicio posterior demostrable. Ver [memoria](RC2-MEMORY.md) y [partidas](RC2-GAMES.md).
+
+## 1.1 · Lecciones locales
+
+La fuente ECO permanece inmutable. Las notas educativas se derivan al abrir una guía y se cargan en un módulo separado. El verificador procesa lotes con huella de entradas y emite cobertura por prefijo, posición, familia y fila. Las búsquedas de comparación se cancelan al cambiar de ejercicio. Las prioridades del entrenador no requieren un servicio de IA ni guardar comentarios personales en un servidor.

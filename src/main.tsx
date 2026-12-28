@@ -75,6 +75,7 @@ const RepertoireLab = lazy(() => import("./ui/RepertoireLab"));
 const Repertoire = lazy(() => import("./ui/Repertoire"));
 const Library = lazy(() => import("./ui/Library"));
 const TransferPanel = lazy(() => import("./ui/TransferPanel"));
+const Workshop = lazy(() => import("./ui/Workshop").then((m) => ({ default: m.Workshop })));
 const Insights = lazy(() => import("./ui/Insights"));
 type Local = { fresh?: boolean; profile: Profile; save: (p: Profile) => Promise<void> };
 function App({ store }: { store: Local }) {
@@ -186,6 +187,7 @@ function App({ store }: { store: Local }) {
       rating: label("Your level", "Tu nivel"),
       connect: label("Connect", "Conecta"),
       training: label("Training plan", "Plan de práctica"),
+      workshop: label("Decision workshop", "Taller de decisiones"),
       today: label("Today", "Hoy"),
       welcome: label("Profile", "Perfil"),
       openings: label("Openings", "Aperturas"),
@@ -458,7 +460,7 @@ function App({ store }: { store: Local }) {
       ? "openings"
       : area === "analysis"
         ? gameOrigin
-        : ["lesson", "repertoire", "spar", "puzzles", "plans"].includes(area)
+        : ["lesson", "repertoire", "spar", "puzzles", "plans", "workshop"].includes(area)
           ? "practice"
           : area;
   const nav = (
@@ -700,6 +702,8 @@ function App({ store }: { store: Local }) {
               {t("Applied in your games", "Lo aplicaste en tus partidas")}
             </button>
             <Insights
+              p={p}
+              onSession={(items) => start(items, "mixed")}
               lines={p.lines}
               visit={visits.current.insights}
               rows={relevant}
@@ -714,6 +718,8 @@ function App({ store }: { store: Local }) {
             />
           </>
         );
+      case "workshop":
+        return <Workshop p={p} start={start} />;
       case "practice":
         return <Hub {...hub} />;
       case "puzzles":
@@ -760,6 +766,7 @@ function App({ store }: { store: Local }) {
                 change({
                   lines,
                   study: { ...p.study, memory },
+                  saved: p.saved.filter((q) => !affected(q)),
                   session: p.session?.items.some(affected) ? undefined : p.session,
                   drill: p.drill?.items.some(affected) ? undefined : p.drill,
                 });
@@ -790,7 +797,15 @@ function App({ store }: { store: Local }) {
               </a>
             )}
             <Practice
-              notationLang={p.notationLang ?? "en"}
+              elo={p.elo}
+              onSave={(exercise) => {
+                if (
+                  !current.current.saved.some((existing) => exerciseKey(existing) === exerciseKey(exercise))
+                )
+                  change({ saved: [exercise, ...current.current.saved] });
+              }}
+              saved={p.saved}
+              notationLang={p.notationLang}
               key={area + String(p.decisions) + "-" + drillRun}
               report={exercise?.source ? p.analyses[exercise.source] : undefined}
               line={studying}

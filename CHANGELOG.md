@@ -41,3 +41,7 @@ Corregidos los siete fallos de memoria, línea registrada, reintentos sincroniza
 ## 1.0.0 · Base verificada en desarrollo
 
 Permite guardar el perfil tras un error de carga y recuperar la navegación. Conserva los filtros al regresar desde un ejercicio, el repaso al borrar una partida con un problema compartido y la cola correspondiente al perfil elegido. No hay cambio destructivo de esquema. Se añade medición local en tres motores de navegador.
+
+## 1.1.0 · Enseñanza
+
+Guías bilingües por familia, ocho niveles, taller de decisiones, respuestas comparables en el tablero, guardado de intentos y recomendaciones con evidencia. Se conserva la versión del perfil. Se reconoce el origen del taller en sesiones restauradas. No requiere credenciales nuevas.

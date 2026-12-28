@@ -38,3 +38,45 @@
 .variation-play .ws-moment .opening-correction small {
   margin-top: 0;
 }
+.line-contrast summary,
+.opening-correction a {
+  padding: 10px 0;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 700;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.engine-reply span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.line-contrast > div {
+  display: grid;
+  grid-template-columns: minmax(100px, 42%) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.line-contrast .diagram {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.line-contrast section div,
+.contrast-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.opening-correction .line-contrast button {
+  padding: 4px 6px;
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 0.9rem;
+}
+.line-contrast button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.opening-correction .contrast-actions button {
+  flex: auto;
+}

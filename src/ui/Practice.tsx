@@ -1,3 +1,6 @@
+import { coachingBand } from "../domain/dossier";
+import { lazy, Suspense } from "react";
+const DossierStep = lazy(() => import("./Dossier").then((m) => ({ default: m.DossierStep })));
 import { ContinueStudy } from "./ContinueStudy";
 import { notationText } from "../domain/notation";
 import { useStudyClock } from "./useStudyClock";
@@ -80,6 +83,10 @@ const modes = {
   recall: ["Recall", "De memoria"],
 } as const;
 type Props = {
+  elo: number;
+  onSave: (q: Exercise) => void;
+  saved: Exercise[];
+
   session: Session;
   line?: AtlasLine;
   replyText?: string;
@@ -423,6 +430,9 @@ function Step({
 }
 
 function Task({
+  elo,
+  saved,
+  onSave,
   minutes,
   session,
   loss,
@@ -439,7 +449,7 @@ function Task({
   update,
   line,
   report,
-  notationLang = "en",
+  notationLang,
   opening: sourceLine,
   automatic,
   replyText,
@@ -463,6 +473,7 @@ function Task({
   const { hint, answer, flip, remaining, wins } = attempt;
   const timed = session.mode === "timed";
   const guidance = session.mode === "guided";
+  const band = coachingBand(elo);
   const expired = timed && remaining === 0;
   const show = hint >= 2 || expired || (guidance && hint > 0);
   const explain = guidance || hint > 0;
@@ -488,7 +499,7 @@ function Task({
   const opponent = side === "w" ? t("Black · ", "Negras · ") : t("White · ", "Blancas · ");
   const displayMove = (move: string) =>
     q.kind === "game"
-      ? notation(move, notationLang)
+      ? notation(move, notationLang ?? "en")
       : course || q.line?.startsWith("shuffle-")
         ? notation(move, lang)
         : move;
@@ -610,7 +621,7 @@ function Task({
               "Look for checks, captures, and ways to counter the previous move.",
               "Busca jaques, capturas y formas de contrarrestar la última jugada.",
             )
-          : notationText(frame.idea?.[lang] ?? question, q.kind === "game" ? notationLang : "en");
+          : notationText(frame.idea?.[lang] ?? question, q.kind === "game" ? (notationLang ?? "en") : "en");
   const orientation = flip ? (side === "w" ? "b" : "w") : side;
   const marks = useMemo(
     () =>
@@ -657,7 +668,11 @@ function Task({
           <Board
             lang={lang}
             fen={shownFen}
-            marks={finalReply?.marks ?? visual?.marks ?? marks}
+            marks={
+              guidance && success
+                ? (finalReply?.marks ?? visual?.marks ?? marks)?.slice(0, band.marks)
+                : (finalReply?.marks ?? visual?.marks ?? marks)
+            }
             color={orientation}
             onMove={success ? undefined : move}
             last={finalReply?.uci ?? frame.last}
@@ -808,13 +823,29 @@ function Task({
           {wrong && opening && (
             <div role="status">
               <OpeningCorrection
+                notationLang={notationLang}
                 lang={lang}
                 fen={q.fen}
                 played={answer}
                 expected={q.solutions[0]}
                 context={alt}
+                retry={() => change({ answer: "", hint: 0 })}
+                save={() => onSave(q)}
+                saved={saved.some((item) => exerciseKey(item) === exerciseKey(q))}
               />
             </div>
+          )}
+          {guidance && success && !q.correction && line && answer === line.moves[ply] && (
+            <Suspense fallback={null}>
+              <DossierStep
+                onReading={detailsChanged}
+                key={line.id + "-" + ply}
+                line={line}
+                ply={ply}
+                lang={lang}
+                elo={elo}
+              />
+            </Suspense>
           )}
           {(waiting || linked) && success && !automatic && !protectedMove && (
             <p className="lesson-continue">
@@ -942,8 +973,8 @@ function Task({
                 {t("Your retry", "Tu reintento")} · {displayMove(answer)} · {t("Recommended", "Recomendada")}{" "}
                 · {displayMove(best.san)}
               </p>
-              <p>{notationText(played.explanation[lang], notationLang)}</p>
-              {played.tactical && <p>{notationText(played.tactical[lang], notationLang)}</p>}
+              <p>{notationText(played.explanation[lang], notationLang ?? "en")}</p>
+              {played.tactical && <p>{notationText(played.tactical[lang], notationLang ?? "en")}</p>}
               <small>
                 {t("Expected score loss", "Pérdida esperada")} · {played.loss} pp{" "}
                 {played.cpLoss !== undefined ? " · " + played.cpLoss + " cp" : ""}

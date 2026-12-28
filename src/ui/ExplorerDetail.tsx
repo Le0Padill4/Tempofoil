@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+const Dossier = lazy(() => import("./Dossier").then((m) => ({ default: m.Dossier })));
 import { ShuffleLink } from "./ShuffleLink";
 import {
   ArrowLeft,
@@ -626,6 +628,9 @@ export function Detail({
                 </button>
               )}
               <StudyNotes line={selected} book={book} notes={notes} />
+              <Suspense fallback={null}>
+                <Dossier key={selected.id} line={selected} lang={lang} elo={p.elo} onExplore={book.show} />
+              </Suspense>
               <Record line={selected} book={book} color={side} />
             </>
           )}

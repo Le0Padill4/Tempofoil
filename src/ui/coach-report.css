@@ -1,0 +1,79 @@
+.coach-report {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+.coach-report :is(ol, h2, dl, p, dd) {
+  padding: 0;
+  margin: 0;
+}
+.coach-report small {
+  display: block;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.coach-report summary {
+  cursor: pointer;
+  padding-block: 10px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.coach-report ol {
+  list-style: none;
+}
+.coach-report li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+}
+.coach-report li > div {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.coach-report .coach-launch {
+  font-size: 0.94rem;
+  max-width: 100%;
+  color: var(--accent);
+}
+.coach-report .coach-source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 0;
+  text-align: start;
+  font-size: 0.9rem;
+}
+.coach-report dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 8px 32px;
+  margin-block: 8px 14px;
+}
+.coach-report dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.coach-report dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.coach-report [aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.coach-report fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}

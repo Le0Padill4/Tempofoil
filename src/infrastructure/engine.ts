@@ -255,12 +255,40 @@ export class Engine {
         this.search("position fen " + board.fen(), turn, settings, token, lan(san));
       const attempt = await search(played);
       const model = await search(expected);
-      const depth = Math.max(...[...attempt.keys()].filter((d) => model.has(d)));
+      const free = await this.search("position fen " + board.fen(), turn, settings, token);
+      const common = [...attempt.keys()].filter((d) => model.has(d) && free.has(d)).sort((a, b) => b - a);
+      const depth = common[0] ?? 0;
       if (depth < 9) return;
       const a = evaluation(fen, attempt, depth).lines[0];
       const b = evaluation(fen, model, depth).lines[0];
       if (a.san !== played || b.san !== expected) return;
+      const root = evaluation(fen, free, depth);
+      const move = board.move(played);
+      const earlier = common.find((d) => d >= 8 && d <= depth - 2);
+      const stable =
+        earlier !== undefined &&
+        root.lines[0].san === evaluation(fen, free, earlier).lines[0].san &&
+        Math.abs(
+          expectedLoss(root, a, turn) -
+            expectedLoss(evaluation(fen, free, earlier), evaluation(fen, attempt, earlier), turn),
+        ) < 0.04;
+      const assessment = assess(
+        move,
+        (Number(fen.split(" ")[5]) - 1) * 2 + (turn === "w" ? 1 : 2),
+        root,
+        a,
+        false,
+        {
+          checked: stable && depth >= 11,
+          playedPV: a.pv,
+          inconclusive: !stable && expectedLoss(root, a, turn) >= 0.05,
+        },
+      );
       return {
+        assessment,
+        model: b.pv.slice(0, 5),
+        attempt: a.pv.slice(0, 5),
+        best: root.lines[0].pv.slice(0, 5),
         depth,
         reply: a.pv.slice(1, 4),
         delta: (b.cp - a.cp) * (turn === "w" ? 1 : -1),

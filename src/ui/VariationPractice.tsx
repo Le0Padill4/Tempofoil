@@ -380,6 +380,7 @@ function Play({
               </strong>
               {tried && suggestion ? (
                 <OpeningCorrection
+                  notationLang={profile.notationLang}
                   lang={lang}
                   fen={node.fen}
                   played={tried}

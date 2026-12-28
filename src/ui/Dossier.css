@@ -1,0 +1,57 @@
+.dossier {
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+  border-block-start: 1px solid var(--line);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.dossier > summary {
+  cursor: pointer;
+  font-weight: 650;
+  min-height: 44px;
+  padding-block: var(--space-3);
+}
+.dossier > summary::marker {
+  color: var(--accent);
+}
+.dossier .ds-body {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+}
+.dossier .ds-body :is(h3, p, dl, dd) {
+  margin: 0;
+}
+.dossier .ds-body dt {
+  font-weight: 650;
+  margin-block-start: var(--space-2);
+}
+.dossier .ds-body :is(small, dt) {
+  color: var(--muted);
+}
+.dossier .ds-line {
+  font-variant-numeric: tabular-nums;
+  border-inline-start: 3px solid var(--accent);
+  padding-inline: var(--space-3);
+  line-height: 1.7;
+}
+.dossier .ds-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.dossier .ds-options :is(button, a) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  white-space: normal;
+  text-align: start;
+  color: var(--ink);
+  background: var(--soft);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--space-2);
+}
+.dossier .ds-options button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
