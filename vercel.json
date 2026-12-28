@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "dev/tempofoil-v1": false } },
   "framework": null,
   "outputDirectory": "dist",
   "installCommand": "npm ci --include=dev",

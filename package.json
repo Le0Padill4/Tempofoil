@@ -2,11 +2,13 @@
   "name": "tempofoil",
   "private": true,
   "type": "module",
-  "version": "0.1.0",
+  "version": "1.0.0-rc.1",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
+    "demo:v1": "node scripts/demo-v1.mjs",
+    "verify:v1": "node scripts/decision-metrics.mjs --check && node scripts/check-comparisons.mjs && node scripts/verify-opening-feedback.mjs && npm run demo:v1",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build && node scripts/offline.mjs && node --check dist/sw.js",
     "start": "node server/index.mjs",

@@ -1,9 +1,10 @@
-// A local matrix using a new guest profile per viewport and built-in synthetic games only.
+// Each viewport gets a fresh guest profile, built-in demo games and one synthetic PGN.
+// Only the calendar date is fixed, so the later game is eligible for transfer.
 // node scripts/v1-visual.mjs http://127.0.0.1:4173 after
 // SAMPLE='chromium-390|webkit-1440' selects two rows for a short iteration.
 import { mkdir, writeFile } from "node:fs/promises";
-import { chromium, webkit } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { chromium, webkit } from "playwright";
 
 const baseURL = process.argv[2] ?? "http://127.0.0.1:4173";
 const label = process.argv[3] ?? "after";
@@ -44,7 +45,8 @@ async function exercise(engine) {
           reducedMotion: "reduce",
         });
         const p = await context.newPage();
-        p.setDefaultTimeout(7200);
+        p.setDefaultTimeout(10000);
+        await p.clock.setFixedTime(new Date("2026-05-12T09:00:00Z"));
         const btn = (name) => p.getByRole("button", { name, exact: true }).first();
         const hit = (el) => (mobile ? el.tap() : el.press("Enter"));
         const play = async (a, b) => {
@@ -52,17 +54,18 @@ async function exercise(engine) {
         };
         let state = "start";
         p.on("pageerror", (e) => issues.push({ id, state, error: e.message }));
-        const snap = async (name, selector, checkBoard = false) => {
+        const snap = async (name, selector, checkBoard = false, focus) => {
           state = name;
           if (selector) await p.locator(selector).first().waitFor();
-          await p.evaluate(async () => {
+          await p.evaluate(async (target) => {
             await document.fonts.ready;
-            window.scrollTo(0, 0);
+            if (target) document.querySelector(target)?.scrollIntoView({ block: "center" });
+            else window.scrollTo(0, 0);
             await new Promise(requestAnimationFrame);
             await new Promise(requestAnimationFrame);
-          });
+          }, focus);
           const data = await p.evaluate(() => {
-            const board = document.querySelector(".chess");
+            const board = [...document.querySelectorAll(".chess")].find((el) => el.clientWidth > 0);
             const r = board?.getBoundingClientRect();
             const cells = board
               ? [...board.querySelectorAll(".cell")].filter((c) => {
@@ -81,12 +84,24 @@ async function exercise(engine) {
                   getComputedStyle(el).textOverflow !== "ellipsis",
               )
               .map((el) => el.className || el.tagName);
+            const due = document.querySelector(".tf-due")?.getBoundingClientRect();
+            const clock = document.querySelector(".study-clock")?.getBoundingClientRect();
+            const clockOverlap = Boolean(
+              due &&
+                clock &&
+                due.left < clock.right &&
+                due.right > clock.left &&
+                due.bottom > clock.top &&
+                due.top < clock.bottom,
+            );
             const root = document.documentElement;
             return {
               overflow: root.scrollWidth - innerWidth,
+              clockOverlap,
               cut,
               theme: root.dataset.theme,
               palette: root.dataset.board,
+              interface: root.dataset.palette,
               side: board?.querySelector(".cell")?.dataset.square,
               size: r ? Math.round(r.width) : null,
               cells,
@@ -97,7 +112,24 @@ async function exercise(engine) {
           if (
             engine === chromium &&
             [390, 1440].includes(width) &&
-            ["today", "rating", "practice", "review", "light", "repertoire", "plan"].includes(name)
+            [
+              "today",
+              "rating",
+              "practice",
+              "review",
+              "light",
+              "repertoire",
+              "plan",
+              "transfer",
+              "gaps",
+              "offline",
+              "comparison",
+              "middlegame",
+              "opponent",
+              "positions",
+              "answer",
+              "apply",
+            ].includes(name)
           ) {
             const axe = await new AxeBuilder({ page: p })
               .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -111,7 +143,11 @@ async function exercise(engine) {
           }
           rows.push(row);
           const issue =
-            row.overflow > 1 || row.cut.length || (checkBoard && row.cells !== 64) || row.violations?.length;
+            row.overflow > 1 ||
+            row.clockOverlap ||
+            row.cut.length ||
+            (checkBoard && row.cells !== 64) ||
+            row.violations?.length;
           if (issue) issues.push(row);
           if (issue || [390, 1440].includes(width) || process.env.ALL_SHOTS)
             await p.screenshot({
@@ -124,6 +160,10 @@ async function exercise(engine) {
           state = path;
           await p.goto(`/#${path}`);
           await p.locator(`main[data-area="${path.split("/")[0]}"]`).waitFor();
+          // Allow route focus to settle before sending keyboard commands.
+          await p.evaluate(
+            () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+          );
         };
         try {
           await p.goto("/");
@@ -160,20 +200,44 @@ async function exercise(engine) {
             .getByRole("button", { name: /^(Jugar desde aquí|Continúa|Continuar al medio juego)/ })
             .first();
           await hit(next);
-          await snap("middlegame", "main .chess", true);
+          await snap("middlegame", ".continue-study", true);
+          await p.locator(".tf-spar .tf-cue").filter({ hasText: "Tu turno" }).waitFor({ timeout: 30000 });
+          const plans = p.locator(".continue-study summary");
+          if (await plans.count()) await hit(plans);
+          await snap("strategy", ".continue-study", false, ".continue-study");
+          await go("openings/shuffle/w:c10facbb8c987e48");
+          await hit(p.locator(".opponent-settings summary"));
+          await snap("opponent", ".opponent-settings select", false, ".opponent-settings");
           await go("openings");
           await snap("library", ".atl-result");
+          await p.getByLabel("Buscar aperturas").fill("1.e4 c6 2.d4 d5 3.e5");
+          await hit(p.locator(".atl-result").filter({ hasText: "Variante del avance" }).first());
+          await p.getByText("Comparar variantes", { exact: true }).first().click();
+          const compare = p.getByLabel("Comparar con");
+          await compare.waitFor();
+          const exchange = compare
+            .locator("option")
+            .filter({ hasText: /3\.\s*exd5|2\.\s*c4/ })
+            .first();
+          if (await exchange.count()) await compare.selectOption(await exchange.getAttribute("value"));
+          await snap("comparison", ".compare-lines", false, ".compare-lines");
           await go("openings/london");
           await snap("details", ".ws-plan");
           await go("practice");
           await snap("practice", "main h1");
+          await go("plans");
+          await snap("plan", ".plan-quiz");
+          await hit(btn("Comparar posiciones de apertura"));
+          await snap("positions", ".comparison-pair");
+          await hit(p.locator(".position-choice").first());
+          await snap("answer", ".comparison-answer", false, ".comparison-answer");
           await go("repertoire");
           await snap("repertoire", ".repertoire .chess", true);
           await go("insights");
           await snap("empty", ".tf-insights");
           await go("games");
           await snap("games", ".tf-import");
-          await hit(btn("Pegar PGN"));
+          await btn("Pegar PGN").click();
           await p.getByLabel("Texto PGN").fill("1. e4 e9 1-0");
           await hit(btn("Importar PGN"));
           await p
@@ -181,7 +245,7 @@ async function exercise(engine) {
             .filter({ hasText: /PGN|partida|jugada/i })
             .first()
             .waitFor();
-          await snap("error");
+          await snap("error", ".tf-import [role=status]", false, ".tf-import [role=status]");
           await hit(btn("Cargar demo"));
           await p.locator(".tf-game button").first().waitFor();
           await hit(p.locator(".tf-game button").first());
@@ -193,11 +257,28 @@ async function exercise(engine) {
           await snap("review-black", ".rv .chess", true);
           await go("insights");
           await snap("insights", ".tf-family");
+          await p.clock.setFixedTime(new Date("2026-05-12T11:00:00Z"));
+          await go("games");
+          await btn("Pegar PGN").click();
+          await p
+            .getByLabel("Texto PGN")
+            .fill(
+              '[Event "Tempofoil QA"]\n[White "Estudio"]\n[Black "Prueba"]\n[Date "2026.05.12"]\n[EndDate "2026.05.12"]\n[EndTime "10:00:00"]\n[Timezone "UTC"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 1/2-1/2',
+            );
+          await hit(btn("Importar PGN"));
+          await p.locator(".tf-game").filter({ hasText: "Prueba" }).first().waitFor();
+          await go("transfer");
+          await snap("transfer", ".transfer-pair", false, ".transfer-pair");
+          await go("repertoire");
+          await hit(btn("Huecos"));
+          await snap("gaps", ".rl-response .chess", true, ".rl-response .chess");
           await go("progress");
           await snap("profile", "main h1");
           await go("settings");
           await p.getByLabel("Elo estimado").waitFor();
           await snap("settings");
+          await hit(p.locator(".install-guide summary"));
+          await snap("offline", ".install-guide .resources p", false, ".install-guide");
           await p.getByLabel("Tema").selectOption({ label: "Claro" });
           await p.getByLabel("Colores del tablero").selectOption(width % 3 === 0 ? "blue" : "walnut");
           await go("today");
@@ -215,7 +296,7 @@ async function exercise(engine) {
         }
       }
     }
-    await Promise.all(Array.from({ length: 2 }, () => check()));
+    await Promise.all(Array.from({ length: 3 }, () => check()));
   } finally {
     await browser.close();
   }

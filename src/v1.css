@@ -69,6 +69,12 @@
 :root[data-palette="ocean"] .tf-segments i.current {
   background: var(--accent);
 }
+/* Keep SAN intact beside long translated variation titles. */
+.rl .rl-pick button > b {
+  flex: none;
+  min-width: 3ch;
+  white-space: nowrap;
+}
 :root[data-palette="ocean"] .tf-step .count b {
   letter-spacing: -0.04em;
 }
@@ -132,6 +138,9 @@
     flex-wrap: wrap;
     gap: 4px 8px;
   }
+  .workout:has(.study-clock) .tf-step:has(.tf-due) {
+    grid-column: progress;
+  }
   .workout:has(.study-clock) .tf-step:has(.tf-due) .tf-segments {
     display: none;
   }
@@ -141,8 +150,39 @@
   }
 }
 @media (max-height: 749px) and (max-width: 959px) and (min-height: 501px) {
+  .workout:has(.study-clock) .tf-step:has(.tf-due) {
+    margin-bottom: 6px;
+  }
+  .workout:has(.study-clock) .tf-due svg {
+    display: none;
+  }
   .workout:has(.study-clock) .tf-chapter {
     padding: 0 5px 6px;
+  }
+}
+/* In landscape each phone panel can be narrower than 235px. */
+@media (min-width: 460px) and (max-width: 740px) and (max-height: 500px) and (orientation: landscape) {
+  .workout.tf-spar .tf-session {
+    flex-wrap: wrap;
+  }
+  .tf-spar .tf-session label,
+  .rv .rv-readout .rv-pov {
+    flex: none;
+    white-space: nowrap;
+  }
+  .tf-spar .lesson-stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tf-spar .lesson-stages li {
+    min-height: 32px;
+  }
+  .rv .rv-board .rv-nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .rv .rv-study .rv-tabs button,
+  .rv .rv-stage .rv-stage-choice {
+    font-size: 0.8125rem;
+    padding-inline: 1px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

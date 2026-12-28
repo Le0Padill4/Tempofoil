@@ -489,6 +489,12 @@ function Task({
       : course || q.line?.startsWith("shuffle-")
         ? notation(move, lang)
         : move;
+  // A restored title can contain notation. Only use a known, solution-free prompt on retries.
+  const prompt = !blind
+    ? q.title[lang]
+    : q.title.en === "Find a better move"
+      ? t("Find a better move", "Busca una mejora")
+      : t("Find your move", "Busca tu jugada");
   const protectedMove = line?.warnings[ply];
   const returnToSource = line?.warnings.some((w, index) => w && index < ply && index % 2 === ply % 2);
   const wrong = !!answer && !success;
@@ -689,9 +695,7 @@ function Task({
                 : chapter.recall[lang]
               : guidance && courseStep
                 ? courseStep.title
-                : blind
-                  ? t("Find your move", "Busca tu jugada")
-                  : q.title[lang]}
+                : prompt}
           </h2>
           <p>
             {course && !protectedMove
@@ -984,7 +988,7 @@ function Task({
           )}
           <MoveList moves={course ? history?.map(displayMove) : history} lang={lang} />
           <small className="tf-context">
-            {t(en, es)} · {blind ? t("Find your move", "Busca tu jugada") : q.title[lang]} · {q.detail[lang]}
+            {t(en, es)} · {prompt} · {q.detail[lang]}
           </small>
         </div>
         {course ? null : queue.length > 0 ? (
