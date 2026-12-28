@@ -1,5 +1,7 @@
 import { Chess } from "chess.js";
-import { useMemo } from "react";
+import { reviewKind } from "../domain/classification";
+import { principle } from "../domain/analysis";
+import { useMemo, type ReactNode } from "react";
 import type { Assessment, Evaluation, Score } from "../domain/analysis";
 import type { Lang } from "../domain/courses";
 import type { ReviewStage } from "../application/game-review";
@@ -15,11 +17,15 @@ export function scoreText(s: Score) {
 interface Props {
   move: Assessment;
   root: Evaluation;
+  played?: Evaluation;
+  after?: Evaluation;
   recorded: string[];
   visit: (count: number, variation?: string[]) => void;
   stage: ReviewStage;
   choose: (stage: ReviewStage) => void;
   verified: boolean;
+  retry: () => void;
+  children: ReactNode;
   own: boolean;
   lang: Lang;
   notationLang: Lang;
@@ -27,11 +33,15 @@ interface Props {
 export function ReviewDecision({
   move,
   root,
+  played,
+  after,
   recorded,
   visit,
   stage,
   choose,
   verified,
+  retry,
+  children,
   own,
   lang,
   notationLang,
@@ -85,8 +95,41 @@ export function ReviewDecision({
               "Look for checks, captures and threats for both sides.",
               "Busca jaques, capturas y amenazas de ambos bandos.",
             );
-  const consequences = solution ? facts?.better : facts?.consequences;
-  const path = solution ? facts?.best : facts?.played;
+  const kind = solution ? "best" : reviewKind(move);
+  const showPlayed = stage === "played" || (verified && !move.solutions.includes(move.san));
+  const consequence = facts?.consequences[0];
+  const danger = move.grade !== "uncertain" && move.grade !== "forced" && move.loss >= 5;
+  const reason = () => {
+    if (solution && best) {
+      if (facts?.better[0]) return text(facts.better[0][lang]);
+      return text(best.san + " " + principle(best, move.fen)[lang === "en" ? 0 : 1] + ".");
+    }
+    if (move.grade === "uncertain")
+      return t(
+        "The search was inconclusive. Try a deeper analysis.",
+        "La búsqueda fue insuficiente. Prueba un análisis más profundo.",
+      );
+    if (move.grade === "forced")
+      return t(
+        "There is only one legal reply. Can you find it?",
+        "Solo hay una respuesta legal. ¿Puedes encontrarla?",
+      );
+    if (stage === "played" && consequence && !consequence[lang].includes(move.best))
+      return text(consequence[lang]);
+    if (showPlayed && move.classification === "miss" && best?.mate)
+      return t(
+        "There was a forced mate. Check every way to attack the king.",
+        "Había mate forzado. Busca todos los jaques posibles.",
+      );
+    if (danger && move.played?.mate && move.played.cp * (move.color === "w" ? 1 : -1) < 0)
+      return t(
+        "This allows forced mate. Find a way to protect the king.",
+        "Permite mate forzado. Busca cómo proteger al rey.",
+      );
+    if (stage === "played" && facts?.played[1])
+      return t("Calculate the reply ", "Calcula la respuesta ") + san(facts.played[1].san) + ".";
+    return one;
+  };
   const sequence = (kind: "record" | "reply" | "best", label: string, moves: string[]) => (
     <div className="rv-sequence" data-line={kind}>
       <small>{label}</small>
@@ -106,116 +149,133 @@ export function ReviewDecision({
       )}
     </div>
   );
-  const compare = (
-    <>
-      <small>
-        {original} · {san(move.san)} {move.played && scoreText(move.played)} ·{" "}
-        {move.classification && classNameFor(move.classification, lang)}
-      </small>
-      <small>
-        {t("Best continuation", "Mejor continuación")} · {san(best.san)} {scoreText(best)}
-      </small>
-      <small>
-        {t("White evaluation", "Evaluación de blancas")} · D{move.depth} · {move.loss} pp{" "}
-        {t("expected loss", "de pérdida esperada")}
-        {move.cpLoss !== undefined && " · " + move.cpLoss + " cp"}
-      </small>
-      {sequence("record", t("Recorded game", "Partida registrada"), recorded)}
-      {facts &&
-        facts.played.length > 1 &&
-        sequence(
-          "reply",
-          t("Stockfish after the move · hypothetical", "Stockfish tras la jugada · hipótesis"),
-          facts.played.map((m) => m.san),
-        )}
-      {facts &&
-        sequence(
-          "best",
-          t("Stockfish recommendation · hypothetical", "Recomendación de Stockfish · hipótesis"),
-          facts.best.map((m) => m.san),
-        )}
-      {move.tactical && <p>{text(move.tactical[lang])}</p>}
-    </>
-  );
   return (
     <>
-      <fieldset className="rv-stage" aria-label={t("Decision view", "Vista de la decisión")}>
-        {(["before", "played", "solution"] as const).map((s) => (
-          <button
-            key={s}
-            className="rv-stage-choice"
-            data-stage={s}
-            aria-pressed={stage === s}
-            disabled={s === "solution" && !verified}
-            onClick={() => choose(s)}
-          >
-            {s === "before"
-              ? t("Before", "Antes")
-              : s === "played"
-                ? own
-                  ? t("Your move", "Tu jugada")
-                  : t("Their move", "Jugada rival")
-                : t("Solution", "Solución")}
-          </button>
-        ))}
-      </fieldset>
-      {stage === "before" ? (
-        <div aria-live="polite">
+      <div className="rv-message" aria-live="polite">
+        <div className="rv-pair">
           <strong>
-            {name} · {board.moveNumber()}
+            {solution
+              ? friendly + " · " + san(best.san)
+              : showPlayed
+                ? original + " · " + san(move.san)
+                : name + " · " + board.moveNumber()}
           </strong>
-          <p>{one}</p>
+          {kind && (
+            <b className={solution ? "rv-positive" : danger ? "rv-error" : undefined}>
+              <Badge kind={kind} decorative lang={lang} />
+              {classNameFor(kind, lang)}
+            </b>
+          )}
         </div>
-      ) : (
-        <>
-          <div className="rv-pair" aria-live="polite">
-            <strong>
-              {solution ? friendly : original} · {san(solution ? best.san : move.san)}
-            </strong>
-            {solution ? (
-              <b className="rv-positive">
-                <Badge kind="best" decorative lang={lang} />
-                {classNameFor("best", lang)}
-              </b>
-            ) : (
-              move.classification && (
-                <b className={move.loss >= 5 ? "rv-error" : "rv-positive"}>
-                  <Badge kind={move.classification} lang={lang} decorative />
-                  {classNameFor(move.classification, lang)}
-                </b>
-              )
-            )}
+        <p>{reason()}</p>
+      </div>
+      {verified && (
+        <div className="rv-actions">
+          <button className="primary" type="button" onClick={retry}>
+            {t("Retry", "Reintentar")}
+          </button>
+          <button
+            type="button"
+            data-stage="solution"
+            aria-pressed={solution}
+            onClick={() => choose("solution")}
+          >
+            {solution
+              ? t("Replay best move", "Repetir mejor jugada")
+              : t("Show best move", "Ver mejor jugada")}
+          </button>
+        </div>
+      )}
+      <fieldset className="rv-stage" aria-label={t("Decision view", "Vista de la decisión")}>
+        <button
+          type="button"
+          data-stage="before"
+          aria-pressed={stage === "before"}
+          onClick={() => choose("before")}
+        >
+          {t("Before", "Antes")}
+        </button>
+        <button
+          type="button"
+          data-stage="played"
+          aria-pressed={stage === "played"}
+          onClick={() => choose("played")}
+        >
+          {solution
+            ? t("Back to game", "Volver a la partida")
+            : own
+              ? t("Your move", "Tu jugada")
+              : t("Their move", "Jugada rival")}
+        </button>
+        {children}
+      </fieldset>
+      {solution && verified && (
+        <div className="rv-comparison stack">
+          <small>{t("White evaluation", "Evaluación de blancas")}</small>
+          <div className="rv-comparison-scores">
+            <div>
+              {t("Before", "Antes")}
+              <b>{scoreText(root)}</b>
+            </div>
+            <div>
+              {san(move.san)}
+              <b>{played ? scoreText(played) : "—"}</b>
+            </div>
+            <div>
+              {san(best.san)}
+              <b>{after ? scoreText(after) : "—"}</b>
+            </div>
           </div>
-          {path?.[0] && (
+          {move.san !== best.san && (
             <p>
-              {path[0].from} → {path[0].to}
-              {path[1] && " · " + t("Possible reply", "Respuesta posible") + " " + san(path[1].san)}
+              {consequence ? (
+                <>
+                  <strong>
+                    {t("After ", "Tras ")}
+                    {san(move.san)} ·{" "}
+                  </strong>
+                  {text(consequence[lang])}
+                </>
+              ) : (
+                text(move.explanation[lang])
+              )}
             </p>
           )}
-          {consequences?.slice(0, 2).map((f) => (
-            <p key={f.en}>{text(f[lang])}</p>
-          ))}
-          {((solution && !best.san.endsWith("#")) || !consequences?.length) && (
-            <p>{text(move.explanation[lang])}</p>
+          {facts?.best[1] && (
+            <button
+              type="button"
+              onClick={() =>
+                visit(
+                  2,
+                  facts.best.slice(0, 2).map((m) => m.san),
+                )
+              }
+            >
+              {t("Try the best reply", "Probar la mejor respuesta")} · {san(facts.best[1].san)}
+            </button>
           )}
-        </>
-      )}
-      {verified ? (
-        solution ? (
-          <div className="rv-comparison stack">{compare}</div>
-        ) : (
-          <details key={move.ply + stage} className="rv-comparison">
-            <summary>{t("Compare with the solution", "Comparar con la solución")}</summary>
-            <div className="stack">{compare}</div>
+          {sequence("record", t("Recorded game", "Partida registrada"), recorded)}
+          {facts &&
+            facts.played.length > 1 &&
+            sequence(
+              "reply",
+              t("Stockfish after the move · hypothetical", "Stockfish tras la jugada · hipótesis"),
+              facts.played.map((m) => m.san),
+            )}
+          {sequence(
+            "best",
+            t("Stockfish recommendation · hypothetical", "Recomendación de Stockfish · hipótesis"),
+            facts?.best.map((m) => m.san) ?? [best.san],
+          )}
+          {move.tactical && <p>{text(move.tactical[lang])}</p>}
+          <details>
+            <summary>{t("Calculation details", "Detalles del cálculo")}</summary>
+            <small>
+              D{move.depth} · {move.loss} pp {t("expected loss", "de pérdida esperada")}
+              {move.cpLoss !== undefined && " · " + move.cpLoss + " cp"}
+            </small>
           </details>
-        )
-      ) : (
-        <small>
-          {t(
-            "The engine could not verify a solution. Try a deeper search.",
-            "El motor no pudo verificar una solución. Prueba una búsqueda más profunda.",
-          )}
-        </small>
+        </div>
       )}
     </>
   );

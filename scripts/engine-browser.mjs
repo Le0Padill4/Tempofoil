@@ -50,10 +50,11 @@ try {
       const activate = (locator) => (target === webkit ? locator.press("Enter") : locator.click());
       const start = performance.now();
       await activate(button("Analyze game"));
-      await button("Practice position").waitFor();
+      await button("Retry").waitFor();
       const coldMs = performance.now() - start;
-      await activate(button("Practice position"));
+      await activate(button("Retry"));
       await expect(page.locator("output")).toHaveText("practice 3");
+      await activate(page.locator(".rv-navigation > summary"));
       await activate(button("Bookmark position"));
       await expect(button("Bookmark position")).toHaveAttribute("aria-pressed", "true");
       await activate(button("Next move"));
@@ -68,6 +69,7 @@ try {
       await page.locator(".rv-pvs").waitFor();
       await activate(button("Game line"));
       const download = page.waitForEvent("download");
+      await activate(page.locator(".rv-sheet > summary"));
       await activate(button("Annotated PGN"));
       const pgn = await readFile(await (await download).path(), "utf8");
       const board = new Chess();

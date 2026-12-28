@@ -297,14 +297,35 @@ export class Engine {
     }, signal);
   }
 
-  async position(fen: string, options: Settings, signal?: AbortSignal): Promise<Evaluation> {
+  async position(
+    fen: string,
+    options: Settings,
+    signal?: AbortSignal,
+    path: readonly string[] = [],
+  ): Promise<Evaluation> {
     const settings = settingsSchema.parse(options);
     const board = checkedBoard(fen);
+    // Include reversible moves, both from the PGN and any hypothetical line.
+    // Repeated positions can have the exact same layout but a different result.
+    let origin = board.fen();
+    const history: string[] = [];
+    for (const san of path) {
+      signal?.throwIfAborted();
+      const move = board.move(san, { strict: true });
+      if (board.fen().split(" ")[4] === "0") {
+        origin = board.fen();
+        history.length = 0;
+      } else history.push(move.lan);
+    }
     return this.session(async (token) => {
       const terminalScore = terminal(board);
       if (terminalScore) return terminalScore;
-      const search = await this.search(`position fen ${board.fen()}`, board.turn(), settings, token);
-      return evaluation(board.fen(), search, Math.max(...search.keys()));
+      const position = `position fen ${origin}${history.length ? ` moves ${history.join(" ")}` : ""}`;
+      const search = await this.search(position, board.turn(), settings, token);
+      const target = Math.min(settings.multiPV, board.moves().length);
+      const complete = [...search.keys()].filter((depth) => search.get(depth)?.length === target);
+      const depth = Math.max(...complete);
+      return evaluation(board.fen(), search, depth >= 5 ? depth : Math.max(...search.keys()));
     }, signal);
   }
 

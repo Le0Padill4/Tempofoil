@@ -1,3 +1,4 @@
+import { reviewKind } from "../domain/classification";
 import { useMemo, useState } from "react";
 import type { Color } from "chess.js";
 import type { Analysis, Evaluation } from "../domain/analysis";
@@ -42,13 +43,8 @@ export function ReviewGraph({ report, lang, notationLang, ply, onChange, alterna
   const describe = (index: number) => {
     const { move, score, phase: at } = points[index];
     const label = move ? notation(move.san, notationLang) : t("Start", "Inicio");
-    return [
-      index,
-      phase[at],
-      label,
-      scoreText(score),
-      move?.classification && classNameFor(move.classification, lang),
-    ]
+    const kind = reviewKind(move);
+    return [index, phase[at], label, scoreText(score), kind && classNameFor(kind, lang)]
       .filter((v) => v !== undefined)
       .join(" · ");
   };

@@ -168,9 +168,10 @@ export function accuracy(moves: Assessment[], color?: Color) {
   if (!grades.length) return null;
   return Math.round((100 * grades.reduce((n, m) => n + Math.exp(-m.loss / 18), 0)) / grades.length);
 }
-function principle(best: Line, fen: string) {
+export function principle(best: Line, fen: string) {
   const b = best.san;
   const square = best.uci.slice(2, 4);
+  if (b.endsWith("#")) return ["delivers checkmate", "da jaque mate"];
   if (b.includes("=")) return ["promotes a pawn", "corona un peón"];
   if (b.startsWith("O-O"))
     return ["castles, moving the king and rook together", "permite enrocar y activar la torre"];

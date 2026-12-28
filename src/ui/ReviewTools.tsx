@@ -1,11 +1,11 @@
 import { useState, useMemo } from "react";
-import { notation, notationText } from "../domain/notation";
+import { notation } from "../domain/notation";
 import { Play, Pause } from "lucide-react";
 import type { Move, Color } from "chess.js";
 import type { Lang } from "../domain/courses";
 import type { Game } from "../domain/game";
 import type { Analysis } from "../domain/analysis";
-import { CLASSIFICATIONS } from "../domain/classification";
+import { REVIEW_KINDS, reviewKind } from "../domain/classification";
 import { MoveClassificationBadge, classNameFor } from "./MoveClassificationBadge";
 import { type theory, gamesAt } from "../application/theory";
 import type { AtlasLine } from "../domain/eco";
@@ -25,9 +25,9 @@ export function Classes({
   jump: (n: number) => void;
 }) {
   const t = tr(lang);
-  const classified = report.moves.filter((m) => m.classification).length;
+  const classified = report.moves.filter((m) => m.grade !== "uncertain" && reviewKind(m)).length;
   const critical = report.moves
-    .filter((m) => m.loss >= 10 && m.classification)
+    .filter((m) => m.loss >= 10 && m.grade !== "uncertain" && m.grade !== "forced" && m.classification)
     .sort((a, b) => b.loss - a.loss)[0];
   return (
     <section className="panel stack rv-stats">
@@ -46,9 +46,9 @@ export function Classes({
         <span>{t("Move", "Jugada")}</span>
         <span>{t("Black", "Negras")}</span>
       </div>
-      {CLASSIFICATIONS.map((k) => {
+      {REVIEW_KINDS.map((k) => {
         const counts = (color: Color) => {
-          const moves = report.moves.filter((m) => m.classification === k && m.color === color);
+          const moves = report.moves.filter((m) => reviewKind(m) === k && m.color === color);
           const next = moves.find((m) => m.ply - 1 > ply) ?? moves[0];
           return (
             <button
@@ -79,8 +79,7 @@ export function Classes({
       })}
       {critical && (
         <p>
-          {t("Largest swing", "Mayor cambio")} · {notation(critical.san, notationLang)} (−{critical.loss} pp).{" "}
-          {notationText(critical.tactical?.[lang] ?? critical.explanation[lang], notationLang)}
+          {t("Largest swing", "Mayor cambio")} · {notation(critical.san, notationLang)} (−{critical.loss} pp).
         </p>
       )}
     </section>

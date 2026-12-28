@@ -1,7 +1,23 @@
-import type { Classification } from "../domain/classification";
+import type { ReviewKind as Classification } from "../domain/classification";
 import type { Lang } from "../domain/courses";
 
 const metadata: Record<Classification, [string, string, string, string, string, string]> = {
+  forced: [
+    "#386578",
+    "Forced",
+    "Forzada",
+    "Only legal move",
+    "Única jugada legal",
+    "M26 45V15m-12 12 12-12 12 12",
+  ],
+  uncertain: [
+    "#645C78",
+    "Uncertain",
+    "Incierta",
+    "Insufficient engine evidence",
+    "Evidencia del motor insuficiente",
+    "M12 30h1m12 0h1m12 0h1",
+  ],
   brilliant: [
     "#009C9C",
     "Brilliant",

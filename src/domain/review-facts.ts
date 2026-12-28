@@ -71,12 +71,23 @@ export function moveFacts(fen: string, pv: readonly string[]) {
         `${m.san} mates on the back rank. Check the king's escape squares before opening the file.`,
         `${m.san} da mate en la última fila. Cuenta las salidas del rey antes de abrir la columna.`,
       );
-    else
-      add(
-        "mate",
-        `${m.san} is mate. The king on ${king} has no legal reply.`,
-        `${m.san} es mate. El rey en ${king} no tiene respuesta legal.`,
-      );
+    else {
+      const support = after.attackers(m.to, m.color)[0];
+      const adjacent = after.attackers(m.to, after.turn()).includes(king);
+      if (support && adjacent) {
+        add(
+          "mate",
+          `${m.san} is mate. The piece on ${support} protects ${m.to}, so the king cannot capture there.`,
+          `${m.san} es mate. La pieza de ${support} protege ${m.to} e impide que el rey capture allí.`,
+        );
+      } else {
+        add(
+          "mate",
+          `${m.san} is mate. The king on ${king} has no legal reply.`,
+          `${m.san} es mate. El rey en ${king} no tiene respuesta legal.`,
+        );
+      }
+    }
     return facts;
   }
   if (m.captured && !recapture(m))

@@ -1,19 +1,55 @@
 import { whiteShare } from "../domain/position-meter";
-import { terminal } from "../domain/analysis";
-import { Chess, type Color } from "chess.js";
+import { principle, terminal } from "../domain/analysis";
+import { expectedLoss, reviewKind } from "../domain/classification";
+import { moveFacts } from "../domain/review-facts";
+import { Chess, type Color, type Move } from "chess.js";
 import type { Analysis, Assessment, Evaluation, Score } from "../domain/analysis";
 
-export function keyMoments(report: Analysis, color: Color) {
+export function keyMoments(report: Analysis, color: Color | undefined) {
   return report.moves.filter(
-    (m) => m.color === color && m.grade !== "uncertain" && m.grade !== "forced" && m.loss >= 4,
+    (m) => (!color || m.color === color) && m.grade !== "uncertain" && m.grade !== "forced" && m.loss >= 4,
   );
 }
-export function strongestLoss(report: Analysis, color: Color) {
+export function strongestLoss(report: Analysis, color: Color | undefined) {
   return keyMoments(report, color).sort((a, b) => b.loss - a.loss)[0];
 }
-export function nextMoment(report: Analysis, color: Color, ply: number) {
+export function nextMoment(report: Analysis, color: Color | undefined, ply: number) {
   const list = keyMoments(report, color);
   return list.find((m) => m.ply - 1 > ply) ?? list.find((m) => m.ply - 1 < ply);
+}
+export function reviewSteps(report: Analysis, color?: Color) {
+  return report.moves.filter((m) => !color || m.color === color).map((m) => m.ply - 1);
+}
+
+/** A single root, one completed search depth and scores in White's frame.
+ * Check the whole displayed PV even when reading a persisted report. */
+export function candidates(fen: string, evaluation?: Evaluation) {
+  if (!evaluation || evaluation.terminal || evaluation.depth < 5) return [];
+  const board = new Chess(fen);
+  const seen = new Set<string>();
+  const [best] = evaluation.lines;
+  return evaluation.lines.slice(0, 3).flatMap((line, i) => {
+    if ((i > 0 && !seen.has(best.uci)) || seen.has(line.uci) || !line.pv.length) return [];
+    const replay = new Chess(fen);
+    try {
+      for (const [index, san] of line.pv.entries()) {
+        const played = replay.move(san, { strict: true });
+        if (played.san !== san || (!index && (san !== line.san || played.lan !== line.uci))) return [];
+      }
+    } catch {
+      return [];
+    }
+    seen.add(line.uci);
+    const fact = moveFacts(fen, line.pv)[0];
+    const [en, es] = principle(line, fen);
+    return [
+      {
+        line,
+        difference: Math.round(expectedLoss(best, line, board.turn()) * 1000) / 10,
+        reason: fact ?? { en: line.san + " " + en + ".", es: line.san + " " + es + "." },
+      },
+    ];
+  });
 }
 export function trainable(
   move: Assessment | undefined,
@@ -32,8 +68,18 @@ export function trainable(
   const legal = new Chess(fen).moves();
   return move.solutions.every((s) => legal.includes(s) && loaded?.lines.some((l) => l.san === s));
 }
-export function variation(root: string, line: string[], last?: string) {
-  const board = new Chess(root);
+/** FEN alone cannot establish threefold repetition. Only the reversible suffix
+ * can still repeat, so replay it when long enough to affect a branch. */
+function fromHistory(root: string, history: readonly Move[]) {
+  const reversible = Number(root.split(" ")[4]);
+  if (!reversible || !history.length || history.at(-1)?.after !== root) return new Chess(root);
+  const tail = history.slice(-reversible);
+  const board = new Chess(tail[0].before);
+  for (const m of tail) board.move(m.san, { strict: true });
+  return board;
+}
+export function variation(root: string, line: string[], last?: string, history: readonly Move[] = []) {
+  const board = fromHistory(root, history);
   for (const san of line) last = board.move(san).lan;
   return { fen: board.fen(), last, finished: board.isGameOver() };
 }
@@ -42,8 +88,13 @@ export type ReviewStage = "before" | "played" | "solution";
 
 /** The cursor is the number of half-moves BEFORE one immutable decision.
  * Both outgoing frames are rebuilt from that same FEN, never from each other. */
-export function reviewFrame(move: Assessment, root: Evaluation, stage: ReviewStage) {
-  const board = new Chess(move.fen);
+export function reviewFrame(
+  move: Assessment,
+  root: Evaluation,
+  stage: ReviewStage,
+  history: readonly Move[] = [],
+) {
+  const board = stage === "before" ? new Chess(move.fen) : fromHistory(move.fen, history);
   const best = root.lines[0];
   const solution = stage === "solution";
   const index = move.ply - 1;
@@ -66,7 +117,7 @@ export function reviewFrame(move: Assessment, root: Evaluation, stage: ReviewSta
     turn: board.turn(),
     move: played,
     score,
-    mark: solution ? ("best" as const) : move.classification,
+    mark: solution ? ("best" as const) : reviewKind(move),
   };
 }
 

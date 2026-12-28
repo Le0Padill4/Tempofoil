@@ -1,5 +1,5 @@
 import { Chess, type Color, type Move, type PieceSymbol } from "chess.js";
-import type { Evaluation, Line, Score } from "./analysis";
+import type { Assessment, Evaluation, Line, Score } from "./analysis";
 
 export const CLASSIFIER_VERSION = "tempofoil-wdl/3";
 export const CLASSIFICATIONS = [
@@ -16,6 +16,13 @@ export const CLASSIFICATIONS = [
   "blunder",
 ] as const;
 export type Classification = (typeof CLASSIFICATIONS)[number];
+// Preserve the original assessment and serialized v3 classifier. A forced or
+// inconclusive turn takes precedence over a numeric or book classification.
+export const REVIEW_KINDS = [...CLASSIFICATIONS, "forced", "uncertain"] as const;
+export type ReviewKind = (typeof REVIEW_KINDS)[number];
+export function reviewKind(m?: Pick<Assessment, "grade" | "classification">): ReviewKind | undefined {
+  return m?.grade === "forced" || m?.grade === "uncertain" ? m.grade : m?.classification;
+}
 type Copy = { en: string; es: string };
 export interface Evidence {
   book?: boolean;
