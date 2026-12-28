@@ -147,6 +147,7 @@ test("A downloaded update waits for a tap and activates without closing the app"
     timeout: 15000,
   });
   await expect(page.locator(meta)).toHaveAttribute("content", site.current);
+  await expect(page.locator(".app-update")).toContainText("Hay una actualización lista");
   await page.locator(".app-update").getByRole("button").tap();
   await expect(page.locator(meta)).toHaveAttribute("content", site.next, { timeout: 15000 });
   await expect(page.locator(".app-update")).toBeVisible();

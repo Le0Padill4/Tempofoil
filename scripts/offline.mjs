@@ -29,6 +29,8 @@ const urls = [
   "/licenses.txt",
   ...readdirSync("dist/assets").map((s) => "/assets/" + s),
 ];
+writeFileSync("dist/offline-inventory.txt", JSON.stringify(urls));
+urls.push("/offline-inventory.txt");
 // The document and worker must identify the very same build, even when
 // the offline step is run twice without another Vite build.
 const page = readFileSync("dist/index.html", "utf8").replace(
@@ -90,6 +92,7 @@ self.addEventListener('fetch',event=>{
  if(u.origin!==location.origin||req.method!=='GET'||u.pathname.startsWith('/api/'))return
  const path=req.mode==='navigate'&&u.pathname==='/'?'/index.html':u.pathname
  if(path==='/index.html'&&u.searchParams.has('tempofoil-update'))return
+ if(path.startsWith(enginePath)&&u.searchParams.has('offline-verify'))return
  const engine=path.startsWith(enginePath)
  if(!engine&&!urls.includes(path)){
    if(path.startsWith('/assets/'))event.respondWith(caches.match(path).then(hit=>hit||fetch(req)))

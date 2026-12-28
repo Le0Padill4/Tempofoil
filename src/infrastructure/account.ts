@@ -43,6 +43,18 @@ export const account = {
   async save(revision: number, data: unknown, username: string) {
     return snapshot.parse(await request("account", "PUT", { revision, data, username }));
   },
+  async patch(revision: number, patch: SyncResult["patch"], username: string) {
+    const result = snapshot
+      .omit({ data: true })
+      .parse(await request("account", "PATCH", { username, revision, patch }));
+    if (result.username !== username || result.revision !== revision + 1) throw Error("conflict");
+    return result;
+  },
+  async revoke(username: string) {
+    return z
+      .object({ revoked: z.int().nonnegative() })
+      .parse(await request("account/revoke", "POST", { username }));
+  },
   async remove(password: string, username: string) {
     await request("account", "DELETE", { password, username });
   },
@@ -50,3 +62,16 @@ export const account = {
     await request("logout", "POST");
   },
 };
+
+import type { SyncJob, SyncResult } from "./sync.worker";
+
+export function prepareSync(job: SyncJob, signal: AbortSignal) {
+  const worker = new Worker(new URL("./sync.worker.ts", import.meta.url), { type: "module" });
+  return new Promise<SyncResult>((resolve, reject) => {
+    if (signal.aborted) return reject(signal.reason);
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+    worker.onmessage = ({ data }) => (data.error ? reject(Error(data.error)) : resolve(data));
+    worker.onerror = () => reject(Error("unavailable"));
+    worker.postMessage(job);
+  }).finally(() => worker.terminate());
+}

@@ -162,3 +162,52 @@ it("propagates provider cooldowns and never retries permanently rejected request
   expect((await api("GET", path)).code).toBe(429);
   expect(count).toBe(1);
 });
+
+it("atomically checks sparse updates and revokes other sessions only for the correct account", async () => {
+  const { api } = await start();
+  const a = await api("POST", "register", alice),
+    other = await api("POST", "login", alice),
+    b = await api("POST", "register", bob);
+  const initial = {
+    version: 2,
+    study: { memory: {}, history: [{ xp: 10 }] },
+    games: [{ id: "one" }],
+    analyses: { one: { depth: 7 } },
+    bookmarks: {},
+    tempo: "rapid",
+  };
+  const data = { username: alice.username, revision: 0, data: initial };
+  expect((await api("PUT", "account", data, a.cookie)).code).toBe(200);
+  const patch = {
+    set: { elo: 1395 },
+    unset: ["tempo"],
+    memory: { two: { reps: 1 } },
+    append: [{ xp: 0 }],
+    analyses: {},
+    bookmarks: { one: [1] },
+  };
+  const input = { username: alice.username, revision: 1, patch };
+  expect((await api("PATCH", "account", input, b.cookie)).code).toBe(409);
+  expect(
+    (await api("PATCH", "account", { ...input, patch: { ...patch, unset: ["version"] } }, other.cookie)).code,
+  ).toBe(400);
+  const both = await Promise.all([a, other].map(({ cookie }) => api("PATCH", "account", input, cookie)));
+  expect(both.map((r) => r.code).sort()).toEqual([200, 409]);
+  const after = await api("GET", "account", null, a.cookie);
+  expect(after.json.revision).toBe(2);
+  expect(after.json.data).toEqual({
+    version: 2,
+    elo: 1395,
+    games: initial.games,
+    analyses: initial.analyses,
+    study: { memory: patch.memory, history: [{ xp: 10 }, { xp: 0 }] },
+    bookmarks: patch.bookmarks,
+  });
+  expect((await api("POST", "account/revoke", { username: bob.username }, a.cookie)).code).toBe(409);
+  expect((await api("POST", "account/revoke", { username: alice.username }, a.cookie)).json).toEqual({
+    revoked: 1,
+  });
+  expect((await api("GET", "account", null, other.cookie)).code).toBe(401);
+  expect((await api("GET", "account", null, a.cookie)).code).toBe(200);
+  expect((await api("GET", "account", null, b.cookie)).code).toBe(200);
+});

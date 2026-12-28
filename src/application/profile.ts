@@ -5,7 +5,7 @@ import { analysisSchema, settingsSchema, PRESETS } from "../domain/analysis";
 import { lineSchema } from "../domain/repertoire";
 import type { Study } from "../domain/learning";
 import { exerciseKey, replay, type Lang } from "../domain/courses";
-import { parseOne } from "../domain/pgn";
+import { batchParser } from "../domain/pgn";
 const word = z.string().max(1500);
 const text = z.object({ en: word, es: word });
 export const exerciseSchema = z
@@ -220,6 +220,7 @@ export function migrate(input: unknown): Profile {
     Object.keys(p.bookmarks).some((id) => !ids.has(id))
   )
     throw Error("orphan");
+  const parseOne = batchParser();
   for (const g of p.games) {
     const parsed = parseOne(g.pgn, g.color);
     if (

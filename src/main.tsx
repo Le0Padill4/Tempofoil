@@ -232,11 +232,8 @@ function App({ store }: { store: Local }) {
     () => (catalog ? reports(p.games, p.analyses, p.lines, catalog.identify) : []),
     [catalog, p.games, p.analyses, p.lines],
   );
-  const { relevant, real } = studyPool(rows, p.sync);
-  const ranked = useMemo(
-    () => rank(studyPool(rows, p.sync).relevant, p.study.memory, time),
-    [rows, p.sync, p.study.memory, time],
-  );
+  const { relevant, real } = useMemo(() => studyPool(rows, p.sync), [rows, p.sync]);
+  const ranked = useMemo(() => rank(relevant, p.study.memory, time), [relevant, p.study.memory, time]);
   const stats = progress(p.study.history, time);
   const start = (items: Exercise[], mode: Session["mode"]) => {
     if (mode === "mixed" || mode === "timed") items = distinct(items);
@@ -937,6 +934,11 @@ function App({ store }: { store: Local }) {
             <button onClick={() => download(p)}>
               <Download /> JSON
             </button>
+            {error !== "conflict" && (
+              <button disabled={!!saving} onClick={() => void persist(current.current).catch(() => {})}>
+                {t("Retry saving", "Reintentar guardado")}
+              </button>
+            )}
           </div>
         )}
         {offline && (

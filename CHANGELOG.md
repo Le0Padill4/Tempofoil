@@ -23,3 +23,7 @@ El informe local conecta una práctica con las partidas terminadas después, ide
 ## 0.7 · Rival, comparación y medio juego
 
 Siete estrategias de respuesta con semillas reproducibles, recuentos por posición y entrada al motor al salir del árbol. Cuarta etapa Continúa con ideas y consecuencias de las jugadas. Ocho parejas de posiciones con planes en español e inglés.
+
+## 0.8 · Sincronización, perfiles y PWA
+
+Combinación explícita de copias con control de revisiones, carga incremental y revocación de sesiones. Validación de recursos sin conexión, descarga recuperable de Stockfish y reintento de guardado. Se conserva la importación pública y se prueban por separado las fronteras de OAuth.

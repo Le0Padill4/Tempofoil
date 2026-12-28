@@ -1,3 +1,4 @@
+import { applyPatch } from "./snapshot.mjs";
 import { AccountError } from "./http-error.mjs";
 
 export { AccountError };
@@ -93,6 +94,7 @@ export function accounts(file, secure) {
   );
   const create = db.prepare("INSERT INTO users(username,salt,verifier) VALUES(?,?,?) ON CONFLICT DO NOTHING");
   const revoke = db.prepare("DELETE FROM sessions WHERE digest=?");
+  const others = db.prepare("DELETE FROM sessions WHERE user_id=? AND digest<>?");
   const issue = db.prepare("INSERT INTO sessions(digest,user_id,expires) VALUES(?,?,?)");
   const prune = db.prepare("DELETE FROM sessions WHERE expires<=?");
   const remove = db.prepare("DELETE FROM users WHERE id=?");
@@ -157,6 +159,24 @@ export function accounts(file, secure) {
       const user = session.get(digest, Date.now());
       if (!user) reject(401, "expired");
       return snapshot(user);
+    }
+    if (action === "POST /api/account/revoke") {
+      const body = await readJson(req, maxAuthBody);
+      const user = session.get(digest, Date.now());
+      if (!user) reject(401, "expired");
+      if (body.username !== user.username) reject(409, "conflict");
+      return { revoked: others.run(user.id, digest).changes };
+    }
+    if (action === "PATCH /api/account") {
+      const body = await readJson(req, maxSnapshot);
+      const user = session.get(digest, Date.now());
+      if (!user) reject(401, "expired");
+      if (body.username !== user.username || body.revision !== user.revision) reject(409, "conflict");
+      const next = applyPatch(JSON.parse(user.snapshot), body.patch);
+      const payload = JSON.stringify(next);
+      if (Buffer.byteLength(payload) > maxSnapshot) reject(413, "tooLarge");
+      if (!save.run(payload, user.id, user.revision).changes) reject(409, "conflict");
+      return { username: user.username, revision: user.revision + 1 };
     }
     if (action === "PUT /api/account" || action === "DELETE /api/account") {
       const saving = action.startsWith("PUT");

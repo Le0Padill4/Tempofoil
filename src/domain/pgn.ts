@@ -27,6 +27,16 @@ function gameId(key: string) {
 // Keep original PGN for text export. No header, comment, or annotation is ever
 // interpreted as HTML. Only the canonical legal mainline enters the trainer.
 export function parseOne(pgn: string, color: "w" | "b", username?: string): Game {
+  return parse(pgn, color, username);
+}
+// A private, bounded validation cache lives for one import or migration only.
+// Reuse only an identical legal transcript with the same starting FEN and result.
+// Headers, ownership, input limits and identity are still checked per record.
+export function batchParser() {
+  const cache = new Map<string, string[]>();
+  return (pgn: string, color: "w" | "b", username?: string) => parse(pgn, color, username, cache);
+}
+function parse(pgn: string, color: "w" | "b", username?: string, cache?: Map<string, string[]>): Game {
   if (pgn.length > 131072) throw Error("tooLarge");
   if (pgn.includes(String.fromCharCode(0))) throw Error("malformed");
   const tags = new Map<string, string>();
@@ -94,13 +104,19 @@ export function parseOne(pgn: string, color: "w" | "b", username?: string): Game
         throw Error("malformed");
     }
   }
-  const moves = tokens.map((token) => {
-    if (token.length > 16 || token === "--") throw Error("malformed");
-    const san = token.replace(/^0-0(-0)?/, (match) => match.replaceAll("0", "O")).replace(/[!?]+$/, "");
-    if (san === "--") throw Error("malformed");
-    return board.move(san, { strict: true }).san;
-  });
-  if (board.isCheckmate() && result !== (board.turn() === "w" ? "0-1" : "1-0")) throw Error("malformed");
+  const transcript = cache ? JSON.stringify([fen, result, tokens]) : "";
+  const saved = cache?.get(transcript);
+  const moves =
+    saved?.slice() ??
+    tokens.map((token) => {
+      if (token.length > 16 || token === "--") throw Error("malformed");
+      const san = token.replace(/^0-0(-0)?/, (match) => match.replaceAll("0", "O")).replace(/[!?]+$/, "");
+      if (san === "--") throw Error("malformed");
+      return board.move(san, { strict: true }).san;
+    });
+  if (!saved && board.isCheckmate() && result !== (board.turn() === "w" ? "0-1" : "1-0"))
+    throw Error("malformed");
+  if (cache && !saved && cache.size < 128) cache.set(transcript, moves.slice());
   const white = tags.get("white")?.trim() || "?";
   const black = tags.get("black")?.trim() || "?";
   if (username) {

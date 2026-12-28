@@ -178,8 +178,12 @@ export function reports(
   identify: (fens: string[]) => Opening | undefined,
 ): Report[] {
   const personal = index(lines.flatMap(personalDrills));
+  const common = new Map<string, ReturnType<typeof replay>>();
   return games.map((game) => {
-    const moves = openingHistory(game);
+    const prefix = JSON.stringify([game.fen, game.moves.slice(0, 52)]);
+    const moves = common.get(prefix) ?? openingHistory(game);
+    if (common.size < 128) common.set(prefix, moves);
+    openingsByGame.set(game, moves);
     const opening = identify([game.fen, ...moves.map((m) => m.after)]);
     let departure: Exercise | undefined,
       suggestion: Exercise | undefined,

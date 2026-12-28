@@ -19,6 +19,32 @@ function initialStatus(): Status {
 export function AppUpdate({ lang, blocked, offline }: { lang: Lang; blocked: boolean; offline: boolean }) {
   const t = (en: string, es: string) => (lang === "es" ? es : en);
   const [status, show] = useState<Status>(initialStatus);
+  const [waiting, announce] = useState(false);
+  useEffect(() => {
+    if (!navigator.serviceWorker) return;
+    const clean = new AbortController();
+    const { signal } = clean;
+    navigator.serviceWorker
+      .getRegistration("/")
+      .then((reg) => {
+        if (!reg || signal.aborted) return;
+        const listen = () => {
+          if (reg.waiting && navigator.serviceWorker.controller) announce(true);
+          const worker = reg.installing;
+          worker?.addEventListener(
+            "statechange",
+            () => {
+              if (worker.state === "installed" && navigator.serviceWorker.controller) announce(true);
+            },
+            { signal },
+          );
+        };
+        listen();
+        reg.addEventListener("updatefound", listen, { signal });
+      })
+      .catch(() => {});
+    return () => clean.abort();
+  }, []);
   const request = useRef<AbortController | null>(null);
   const guarded = useRef(blocked);
   useLayoutEffect(() => {
@@ -38,10 +64,15 @@ export function AppUpdate({ lang, blocked, offline }: { lang: Lang; blocked: boo
     status === "checking" || status === "downloading" || status === "activating" || status === "reload";
   const success = status === "current" || status === "updated";
   const messages: Record<Status, string> = {
-    idle: t(
-      "The app reloads only if there’s a new version.",
-      "La app solo se recargará si hay una versión nueva.",
-    ),
+    idle: waiting
+      ? t(
+          "An update is ready. Install it when you finish practicing.",
+          "Hay una actualización lista. Instálala cuando termines de practicar.",
+        )
+      : t(
+          "The app reloads only if there’s a new version.",
+          "La app solo se recargará si hay una versión nueva.",
+        ),
     checking: t("Checking for updates…", "Buscando actualizaciones…"),
     downloading: t("Downloading the new version…", "Descargando la nueva versión…"),
     activating: t("Installing the update…", "Instalando la actualización…"),

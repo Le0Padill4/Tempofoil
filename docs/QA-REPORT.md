@@ -29,3 +29,20 @@ La comprobación aislada de la versión pasó npm run check. En los recorridos i
 ## 0.7
 
 262 pruebas y 20 recorridos de navegador en el árbol de esta versión. Se probaron las variantes con ambas orientaciones, interrupción y recuperación, semillas reproducibles, transición al motor y deshacer. Se corrigieron dos advertencias de orden de selectores. La muestra independiente conserva 125 líneas y 2.360 descripciones. Las frases de presión que coinciden literalmente con el patrón automático bajaron de 311 a 301 por las explicaciones específicas. Las comparaciones están separadas del catálogo fuente. Ver V07-EDUCATION.md y V07-OPPONENT.md. Las ponderaciones del rival se basan en observaciones, sin calibración de fuerza humana.
+
+## 0.8
+
+273 pruebas y seis recorridos aislados. Se verificó el aviso de actualización, la conservación de la versión ante una descarga incompleta, reintentar una escritura fallida simulada de IndexedDB y abrir sin red tras preparar el motor. La prueba de dos navegadores verifica combinación y revocación usando el servicio local. Los controles de OAuth usan un adaptador sintético.
+
+El sondeo en vivo con scripts/public-history-smoke.mjs usó un perfil público en una sesión efímera, Chromium a 390 × 844, interfaz en español y nivel 1200. Importó 100 partidas únicas en 2,752 s. El análisis terminó en 138,574 s desde el inicio, con 6.726 medias jugadas y 6.709 clasificaciones. La recarga y Tendencias se verificaron a los 144,357 s. No se otorgó XP por importar. No se conservan partidas ni capturas de esta cuenta en el repositorio. Esta medición precede al último ajuste del margen temporal de búsqueda. Una ejecución paralela dejó una evaluación inicial sin clasificación. Se incorporó un reintento para búsquedas insuficientes y se volvió a ejecutar el conjunto sin rebajar la exigencia.
+
+### Medición local comparativa
+
+Mismo guion test/performance.mjs y versión 161.0.8219.4 de Chromium, sin ralentización. Milisegundos por operación, una ejecución por versión, sin intervalos estadísticos.
+
+| Partidas | Parseo antes → después | Priorización antes → después | Reapertura antes → después | Escritura | Primera búsqueda |
+|---|---|---|---|---|---|
+|100|222 → 62|173 → 28|203 → 33|1 → 1|137 → 197|
+|500|1008 → 60|844 → 35|965 → 46|1 → 2|123 → 168|
+
+Las cifras favorecen la reutilización porque hay diez trayectorias legales repetidas con encabezados distintos. No predicen los tiempos de un archivo de 500 partidas diferentes. El heap medido en el navegador para el lote de 500 bajó de 39 a 15 MiB. Primera búsqueda y escritura no mejoraron. Son sensibles a la carga simultánea. No hay medición de batería ni de memoria del proceso completo en hardware móvil.

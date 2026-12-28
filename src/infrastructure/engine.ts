@@ -315,6 +315,12 @@ export class Engine {
             const move = board.move(moves[i]);
             const after = end(board, i + 1 === moves.length);
             let compared = await this.compare(position, move, after, settings, token);
+            // A busy mobile worker can exhaust the time slice during startup.
+            // Retry a shallow pair once at the same depth and comparable settings.
+            if (settings.depth >= 5 && compared.root.depth < 5 && settings.timeMs < 500) {
+              const retry = await this.compare(position, move, after, { ...settings, timeMs: 500 }, token);
+              if (retry.root.depth > compared.root.depth) compared = retry;
+            }
             const evidence: Evidence = { book: isBookMove(fen, move.san), checked: false };
             if (
               !forced &&
@@ -323,7 +329,7 @@ export class Engine {
             ) {
               const extra = {
                 depth: Math.min(22, Math.max(8, compared.root.depth + 2)),
-                timeMs: Math.min(10000, Math.max(200, settings.timeMs * 2)),
+                timeMs: Math.min(10000, Math.max(500, settings.timeMs * 2)),
                 multiPV: Math.max(2, settings.multiPV),
               };
               const second = await this.compare(position, move, after, extra, token);

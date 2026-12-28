@@ -1,11 +1,13 @@
+import { OfflineResources } from "./OfflineResources";
 import { ArrowRight, Cloud, CloudDownload, CloudUpload, Download, LogOut, Trash } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { initial, migrate, type Profile } from "../application/profile";
 import { PRESETS } from "../domain/analysis";
 import { type AccountSnapshot, account } from "../infrastructure/account";
 import { download, largeProfile, readBackup } from "../infrastructure/storage";
 import { tr } from "./Practice";
 import { Piece } from "./Board";
+import { AccountMerge } from "./AccountMerge";
 import { AppUpdate } from "./AppUpdate";
 export function Preferences({
   p,
@@ -32,14 +34,42 @@ export function Preferences({
     return () => sw.removeEventListener("controllerchange", activated);
   }, []);
   const [auth, setAuth] = useState<AccountSnapshot>();
+  const version = useRef<Profile | null>(p);
+  useLayoutEffect(() => {
+    version.current = p;
+    return () => {
+      version.current = null;
+    };
+  }, [p]);
   const [create, mode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, msg] = useState("");
   const [elo, setElo] = useState(String(p.elo));
   const errors: Record<string, string> = {
+    notUploaded: t(
+      "Upload a first snapshot before combining devices.",
+      "Sube una primera copia antes de combinar dispositivos.",
+    ),
+    localRetry: t(
+      "Server saved. Your device could not apply the changes. Export your local study and combine again.",
+      "Servidor actualizado. Este dispositivo no pudo aplicar los cambios. Exporta tu estudio local y vuelve a combinar.",
+    ),
+    changed: t("Local study changed. Combine again.", "El estudio local cambió. Vuelve a combinar."),
+    reviewConflict: t(
+      "Both copies changed the same review. Export both copies before choosing one.",
+      "Ambas copias cambiaron el mismo repaso. Exporta las dos antes de elegir una.",
+    ),
+    lineConflict: t(
+      "Two versions of a line or note. Export both copies, then align the line before combining.",
+      "Hay dos versiones de una línea o nota. Exporta ambas copias y revisa la línea antes de combinar.",
+    ),
+    diverged: t(
+      "Incompatible game or analysis. Both copies preserved. Export both before choosing one.",
+      "Partida o análisis incompatible. Se conservan las copias. Exporta ambas antes de elegir una.",
+    ),
     conflict: t(
-      "Another device changed the snapshot. Export your local data first, then download the latest version.",
-      "Otro dispositivo modificó la copia. Exporta tus datos locales y descarga la última versión.",
+      "Another device changed the snapshot. Combine changes or export both copies before replacing either one.",
+      "Otro dispositivo modificó la copia. Combina los cambios o exporta las dos copias antes de sustituir una.",
     ),
     expired: t("Please sign in again.", "Inicia sesión otra vez."),
     invalid: t(
@@ -359,7 +389,7 @@ export function Preferences({
                 </strong>
                 <div className="row">
                   <button
-                    disabled={busy}
+                    disabled={busy || storageBlocked || offline}
                     onClick={() =>
                       run(async () => {
                         if (
@@ -381,7 +411,7 @@ export function Preferences({
                     {t("Upload", "Subir")}
                   </button>
                   <button
-                    disabled={busy}
+                    disabled={busy || storageBlocked || offline}
                     onClick={() =>
                       run(async () => {
                         const a = await account.get();
@@ -390,6 +420,7 @@ export function Preferences({
                           msg(t("No snapshot yet.", "Todavía no hay copia."));
                           return;
                         }
+                        if (version.current !== p) throw Error("changed");
                         if (await restore(a.data)) setAuth(a);
                       })
                     }
@@ -410,6 +441,18 @@ export function Preferences({
                     {t("Sign out", "Salir")}
                   </button>
                 </div>
+                <AccountMerge
+                  p={p}
+                  auth={auth}
+                  disabled={busy || offline || storageBlocked}
+                  run={run}
+                  report={msg}
+                  replace={replace}
+                  updated={(snapshot, profile) => {
+                    setAuth(snapshot);
+                    setElo(String(profile.elo));
+                  }}
+                />
                 <details>
                   <summary>{t("Delete server account", "Eliminar cuenta del servidor")}</summary>
                   <form
@@ -449,11 +492,12 @@ export function Preferences({
           <h2>{t("Local data", "Datos locales")}</h2>
           <details className="install-guide">
             <summary>{t("Install and practice offline", "Instalar y practicar sin conexión")}</summary>
+            <OfflineResources lang={p.lang} online={!offline} />
             <p>
               {ready
                 ? t(
-                    "Offline lessons are enabled in this browser.",
-                    "Las lecciones sin conexión están activadas en este navegador.",
+                    "Offline support is active in this browser.",
+                    "El modo sin conexión está activo en este navegador.",
                   )
                 : t(
                     "Offline access is not confirmed yet. Reopen online to finish setup.",

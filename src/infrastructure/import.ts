@@ -1,5 +1,5 @@
 import type { Game } from "../domain/game";
-import { parseOne } from "../domain/pgn";
+import { parseOne, batchParser } from "../domain/pgn";
 export { parseOne };
 export type ImportResult = {
   games: Game[];
@@ -22,6 +22,7 @@ export function recordSkip(report: ImportResult, error: unknown) {
 export function parsePgn(text: string, color: "w" | "b" = "w", username?: string): ImportResult {
   if (text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes) throw Error("tooLarge");
   const report: ImportResult = { games: [], issues: [], skipped: 0, incomplete: false };
+  const read = batchParser();
   const chunks = text
     .trim()
     .split(/\r?\n(?=[ \t]*\[Event\s+")|\r?\n[ \t]*\r?\n(?=[ \t]*\[(?:White|Site|Date|Result)\s+")/i);
@@ -32,7 +33,7 @@ export function parsePgn(text: string, color: "w" | "b" = "w", username?: string
       break;
     }
     try {
-      report.games.push(parseOne(part.trim(), color, username?.trim()));
+      report.games.push(read(part.trim(), color, username?.trim()));
     } catch (e) {
       recordSkip(report, e);
     }

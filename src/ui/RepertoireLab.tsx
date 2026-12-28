@@ -117,7 +117,7 @@ function Response({ gap, p, start, change, ply }: Lab & { gap: Gap }) {
         <p>
           {gap.count} {t("games", "partidas")} · {gap.wins} {t("wins", "victorias")} · {gap.draws}{" "}
           {t("draws", "tablas")} · {gap.losses} {t("losses", "derrotas")}{" "}
-          {gap.last > 0 && ` · ${new Date(gap.last).toLocaleDateString(p.lang)}`}
+          {gap.last > 0 && ` · ${new Date(gap.last).toLocaleDateString(p.lang, { timeZone: "UTC" })}`}
         </p>
         {ply !== undefined && ply !== gap.ply && (
           <p>{t("Showing your preceding decision.", "Se muestra tu decisión anterior.")}</p>

@@ -340,8 +340,8 @@ export default function Games({
               </div>
               <small className="muted">
                 {t(
-                  "Enter a public username, never a password. Only completed standard games are read. Independent of both platforms.",
-                  "Solo necesitamos el nombre público. Nunca pedimos la contraseña. Leemos partidas estándar terminadas, sin afiliación a las plataformas.",
+                  "Public import only. Import games authorizes reading and saving completed standard games on this device. This does not sign you in. Never enter a password.",
+                  "Importación pública sin iniciar sesión. Al importar autorizas la lectura y el guardado en este dispositivo de partidas estándar terminadas. Nunca escribas una contraseña.",
                 )}
               </small>
               {sync && (
