@@ -1,5 +1,7 @@
 # Cómo interpretar el informe personal
 
+> Para la edición personal actual, consulta [sincronización, análisis por etapas y límites](review/README.md) y [métricas de rendimiento](review/performance.md). El texto que sigue documenta la versión anterior.
+
 En **Mis partidas → Tendencias → Tus decisiones por fase y tiempo**, abre el informe después de analizar una partida terminada. El informe respeta los filtros de la pantalla. Lee los relojes y reconstruye las variantes solo cuando abres esta sección. Los ejemplos de demostración se excluyen. No hace falta conectar una cuenta.
 
 ## Muestra y confianza

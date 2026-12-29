@@ -1,7 +1,8 @@
 import { reviewKind } from "../domain/classification";
 import { classNameFor } from "./MoveClassificationBadge";
 import type { Color } from "chess.js";
-import { PRESETS, accuracy, type Analysis, type Assessment, type Settings } from "../domain/analysis";
+import { accuracyDetail } from "../domain/accuracy";
+import { PRESETS, type Analysis, type Assessment, type Settings } from "../domain/analysis";
 import { keyMoments } from "../application/game-review";
 import type { Lang } from "../domain/courses";
 import { notation as renderSan } from "../domain/notation";
@@ -105,6 +106,7 @@ export function ReviewSettings({
 }
 
 export function Overview({
+  providerAccuracy,
   lang,
   notationLang,
   report,
@@ -114,6 +116,7 @@ export function Overview({
 }: {
   lang: Lang;
   notationLang: Lang;
+  providerAccuracy?: { white?: number; black?: number };
   report: Analysis;
   color: Color;
   onGo: (ply: number) => void;
@@ -131,33 +134,52 @@ export function Overview({
   return (
     <div className="panel stack">
       <div className="rv-pair">
-        <strong>{t("Move precision", "Precisión de jugadas")}</strong>
+        <strong>{t("Tempofoil accuracy", "Precisión de Tempofoil")}</strong>
         <span className="muted">
           {t("Target depth", "Profundidad objetivo")} {report.settings.depth}
         </span>
       </div>
       <div className="rv-two">
         {(["w", "b"] as const).map((c) => (
-          <div key={c}>
+          <div key={c} className="rv-accuracy">
             {c === "w" ? t("White", "Blancas") : t("Black", "Negras")} {c === color ? t("(you)", "(tú)") : ""}
             <b>
               {report.accuracy[c] ?? "—"}
               {report.accuracy[c] !== null ? "%" : ""}
             </b>
+            <Sample moves={report.moves} side={c} t={t} />
           </div>
         ))}
       </div>
-      <div className="rv-options">
+      {providerAccuracy && (providerAccuracy.white !== undefined || providerAccuracy.black !== undefined) && (
+        <section className="rv-official">
+          <strong>{t("Chess.com accuracy", "Precisión de Chess.com")}</strong>
+          <div>
+            {t("White", "Blancas")}{" "}
+            {providerAccuracy.white === undefined ? "—" : providerAccuracy.white + "%"} ·{" "}
+            {t("Black", "Negras")} {providerAccuracy.black === undefined ? "—" : providerAccuracy.black + "%"}
+          </div>
+        </section>
+      )}
+      <div className="rv-pair">
+        <strong>{t("Move precision", "Precisión de jugadas")}</strong>
+        <span className="muted">{t("By phase", "Por fase")}</span>
+      </div>
+      <div className="rv-options rv-phases">
         {Object.entries(phases).map(([key, name]) => {
-          const pct = accuracy(
+          const sample = accuracyDetail(
             own.filter((m) => m.phase === key),
             color,
           );
+          const pct = sample.eligible >= 3 ? sample.value : null;
           return (
             <div key={key}>
               <small>{name}</small>
               <br />
               <b>{pct === null ? "—" : `${pct}%`}</b>
+              <small>
+                {sample.eligible} {t("assessed", "evaluadas")}
+              </small>
             </div>
           );
         })}
@@ -171,6 +193,12 @@ export function Overview({
           )}
         </p>
       </details>
+      <small>
+        {t(
+          "Phase scores require at least three graded decisions.",
+          "Cada fase necesita al menos tres decisiones evaluadas para mostrar un porcentaje.",
+        )}
+      </small>
       <strong>{t("Your turning points", "Tus momentos decisivos")}</strong>
       {turns.length ? (
         turns.map((m) => (
@@ -187,5 +215,18 @@ export function Overview({
         </p>
       )}
     </div>
+  );
+}
+
+function Sample({ moves, side, t }: { moves: Assessment[]; side: Color; t: Translate }) {
+  const s = accuracyDetail(moves, side);
+  return (
+    <small>
+      {s.eligible} {t("assessed", "evaluadas")} · {s.excluded} {t("excluded", "excluidas")}
+      <br />
+      {s.minimumDepth > 0 && "D" + s.minimumDepth + " · "}
+      {t("Confidence", "Confianza")}{" "}
+      {{ low: t("low", "baja"), moderate: t("moderate", "media"), high: t("high", "alta") }[s.confidence]}
+    </small>
   );
 }

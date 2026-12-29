@@ -120,7 +120,11 @@
   border-radius: 8px;
   background: var(--panel);
 }
-.rv-chart > svg,
+.rv-plot {
+  position: absolute;
+  inset: 6px;
+}
+.rv-plot > svg,
 .rv-chart input[type="range"] {
   position: absolute;
   inset: 0;
@@ -129,7 +133,18 @@
   padding: 0;
   margin: 0;
 }
+.rv-chart input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+}
+.rv-chart input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+}
 .rv-chart input[type="range"] {
+  appearance: none;
   cursor: ew-resize;
   opacity: 0;
 }

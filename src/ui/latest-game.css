@@ -1,0 +1,103 @@
+.latest-game {
+  background: var(--panel);
+  border-radius: 20px;
+  padding: clamp(14px, 2vw, 26px);
+  min-width: 0;
+}
+.latest-game h2 {
+  font-size: clamp(1.24rem, 2.1vw, 1.65rem);
+  letter-spacing: -0.04em;
+  margin: 0 0 0.8em;
+}
+.latest-body {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.78fr) minmax(0, 1.22fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 44px);
+}
+.latest-board {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.latest-board .diagram {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.latest-copy {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.latest-copy > span:first-child {
+  font-size: 0.9rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+.latest-copy > strong {
+  font-family: var(--title);
+  font-size: clamp(1.12rem, 2.5vw, 1.65rem);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+.latest-copy > strong small,
+.latest-copy .tf-relative-compact {
+  font-weight: 500;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.latest-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+  padding-block: 10px;
+  gap: 10px;
+}
+.latest-game .latest-stats > span {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.latest-stats b {
+  display: block;
+  color: var(--ink);
+  font-family: var(--title);
+  font-size: 1.25rem;
+  margin-bottom: 4px;
+}
+.latest-copy button.primary {
+  min-height: 48px;
+  justify-content: center;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .latest-body {
+    grid-template-columns: minmax(0, 32%) 1fr;
+    gap: 6px 14px;
+  }
+  .latest-copy {
+    display: contents;
+  }
+  .latest-board {
+    grid-row: 1 / 4;
+  }
+  .latest-copy > :nth-child(-n + 3) {
+    grid-column: 2;
+    font-size: 0.9rem;
+  }
+  .latest-copy > strong:nth-child(2) {
+    font-size: 1.16rem;
+  }
+  .latest-copy > .game-status,
+  .latest-copy > :nth-child(n + 4) {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
+  .latest-stats span {
+    font-size: 0.8rem;
+  }
+  .latest-copy > button.primary {
+    font-size: 0.98rem;
+  }
+}

@@ -2,13 +2,15 @@
 
 Aprende una apertura desde la primera jugada, practica contra distintas respuestas y revisa tus partidas terminadas. Puedes hacerlo como invitado en español e inglés. El análisis y las explicaciones se ejecutan en el dispositivo sin servicios de IA de pago.
 
+[Revisión de partidas y sincronización](docs/review/README.md) · [Cómo interpretar el rendimiento](docs/review/performance.md) · [Pruebas de esta versión](docs/review/verification.md)
+
 [Academia interactiva · resultados y capturas](docs/interactive/README.md) · [Entrega anterior](docs/PERSONAL-DELIVERY.md) · [Cobertura consultable](docs/personal/coverage.html) · [Datos por secuencia](docs/personal/coverage.json) · [Antes y después](docs/personal/VISUAL.md) · [Verificación](docs/PERSONAL-STATUS.md)
 
 ![Lección de la Italiana](docs/interactive/images/escritorio.png)
 
-- **Hoy** propone un plan de 5, 10, 15 o 30 minutos. Puedes recuperar una lección pausada.
+- **Hoy** abre la última partida disponible y propone un plan de 5, 10, 15 o 30 minutos. Puedes recuperar una lección pausada.
 - **Aperturas** abre el curso completo para el color elegido. En **Aprender**, lee la explicación de cada bando y pulsa **Siguiente** a tu ritmo. **Ver el plan** anima la continuación y **Practicar aquí** te pregunta por la posición actual. En **Practicar** la respuesta rival es automática. Puedes comparar variantes, afrontar retos, resolver táctica, estudiar un ejemplo o pasar al medio juego. La lección breve sigue en la ficha.
-- **Mis partidas** importa un PGN o las partidas públicas terminadas de Chess.com y Lichess. Reintenta el error desde la posición anterior y compara tu jugada con la del motor. Puedes guardar la posición para el repaso.
+- **Mis partidas** importa un PGN o las partidas públicas terminadas de Chess.com y Lichess. Reintenta el error desde la posición anterior y compara tu jugada con la del motor. Puedes guardar la posición para el repaso. Al vincular el usuario público puedes activar **Actualizar mis partidas automáticamente al volver**. Si el archivo aún no incluye la partida, **Abrir y analizar PGN** toma tu color del usuario vinculado.
 - **Progreso** recoge la actividad, las decisiones recordadas y la aplicación en partidas posteriores cuando hay datos. La Academia complementa el repertorio y los errores con diez materias.
 
 La base histórica es 1.8.0-rc.1. La edición personal integra su propio motor educativo. El contenido social queda fuera de la compilación normal. El servidor Node permite copias y sincronización privada opcionales. La variante estática conserva los datos en el dispositivo.
@@ -18,7 +20,7 @@ La base histórica es 1.8.0-rc.1. La edición personal integra su propio motor e
 Instala Node.js 24 con npm y Git. El entorno de referencia usa Node 24.14.0.
 
 ```sh
-# Desde la raíz de la copia local de la rama feature/interactive-opening-coach
+# Desde la raíz de la copia local de la rama feature/personal-game-coach
 git branch --show-current
 npm ci
 npm run demo:v1
@@ -111,7 +113,7 @@ La dirección 127.0.0.1 del ejemplo sirve en el equipo que ejecuta Node. La edic
 - El [índice de Lichess](docs/eco.md) conserva las cinco tablas oficiales, las secuencias exactas y el grafo de transposiciones. El [informe por fila](docs/catalog-coverage.json) y la [auditoría independiente](docs/platform/independent-catalog.md) permiten verificar la cobertura.
 - Las explicaciones bilingües se construyen con reglas de posición, jugadas legales y evidencia del motor. Los nombres históricos no garantizan que una jugada sea buena. Los ejercicios con errores comprobados enseñan una corrección.
 - Se importa el historial público con la [API publicada de Chess.com](https://www.chess.com/news/view/published-data-api). También se admite Lichess. El nombre público no autentica la identidad. No se piden contraseñas de esos servicios. No hay credenciales OAuth preconfiguradas.
-- Stockfish 19 Lite analiza ambos colores de hasta 100 partidas recientes por lote. Se puede volver a analizar con mayor profundidad. Las once clasificaciones y la precisión son cálculos propios. Una búsqueda sin evidencia suficiente queda sin clasificar. Usa la aplicación únicamente para estudio y partidas terminadas.
+- Stockfish 19 Lite analiza ambos colores de hasta 100 partidas recientes por lote. Se puede volver a analizar con mayor profundidad. El informe pasa de preliminar a estándar y profundiza en los momentos críticos. Consulta la profundidad conseguida y la confianza de la muestra. La precisión de Tempofoil y sus clasificaciones son propias. La precisión de Chess.com se muestra por separado cuando viene en el archivo. El rendimiento se compara con tu historial del mismo ritmo cuando hay evidencia suficiente. Usa la aplicación únicamente para estudio y partidas terminadas.
 - El perfil se guarda en IndexedDB. La cuenta local opcional de Tempofoil permite transferir una copia explícita al servidor. [Copias, conflictos y borrado](docs/backend.md). Antes de cambiar de navegador o borrar datos, exporta tu perfil desde Ajustes. Los perfiles y las partidas personales quedan fuera del repositorio.
 - En el iPhone abre **Ajustes → Actualizar a la última versión**. Tempofoil comprueba la versión publicada, descarga los recursos y recarga la ventana en cuanto la actualización está lista. La versión visible es el inicio del identificador de la compilación. Si ya estás al día, la ventana permanece abierta. Si la descarga falla, puedes reintentarla con internet. Las versiones anteriores a este botón requieren abrir la app con internet, cerrarla por completo y volverla a abrir tras la primera publicación.
 - Para entrenar sin conexión, abre la compilación una vez con red y deja que se instale la caché. Haz un análisis para guardar el motor. La disponibilidad de instalación como PWA y la retención de datos dependen del navegador.

@@ -1,5 +1,7 @@
 import { z } from "zod";
 const instant = z.int().positive().max(8640000000000000);
+const percentage = z.number().min(0).max(100);
+const accuracy = z.object({ white: percentage.optional(), black: percentage.optional() });
 const perspectiveSchema = z.object({
   provider: z.enum(["pgn", "chess.com", "lichess", "demo"]),
   color: z.enum(["w", "b"]),
@@ -16,6 +18,22 @@ const perspectiveSchema = z.object({
   // Post-move centiseconds sent by Lichess. Keep them with the provider view.
   clockCs: z.array(z.int().min(0).max(8640000)).max(1000).optional(),
   rated: z.boolean().optional(),
+  accuracies: accuracy.optional(),
+  timeClass: z.enum(["bullet", "blitz", "rapid", "daily"]).optional(),
+  providerId: z
+    .string()
+    .regex(/^(?:chess-(?:live|daily)-[a-zA-Z0-9-]{1,64}|lichess-[a-zA-Z0-9]{8})$/)
+    .optional(),
+  eco: z
+    .string()
+    .regex(/^[A-E]\d{2}$/)
+    .optional(),
+  opening: z.string().min(1).max(200).optional(),
+  termination: z.string().min(1).max(200).optional(),
+  bot: z.boolean().optional(),
+  // A matching personal PGN may already contain private notes. Never replace
+  // that score sheet to acquire the archive's original clocks.
+  sourcePgn: z.string().max(131072).optional(),
   timeControl: z.string().min(1).max(64),
   url: z
     .string()
@@ -28,6 +46,8 @@ export const gameSchema = perspectiveSchema.extend({
   id: z.string().regex(/^[A-Za-z0-9_:-]{1,128}$/),
   white: z.string().min(1).max(128),
   black: z.string().min(1).max(128),
+  whiteRatingDiff: z.int().min(-9999).max(9999).optional(),
+  blackRatingDiff: z.int().min(-9999).max(9999).optional(),
   whiteRating: z.number().int().min(0).max(9999).optional(),
   blackRating: z.number().int().min(0).max(9999).optional(),
   result: z.enum(["1-0", "0-1", "1/2-1/2"]),
@@ -41,6 +61,31 @@ export const gameSchema = perspectiveSchema.extend({
 export type Game = z.infer<typeof gameSchema>;
 export type Provider = Game["provider"];
 type View = z.infer<typeof perspectiveSchema>;
+// Only emit a new URL from recognized components. Ignore tracking query,
+// fragment, locale-independent aliases and the legacy order of path segments.
+export function normalizeGameUrl(input: unknown): string | undefined {
+  if (typeof input !== "string" || input.length > 2048) return;
+  const clean = input.trim().split(/[?#]/, 1)[0];
+  const chess =
+    /^https?:\/\/(?:www\.)?chess\.com\/(?:analysis\/)?(?:game\/(live|daily)|(live|daily)\/game)\/([a-zA-Z0-9-]{1,64})(?:\/analysis)?\/?$/i.exec(
+      clean,
+    );
+  if (chess) return "https://www.chess.com/game/" + (chess[1] || chess[2]).toLowerCase() + "/" + chess[3];
+  const lichess =
+    /^https?:\/\/(?:www\.)?lichess\.org\/(?:game\/)?([a-zA-Z0-9]{8})(?:\/(?:white|black))?\/?$/i.exec(clean);
+  if (lichess) return "https://lichess.org/" + lichess[1];
+}
+export function providerIdentity(input?: string) {
+  const url = normalizeGameUrl(input);
+  return url?.startsWith("https://www.chess.com/")
+    ? "chess-" + url.slice("https://www.chess.com/game/".length).replace("/", "-")
+    : url
+      ? "lichess-" + url.slice(-8)
+      : undefined;
+}
+export function validGameId(g: Game, legacyId: string) {
+  return g.id === legacyId || [g, ...(g.perspectives ?? [])].some((v) => g.id === providerIdentity(v.url));
+}
 type Actor = { provider: Provider; username: string };
 const key = (v: View) => v.provider + "/" + v.color;
 export const player = (g: Game, side = g.color) => (side === "w" ? g.white : g.black).toLowerCase();
@@ -68,6 +113,14 @@ function view(g: View): View {
     lastMoveAt,
     clockCs,
     rated,
+    accuracies,
+    timeClass,
+    providerId,
+    eco,
+    opening,
+    termination,
+    bot,
+    sourcePgn,
     timeControl,
     url,
   } = g;
@@ -84,6 +137,14 @@ function view(g: View): View {
     lastMoveAt,
     clockCs,
     rated,
+    accuracies,
+    timeClass,
+    providerId,
+    eco,
+    opening,
+    termination,
+    bot,
+    sourcePgn,
     timeControl,
     url,
   };
@@ -115,11 +176,18 @@ export function combineGame(stored: Game, incoming: Game, strict = false): Game 
     throw Error("diverged");
   if (strict && stored.pgn !== incoming.pgn) throw Error("diverged");
   const views = new Map<string, View>();
+  const entry = view(incoming);
+  if (!strict && incoming.pgn !== stored.pgn) entry.sourcePgn ??= incoming.pgn;
+  if (entry.provider === "pgn" && !entry.url && stored.id === providerIdentity(stored.url)) {
+    // Keep the stable reference even after detaching the provider perspective.
+    entry.url = stored.url;
+    entry.providerId = stored.id;
+  }
   for (const item of [
     view(stored),
     ...(stored.perspectives ?? []),
     ...(incoming.perspectives ?? []),
-    view(incoming),
+    entry,
   ]) {
     const prior = views.get(key(item));
     if (!prior) {
@@ -151,12 +219,37 @@ export function combineGame(stored: Game, incoming: Game, strict = false): Game 
       lastMoveAt: prior.lastMoveAt ?? item.lastMoveAt,
       clockCs: prior.clockCs ?? item.clockCs,
       url: prior.url ?? item.url,
+      providerId: prior.providerId ?? item.providerId,
+      sourcePgn: prior.sourcePgn ?? item.sourcePgn,
+      rated: prior.rated ?? item.rated,
+      timeControl: prior.timeControl === "?" ? item.timeControl : prior.timeControl,
+      timeClass: prior.timeClass ?? item.timeClass,
+      eco: prior.eco ?? item.eco,
+      opening: prior.opening ?? item.opening,
+      termination: prior.termination ?? item.termination,
+      bot: prior.bot ?? item.bot,
+      accuracies: item.accuracies
+        ? {
+            white: item.accuracies.white ?? prior.accuracies?.white,
+            black: item.accuracies.black ?? prior.accuracies?.black,
+          }
+        : prior.accuracies,
     });
   }
   const active = views.get(key(incoming));
   if (!active) throw Error("missing perspective");
   views.delete(key(incoming));
-  return activate(stored, active, [...views.values()]);
+  return activate(
+    {
+      ...stored,
+      whiteRatingDiff: stored.whiteRatingDiff ?? incoming.whiteRatingDiff,
+      blackRatingDiff: stored.blackRatingDiff ?? incoming.blackRatingDiff,
+      whiteRating: stored.whiteRating ?? incoming.whiteRating,
+      blackRating: stored.blackRating ?? incoming.blackRating,
+    },
+    active,
+    [...views.values()],
+  );
 }
 export function validViews(g: Game) {
   const views = [g, ...(g.perspectives ?? [])];
@@ -165,6 +258,8 @@ export function validViews(g: Game) {
     views.every(
       (v) =>
         (views.length === 1 || v.provider !== "demo") &&
+        (!v.providerId || v.providerId === providerIdentity(v.url)) &&
+        (!v.accuracies || v.provider === "chess.com") &&
         (v.lastMoveAt === undefined || v.provider === "lichess") &&
         (v.clockCs === undefined || (v.provider === "lichess" && v.clockCs.length === g.moves.length)) &&
         (v.startSource !== "chess-start" || v.provider === "chess.com") &&

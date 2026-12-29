@@ -2,7 +2,7 @@ import { ArrowRight, CheckCheck, ExternalLink, SlidersHorizontal } from "lucide-
 import { useState } from "react";
 import type { Game } from "../domain/game";
 import type { Lang } from "../domain/courses";
-import type { Analysis } from "../domain/analysis";
+import { reportStage, type Analysis } from "../domain/analysis";
 import type { Visit, useVisit, HistoryOrder } from "./listVisit";
 import { type Filters, filter, initialFilters } from "../domain/insights";
 export { type Filters, filter, initialFilters };
@@ -215,7 +215,13 @@ export function GameHistory({
                 </strong>
                 <span>{opening(g)}</span>
                 <span className="tf-grade">
-                  {ready.has(g.id) ? t("Analyzed", "Analizada") : t("Awaiting analysis", "Sin analizar")}
+                  {!ready.has(g.id)
+                    ? t("Awaiting analysis", "Sin analizar")
+                    : reportStage(report) === "preliminary"
+                      ? t("Preliminary", "Preliminar")
+                      : reportStage(report) === "insufficient"
+                        ? t("Insufficient evidence", "Evidencia insuficiente")
+                        : t("Analyzed", "Analizada")}
                   {measured != null && " · " + t("Your accuracy", "Tu precisión") + " " + measured + "%"}
                   {!!serious && " · " + t("Critical mistakes", "Errores críticos") + " " + serious}
                 </span>

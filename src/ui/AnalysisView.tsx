@@ -27,9 +27,9 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  CLASSIFIER_VERSION,
   PRESETS,
   accuracy,
+  strongerReport,
   type Analysis,
   type Assessment,
   type Evaluation,
@@ -52,8 +52,12 @@ import { theory } from "../application/theory";
 import type { PersonalLine } from "../domain/repertoire";
 import { firstUnprepared } from "../domain/repertoire-lab";
 import type { HistoryProfile } from "../application/game-lesson";
+import { Performance } from "./Performance";
+import { GameStatus, type ProgressSource } from "./GameStatus";
+import { GameFacts, gamePace } from "./GameFacts";
 import { ReviewStudy } from "./ReviewStudy";
 interface Props {
+  batchProgress?: ProgressSource;
   historyProfile?: HistoryProfile;
   elo?: number;
   lines?: PersonalLine[];
@@ -80,6 +84,7 @@ export default function AnalysisView(props: Props) {
   return <Review key={props.game.id} {...props} />;
 }
 function Review({
+  batchProgress,
   historyProfile,
   lines = [],
   elo,
@@ -232,6 +237,10 @@ function Review({
     [game.fen, main, section],
   );
   const summaryOpening = overview?.last;
+  const repeatFamily =
+    summaryOpening && section === "overview" && game.provider !== "simulation"
+      ? actions.reviewFamily?.(summaryOpening)
+      : undefined;
   const mark = branch ? undefined : frame ? frame.mark : reviewKind(analysis?.moves[ply - 1]);
   const moment = analysis && !branch ? nextMoment(analysis, focusSide, ply) : undefined;
   const canTrain = useMemo(
@@ -453,10 +462,19 @@ function Review({
         if (controller.signal.aborted) return;
         removeReview(game);
         completed.current.clear();
-        const focus = strongestLoss(result, focusSide);
-        if (onAnalysis(result) !== false && anchor === revision.current && !branch) {
+        // A quick manual search can finish below an automatic report's depth.
+        // Open the retained report from the summary, without navigating away
+        // from a decision if the user declined to replace saved exercises.
+        const accepted = onAnalysis(result);
+        const report = accepted
+          ? result
+          : section === "overview" && analysis && !strongerReport(analysis, result)
+            ? analysis
+            : undefined;
+        if (report && anchor === revision.current && !branch) {
+          const focus = strongestLoss(report, focusSide);
           tab("review");
-          go(focus ? focus.ply - 1 : (reviewSteps(result, focusSide)[0] ?? ply));
+          go(focus ? focus.ply - 1 : (reviewSteps(report, focusSide)[0] ?? ply));
           window.scrollTo(0, 0);
         }
         preview([]);
@@ -825,16 +843,22 @@ function Review({
             {t("Analysis", "Análisis")}
           </button>
         </div>
-        {analysis && (
+        {game.provider === "simulation" && analysis && (
           <small className="rv-status">
-            {analysis.classifier === CLASSIFIER_VERSION
-              ? t("Analysis complete", "Análisis completo")
-              : t(
-                  "Earlier analysis · refresh to update grades",
-                  "Análisis anterior · repite para actualizar notas",
-                )}{" "}
-            · {analysis.moves.length} {t("moves", "jugadas")}
+            {t("Analysis complete", "Análisis completo")} · {t("Training", "Entrenamiento")} ·{" "}
+            {analysis.moves.length} {t("moves", "jugadas")}
           </small>
+        )}
+        {game.provider !== "simulation" && !running && (
+          <div className={analysis ? "rv-status" : "rv-pending"}>
+            <GameStatus
+              id={game.id}
+              report={analysis}
+              lang={lang}
+              source={batchProgress}
+              batch={historyProfile?.batch}
+            />
+          </div>
         )}
         {section === "overview" && (
           <>
@@ -843,13 +867,15 @@ function Review({
                 {game.white} {game.whiteRating} · {game.black} {game.blackRating}
               </strong>
               <small>
-                {game.result} · {t("Time control", "Ritmo")} {game.timeControl}
+                {game.result} · {gamePace(game, lang)}
+                {game.timeControl.includes("+") && " (" + game.timeControl + ")"}
               </small>
               {summaryOpening && (
                 <strong>
                   {summaryOpening.eco} · {lang === "es" ? summaryOpening.nameEs : summaryOpening.name}
                 </strong>
               )}
+              {game.provider !== "simulation" && <GameFacts game={game} analysis={analysis} lang={lang} />}
             </div>
             {analysis && (
               <>
@@ -886,6 +912,7 @@ function Review({
           <details className="rv-precision" open={section === "overview" || branch}>
             <summary>{t("Accuracy and key moments", "Precisión y momentos clave")}</summary>
             <Overview
+              providerAccuracy={game.provider !== "simulation" ? game.accuracies : undefined}
               lang={lang}
               notationLang={notationLang}
               report={analysis}
@@ -900,12 +927,16 @@ function Review({
         )}
         {section === "overview" && analysis && (
           <>
+            {game.provider !== "simulation" && (
+              <Performance game={game} analysis={analysis} history={historyProfile} lang={lang} />
+            )}
             {overview && game.provider !== "simulation" && (
               <ReviewStudy
                 game={game}
                 moves={main}
                 analysis={analysis}
                 profile={historyProfile}
+                practice={onPractice}
                 recognition={overview}
                 lang={lang}
                 notationLang={notationLang}
@@ -920,6 +951,11 @@ function Review({
               <button type="button" onClick={() => actions.studyLine(summaryOpening, "family")}>
                 {t("Quick family practice", "Práctica breve de la familia")} ·{" "}
                 {lang === "es" ? summaryOpening.nameEs : summaryOpening.name}
+              </button>
+            )}
+            {repeatFamily && (
+              <button type="button" onClick={repeatFamily}>
+                {t("Review errors in this opening", "Repasar errores de esta apertura")}
               </button>
             )}
             <Classes

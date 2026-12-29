@@ -2,7 +2,9 @@ import { Connection, Guest, type Base } from "./Setup";
 import { useState, useEffect, useRef } from "react";
 import { CloudDownload, FileText, RefreshCw } from "lucide-react";
 import { activeFor, type Game } from "../domain/game";
-import { type Sync, importGames } from "../infrastructure/providers";
+import type { Sync } from "../infrastructure/providers";
+import type { ProviderController } from "./useProviderSync";
+import { ProviderStatus, AutomaticSwitch } from "./ProviderStatus";
 import { type ImportResult, mergeGames } from "../infrastructure/import";
 import "./games.css";
 import { type Visit, useVisit } from "./listVisit";
@@ -14,6 +16,12 @@ export { Filter, type Filters, filter, initialFilters } from "./GameHistory";
 
 function reason(code: string, lang: Lang) {
   const messages: Record<string, [string, string]> = {
+    offline: [
+      "Offline. Try again when you reconnect.",
+      "Sin conexión. Reintenta cuando vuelvas a tener internet.",
+    ],
+    changed: ["Your local profile changed. Retry the import.", "Cambió tu perfil. Reintenta la importación."],
+    storage: ["Check available storage and retry.", "Revisa el espacio disponible y reintenta."],
     username: ["Check the public username.", "Revisa el nombre de usuario público."],
     notFound: [
       "No public profile found. Check the platform and name.",
@@ -69,6 +77,9 @@ function readPgn(
 }
 
 type Props = {
+  providerSync: ProviderController;
+  setAutomatic: (value: boolean) => void;
+  onConnected: () => void;
   visit: Visit;
   lang: Lang;
   games: Game[];
@@ -86,6 +97,9 @@ type Props = {
 };
 
 export default function Games({
+  providerSync,
+  setAutomatic,
+  onConnected,
   visit,
   lang,
   games,
@@ -116,6 +130,7 @@ export default function Games({
   );
   const [username, setUsername] = useState(setup ? (pending?.handle ?? "") : sync?.username || "");
   const [limit, setLimit] = useState(setup ? (pending?.limit ?? 100) : sync?.limit || 100);
+  const [automatic, toggle] = useState(false);
   const [empty, emptyResult] = useState(false);
   const [pgn, setPgn] = useState("");
   const [pgnName, setPgnName] = useState("");
@@ -140,14 +155,16 @@ export default function Games({
   const previousIdentity = useRef(identity);
   const fromSubmit = useRef(false);
   useEffect(() => {
-    if (previousIdentity.current !== identity && !fromSubmit.current) {
+    const changed = previousIdentity.current !== identity;
+    if (changed && !fromSubmit.current) {
       history.setFilters(initialFilters);
       setMessage("");
       setCount(0);
     }
     previousIdentity.current = identity;
     fromSubmit.current = false;
-    if (setup) return;
+    if (setup || !changed) return;
+    toggle(false);
     if (sync) {
       setProvider(sync.provider);
       setUsername(sync.username);
@@ -156,8 +173,9 @@ export default function Games({
   }, [identity, history.setFilters, sync, setup]);
   const name = username.trim().toLowerCase();
   const linked = sync?.provider === provider && sync.username === name;
-  async function submit() {
+  async function submit(content = pgn, fastName?: string) {
     if (busy) return;
+    const isFile = local || !!fastName;
     const controller = new AbortController();
     task.current = controller;
     const signal = controller.signal;
@@ -166,45 +184,41 @@ export default function Games({
     const checkpoint = {
       version: 1 as const,
       step: "import" as const,
-      method: local ? ("pgn" as const) : provider,
-      handle: local ? undefined : name,
+      method: isFile ? ("pgn" as const) : provider,
+      handle: isFile ? undefined : name,
       limit,
     };
     if (setup) setup.change({ onboarding: { ...checkpoint, pending: true } });
     setCount(0);
     setMessage("");
-    const at = Date.now();
     try {
-      // Overlap the cursor to accommodate delayed public caches and games
-      // played near an archive boundary. The merge is idempotent.
-      const since =
-        linked && (sync.incomplete || sync.limit === limit) ? Math.max(0, sync.at - 2 * 86400000) : 0;
-      const report = local
-        ? await readPgn(pgn, color, pgnName, signal)
-        : await importGames(provider, name, { signal, since, limit, onProgress: setCount });
+      fromSubmit.current = !isFile && !linked;
+      const report = isFile
+        ? await readPgn(content, color, fastName ?? pgnName, signal)
+        : await providerSync.request(
+            { provider, username: name, limit, auto: linked ? sync.auto : automatic },
+            signal,
+            setCount,
+          );
       signal.throwIfAborted();
-      const all = mergeGames(current.current, report.games);
-      const added = all.length - current.current.length;
-      const newSync = local
-        ? undefined
-        : {
-            provider,
-            username: name,
-            at: report.incomplete ? (linked ? sync.at : 0) : at,
-            incomplete: report.incomplete,
-            limit,
-          };
-      if (setup && !report.games.length) {
+      let added = 0,
+        duplicate = 0;
+      if ("games" in report) {
+        const all = mergeGames(current.current, report.games);
+        added = all.length - current.current.length;
+        duplicate = report.games.length - added;
+        if (report.games.length) onImport(all, undefined, report.games);
+      } else {
+        added = report.added;
+        duplicate = report.updated + report.unchanged;
+        if (report.total || report.unchanged) onConnected();
+      }
+      if (setup && !(added + duplicate)) {
         emptyResult(!report.skipped && !report.incomplete);
         setup.change({ onboarding: checkpoint });
       }
-      if (report.games.length || (!local && !setup)) {
-        fromSubmit.current = !!newSync && !linked;
-        onImport(all, newSync, report.games);
-      }
-      if (added || (!local && !linked))
-        history.setFilters({ ...initialFilters, source: local ? "pgn" : provider });
-      const duplicate = report.games.length - added;
+      if (added || (!isFile && !linked))
+        history.setFilters({ ...initialFilters, source: isFile ? "pgn" : provider });
       setMessage(
         [
           report.incomplete ? t("Partial import.", "Importación parcial.") : "",
@@ -277,6 +291,35 @@ export default function Games({
             {t("Back", "Volver")}
           </button>
         </div>
+      )}
+      {sync?.provider === "chess.com" && !setup && (
+        <ProviderStatus
+          sync={sync}
+          provider={providerSync}
+          lang={lang}
+          games={games}
+          auto={setAutomatic}
+          openFile={async (file) => {
+            if (busy) return;
+            setLocal(true);
+            setPgnName(sync.username);
+            try {
+              if (file.size > 5 * 1024 * 1024) setMessage(reason("tooLarge", lang));
+              else {
+                const content = await file.text();
+                setPgn(content);
+                await submit(content, sync.username);
+              }
+            } catch {
+              setMessage(reason("malformed", lang));
+            }
+            importPanel.current?.scrollIntoView({ block: "start" });
+          }}
+          paste={() => {
+            setLocal(true);
+            requestAnimationFrame(() => importPanel.current?.querySelector("textarea")?.focus());
+          }}
+        />
       )}
       {historyFirst && (
         <>
@@ -378,7 +421,7 @@ export default function Games({
             {local ? (
               <>
                 <label>
-                  {t("PGN text", "Texto PGN")}
+                  <span>{t("PGN text", "Texto PGN")}</span>
                   <textarea
                     value={pgn}
                     rows={5}
@@ -389,6 +432,26 @@ export default function Games({
                     placeholder="1. f3 e5 2. g4 Qh4# 0-1"
                   />
                 </label>
+                {typeof navigator.clipboard?.readText === "function" && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                      try {
+                        const text = await navigator.clipboard.readText();
+                        if (!text.trim() || text.length > 5 * 1024 * 1024) throw Error();
+                        setPgn(text);
+                        await submit(text);
+                      } catch {
+                        setMessage(
+                          t("Paste the PGN into the field above.", "Pega el PGN en el campo de arriba."),
+                        );
+                      }
+                    }}
+                  >
+                    {t("Paste and analyze", "Pegar y analizar")}
+                  </button>
+                )}
                 <div className="tf-fields">
                   <label>
                     {t("PGN file", "Archivo PGN")}
@@ -405,7 +468,8 @@ export default function Games({
                           return;
                         }
                         try {
-                          setPgn(await file.text());
+                          const content = await file.text();
+                          setPgn(content);
                           setMessage("");
                         } catch {
                           setMessage(reason("malformed", lang));
@@ -496,10 +560,17 @@ export default function Games({
                 </div>
                 <small className="muted">
                   {t(
-                    "Public import only. Import games authorizes reading and saving completed standard games on this device. This does not sign you in. Never enter a password.",
-                    "Importación pública sin iniciar sesión. Al importar autorizas la lectura y el guardado en este dispositivo de partidas estándar terminadas. Nunca escribas una contraseña.",
+                    "Tempofoil is independent of Chess.com. Public import only. Import games authorizes reading and saving completed standard games on this device. This does not sign you in. Never enter a password.",
+                    "Tempofoil es independiente de Chess.com. Importación pública sin iniciar sesión. Al importar autorizas la lectura y el guardado en este dispositivo de partidas estándar terminadas. Nunca escribas una contraseña.",
                   )}
                 </small>
+                {provider === "chess.com" && (!linked || setup) && (
+                  <AutomaticSwitch
+                    lang={lang}
+                    value={!!(linked ? sync.auto : automatic)}
+                    onChange={linked ? setAutomatic : toggle}
+                  />
+                )}
                 {!setup && sync && (
                   <small>
                     {source[sync.provider]} · {sync.username} ·{" "}

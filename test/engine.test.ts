@@ -368,3 +368,100 @@ test("only mark a close judgment uncertain when depth changes enough to cross th
     uncertain: false,
   });
 });
+
+test("three real passes, interrupt after one standard decision, reach the correct final mate from both colors", async () => {
+  const { reportStage, strongerReport } = await import("../src/domain/analysis");
+  const { passCheckpoint } = await import("../src/infrastructure/review-checkpoint");
+  const { nextAnalysis, publishPass, queueFor } = await import("../src/application/batch");
+  const { parseOne } = await import("../src/domain/pgn");
+  const { initial, migrate } = await import("../src/application/profile");
+  const game = parseOne("1. f3 e5 2. g4 Qh4# 0-1", "w");
+  const slots = new Map<string, string>();
+  vi.stubGlobal("sessionStorage", {
+    getItem: (k: string) => slots.get(k),
+    setItem: (k: string, v: string) => slots.set(k, v),
+    removeItem: (k: string) => slots.delete(k),
+  });
+  const h = harness(),
+    k = harness();
+  const { fen, moves } = game;
+  const signal = new AbortController().signal;
+  try {
+    const base = { ...initial("es"), games: [game], batch: queueFor([game]) };
+    const a = await h.engine.automatic(fen, moves, undefined, () => {}, signal, new Map());
+    expect(reportStage(a)).toBe("preliminary");
+    expect(a.settings).toEqual(BATCH_SETTINGS);
+    const p = migrate({ ...base, ...publishPass(base, game, undefined, a, 10) });
+    expect(nextAnalysis(p).stage).toBe("standard");
+    expect(p.study.memory).toEqual({});
+    const pending = passCheckpoint(game, "standard", PRESETS.standard);
+    const stop = new AbortController();
+    await expect(
+      h.engine.automatic(
+        fen,
+        moves,
+        a,
+        (done) => {
+          if (done === 1) {
+            pending.save();
+            stop.abort();
+          }
+        },
+        stop.signal,
+        pending.completed,
+      ),
+    ).rejects.toMatchObject({ name: "AbortError" });
+    const restored = passCheckpoint(game, "standard", PRESETS.standard);
+    expect(restored.completed.size).toBe(1);
+    expect(passCheckpoint(game, "verifying", PRESETS.deep).completed.size).toBe(0);
+    expect(passCheckpoint(game, "standard", PRESETS.quick).completed.size).toBe(0);
+    const b = await k.engine.automatic(fen, moves, a, () => {}, signal, restored.completed);
+    expect(k.commands).not.toContain("position fen " + fen);
+    expect(reportStage(b)).toBe("standard");
+    expect(b.settings).toEqual(PRESETS.standard);
+    expect(b.pipeline?.critical).toContain(2);
+    expect(b.positions[0].lines).toHaveLength(2);
+    expect(b.positions[4].terminal).toBe("mate");
+    const q = migrate({ ...p, ...publishPass(p, p.games[0], p.analyses[game.id], b, 20) });
+    expect(nextAnalysis(q).stage).toBe("verifying");
+    const critical: number[] = [];
+    const c = await k.engine.automatic(
+      fen,
+      moves,
+      b,
+      (_n, _t, _r, i) => {
+        if (i !== undefined) critical.push(i);
+      },
+      signal,
+      new Map(),
+    );
+    expect(critical).toEqual(b.pipeline?.critical);
+    expect(c.moves[2].classification).toBe("blunder");
+    expect(c.moves[3].grade).toBe("optimal");
+    expect(c.positions.at(-1)?.terminal).toBe("mate");
+    for (const i of c.pipeline?.verified ?? []) expect(c.moves[i].depth).toBeGreaterThanOrEqual(18);
+    expect(strongerReport(c, a)).toBe(false);
+    expect(strongerReport(c, { ...a, settings: PRESETS.deep })).toBe(false);
+    expect(analysisSchema.safeParse({ ...c, pipeline: { ...c.pipeline, verified: [999] } }).success).toBe(
+      false,
+    );
+    const end = migrate({ ...q, ...publishPass(q, q.games[0], q.analyses[game.id], c, 30) });
+    expect(nextAnalysis(end).first).toBeUndefined();
+    expect(Object.values(end.study.memory).filter((row) => row.exercise.ply === 2)).toHaveLength(1);
+    expect(end.study.history).toHaveLength(0);
+    expect(publishPass(end, end.games[0], a, b, 40)).toBeUndefined();
+    const total = k.commands.length;
+    expect(await k.engine.automatic(fen, moves, c, () => {}, signal, new Map())).toBe(c);
+    expect(k.commands).toHaveLength(total);
+    if (process.env.BENCH)
+      console.log({
+        stages: [a, b, c].map(reportStage),
+        depths: [a, b, c].map((r) => r.moves.map((m) => m.depth)),
+        critical,
+      });
+  } finally {
+    h.engine.dispose();
+    k.engine.dispose();
+    vi.unstubAllGlobals();
+  }
+}, 30000);

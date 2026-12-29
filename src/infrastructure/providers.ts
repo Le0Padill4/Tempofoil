@@ -1,17 +1,26 @@
 import { z } from "zod";
-import { type Game, gameSchema } from "../domain/game";
-import { type ImportResult, mergeGames, parseOne, recordSkip } from "./import";
+import { type Game, gameSchema, normalizeGameUrl, providerIdentity } from "../domain/game";
+import { GameIndex } from "../domain/game-identity";
+import { archiveCache } from "./archive-cache";
+import { type ImportResult, type parseOne, recordSkip } from "./import";
 
+import { batchParser } from "../domain/pgn";
 export type Sync = {
   provider: "chess.com" | "lichess";
   username: string;
   at: number;
   incomplete: boolean;
   limit: number;
+  auto?: boolean;
+  checkedAt?: number;
+  retryAt?: number;
+  historySince?: number;
 };
 type Options = {
   limit?: number;
   since?: number;
+  known?: Game[];
+  historySince?: number;
   signal?: AbortSignal;
   onProgress?: (count: number) => void;
 };
@@ -22,16 +31,45 @@ function endSeconds(row: unknown) {
   const end = (row as { end_time?: unknown } | null)?.end_time;
   return typeof end === "number" && Number.isSafeInteger(end) && end > 0 ? end : 0;
 }
+function tie(row: unknown) {
+  const g = row as { url?: unknown; pgn?: unknown } | null;
+  return typeof g?.url === "string" ? g.url : typeof g?.pgn === "string" ? g.pgn : "";
+}
+const chessPlayer = z
+  .object({
+    username: z.string().max(128).optional(),
+    rating: gameSchema.shape.whiteRating.catch(undefined),
+    result: z.string().max(64).optional(),
+    title: z.string().max(32).optional(),
+  })
+  .nullish()
+  .catch(undefined);
+const pct = z.number().min(0).max(100).optional().catch(undefined);
 const chessRecord = z.object({
   rules: z.string(),
   end_time: z.number().int().positive(),
   start_time: z.int().positive().nullish().catch(undefined),
-  rated: z.boolean().optional(),
+  rated: z.boolean().optional().catch(undefined),
   pgn: z.string(),
-  url: gameSchema.shape.url,
-  time_control: z.string().max(64).optional(),
+  url: z.string().max(2048).optional().catch(undefined),
+  time_control: z.string().max(64).optional().catch(undefined),
+  time_class: gameSchema.shape.timeClass.catch(undefined),
+  eco: z.string().max(512).optional().catch(undefined),
+  opening: gameSchema.shape.opening.catch(undefined),
+  accuracies: z.object({ white: pct, black: pct }).optional().catch(undefined),
+  white: chessPlayer,
+  black: chessPlayer,
 });
+const lichessPlayer = z
+  .object({
+    rating: gameSchema.shape.whiteRating.catch(undefined),
+    ratingDiff: gameSchema.shape.whiteRatingDiff.catch(undefined),
+    user: z.object({ title: z.string().optional() }).optional().catch(undefined),
+  })
+  .optional()
+  .catch(undefined);
 const lichessRecord = z.object({
+  players: z.object({ white: lichessPlayer, black: lichessPlayer }).optional().catch(undefined),
   id: z.string().regex(/^[a-zA-Z0-9]{8}$/),
   variant: z.string(),
   rated: z.boolean(),
@@ -42,17 +80,36 @@ const lichessRecord = z.object({
   clocks: gameSchema.shape.clockCs.catch(undefined),
 });
 
-function parseRemote(record: unknown, name: string, platform: Sync["provider"]): Game {
+function parseRemote(record: unknown, name: string, platform: Sync["provider"], read: typeof parseOne): Game {
   if (platform === "chess.com") {
     const r = chessRecord.parse(record);
     if (r.rules !== "chess") throw Error("variant");
-    const g = parseOne(r.pgn.trim(), "w", name);
+    const g = read(r.pgn.trim(), "w", name);
+    for (const side of ["white", "black"] as const) {
+      const user = r[side]?.username;
+      if (user && user.toLowerCase() !== g[side].toLowerCase()) throw Error("malformed");
+    }
+    const url = [normalizeGameUrl(r.url), g.url].find((x) => x?.startsWith("https://www.chess.com/"));
+    const providerId = providerIdentity(url);
+    const accuracies =
+      r.accuracies?.white !== undefined || r.accuracies?.black !== undefined ? r.accuracies : undefined;
+    const slug = /^https:\/\/www\.chess\.com\/openings\/([a-zA-Z0-9_.-]{1,200})$/.exec(r.eco ?? "")?.[1];
     const completedAt = r.end_time * 1000;
     const startedAt = r.start_time ? r.start_time * 1000 : g.startedAt;
     return gameSchema.parse({
       ...g,
       provider: platform,
-      url: r.url,
+      id: providerId ?? g.id,
+      url,
+      providerId,
+      accuracies,
+      timeClass: r.time_class,
+      whiteRating: g.whiteRating ?? r.white?.rating,
+      blackRating: g.blackRating ?? r.black?.rating,
+      bot: g.bot || r.white?.title === "BOT" || r.black?.title === "BOT" || undefined,
+      eco: g.eco ?? gameSchema.shape.eco.safeParse(r.eco).data,
+      opening: g.opening ?? r.opening ?? slug?.replaceAll("-", " "),
+      termination: g.termination ?? [r.white?.result, r.black?.result].find((s) => s && s !== "win"),
       date: r.end_time * 1000,
       completedAt,
       startedAt,
@@ -69,7 +126,7 @@ function parseRemote(record: unknown, name: string, platform: Sync["provider"]):
             : r.start_time
               ? "provider"
               : "declared",
-      rated: r.rated,
+      rated: r.rated ?? g.rated,
       timeControl: r.time_control || g.timeControl,
     });
   }
@@ -89,9 +146,14 @@ function parseRemote(record: unknown, name: string, platform: Sync["provider"]):
     ].includes(r.status)
   )
     throw Error("unfinished");
-  const g = parseOne(r.pgn.trim(), "w", name);
+  const g = read(r.pgn.trim(), "w", name);
   return gameSchema.parse({
     ...g,
+    whiteRating: g.whiteRating ?? r.players?.white?.rating,
+    blackRating: g.blackRating ?? r.players?.black?.rating,
+    whiteRatingDiff: r.rated ? (r.players?.white?.ratingDiff ?? g.whiteRatingDiff) : undefined,
+    blackRatingDiff: r.rated ? (r.players?.black?.ratingDiff ?? g.blackRatingDiff) : undefined,
+    bot: r.players?.white?.user?.title === "BOT" || r.players?.black?.user?.title === "BOT" || g.bot,
     startedAt: r.createdAt,
     startSource: "lichess-created",
     lastMoveAt: r.lastMoveAt,
@@ -105,6 +167,7 @@ function parseRemote(record: unknown, name: string, platform: Sync["provider"]):
         : "provider",
     provider: platform,
     url: `https://lichess.org/${r.id}`,
+    providerId: "lichess-" + r.id,
     date: r.lastMoveAt || r.createdAt,
     rated: r.rated,
   });
@@ -164,6 +227,10 @@ function cooldown(host: string) {
   }
 }
 
+export function providerRetryAt(provider: Sync["provider"]) {
+  return cooldown(provider === "chess.com" ? "api.chess.com" : "lichess.org");
+}
+
 async function request(url: string, signal: AbortSignal, onLine?: (s: string) => void) {
   const api = new URL(url);
   const host = api.host;
@@ -173,15 +240,20 @@ async function request(url: string, signal: AbortSignal, onLine?: (s: string) =>
     : url;
   const hosted = relay && import.meta.env.VITE_DEVICE_DEMO === "1";
   const endpoint = hosted ? "/api/archive?path=" + encodeURIComponent(path) : path;
+  // Avoid triggering CORS preflights when an optional direct browser import
+  // relies on the user agent's built-in HTTP cache.
+  const cache = !onLine && (relay || typeof window === "undefined") ? archiveCache(endpoint) : undefined;
   const attempts = 3;
   for (let n = 0; n < attempts; n++) {
     signal.throwIfAborted();
+    if (cache?.fresh !== undefined) return cache.fresh;
     if (cooldown(host) > Date.now()) throw Error("rate");
     try {
       const result = await fetch(endpoint, {
         signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
         headers: {
           Accept: onLine ? "application/x-ndjson" : "application/json",
+          ...cache?.headers,
           ...(relay ? { "X-Tempofoil": "1" } : {}),
           ...(typeof window === "undefined"
             ? { "User-Agent": "Tempofoil/0.1 (public archive integration test)" }
@@ -191,12 +263,21 @@ async function request(url: string, signal: AbortSignal, onLine?: (s: string) =>
         redirect: "error",
         referrerPolicy: "no-referrer",
       });
-      if (result.ok) return await readBody(result, onLine);
+      if (result.status === 304 && cache?.body !== undefined) {
+        cache.store(result, cache.body);
+        return cache.body;
+      }
+      if (result.ok) {
+        const body = await readBody(result, onLine);
+        cache?.store(result, body);
+        return body;
+      }
       await result.body?.cancel();
       if (result.status === 429) {
-        const seconds = Number(result.headers.get("retry-after")) || 60;
+        const retry = result.headers.get("retry-after") ?? "";
+        const until = /^\d{1,10}$/.test(retry) ? Date.now() + Number(retry) * 1000 : Date.parse(retry) || 0;
         try {
-          localStorage.setItem(`tempofoil:pause:${host}`, String(Date.now() + Math.max(seconds, 60) * 1000));
+          localStorage.setItem(`tempofoil:pause:${host}`, String(Math.max(until, Date.now() + 60000)));
         } catch {}
         throw Error("rate");
       }
@@ -212,10 +293,24 @@ async function request(url: string, signal: AbortSignal, onLine?: (s: string) =>
   throw Error("unavailable");
 }
 
+// The initial limit is the desired size of the historical sample. After
+// linking it becomes a page budget for *changes*, never a cutoff on catch-up.
+function reconcileSince(since: number, historySince = 0) {
+  const month = new Date(since);
+  const prior = Date.UTC(month.getUTCFullYear(), month.getUTCMonth() - 1, 1);
+  // Retain the original history boundary even if page one added many more
+  // games. Deriving it from a new oldest game mid-sync could drop late rows.
+  return Math.max(prior, historySince);
+}
 async function fetchHistory(provider: Sync["provider"], name: string, options: Options) {
   const { signal = new AbortController().signal, onProgress } = options;
   const limit = Math.min(500, Math.max(1, Math.trunc(options.limit || 100)));
-  const since = Math.max(0, Math.trunc(options.since || 0));
+  const start = Math.max(0, Math.trunc(options.since || 0));
+  const incremental = provider === "chess.com" && start > 0 && options.known !== undefined;
+  const since = incremental ? reconcileSince(start, options.historySince) : start;
+  const index = new GameIndex(options.known ?? []);
+  const read = batchParser();
+  const unchanged = new Set<string>();
   // Fetch one extra eligible record on incremental sync to avoid silently
   // advancing the cursor when a burst exceeds the requested window.
   const windowSize = since > 0 ? limit + 1 : limit;
@@ -226,10 +321,20 @@ async function fetchHistory(provider: Sync["provider"], name: string, options: O
     signal.throwIfAborted();
     if (ids.size >= windowSize) return;
     try {
-      const game = parseRemote(record, name, provider);
-      if (game.date < since || ids.has(game.id)) return;
+      const parsed = parseRemote(record, name, provider, read);
+      if (parsed.date < since) return;
+      const { game, changed } = index.put({ ...parsed, importedAt });
+      if (ids.has(game.id)) {
+        if (changed) report.games[report.games.findIndex((g) => g.id === game.id)] = game;
+        return;
+      }
+      if (incremental && !changed) {
+        unchanged.add(game.id);
+        return;
+      }
+      unchanged.delete(game.id);
       ids.add(game.id);
-      report.games.push({ ...game, importedAt });
+      report.games.push(game);
       onProgress?.(report.games.length);
     } catch (e) {
       recordSkip(report, e);
@@ -255,7 +360,7 @@ async function fetchHistory(provider: Sync["provider"], name: string, options: O
         const { games } = z
           .object({ games: z.array(z.unknown()) })
           .parse(JSON.parse(await request(base + month, signal)));
-        games.sort((a, b) => endSeconds(a) - endSeconds(b));
+        games.sort((a, b) => endSeconds(a) - endSeconds(b) || tie(b).localeCompare(tie(a)));
         for (let i = games.length - 1; i >= 0 && ids.size < windowSize; i--) {
           const end = games[i] as { end_time?: number } | null;
           if (typeof end?.end_time === "number" && end.end_time * 1000 < since) continue;
@@ -295,10 +400,13 @@ async function fetchHistory(provider: Sync["provider"], name: string, options: O
   }
   signal.throwIfAborted();
   if (report.games.length > limit) {
-    recordSkip(report, Error("limit"));
+    if (incremental) {
+      report.more = true;
+    } else recordSkip(report, Error("limit"));
     report.games.length = limit;
   }
-  report.games = mergeGames([], report.games);
+  if (unchanged.size) report.unchanged = unchanged.size;
+  report.games.sort((a, b) => b.date - a.date || a.id.localeCompare(b.id));
   return report;
 }
 

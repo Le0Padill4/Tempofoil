@@ -1,7 +1,7 @@
 import { Chess, type Color, type Move, type PieceSymbol } from "chess.js";
 import type { Assessment, Evaluation, Line, Score } from "./analysis";
 
-export const CLASSIFIER_VERSION = "tempofoil-wdl/3";
+export const CLASSIFIER_VERSION = "tempofoil-wdl/4";
 export const CLASSIFICATIONS = [
   "brilliant",
   "great",
@@ -16,7 +16,7 @@ export const CLASSIFICATIONS = [
   "blunder",
 ] as const;
 export type Classification = (typeof CLASSIFICATIONS)[number];
-// Preserve the original assessment and serialized v3 classifier. A forced or
+// Preserve the original assessment and serialized historical classifiers. A forced or
 // inconclusive turn takes precedence over a numeric or book classification.
 export const REVIEW_KINDS = [...CLASSIFICATIONS, "forced", "uncertain"] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
@@ -41,12 +41,19 @@ export function expectedScore(score: Score, mover: Color) {
   if (score.wdl) {
     const [wins, draws, losses] = score.wdl;
     const total = wins + draws + losses;
-    if (total) return ((mover === "w" ? wins : losses) + 0.5 * draws) / total;
+    if (total && score.wdl.every((v) => Number.isFinite(v) && v >= 0))
+      return ((mover === "w" ? wins : losses) + 0.5 * draws) / total;
   }
   return 1 / (1 + Math.exp((-score.cp * sign) / 210));
 }
 
 export function expectedLoss(best: Score, played: Score, color: Color) {
+  // Comparing an engine WDL with a cp fallback can manufacture a loss even
+  // at identical scores. Use the same scale on both nonterminal branches.
+  if (!!best.wdl !== !!played.wdl && best.mate === undefined && played.mate === undefined) {
+    best = { cp: best.cp };
+    played = { cp: played.cp };
+  }
   // Keep exact WDL half-points on classification boundaries despite binary rounding.
   return Math.max(0, Math.round((expectedScore(best, color) - expectedScore(played, color)) * 1e12) / 1e12);
 }
@@ -120,7 +127,8 @@ export function needsVerification(move: Move, root: Evaluation, played: Score, p
   const best = root.lines[0],
     runner = root.lines[1];
   const loss = expectedLoss(best, played, move.color);
-  if (loss >= 0.05 || expectedScore(played, move.color) - expectedScore(best, move.color) > 0.03) return true;
+  if (loss >= 0.05 || expectedLoss(played, best, move.color) > 0.03) return true;
+  if ((best.cp - played.cp) * (move.color === "w" ? 1 : -1) >= 180) return true;
   if (best.mate !== undefined || played.mate !== undefined) return !move.san.endsWith("#");
   if (runner && expectedLoss(best, runner, move.color) >= 0.12 && best.san === move.san) return true;
   if (move.san === best.san && (move.san.endsWith("+") || move.captured)) return true;
@@ -181,8 +189,19 @@ export function decision(
   };
   if (!evidence.checked || forced || root.depth < 8 || move.san.endsWith("#")) return fallback;
   if (!validCandidate(move.before, best)) return fallback;
+  const provenMate =
+    best.san.endsWith("#") &&
+    best.mate !== undefined &&
+    new Chess(verifiedLine(move.before, best.pv)[0].after).isCheckmate();
+  if (!provenMate && (evidence.stability === "changed" || evidence.stability === "limited")) return fallback;
   const peers = runner && runner.uci !== best.uci && validCandidate(move.before, runner);
   const value = expectedScore(played, mover);
+  // Do not interpret a temporary sacrifice followed immediately by recouping
+  // the material as a brilliant decision. Require a matching principal line.
+  const supported =
+    pv.every((m, i) => best.pv[i] === m.san) &&
+    pv.length >= 3 &&
+    (best.mate !== undefined || (pv.length >= 5 && (materialSwing ?? 0) <= -2));
   const second = peers ? expectedScore(runner, mover) : undefined;
   if (
     top &&
@@ -192,7 +211,7 @@ export function decision(
     price[move.piece] >= 3 &&
     move.piece !== "k" &&
     !move.promotion &&
-    pv.length >= 3 &&
+    supported &&
     pv[1].captured === move.piece &&
     pv[1].to === move.to &&
     balance(pv.slice(0, 3), mover) <= -2 &&
@@ -248,7 +267,7 @@ export function decision(
     const forcedWin =
       best.mate !== undefined &&
       Math.abs(best.mate) > 0 &&
-      (Math.abs(best.mate) > 1 || new Chess(verifiedLine(move.before, best.pv)[0].after).isCheckmate());
+      (Math.abs(best.mate) > 1 ? best.pv.length >= 3 : provenMate);
     const winning = verifiedLine(move.before, best.pv);
     if (forcedWin || (winning.length >= 3 && balance(winning, mover) >= 2)) {
       const path = winning.map((x) => x.san).join(" ");

@@ -1,5 +1,7 @@
 # Public histories and PGN
 
+> Para la edición personal actual, consulta [sincronización, análisis por etapas y límites](review/README.md) y [métricas de rendimiento](review/performance.md). El texto que sigue documenta la versión anterior.
+
 ## 1.4 review build
 
 The guest, PGN and public import paths work without credentials. During onboarding choose Import from Chess.com, Lichess or Paste PGN. Returning users can jump from Games to the import form below their history. Every monthly Chess.com archive is sorted by the supplied end time before limiting the eligible sample. A test deliberately reverses the input order across two archives. It checks the exact 100 retained PGNs out of 102, the player's 64 king-pawn decisions and the 64 Sicilian replies. The corresponding [release evidence](V14-QA-REPORT.md) separates fixtures and live results.

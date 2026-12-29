@@ -1,0 +1,89 @@
+.learning-signals {
+  min-width: 0;
+  max-width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.learning-signals h2,
+.learning-signals > a,
+.learning-signals summary,
+.learning-signals label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  line-height: 1.35;
+}
+.learning-signals h2 {
+  font-size: 1.05rem;
+  padding-bottom: 0.5rem;
+}
+.learning-signals svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.learning-signals a {
+  color: var(--accent);
+}
+.learning-signals > a,
+.learning-signals summary,
+.learning-signals label {
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0.6rem 0;
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+}
+.learning-signals summary {
+  display: list-item;
+  color: var(--accent);
+}
+.learning-signals label {
+  justify-content: flex-start;
+}
+.learning-signals small,
+.learning-signals p {
+  display: block;
+  color: var(--muted);
+  line-height: 1.45;
+  font-size: 0.9rem;
+}
+.learning-signals table {
+  width: 100%;
+  font-size: 0.86rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.learning-signals :is(td, th) {
+  width: 28%;
+  text-align: right;
+  vertical-align: middle;
+  padding: 0.5rem 0.15rem;
+  border-bottom: 1px solid var(--line);
+}
+.learning-signals th:first-child {
+  width: 44%;
+  text-align: left;
+}
+.learning-signals table a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+}
+.learning-signals input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 0;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.learning-signals details > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}

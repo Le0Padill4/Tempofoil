@@ -57,6 +57,15 @@ export async function localStore(lang: Lang) {
   let writes = Promise.resolve();
   return {
     profile,
+    // Adopt a committed snapshot only in an idle tab. Never acknowledge a newer
+    // revision while a local edit is in flight or a conflict awaits recovery.
+    async follow(accept: (profile: Profile) => boolean) {
+      const start = revision;
+      const entry = await db.get("profiles", "local");
+      if (!entry || entry.revision <= start || start !== revision) return;
+      const next = migrate(entry.data);
+      if (accept(next)) revision = entry.revision;
+    },
     automatic,
     fresh: !entry,
     save: (p: Profile) => {

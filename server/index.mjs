@@ -123,7 +123,7 @@ export function createApp({
     } catch (error) {
       if (res.headersSent || res.destroyed) return;
       if (error instanceof AccountError) {
-        if (error.status === 429) res.setHeader("Retry-After", 60);
+        if (error.status === 429 && !res.hasHeader("Retry-After")) res.setHeader("Retry-After", 60);
         return json(res, error.status, { error: error.message });
       }
       json(res, 500, { error: "unavailable" });

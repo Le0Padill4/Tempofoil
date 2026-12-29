@@ -1,0 +1,106 @@
+{
+  "source": "Lichess CC0",
+  "target": "Pre-game Lichess rating, not a game rating",
+  "sources": [
+    {
+      "month": "2026-08",
+      "url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-08.pgn.zst",
+      "bytes": 33554432,
+      "sha256": "9bc2a541e19d14bf222b5bd62c9a6adae5307c78b83ac793387bc20a83a11dd1",
+      "games": 99311,
+      "annotated": 10614,
+      "held": 2911
+    },
+    {
+      "month": "2026-09",
+      "url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-09.pgn.zst",
+      "bytes": 33554432,
+      "sha256": "d629023c6ceb487afcd676cc840e744a1f97b8f8782e9f0af3f846998fa205f6",
+      "games": 100418,
+      "annotated": 9483,
+      "held": 2915
+    },
+    {
+      "month": "2026-10",
+      "url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-10.pgn.zst",
+      "bytes": 33554432,
+      "sha256": "e6efeff6309c488788b3a72c904381bca665008fdbb347f0cea6624344a54825",
+      "games": 100290,
+      "annotated": 8790,
+      "held": 2690
+    }
+  ],
+  "interval": "90% split-conformal diagnostic only",
+  "halfWidth": 14.798,
+  "overall": {
+    "n": 2690,
+    "mae": 12.463,
+    "bias": -1.267,
+    "baselineMAE": 12.386,
+    "improvement": -0.077,
+    "coverage": 0.881
+  },
+  "speed": {
+    "bullet": {
+      "n": 609,
+      "mae": 8.964,
+      "bias": -1.731,
+      "baselineMAE": 8.849,
+      "improvement": -0.115,
+      "coverage": 0.916
+    },
+    "blitz": {
+      "n": 1292,
+      "mae": 9.992,
+      "bias": -0.873,
+      "baselineMAE": 9.924,
+      "improvement": -0.068,
+      "coverage": 0.906
+    },
+    "rapid": {
+      "n": 789,
+      "mae": 19.209,
+      "bias": -1.553,
+      "baselineMAE": 19.147,
+      "improvement": -0.062,
+      "coverage": 0.814
+    },
+    "daily": {
+      "n": 0
+    }
+  },
+  "rating": {
+    "<1000": {
+      "n": 206,
+      "mae": 15.443,
+      "bias": 2.919,
+      "baselineMAE": 15.578,
+      "improvement": 0.135,
+      "coverage": 0.748
+    },
+    "1000-1399": {
+      "n": 660,
+      "mae": 18.661,
+      "bias": 2.209,
+      "baselineMAE": 18.526,
+      "improvement": -0.135,
+      "coverage": 0.82
+    },
+    "1400-1799": {
+      "n": 1035,
+      "mae": 11.069,
+      "bias": -3.378,
+      "baselineMAE": 10.956,
+      "improvement": -0.113,
+      "coverage": 0.904
+    },
+    "1800+": {
+      "n": 789,
+      "mae": 8.329,
+      "bias": -2.498,
+      "baselineMAE": 8.293,
+      "improvement": -0.036,
+      "coverage": 0.937
+    }
+  }
+}

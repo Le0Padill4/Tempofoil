@@ -1,5 +1,5 @@
 import { Chess, DEFAULT_POSITION } from "chess.js";
-import { type Game, gameSchema } from "./game";
+import { type Game, gameSchema, normalizeGameUrl, providerIdentity } from "./game";
 
 function timestamp(date: string, time: string) {
   if (!/^\d{4}\.\d\d\.\d\d$/.test(date)) return 0;
@@ -23,6 +23,10 @@ function instant(date: string, time: string, zone: string) {
   return at > 0 ? { at, source: "pgn-offset" as const } : undefined;
 }
 
+// Use explicit recorded changes only. Never estimate them from adjacent games.
+function ratingDiff(input?: string) {
+  return input && /^[+-]?\d{1,4}$/.test(input) ? Number(input) : undefined;
+}
 function rating(input?: string) {
   return input && /^\d{1,4}$/.test(input) ? Number(input) : undefined;
 }
@@ -106,6 +110,17 @@ function clockMarkers(comment: string) {
 // Keep time metadata separate from game identity. Old profiles already have
 // the original PGN, so their clock comments do not need a storage migration.
 export function postMoveSeconds(game: Game): (number | null)[] | undefined {
+  if (game.sourcePgn) {
+    try {
+      const source = readClockComments({ ...game, pgn: game.sourcePgn });
+      if (source) return source;
+    } catch {
+      // A malformed supplemental clock source cannot invalidate the original PGN.
+    }
+  }
+  return readClockComments(game);
+}
+function readClockComments(game: Game): (number | null)[] | undefined {
   const { pgn, moves, clockCs } = game;
   if (game.provider === "lichess" && clockCs?.length === moves.length) return clockCs.map((t) => t / 100);
   if (!/\[%clk\s/i.test(pgn) || pgn.includes("\0")) return;
@@ -245,7 +260,12 @@ function parse(pgn: string, color: "w" | "b", username?: string, cache?: Map<str
     ]),
   );
   const link = tags.get("link") || tags.get("site");
-  const url = gameSchema.shape.url.safeParse(link).data;
+  const url = normalizeGameUrl(link);
+  const bot = ["white", "black"].some(
+    (side) =>
+      /^(?:program|computer|bot)$/i.test(tags.get(side + "type") ?? "") ||
+      /^bot$/i.test(tags.get(side + "title") ?? ""),
+  );
   const event = tags.get("event")?.toLowerCase() || "";
   const rated = event.startsWith("rated ") ? true : /^(casual|unrated) /.test(event) ? false : undefined;
   return gameSchema.parse({
@@ -264,8 +284,15 @@ function parse(pgn: string, color: "w" | "b", username?: string, cache?: Map<str
     fen,
     moves,
     url,
+    providerId: providerIdentity(url),
+    bot: bot || undefined,
+    eco: gameSchema.shape.eco.safeParse(tags.get("eco")?.toUpperCase()).data,
+    opening: gameSchema.shape.opening.safeParse(tags.get("opening")).data,
+    termination: gameSchema.shape.termination.safeParse(tags.get("termination")).data,
     rated,
     pgn,
+    whiteRatingDiff: ratingDiff(tags.get("whiteratingdiff")),
+    blackRatingDiff: ratingDiff(tags.get("blackratingdiff")),
     whiteRating: rating(tags.get("whiteelo")),
     blackRating: rating(tags.get("blackelo")),
     timeControl: tags.get("timecontrol") || "?",

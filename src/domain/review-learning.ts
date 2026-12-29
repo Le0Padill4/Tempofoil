@@ -79,7 +79,8 @@ export function retreat(move: Assessment) {
   const actual = before.move(move.san, { strict: true });
   const enemy = before.turn();
   if (actual.promotion || actual.isKingsideCastle() || actual.isQueensideCastle()) return;
-  const attackers = new Chess(actual.before).attackers(actual.from, enemy);
+  const original = new Chess(actual.before);
+  const attackers = original.attackers(actual.from, enemy);
   if (!attackers.length || before.isAttacked(actual.to, enemy)) return;
   const [en, es] = {
     q: ["queen", "la dama"],
@@ -89,9 +90,10 @@ export function retreat(move: Assessment) {
     n: ["knight", "el caballo"],
     b: ["bishop", "el alfil"],
   }[actual.piece];
+  const knight = attackers.length === 1 && original.get(attackers[0])?.type === "n";
   return {
-    en: `Moving the ${en} from ${actual.from} to ${actual.to} escapes the attack from ${attackers.join(", ")}.`,
-    es: `Al ir de ${actual.from} a ${actual.to}, ${es} escapa del ataque desde ${attackers.join(", ")}.`,
+    en: `Moving the ${en} from ${actual.from} to ${actual.to} escapes the attack ${knight ? "by the knight on" : "from"} ${attackers.join(", ")}.`,
+    es: `Al ir de ${actual.from} a ${actual.to}, ${es} escapa del ataque ${knight ? "del caballo de" : "desde"} ${attackers.join(", ")}.`,
   };
 }
 export function issueAt(m: Assessment, root: Evaluation) {

@@ -1,8 +1,11 @@
-import { combineGame, type Game } from "../domain/game";
+import type { Game } from "../domain/game";
+import { GameIndex } from "../domain/game-identity";
 import { parseOne, batchParser } from "../domain/pgn";
 export { parseOne };
 export type ImportResult = {
   games: Game[];
+  more?: boolean;
+  unchanged?: number;
   skipped: number;
   incomplete: boolean;
   issues: string[];
@@ -44,10 +47,7 @@ export function parsePgn(text: string, color: "w" | "b" = "w", username?: string
 }
 
 export function mergeGames(existing: Game[], incoming: Game[]): Game[] {
-  const byId = new Map(existing.map((g) => [g.id, g]));
-  for (const game of incoming) {
-    const stored = byId.get(game.id);
-    byId.set(game.id, stored ? combineGame(stored, game) : game);
-  }
-  return [...byId.values()].sort((a, b) => b.date - a.date || a.id.localeCompare(b.id));
+  const index = new GameIndex(existing);
+  for (const game of incoming) index.put(game);
+  return index.sorted();
 }

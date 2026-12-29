@@ -1,10 +1,13 @@
 import { Chess, type Color, type Move } from "chess.js";
 import {
+  criticalIndices,
+  criticalSettings,
   compareIterations,
   prepareReview,
   verificationBudget,
   type DecisionSearch,
   type ReviewJob,
+  type EvaluatedDecision,
 } from "../domain/review-search";
 import {
   asksForDefense,
@@ -15,6 +18,9 @@ import {
 } from "../domain/classification";
 import {
   accuracy,
+  PRESETS,
+  reportStage,
+  BATCH_SETTINGS,
   assess,
   ENGINE_VERSION,
   terminal,
@@ -385,7 +391,14 @@ export class Engine {
     }, signal);
   }
 
-  private async evaluateDecision(job: DecisionSearch, settings: Settings, token: AbortSignal, book: boolean) {
+  private async evaluateDecision(
+    job: DecisionSearch,
+    settings: Settings,
+    token: AbortSignal,
+    book: boolean,
+    previous?: EvaluatedDecision,
+    verifying = false,
+  ) {
     const { position, move, after, forced, following, index } = job;
     let compared = await this.compare(position, move, after, settings, token);
     // A busy mobile worker can exhaust the time slice during startup.
@@ -397,20 +410,37 @@ export class Engine {
     if (
       !forced &&
       settings.depth >= 5 &&
-      needsVerification(move, compared.root, compared.played, compared.playedPV)
+      (verifying || needsVerification(move, compared.root, compared.played, compared.playedPV))
     ) {
-      const extra = verificationBudget(settings, compared.root.depth);
+      // The previous pass supplies a genuinely independent root comparison
+      // (including its restricted line), without another search per decision.
+      const reuse =
+        previous?.assessment.played &&
+        previous.root.depth >= 5 &&
+        previous.root.depth < compared.root.depth &&
+        previous.assessment.san === move.san &&
+        previous.assessment.fen === move.before;
+      const extra = verifying ? settings : verificationBudget(settings, compared.root.depth);
       // A manual search may already have reached the ceiling. Cross-check
       // it at a different horizon instead of treating a cache hit as evidence.
       const ceiling = compared.root.depth === 22;
-      const recheck = await this.compare(
-        position,
-        move,
-        after,
-        ceiling ? { ...extra, depth: 20 } : extra,
-        token,
-      );
-      const [first, second] = ceiling ? [recheck, compared] : [compared, recheck];
+      const secondLook = async () => {
+        if (reuse && previous.assessment.played)
+          return {
+            first: { root: previous.root, played: previous.assessment.played },
+            second: compared,
+          };
+        const fallback = ceiling || verifying;
+        const recheck = await this.compare(
+          position,
+          move,
+          after,
+          fallback ? { ...extra, depth: Math.max(1, compared.root.depth - 2) } : extra,
+          token,
+        );
+        return fallback ? { first: recheck, second: compared } : { first: compared, second: recheck };
+      };
+      const { first, second } = await secondLook();
       if (
         first.root.depth >= (ceiling ? 8 : 1) &&
         second.root.depth >= 8 &&
@@ -472,6 +502,7 @@ export class Engine {
       const { isBookMove } = await import("./eco");
       token.throwIfAborted();
       const { jobs, final, last } = prepareReview(board, moves);
+      const previous = plan.preview;
       const order = new Set([...(plan.first ?? []).filter((i) => !!jobs[i]), ...jobs.keys()]);
       let done = 0;
       onProgress(done, moves.length + 1);
@@ -479,14 +510,30 @@ export class Engine {
         token.throwIfAborted();
         const job = jobs[i];
         const restored = plan.completed?.get(i);
+        const old =
+          previous && previous.moves[i]?.fen === job.move.before && previous.moves[i].san === job.move.san
+            ? { root: previous.positions[i], assessment: previous.moves[i] }
+            : undefined;
         const decision =
           restored?.assessment.fen === job.move.before && restored.assessment.san === job.move.san
             ? restored
-            : await this.evaluateDecision(job, settings, token, isBookMove(job.move.before, job.move.san));
-        positions[i] = decision.root;
-        assessments[i] = decision.assessment;
-        plan.completed?.set(i, decision);
-        onProgress(++done, moves.length + 1, decision.root, i);
+            : old &&
+                old.root.depth >= settings.depth &&
+                old.root.lines.length >= settings.multiPV &&
+                previous?.classifier === CLASSIFIER_VERSION
+              ? old
+              : await this.evaluateDecision(
+                  job,
+                  settings,
+                  token,
+                  isBookMove(job.move.before, job.move.san),
+                  old,
+                );
+        const strongest = betterDecision(old, decision);
+        positions[i] = strongest.root;
+        assessments[i] = strongest.assessment;
+        plan.completed?.set(i, strongest);
+        onProgress(++done, moves.length + 1, strongest.root, i);
       }
       token.throwIfAborted();
       if (final) positions.push(final);
@@ -495,7 +542,16 @@ export class Engine {
         const depths = completedDepths(roots, Math.min(settings.multiPV, board.moves().length));
         positions.push(evaluation(board.fen(), roots, Math.max(...depths)));
       }
+      const priorEnd = previous?.positions[moves.length];
+      if (!final && priorEnd && priorEnd.depth > positions[moves.length].depth)
+        positions[moves.length] = priorEnd;
       onProgress(++done, moves.length + 1, positions[moves.length], moves.length);
+      // Material or the wrong piece returning home cannot reopen a phase.
+      for (let i = 1; i < assessments.length; i++) {
+        const phase = assessments[i - 1].phase;
+        if (phase === "endgame" || (phase === "middlegame" && assessments[i].phase === "opening"))
+          assessments[i] = { ...assessments[i], phase };
+      }
       return {
         engine: ENGINE_VERSION,
         classifier: CLASSIFIER_VERSION,
@@ -506,4 +562,115 @@ export class Engine {
       };
     }, signal);
   }
+
+  /** A single resumable pass. The application publishes and persists each
+   * result separately before scheduling any further work on that game. */
+  async automatic(
+    fen: string,
+    moves: readonly string[],
+    previous: Analysis | undefined,
+    progress: Progress,
+    signal: AbortSignal,
+    completed: Map<number, EvaluatedDecision>,
+  ): Promise<Analysis> {
+    signal.throwIfAborted();
+    if (!previous) {
+      const a = await this.analyze(fen, moves, BATCH_SETTINGS, progress, signal, { completed });
+      return {
+        ...a,
+        pipeline: {
+          version: 1,
+          stage: "preliminary",
+          critical: criticalIndices(a.moves, a.positions),
+          verified: [],
+        },
+      };
+    }
+    if (
+      previous.moves.length !== moves.length ||
+      previous.moves[0]?.fen !== fen ||
+      previous.moves.some((m, i) => m.san !== moves[i])
+    )
+      throw Error("Game changed");
+    const stage = reportStage(previous);
+    if (stage === "preliminary") {
+      const a = await this.analyze(fen, moves, PRESETS.standard, progress, signal, {
+        completed,
+        preview: previous,
+      });
+      const critical = criticalIndices(a.moves, a.positions);
+      // Keep candidates that changed materially between the quick and standard passes.
+      for (const [i, m] of a.moves.entries()) {
+        const prev = previous.moves[i];
+        if (
+          prev.grade !== "forced" &&
+          (Math.abs(prev.loss - m.loss) >= 8 || (prev.grade === "major" && prev.best !== m.best)) &&
+          !critical.includes(i)
+        )
+          critical.push(i);
+      }
+      return { ...a, pipeline: { version: 1, stage: "standard", critical, verified: [] } };
+    }
+    if (stage !== "standard") return previous;
+    return this.session(async (token) => {
+      const positions = previous.positions.slice(),
+        assessments = previous.moves.slice();
+      const critical = previous.pipeline?.critical ?? criticalIndices(assessments, positions);
+      const { jobs } = prepareReview(checkedBoard(fen), moves);
+      const verified: number[] = [];
+      let done = 0;
+      progress(done, critical.length);
+      for (const i of critical) {
+        token.throwIfAborted();
+        const job = jobs[i],
+          old = { root: positions[i], assessment: assessments[i] };
+        const restored = completed.get(i);
+        const result =
+          restored?.assessment.fen === job.move.before && restored.assessment.san === job.move.san
+            ? restored
+            : await this.evaluateDecision(
+                job,
+                criticalSettings(old.assessment, old.root),
+                token,
+                !!old.assessment.book,
+                old,
+                true,
+              );
+        const strongest = betterDecision(old, result);
+        const m = strongest.assessment;
+        positions[i] = strongest.root;
+        assessments[i] = { ...m, phase: old.assessment.phase };
+        completed.set(i, strongest);
+        if (m.depth >= 18 && m.checked && m.grade !== "uncertain") verified.push(i);
+        progress(++done, critical.length, strongest.root, i);
+      }
+      const full =
+        verified.length === critical.length &&
+        assessments.every(
+          (m, i) =>
+            m.depth >= 14 &&
+            m.grade !== "uncertain" &&
+            (m.grade === "forced" || positions[i].lines.length >= 2),
+        );
+      return {
+        ...previous,
+        positions,
+        moves: assessments,
+        pipeline: { version: 1, stage: full ? "verified" : "insufficient", critical, verified },
+        accuracy: { w: accuracy(assessments, "w"), b: accuracy(assessments, "b") },
+      };
+    }, signal);
+  }
+}
+
+function betterDecision(old: EvaluatedDecision | undefined, candidate: EvaluatedDecision) {
+  if (!old) return candidate;
+  if (
+    old.root.depth > candidate.root.depth ||
+    (old.root.depth === candidate.root.depth &&
+      (old.root.lines.length > candidate.root.lines.length ||
+        (old.assessment.checked && !candidate.assessment.checked)))
+  )
+    return old;
+  return candidate;
 }

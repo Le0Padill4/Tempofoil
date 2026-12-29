@@ -107,3 +107,15 @@ test("an expansion cannot overwrite the existing schedule of a second game", () 
   expect(accepted.study.memory).toEqual({ [key]: before.study.memory[key] });
   expect(accepted.study.history).toEqual(before.study.history);
 });
+
+test("an upgrade preserves the prior report with its original precision, without recursive history", () => {
+  const { game, a } = fixture();
+  const old = { ...a, classifier: "tempofoil-wdl/2" as const };
+  const fresh = { ...a, classifier: "tempofoil-wdl/4" as const, accuracy: { w: 20, b: null } };
+  const p = { ...initial("es"), games: [game], analyses: { [game.id]: old } };
+  const updated = migrate({ ...p, ...applyReview(p, game, fresh, Date.now()) });
+  expect(updated.analyses[game.id].previousReports).toEqual([old]);
+  const other = migrate({ ...updated, ...applyReview(updated, game, fresh, Date.now()) });
+  expect(other.analyses[game.id].previousReports).toEqual([fresh, old]);
+  expect(mergeLibrary(other, [], undefined).analyses).toEqual({});
+});

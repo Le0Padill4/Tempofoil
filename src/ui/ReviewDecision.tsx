@@ -1,3 +1,4 @@
+import { retryLesson } from "../domain/retry-teacher";
 import { Chess } from "chess.js";
 import { qualityOf, replayTracks, type Replay } from "../domain/review-learning";
 import { ReviewInsight } from "./ReviewInsight";
@@ -119,6 +120,11 @@ export function ReviewDecision({
   const equivalent = !solution && quality === "equivalent";
   const consequence = facts?.consequences[0];
   const danger = move.grade !== "uncertain" && move.grade !== "forced" && move.loss >= 5;
+  const prompt = useMemo(
+    () =>
+      own && verified && facts?.best[0] ? retryLesson(move.fen, facts.best[0].san, lang).question : undefined,
+    [own, verified, facts, move.fen, lang],
+  );
   const reason = () => {
     if (solution && best) {
       if (facts?.better[0]) return text(facts.better[0][lang]);
@@ -134,6 +140,7 @@ export function ReviewDecision({
         "There is only one legal reply. Can you find it?",
         "Solo hay una respuesta legal. ¿Puedes encontrarla?",
       );
+    if (prompt && stage === "before") return prompt;
     if (stage === "played" && consequence && !consequence[lang].includes(move.best))
       return text(consequence[lang]);
     if (move.classification === "miss" && best?.mate)
@@ -182,7 +189,11 @@ export function ReviewDecision({
   );
   return (
     <>
-      <div className="rv-message" aria-live="polite">
+      <section
+        className="rv-message"
+        aria-label={t("Brief explanation", "Explicación breve")}
+        aria-live="polite"
+      >
         <div className="rv-pair">
           <strong>
             {board.moveNumber()}
@@ -197,7 +208,7 @@ export function ReviewDecision({
           )}
         </div>
         <p>{reason()}</p>
-      </div>
+      </section>
       {verified && (
         <div className="rv-actions">
           <button

@@ -1,0 +1,124 @@
+[
+  {
+    "browser": "chromium",
+    "version": "161.0.8219.4",
+    "release": "tempofoil-62a8f9b2fd8425",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "source": "synthetic archive",
+    "engine": "bundled WASM",
+    "importMs": 4,
+    "previewMs": 262,
+    "standardMs": 1208,
+    "criticalMs": 2792,
+    "totalMs": 4266,
+    "status": "verified",
+    "depths": {
+      "preliminary": [
+        6,
+        6,
+        6,
+        6,
+        8,
+        8,
+        8
+      ],
+      "standard": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+      ],
+      "verified": [
+        14,
+        14,
+        14,
+        14,
+        18,
+        18,
+        18
+      ]
+    },
+    "critical": [
+      6,
+      5,
+      4
+    ],
+    "verified": [
+      6,
+      5,
+      4
+    ],
+    "heapBytes": 32907728,
+    "frames": 257,
+    "p95FrameGapMs": 18,
+    "maxFrameGapMs": 31,
+    "offlineMs": 59
+  },
+  {
+    "browser": "webkit",
+    "version": "27.2",
+    "release": "tempofoil-62a8f9b2fd8425",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "source": "synthetic archive",
+    "engine": "bundled WASM",
+    "importMs": 4,
+    "previewMs": 271,
+    "standardMs": 1054,
+    "criticalMs": 2357,
+    "totalMs": 3686,
+    "status": "verified",
+    "depths": {
+      "preliminary": [
+        6,
+        6,
+        6,
+        6,
+        8,
+        8,
+        8
+      ],
+      "standard": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+      ],
+      "verified": [
+        14,
+        14,
+        14,
+        14,
+        18,
+        18,
+        18
+      ]
+    },
+    "critical": [
+      6,
+      5,
+      4
+    ],
+    "verified": [
+      6,
+      5,
+      4
+    ],
+    "heapBytes": null,
+    "frames": 222,
+    "p95FrameGapMs": 18,
+    "maxFrameGapMs": 44,
+    "offlineMs": 1082
+  }
+]

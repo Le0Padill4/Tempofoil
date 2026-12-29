@@ -1,9 +1,34 @@
-import type { Analysis } from "../domain/analysis";
+import { preserveReports, type Analysis } from "../domain/analysis";
 import { type Exercise, exerciseKey } from "../domain/courses";
 import { supportedError } from "../domain/evidence";
 import { activeFor, forProfile, type Game } from "../domain/game";
 import { fromError, newMemory, type Report } from "../domain/learning";
+import { reviewPriorities } from "./game-lesson";
 import type { Profile } from "./profile";
+
+// Pick actual errors by family and side, across transpositions. Do not count a
+// departure from the catalog or a provisional engine score as an error.
+export function familyReview(
+  rows: Report[],
+  analyses: Profile["analyses"],
+  family: string,
+  color: Game["color"],
+) {
+  return rows
+    .flatMap((row) => {
+      const a = analyses[row.game.id];
+      if (
+        row.game.color !== color ||
+        row.opening?.family !== family ||
+        !a ||
+        a.pipeline?.stage === "preliminary" ||
+        a.pipeline?.stage === "standard"
+      )
+        return [];
+      return row.errors.filter((m) => supportedError(row, m)).map((m) => ({ game: row.game, move: m }));
+    })
+    .sort((x, y) => y.move.loss - x.move.loss || y.game.date - x.game.date);
+}
 
 export function studyPool(rows: Report[], sync: Profile["sync"]) {
   const real = rows.filter(({ game }) => activeFor(game, sync));
@@ -28,9 +53,15 @@ export function activeMemory(p: Pick<Profile, "games" | "study" | "sync">) {
     }),
   );
 }
-function seedLosses(game: Game, analysis: Analysis, memory: Profile["study"]["memory"], at: number) {
-  const losses = analysis.moves.filter((m) => supportedError({ game }, m)).sort((a, b) => b.loss - a.loss);
-  for (const m of losses) {
+function scheduleReview(
+  p: Profile,
+  game: Game,
+  analysis: Analysis,
+  memory: Profile["study"]["memory"],
+  at: number,
+) {
+  const { picks } = reviewPriorities(game, analysis, p);
+  for (const m of picks) {
     const exercise = fromError(game, m);
     if (!exercise) continue;
     const key = exerciseKey(exercise);
@@ -71,7 +102,7 @@ export function mergeLibrary(p: Profile, games: Game[], sync: Profile["sync"]): 
   for (const g of current) {
     const old = previous.get(g.id);
     if (old && old.color !== g.color && p.analyses[g.id])
-      seedLosses(g, p.analyses[g.id], study.memory, Date.now());
+      scheduleReview(p, g, p.analyses[g.id], study.memory, Date.now());
   }
   return {
     games: current,
@@ -151,10 +182,10 @@ export function applyReview(
     }
   }
   if (destructive && !confirmRemoval()) return {};
-  seedLosses(game, analysis, memory, at);
+  scheduleReview(p, game, analysis, memory, at);
   return {
     study: { memory, history: p.study.history },
-    analyses: { ...p.analyses, [game.id]: analysis },
+    analyses: { ...p.analyses, [game.id]: preserveReports(p.analyses[game.id], analysis) },
     saved,
     session: p.session?.items.some(linked) ? undefined : p.session,
     drill: p.drill?.items.some(linked) ? undefined : p.drill,

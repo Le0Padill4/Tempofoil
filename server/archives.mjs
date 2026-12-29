@@ -6,7 +6,7 @@ const cap = 32 * 1024 * 1024;
 const publicSpeeds = "ultraBullet,bullet,blitz,rapid,classical,correspondence";
 
 // This endpoint only constructs documented public archives. Never fetch a
-// caller-provided URL, forward a client header, or request unfinished games.
+// caller-provided URL, forward credentials, or request unfinished games.
 export function target(path, query) {
   const chess =
     /^\/api\/public\/chess\/pub\/player\/([a-z0-9_-]{2,32})\/games\/(archives|20\d\d\/(?:0[1-9]|1[0-2]))$/.exec(
@@ -42,6 +42,54 @@ export function target(path, query) {
   return { url: `https://lichess.org/api/games/user/${lichess[1]}?${params}`, type: "application/x-ndjson" };
 }
 
+// Only RFC validators may cross the relay. Never reflect arbitrary client
+// values such as cookies, authorization, ranges, paths or tracking headers.
+function validator(value) {
+  return typeof value === "string" && /^(?:W\/)?"[!#-~]{1,250}"$/.test(value) ? value : undefined;
+}
+function httpDate(value) {
+  return typeof value === "string" &&
+    value.length === 29 &&
+    Number.isFinite(Date.parse(value)) &&
+    new Date(value).toUTCString() === value
+    ? value
+    : undefined;
+}
+function cacheHeaders(upstream) {
+  const h = upstream.headers;
+  const policy = h.get("cache-control") ?? "";
+  const ttl = /(?:^|,)\s*max-age\s*=\s*"?(\d+)"?\s*(?:,|$)/i.exec(policy);
+  const age = Number(h.get("age")) || 0;
+  const expires = httpDate(h.get("expires"));
+  const date = httpDate(h.get("date"));
+  const remaining = ttl
+    ? Number(ttl[1]) - age
+    : expires
+      ? (Date.parse(expires) - Math.max(Date.now(), (date ? Date.parse(date) : 0) + 1000 * age)) / 1000
+      : 0;
+  const result = {
+    "Cache-Control": /\bno-store\b/i.test(policy)
+      ? "private, no-store"
+      : /\bno-cache\b/i.test(policy) || !(remaining > 0)
+        ? "private, no-cache"
+        : "private, max-age=" + Math.min(2147483647, Math.floor(remaining)) + ", must-revalidate",
+  };
+  const etag = validator(h.get("etag"));
+  const modified = httpDate(h.get("last-modified"));
+  if (etag) result.ETag = etag;
+  if (modified) result["Last-Modified"] = modified;
+  return result;
+}
+
+function retryAt(value) {
+  if (value && /^\d{1,10}$/.test(value)) return Date.now() + Math.max(60, Number(value)) * 1000;
+  return Math.max(Date.now() + 60000, Date.parse(httpDate(value) ?? "") || 0);
+}
+function limited(res, until) {
+  res.setHeader("Retry-After", String(Math.max(1, Math.ceil((until - Date.now()) / 1000))));
+  throw new AccountError(429, "rate");
+}
+
 export function archives(fetcher = fetch) {
   const channels = new Map();
   return async (req, res, url) => {
@@ -59,7 +107,8 @@ export function archives(fetcher = fetch) {
       state.count = 0;
       state.reset = Date.now() + 60000;
     }
-    if (state.until > Date.now() || ++state.count > 60) throw new AccountError(429, "rate");
+    if (state.until > Date.now()) limited(res, state.until);
+    if (++state.count > 60) limited(res, state.reset);
     if (state.busy) throw new AccountError(503, "busy");
     state.busy = true;
     const controller = new AbortController();
@@ -67,20 +116,29 @@ export function archives(fetcher = fetch) {
       if (!res.writableEnded) controller.abort();
     });
     try {
+      const etag = validator(req.headers["if-none-match"]);
+      const modified = httpDate(req.headers["if-modified-since"]);
       const upstream = await fetcher(dest.url, {
         credentials: "omit",
         redirect: "error",
         headers: {
           Accept: dest.type,
+          ...(etag ? { "If-None-Match": etag } : {}),
+          ...(modified ? { "If-Modified-Since": modified } : {}),
           "User-Agent": "Tempofoil/0.1 (independent chess study; public archives)",
         },
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(42000)]),
       });
+      if (upstream.status === 304 && (etag || modified)) {
+        res.writeHead(304, cacheHeaders(upstream));
+        res.end();
+        return;
+      }
       if (!upstream.ok || !upstream.body) {
         await upstream.body?.cancel();
         if (upstream.status === 429) {
-          state.until = Date.now() + 1000 * Math.max(60, Number(upstream.headers.get("retry-after")) || 60);
-          throw new AccountError(429, "rate");
+          state.until = retryAt(upstream.headers.get("retry-after"));
+          limited(res, state.until);
         }
         if ([404, 410].includes(upstream.status)) throw new AccountError(404, "notFound");
         throw new AccountError(upstream.status >= 500 ? 502 : 403, "unavailable");
@@ -97,7 +155,7 @@ export function archives(fetcher = fetch) {
           else done(null, chunk);
         },
       });
-      res.writeHead(200, { "Content-Type": dest.type, "Cache-Control": "private, max-age=60" });
+      res.writeHead(200, { "Content-Type": dest.type, ...cacheHeaders(upstream) });
       await pipeline(Readable.fromWeb(upstream.body), bounded, res);
     } catch (err) {
       if (err instanceof AccountError) throw err;

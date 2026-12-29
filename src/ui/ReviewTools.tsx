@@ -108,6 +108,7 @@ export function AutoPlay({ active, toggle, lang }: { active: boolean; toggle: ()
   );
 }
 export type TheoryActions = {
+  reviewFamily?: (line: AtlasLine) => (() => void) | undefined;
   games: Game[];
   studyLine: (line: AtlasLine, mode: "family" | "practice" | "save" | "explore") => void;
   reviewGame: (game: Game, ply: number) => void;

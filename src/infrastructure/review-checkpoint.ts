@@ -11,7 +11,7 @@ import {
 import type { EvaluatedDecision } from "../domain/review-search";
 
 type Source = { id: string; fen: string; moves: readonly string[] };
-const slot = "tempofoil:manual-analysis:v1";
+const manualSlot = "tempofoil:manual-analysis:v1";
 const lifetime = 24 * 3600 * 1000;
 const payload = z.object({
   version: z.literal(ENGINE_VERSION + "+" + CLASSIFIER_VERSION),
@@ -26,7 +26,12 @@ const payload = z.object({
 function key(game: Source) {
   return JSON.stringify([game.id, game.fen, game.moves]);
 }
-export function saveReview(game: Source, settings: Settings, completed: Map<number, EvaluatedDecision>) {
+export function saveReview(
+  game: Source,
+  settings: Settings,
+  completed: Map<number, EvaluatedDecision>,
+  slot = manualSlot,
+) {
   if (!completed.size) return;
   try {
     const data = JSON.stringify({
@@ -42,7 +47,7 @@ export function saveReview(game: Source, settings: Settings, completed: Map<numb
   }
 }
 
-export function removeReview(game: Source) {
+export function removeReview(game: Source, slot = manualSlot) {
   try {
     const data = sessionStorage.getItem(slot);
     if (data && JSON.parse(data)?.key === key(game)) sessionStorage.removeItem(slot);
@@ -51,7 +56,7 @@ export function removeReview(game: Source) {
   }
 }
 
-export function pausedReview(game: Source) {
+export function pausedReview(game: Source, slot = manualSlot) {
   try {
     const data = sessionStorage.getItem(slot);
     if (!data || data.length > 4_000_000) return;
@@ -93,4 +98,35 @@ export function pausedReview(game: Source) {
   } catch {
     /* Unavailable, malformed or obsolete checkpoint. */
   }
+}
+
+// A separate bounded slot per pass prevents automatic work from interfering
+// with a paused manual review. Tied to the entire original SAN history, engine,
+// classifier and search options. Only the current tab may resume a partial job.
+export function passCheckpoint(
+  game: Source,
+  pass: "preliminary" | "standard" | "verifying",
+  settings: Settings,
+) {
+  const slot = "tempofoil:automatic-analysis:v1:" + pass;
+  const saved = pausedReview(game, slot);
+  const completed =
+    saved &&
+    saved.settings.depth === settings.depth &&
+    saved.settings.multiPV === settings.multiPV &&
+    saved.settings.timeMs === settings.timeMs
+      ? saved.completed
+      : new Map<number, EvaluatedDecision>();
+  let last = completed.size;
+  return {
+    completed,
+    save() {
+      if (completed.size === last) return;
+      saveReview(game, settings, completed, slot);
+      last = completed.size;
+    },
+    remove() {
+      removeReview(game, slot);
+    },
+  };
 }

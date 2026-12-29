@@ -1,3 +1,5 @@
+import { LearningSignals } from "./LearningSignals";
+import { LatestGame, latestPosition } from "./LatestGame";
 import { useItinerary } from "./learning/useItinerary";
 import { snapshotValue } from "../application/snapshot-value";
 import { academyResume, activities, keepDrill, type Activity } from "../application/activities";
@@ -36,6 +38,8 @@ import type { Base } from "./Setup";
 const AcademyDiagram = lazy(() => import("./Workshop").then((m) => ({ default: m.SavedDiagram })));
 
 type HomeProps = Base & {
+  progress?: import("./GameStatus").ProgressSource;
+  openGame: (g: Profile["games"][number]) => void;
   now: number;
   catalog?: typeof import("../infrastructure/eco");
   rows: Report[];
@@ -44,8 +48,28 @@ type HomeProps = Base & {
   planned: Exercise[];
 };
 
-export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, planned }: HomeProps) {
+export function TodayHome({
+  p,
+  change,
+  go,
+  now,
+  catalog,
+  rows,
+  ranked,
+  memory,
+  planned,
+  progress: source,
+  openGame,
+}: HomeProps) {
   const t = tr(p.lang);
+  const newest = useMemo(
+    () =>
+      rows.reduce<Report | undefined>(
+        (last, r) => (!last || r.game.date > last.game.date ? r : last),
+        undefined,
+      ),
+    [rows],
+  );
   const local = useMemo(
     () =>
       guide(
@@ -74,6 +98,7 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
   const suggested = itinerary.flatMap((a) => (a.exercise ? [a.exercise] : []));
   const plan = suggested.length && !local.saved ? { ...local, items: suggested } : local;
   const current = plan.items[plan.index];
+  const sameBoard = !!newest && !mainLesson && !!current && current.fen === latestPosition(newest, p);
   const pick = !first && "advice" in plan ? plan.advice : undefined;
   const count = plan.items.length - plan.index;
   const stats = progress(p.study.history, now);
@@ -121,6 +146,7 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
   };
   return (
     <div className="home14">
+      {newest && <LatestGame p={p} source={source} row={newest} open={() => openGame(newest.game)} />}
       <header>
         <span>
           {greeting}
@@ -142,7 +168,9 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
           <ChevronRight />
         </a>
       )}
-      <section className={"home-board" + (mainLesson && !mainLesson.local ? " home-no-preview" : "")}>
+      <section
+        className={"home-board" + (sameBoard || (mainLesson && !mainLesson.local) ? " home-no-preview" : "")}
+      >
         {mainLesson?.local && (
           <div className="home-position">
             <Suspense fallback={null}>
@@ -153,7 +181,7 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
             </Suspense>
           </div>
         )}
-        {!mainLesson && !first?.href && (
+        {!sameBoard && !mainLesson && !first?.href && (
           <div className="home-position">
             <Diagram
               fen={current.fen}
@@ -333,6 +361,7 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
           <ChevronRight />
         </a>
       )}
+      <LearningSignals p={p} rows={rows} compact />
       <div className="home-goal">
         <div>
           <strong>

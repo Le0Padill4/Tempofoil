@@ -1,4 +1,8 @@
 import { PieceTheme } from "./ui/pieceSet";
+import { useProviderSync } from "./ui/useProviderSync";
+import { strongerReport } from "./domain/analysis";
+import { updateLink } from "./application/provider-sync";
+import { progressSource } from "./ui/GameStatus";
 import { useAutoSync } from "./ui/useAutoSync";
 import { links, detach } from "./application/public-profiles";
 import { Mission } from "./ui/Mission";
@@ -13,6 +17,9 @@ import "./ui/olive.css";
 import "./ui/first-steps.css";
 import { entry, journey } from "./application/journey";
 import { keepDrill } from "./application/activities";
+const LearningSignals = lazy(() =>
+  import("./ui/LearningSignals").then((m) => ({ default: m.LearningSignals })),
+);
 const TodayHome = lazy(() => import("./ui/TodayHome").then((m) => ({ default: m.TodayHome })));
 const Learn = lazy(() => import("./ui/TodayHome").then((m) => ({ default: m.Learn })));
 import { Batch } from "./ui/Batch";
@@ -54,7 +61,7 @@ import { alternative, applyLine, guidedFrom, recapLine } from "./application/les
 import { freshAttempt } from "./application/practice";
 import { checkpoint, reviewReason, recordedLoss } from "./application/training";
 import { type Profile, initial, type Attempt } from "./application/profile";
-import { activeMemory, applyReview, studyPool, mergeLibrary } from "./application/learner";
+import { activeMemory, applyReview, familyReview, studyPool, mergeLibrary } from "./application/learner";
 import type { Game } from "./domain/game";
 import { type Exercise, exerciseKey, playableLine } from "./domain/courses";
 import {
@@ -107,6 +114,7 @@ const Workshop = lazy(() => import("./ui/Workshop").then((m) => ({ default: m.Wo
 const Insights = lazy(() => import("./ui/Insights"));
 const tour = new URLSearchParams(location.search).get("tour") === "1";
 type Local = {
+  follow?: Awaited<ReturnType<typeof localStore>>["follow"];
   automatic?: Awaited<ReturnType<typeof localStore>>["automatic"];
   fresh?: boolean;
   profile: Profile;
@@ -123,6 +131,7 @@ function App({ store }: { store: Local }) {
     busy((x) => x + 1);
     try {
       await store.save(profile);
+      if (profile.sync?.auto || profile.batch?.state === "working") providerSync.announce();
       fail("");
     } catch (e) {
       fail((e as Error)?.message || "storage");
@@ -162,6 +171,7 @@ function App({ store }: { store: Local }) {
     if (hash.startsWith("connect/")) history.pushState({ setupVisit: true }, "", "#" + hash);
   }, [hash]);
   const gameOrigin: string = [
+    "home",
     "transfer",
     "insights",
     "today",
@@ -198,8 +208,21 @@ function App({ store }: { store: Local }) {
   function replace(profile: Profile) {
     set(profile);
     current.current = profile;
-    void persist(profile).catch(() => {});
+    return persist(profile).catch(() => {});
   }
+  const [batchProgress] = useState(progressSource);
+  const providerSync = useProviderSync(
+    p,
+    current,
+    store,
+    persist,
+    (profile) => {
+      current.current = profile;
+      set(profile);
+    },
+    () => !error && !pending.current && !manual,
+    !temporary && !tour,
+  );
   const autoSync = useAutoSync(
     p,
     current,
@@ -400,6 +423,22 @@ function App({ store }: { store: Local }) {
   };
   const reviewActions = (source: Pick<Game, "color">) => ({
     games: relevant.map((r) => r.game),
+    reviewFamily: (line: AtlasLine) => {
+      const decisions = familyReview(real, p.analyses, line.family, source.color);
+      if (!decisions.length) return;
+      return () => {
+        const items: Exercise[] = [];
+        const keys = new Set<string>();
+        for (const { game, move } of decisions) {
+          const q = fromError(game, move);
+          if (!q || keys.has(exerciseKey(q))) continue;
+          keys.add(exerciseKey(q));
+          items.push(q);
+          if (items.length >= (p.decisions ?? 5)) break;
+        }
+        if (items.length) start(items, "recall");
+      };
+    },
     reviewGame: (g: Game, ply: number) => go("analysis/" + g.id + "/" + ply),
     studyLine: async (line: AtlasLine, mode: "family" | "practice" | "save" | "explore") => {
       if (mode === "explore") return go("openings/eco/" + line.id);
@@ -624,7 +663,7 @@ function App({ store }: { store: Local }) {
         if ((p.games.length && !catalog) || (p.trainingPlan && (!education || !catalog))) return preparing;
         return (
           <TodayHome
-            {...{ p, change, go, catalog, ranked, planned }}
+            {...{ p, change, go, catalog, ranked, planned, progress: batchProgress, openGame }}
             now={time}
             rows={real}
             memory={practiceMemory}
@@ -757,7 +796,23 @@ function App({ store }: { store: Local }) {
               }
               analyses={p.analyses}
               setup={area === "connect" ? { p, go, change } : undefined}
-              onDisconnect={() => p.sync && change(detach(p, p.sync))}
+              providerSync={providerSync}
+              onConnected={() => {
+                if (area === "connect") {
+                  change({ onboarded: true, onboarding: { version: 1, step: "diagnosis" } });
+                  go("training");
+                }
+              }}
+              setAutomatic={(auto) => {
+                if (p.sync) {
+                  if (!auto) providerSync.cancel();
+                  change(updateLink(p, { ...p.sync, auto }));
+                }
+              }}
+              onDisconnect={() => {
+                providerSync.cancel();
+                if (p.sync) change(detach(p, p.sync));
+              }}
               visit={visits.current.games}
               lang={lang}
               games={p.games}
@@ -802,13 +857,14 @@ function App({ store }: { store: Local }) {
                               ? t("Personal puzzles", "Problemas personales")
                               : gameOrigin === "path"
                                 ? t("Learning path", "Ruta de aprendizaje")
-                                : gameOrigin === "today"
+                                : gameOrigin === "today" || gameOrigin === "home"
                                   ? t("Today", "Hoy")
                                   : t("Games", "Partidas")}
                 </button>
               </div>
               <AnalysisView
                 historyProfile={p}
+                batchProgress={batchProgress}
                 elo={p.elo}
                 initialSolution={requestedView === "solution"}
                 key={game.id}
@@ -823,6 +879,10 @@ function App({ store }: { store: Local }) {
                 lang={lang}
                 onAnalysis={(a) => {
                   const at = Date.now();
+                  if (!strongerReport(current.current.analyses[game.id], a)) {
+                    notify(t("Previous analysis kept.", "Se conservó el análisis anterior."));
+                    return false;
+                  }
                   const update = applyReview(current.current, game, a, at, () =>
                     window.confirm(
                       t(
@@ -974,7 +1034,12 @@ function App({ store }: { store: Local }) {
       case "puzzles":
         return <PuzzleHub {...hub} />;
       case "progress":
-        return <Progress {...hub} />;
+        return (
+          <>
+            <Progress {...hub} />
+            <LearningSignals p={p} rows={real} />
+          </>
+        );
       case "settings":
         return (
           <Preferences
@@ -1326,13 +1391,35 @@ function App({ store }: { store: Local }) {
         )}
         <Recovery profile={p} key={area}>
           <Batch
+            synthetic={tour}
+            onProgress={batchProgress.publish}
+            beforeAnalysis={async (game, previous) => {
+              if (pending.current) return false;
+              if (!temporary && !tour)
+                await store.follow?.((next) => {
+                  if (pending.current || error || manual) return false;
+                  current.current = next;
+                  set(next);
+                  return true;
+                });
+              return (
+                !pending.current &&
+                current.current.games.includes(game) &&
+                current.current.analyses[game.id] === previous
+              );
+            }}
             temporary={temporary}
             plan={area === "training"}
             p={p}
             change={change}
             active={area === "analysis" ? id : undefined}
             saving={!!saving}
-            suspend={["tactics", "spar"].includes(area) || manual || !!error}
+            suspend={
+              ["tactics", "spar"].includes(area) ||
+              manual ||
+              !!error ||
+              providerSync.status.state === "checking"
+            }
             show={["training", "games", "welcome", "demo"].includes(area)}
             open={() => go(area === "training" ? "insights" : "training")}
           />

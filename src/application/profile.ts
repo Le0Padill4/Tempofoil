@@ -1,7 +1,7 @@
 import { academySchema } from "./academy";
 import { z } from "zod";
 import { Chess } from "chess.js";
-import { gameSchema, validViews } from "../domain/game";
+import { gameSchema, validViews, validGameId } from "../domain/game";
 import { analysisSchema, settingsSchema, PRESETS } from "../domain/analysis";
 import { lineSchema } from "../domain/repertoire";
 import type { Study } from "../domain/learning";
@@ -108,6 +108,10 @@ const linked = z.object({
   provider: z.enum(["chess.com", "lichess"]),
   at: z.int().nonnegative(),
   incomplete: z.boolean(),
+  auto: z.boolean().optional(),
+  historySince: z.int().nonnegative().optional(),
+  checkedAt: z.int().nonnegative().optional(),
+  retryAt: z.int().nonnegative().optional(),
   limit: z.int().positive().max(500),
 });
 const courseSpot = z.object({
@@ -185,6 +189,7 @@ const data = z.object({
     .optional(),
   batch: z
     .object({
+      protected: z.array(z.string().max(128)).max(100).optional(),
       ids: z.array(z.string().max(128)).max(100),
       state: z.enum(["working", "paused", "failed", "cancelled"]),
     })
@@ -289,7 +294,7 @@ export function migrate(input: unknown, inspectParsed?: (p: Profile) => void): P
       !validViews(g) ||
       parsed.white !== g.white ||
       parsed.black !== g.black ||
-      parsed.id !== g.id ||
+      !validGameId(g, parsed.id) ||
       parsed.fen !== g.fen ||
       parsed.result !== g.result ||
       parsed.moves.join(" ") !== g.moves.join(" ")

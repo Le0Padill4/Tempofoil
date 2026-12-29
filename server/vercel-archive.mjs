@@ -17,7 +17,7 @@ export function createArchiveHandler(fetcher) {
       if (res.headersSent || res.destroyed) return;
       const known = error instanceof AccountError;
       const status = known ? error.status : 502;
-      if (status === 429) res.setHeader("Retry-After", "60");
+      if (status === 429 && !res.hasHeader("Retry-After")) res.setHeader("Retry-After", "60");
       res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
       res.end(JSON.stringify({ error: known ? error.message : "unavailable" }));
     }

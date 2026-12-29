@@ -1,3 +1,5 @@
+import { retryLesson } from "../domain/retry-teacher";
+import { retreat } from "../domain/review-learning";
 import { useLearning } from "./learning/contract";
 import { summarizeSession } from "../domain/sessionOutcomes";
 import { SessionTakeaways } from "./SessionTakeaways";
@@ -507,7 +509,7 @@ function Task({
   );
   const italian = q.kind === "opening" && bishopChallenge(q.fen, q.solutions[0]);
   const model = guidance && !italian && q.kind !== "game";
-  const help = useMemo(() => hintFor(q.fen, q.solutions[0], hint, lang, band.min), [q, hint, lang, band]);
+
   const forced = useMemo(() => new Chess(q.fen).moves().length === 1, [q]);
   const expired = timed && remaining === 0;
   const show = hint >= solutionLevel || expired;
@@ -539,12 +541,21 @@ function Task({
     course || q.line?.startsWith("shuffle-") || (line && (guidance || session.mode === "recall"));
   const moveLang = localizedCourse ? lang : (notationLang ?? "en");
   const displayMove = (move: string) => notation(move, moveLang);
+  const retry = useMemo(
+    () => (q.kind === "game" ? retryLesson(q.fen, success ? answer : q.solutions[0], lang) : undefined),
+    [q, success, answer, lang],
+  );
+  const help = useMemo(() => {
+    if (!retry) return hintFor(q.fen, q.solutions[0], hint, lang, band.min);
+    if (show) return { text: notationText(retry.why, moveLang) };
+    if (hint) return { text: retry.hints[hint - 1], marks: hint === 3 ? [retry.from] : undefined };
+  }, [retry, q, hint, lang, band, show, moveLang]);
   // A restored title can contain notation. Only use a known, solution-free prompt on retries.
   const safe = (text: string | undefined) =>
     success || show || model
       ? text
       : q.solutions.reduce<string | undefined>((value, san) => safeContext(value, san), text);
-  const detail = exam && blind ? "" : (safe(q.detail[lang]) ?? "");
+  const detail = blind ? "" : (safe(q.detail[lang]) ?? "");
   const prompt = !blind
     ? (safe(q.title[lang]) ?? t("Find your move", "Busca tu jugada"))
     : loss
@@ -613,17 +624,17 @@ function Task({
   };
   const result = useLearning(
     "evaluateStudentMove",
-    answer && !show && !hint ? { ...context, move: answer } : undefined,
+    !retry && answer && !show && !hint ? { ...context, move: answer } : undefined,
   ).data;
   const suggestion = useLearning(
     "generateHint",
-    hint && !success && !show ? { ...context, hint } : undefined,
+    !retry && hint && !success && !show ? { ...context, hint } : undefined,
   ).data;
   // A valid deviation must not silently change the target of a recall exercise.
   const accepted = result && (result.verdict === "correct") === success ? result : undefined;
   const validAlternative =
     wrong && (accepted ? accepted.verdict === "alternative" : italian && answer === "Bb5");
-  const explanation = suggestion ?? accepted;
+  const explanation = retry ? undefined : (suggestion ?? accepted);
   const spanish = italian && wrong && answer === "Bb5";
   const opening = q.kind === "opening" || q.kind === "personal";
   const coaching = useMemo(
@@ -670,7 +681,7 @@ function Task({
           Math.floor(ply / 2 + 1) +
           (side === "w" ? "." : "…")
       : q.kind === "game"
-        ? gamePrompt(!!loss, lang)
+        ? (retry?.question ?? gamePrompt(!!loss, lang))
         : opening
           ? (concept ??
             safe(coaching?.goal) ??
@@ -704,9 +715,10 @@ function Task({
                 safe(coaching.goal) ??
                 question)
               : question));
-  const text = explanation?.summary ?? localText;
+  const text = retry && success ? notationText(retry.why, moveLang) : (explanation?.summary ?? localText);
+  const correction = retry && wrong && !show && played?.san === answer ? retreat(played)?.[lang] : undefined;
   const orientation = flip ? (side === "w" ? "b" : "w") : side;
-  const marks = explanation?.squares ?? (success ? coaching?.marks : help?.marks);
+  const marks = explanation?.squares ?? (success ? (retry?.support ?? coaching?.marks) : help?.marks);
   const detailed =
     !finalReply &&
     coaching &&
@@ -876,6 +888,9 @@ function Task({
               <p className={text.length > 55 ? "tf-instruction tf-long" : "tf-instruction"}>
                 {finalReply?.why ?? (show && !success ? q.solutions.map(displayMove).join(" / ") : text)}
               </p>
+              {retry && wrong && !show && (correction || hint > 0) && (
+                <small>{[correction, hint > 0 && feedback].filter(Boolean).join(" ")}</small>
+              )}
               {show && !success && (
                 <small>
                   {help?.text ?? coaching?.why ?? notationText(frame.idea?.[lang] ?? "", moveLang)}
@@ -897,8 +912,17 @@ function Task({
                   onClick={() => change({ hint: model ? solutionLevel : hint + 1 })}
                 >
                   <Lightbulb />
-                  {model ? t("Show arrow", "Ver flecha") : hintAction(hint, lang)}
+                  {model
+                    ? t("Show arrow", "Ver flecha")
+                    : retry && hint === 2
+                      ? t("Show origin", "Ver origen")
+                      : hintAction(hint, lang)}
                 </button>
+                {retry && wrong && (
+                  <button type="button" onClick={() => change({ answer: "", hint: 0 })}>
+                    {t("Retry", "Reintentar")}
+                  </button>
+                )}
                 {!course && (
                   <button onClick={() => next(i + 1, wins)}>
                     {t("Skip", "Saltar")} <SkipForward />

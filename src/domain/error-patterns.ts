@@ -39,7 +39,11 @@ function strategic(tags: Set<Concept>, m: Assessment, pv: Move[], played: Move[]
   const [move, reply, follow] = played;
   const [better, counter] = pv;
   const before = new Chess(move.before);
-  if (!reply || m.phase !== "opening" || m.ply > 20 || before.isCheck() || !quiet(move) || m.book) return;
+  if (!reply || before.isCheck() || !quiet(move) || m.book) return;
+  // A sparse custom starting position can still carry legal castling rights.
+  // The concrete king-safety comparison applies even outside the opening.
+  const opening = m.phase === "opening" && m.ply <= 20;
+  if (!opening && !better.san.startsWith("O-O")) return;
   // A check immediately after castling or a losing evaluation is not evidence of safety.
   if (
     better.san.startsWith("O-O") &&
@@ -50,7 +54,7 @@ function strategic(tags: Set<Concept>, m: Assessment, pv: Move[], played: Move[]
   )
     tags.add("castle");
   if (move.piece === "p" && isCheck(reply) && counter && !isCheck(counter)) tags.add("pawn");
-  if (m.ply > 16 || before.isAttacked(move.from, reply.color)) return;
+  if (!opening || m.ply > 16 || before.isAttacked(move.from, reply.color)) return;
   if (central(better) && central(reply) && !central(move) && !before.get(reply.to) && better.to === reply.to)
     tags.add("center");
   if (!develops(better) || !quiet(better)) return;

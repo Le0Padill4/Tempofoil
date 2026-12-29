@@ -1,4 +1,5 @@
 import { Chess, type Color, type Move } from "chess.js";
+import { accuracyDetail } from "./accuracy";
 import { z } from "zod";
 import {
   CLASSIFICATIONS,
@@ -6,7 +7,6 @@ import {
   decision,
   equivalent,
   expectedLoss,
-  expectedScore,
   type Evidence,
 } from "./classification";
 export {
@@ -72,10 +72,19 @@ export const assessmentSchema = z.object({
   depth: depthSchema,
   explanation: z.object({ en: z.string().max(512), es: z.string().max(512) }),
 });
-export const analysisSchema = z
+const indices = z.array(z.int().min(0).max(2047)).max(2048);
+export const pipelineSchema = z.object({
+  version: z.literal(1),
+  stage: z.enum(["preliminary", "standard", "verified", "insufficient"]),
+  // Both lists refer to zero-based decision indices, never graph samples.
+  critical: indices,
+  verified: indices,
+});
+const reportSchema = z
   .object({
     engine: z.literal(ENGINE_VERSION),
-    classifier: z.enum(["tempofoil-wdl/2", CLASSIFIER_VERSION]).optional(),
+    classifier: z.enum(["tempofoil-wdl/2", "tempofoil-wdl/3", CLASSIFIER_VERSION]).optional(),
+    pipeline: pipelineSchema.optional(),
     settings: settingsSchema,
     positions: z.array(evaluationSchema).max(2049),
     moves: z.array(assessmentSchema).max(2048),
@@ -83,6 +92,18 @@ export const analysisSchema = z
   })
   .refine((a) => {
     if (!a.moves.length || a.positions.length !== a.moves.length + 1) return false;
+    if (a.pipeline) {
+      const { critical, verified, stage } = a.pipeline;
+      const unique = new Set(critical);
+      if (
+        unique.size !== critical.length ||
+        new Set(verified).size !== verified.length ||
+        critical.some((i) => i >= a.moves.length) ||
+        verified.some((i) => !unique.has(i) || a.moves[i].depth < 18) ||
+        (stage === "verified" && (critical.length !== verified.length || a.moves.some((m) => m.depth < 14)))
+      )
+        return false;
+    }
     try {
       // A restored snapshot must not inject an illegal choice into an interactive board.
       const replay = new Chess(a.moves[0].fen);
@@ -114,6 +135,30 @@ export const analysisSchema = z
       return false;
     }
   });
+// Keep the last full calculation for each prior classifier and the most
+// recent completed report of this classifier. Never nest previous reports.
+export const analysisSchema = reportSchema
+  .safeExtend({
+    previousReports: z.array(reportSchema).max(4).optional(),
+  })
+  .refine(
+    (a) =>
+      !a.previousReports ||
+      a.previousReports.every(
+        (old) =>
+          old.moves.length === a.moves.length &&
+          old.moves.every((m, i) => m.fen === a.moves[i].fen && m.san === a.moves[i].san),
+      ),
+  );
+export function preserveReports(old: Analysis | undefined, next: Analysis): Analysis {
+  if (!old || old === next) return next;
+  const { previousReports = [], ...record } = old;
+  const transient = old.pipeline?.stage === "preliminary" || old.pipeline?.stage === "standard";
+  const history = transient
+    ? previousReports
+    : [record, ...previousReports.filter((x) => x.classifier !== old.classifier)].slice(0, 4);
+  return history.length ? { ...next, previousReports: history } : next;
+}
 export type Line = z.infer<typeof lineSchema>;
 export type Evaluation = z.infer<typeof evaluationSchema>;
 export type Assessment = z.infer<typeof assessmentSchema>;
@@ -142,13 +187,76 @@ export function terminal(game: Chess): Evaluation | undefined {
   if (reason) return { cp: 0, depth: 0, terminal: reason, lines: [] };
 }
 
-export function phaseOf(fen: string, ply: number): Assessment["phase"] {
-  const material = Array.from(fen.split(" ")[0].toLowerCase()).reduce(
-    (n, c) => n + (c === "q" ? 9 : c === "r" ? 5 : c === "b" || c === "n" ? 3 : 0),
-    0,
+/** Catalog membership is evidence, not the end of the strategic opening.
+ * A known position may still be a developed middlegame, or an early endgame. */
+export function phaseOf(fen: string, ply: number, known = false): Assessment["phase"] {
+  const board = new Chess(fen);
+  let material = 0,
+    queens = 0,
+    idle = 0,
+    sheltered = 0,
+    central = 0;
+  for (const rank of board.board())
+    for (const p of rank) {
+      if (!p) continue;
+      const [file, row] = p.square;
+      const home = p.color === "w" ? "1" : "8";
+      if (p.type === "q") {
+        queens++;
+        material += 9;
+      }
+      if (p.type === "r") material += 5;
+      if (p.type === "n" || p.type === "b") {
+        material += 3;
+        if (row === home && (p.type === "n" ? "bg" : "cf").includes(file)) idle++;
+      }
+      if (p.type === "k" && row === home && "bcg".includes(file)) sheltered++;
+      if (p.type === "p" && "cdef".includes(file) && row !== (p.color === "w" ? "2" : "7")) central++;
+    }
+  if (material <= 20 || (!queens && material <= 26)) return "endgame";
+  const developed = idle <= 2 && (sheltered === 2 || central >= 4 || material <= 48);
+  const openingLimit = (known ? 26 : 16) + (idle >= 4 ? 4 : 0);
+  return ply <= openingLimit && !developed && (ply <= 8 || material > 36) ? "opening" : "middlegame";
+}
+
+export function reportStage(a?: Analysis) {
+  if (!a) return "pending" as const;
+  if (a.pipeline && a.classifier === CLASSIFIER_VERSION) return a.pipeline.stage;
+  if (a.moves.every((m) => m.depth >= 18 && m.grade !== "uncertain") && a.settings.multiPV >= 2)
+    return "verified" as const;
+  if (a.settings.depth >= 14 && a.settings.multiPV >= 2 && a.moves.every((m) => m.depth >= 14))
+    return "standard" as const;
+  return "preliminary" as const;
+}
+
+// Compare achieved evidence, not a requested search preset. A selected-ply
+// refinement may retain all other rows from the previous report verbatim.
+export function strongerReport(previous: Analysis | undefined, next: Analysis) {
+  if (!previous) return true;
+  if (next.moves.length !== previous.moves.length) return false;
+  let gain = false;
+  for (const [i, old] of previous.moves.entries()) {
+    const m = next.moves[i];
+    const before = previous.positions[i].lines.length;
+    const after = next.positions[i].lines.length;
+    if (
+      m.fen !== old.fen ||
+      m.san !== old.san ||
+      m.depth < old.depth ||
+      (m.depth === old.depth && after < before)
+    )
+      return false;
+    if (m.depth > old.depth || after > before || (m.checked && !old.checked)) gain = true;
+  }
+  if (gain || (previous.classifier !== next.classifier && next.classifier === CLASSIFIER_VERSION))
+    return true;
+  // An exhausted, inconclusive pass may retain every old position and only add
+  // the fact that the automatic budget has been used. Never rerun on reload.
+  const prior = reportStage(previous);
+  return (
+    (prior === "standard" || prior === "preliminary") &&
+    (next.pipeline?.stage === "verified" || next.pipeline?.stage === "insufficient")
   );
-  if (material <= 20) return "endgame";
-  return ply <= 20 ? "opening" : "middlegame";
 }
 
 /** Legacy loss values in 0–100 points for history, recommendations and existing exports. */
@@ -163,11 +271,7 @@ export function classify(loss: number): Assessment["grade"] {
   return "major";
 }
 export function accuracy(moves: Assessment[], color?: Color) {
-  const grades = moves.filter(
-    (m) => (!color || m.color === color) && m.grade !== "forced" && m.grade !== "uncertain",
-  );
-  if (!grades.length) return null;
-  return Math.round((100 * grades.reduce((n, m) => n + Math.exp(-m.loss / 18), 0)) / grades.length);
+  return accuracyDetail(moves, color).value;
 }
 export function principle(best: Line, fen: string) {
   const b = best.san;
@@ -302,7 +406,7 @@ export function assess(
   const uncertain =
     root.depth < 5 ||
     evidence.inconclusive ||
-    expectedScore(played, color) - expectedScore(best, color) > 0.03 ||
+    expectedLoss(played, best, color) > 0.03 ||
     (best.san === move.san && loss > 0);
   const grade = forced ? "forced" : uncertain ? "uncertain" : classify(loss);
   const solutions =
@@ -329,7 +433,7 @@ export function assess(
     solutions,
     loss,
     grade,
-    phase: phaseOf(move.before, ply),
+    phase: phaseOf(move.before, ply, evidence.book),
     depth: root.depth,
     explanation: explain(move, best, played, grade),
   };

@@ -1,5 +1,7 @@
 # Revisión personal y enseñanza de errores
 
+> Para la edición personal actual, consulta [sincronización, análisis por etapas y límites](review/README.md) y [métricas de rendimiento](review/performance.md). El texto que sigue documenta la versión anterior.
+
 ## Investigación y decisiones de diseño
 
 Se estudiaron las páginas y guías públicas enlazadas. El sitio directo de Chessable no estuvo disponible, así que se consultó su publicación oficial en Chess.com. La investigación no incluyó sesiones privadas, cuentas de pago ni APIs privadas.

@@ -35,6 +35,7 @@ export function ReviewGraph({ report, lang, notationLang, ply, onChange, alterna
     middlegame: t("Middlegame", "Medio juego"),
     endgame: t("Endgame", "Final"),
   };
+  const milestones = points.filter((p) => p.boundary || p.index === 0);
   const title =
     side === "w"
       ? t("White evaluation by half-move", "Evaluación de blancas por media jugada")
@@ -56,55 +57,75 @@ export function ReviewGraph({ report, lang, notationLang, ply, onChange, alterna
   return (
     <>
       <div className="rv-chart">
-        <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden>
-          <polygon points={`0,100 ${curve} 1000,100`} fill="var(--accent)" opacity=".22" />
-          <path d="M0,50H1000" stroke="var(--muted)" strokeDasharray="8 8" />
-          {points
-            .filter((p) => p.boundary)
-            .map((p) => (
+        <div className="rv-plot">
+          <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden>
+            <polygon points={`0,100 ${curve} 1000,100`} fill="var(--accent)" opacity=".22" />
+            <path d="M0,50H1000" stroke="var(--muted)" strokeDasharray="8 8" />
+            {points
+              .filter((p) => p.boundary)
+              .map((p) => (
+                <path
+                  key={p.index}
+                  d={`M${x(p.index)},0V100`}
+                  stroke="var(--muted)"
+                  strokeDasharray="4 4"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+            <polyline
+              points={curve}
+              fill="none"
+              stroke="var(--accent)"
+              vectorEffect="non-scaling-stroke"
+              strokeWidth="2"
+            />
+            {candidate && (
               <path
-                key={p.index}
-                d={`M${x(p.index)},0V100`}
-                stroke="var(--muted)"
-                strokeDasharray="4 4"
+                d={`M${x(ply - 1)},${100 - points[ply - 1].share}L${x(ply)},${100 - candidate.share}`}
+                stroke="var(--ink)"
+                strokeDasharray="5 3"
+                strokeWidth="2"
                 vectorEffect="non-scaling-stroke"
               />
-            ))}
-          <polyline
-            points={curve}
-            fill="none"
-            stroke="var(--accent)"
-            vectorEffect="non-scaling-stroke"
-            strokeWidth="2"
-          />
-          {candidate && (
+            )}
             <path
-              d={`M${x(ply - 1)},${100 - points[ply - 1].share}L${x(ply)},${100 - candidate.share}`}
+              d={`M${x(ply)},0V100`}
               stroke="var(--ink)"
-              strokeDasharray="5 3"
-              strokeWidth="2"
               vectorEffect="non-scaling-stroke"
+              strokeWidth="2"
+            />
+          </svg>
+          {points
+            .filter(
+              (p) =>
+                p.critical ||
+                p.move?.san.endsWith("#") ||
+                ["great", "brilliant", "tricky"].includes(p.move?.classification ?? ""),
+            )
+            .map((p) => (
+              <i
+                key={p.index}
+                aria-hidden
+                data-event={
+                  p.move?.san.endsWith("#")
+                    ? "mate"
+                    : p.move?.classification === "miss"
+                      ? "miss"
+                      : p.critical
+                        ? "loss"
+                        : "tactic"
+                }
+                style={{ left: x(p.index) / 10 + "%", top: 100 - p.share + "%" }}
+              />
+            ))}
+          {candidate && (
+            <i
+              className="rv-alt"
+              aria-hidden
+              style={{ left: x(ply) / 10 + "%", top: 100 - candidate.share + "%" }}
             />
           )}
-          <path
-            d={`M${x(ply)},0V100`}
-            stroke="var(--ink)"
-            vectorEffect="non-scaling-stroke"
-            strokeWidth="2"
-          />
-        </svg>
-        {points
-          .filter((p) => p.critical)
-          .map((p) => (
-            <i key={p.index} aria-hidden style={{ left: x(p.index) / 10 + "%", top: 100 - p.share + "%" }} />
-          ))}
-        {candidate && (
-          <i
-            className="rv-alt"
-            aria-hidden
-            style={{ left: x(ply) / 10 + "%", top: 100 - candidate.share + "%" }}
-          />
-        )}
+        </div>
         <input
           type="range"
           aria-label={title}
@@ -118,7 +139,12 @@ export function ReviewGraph({ report, lang, notationLang, ply, onChange, alterna
           }}
           onPointerMove={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
-            read(Math.min(count, Math.max(0, Math.round((count * (e.clientX - r.left)) / r.width))));
+            read(
+              Math.min(
+                count,
+                Math.max(0, Math.round((count * (e.clientX - r.left - 6)) / Math.max(1, r.width - 12))),
+              ),
+            );
           }}
           onPointerLeave={() => read(undefined)}
           onBlur={() => read(undefined)}
@@ -129,6 +155,15 @@ export function ReviewGraph({ report, lang, notationLang, ply, onChange, alterna
           </span>
         )}
       </div>
+      {milestones.length > 1 && (
+        <div className="rv-graph-phases">
+          {milestones.map((m) => (
+            <button key={m.index} onClick={() => onChange(m.index)}>
+              {phase[m.phase]} · {Math.max(1, Math.ceil(m.index / 2))}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="rv-readout">
         <button
           className="rv-pov"

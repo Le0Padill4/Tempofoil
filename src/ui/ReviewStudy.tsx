@@ -3,12 +3,12 @@ import type { Move } from "chess.js";
 import { BookOpen, Repeat2 } from "lucide-react";
 import type { Lang } from "../domain/courses";
 import type { Game } from "../domain/game";
-import type { Analysis } from "../domain/analysis";
+import type { Analysis, Assessment } from "../domain/analysis";
 import { notation } from "../domain/notation";
 import { lessonLine } from "../infrastructure/eco";
 import { fullLesson } from "../application/opening-library";
 import type { theory } from "../application/theory";
-import { reviewPriorities, studiedDeparture, type HistoryProfile } from "../application/game-lesson";
+import { reviewPriorities, studyTrace, type HistoryProfile } from "../application/game-lesson";
 import { label } from "./ReviewPanels";
 import { tr } from "./Practice";
 
@@ -21,6 +21,7 @@ export function ReviewStudy({
   lang,
   notationLang,
   visit,
+  practice,
 }: {
   game: Game;
   moves: Move[];
@@ -29,21 +30,26 @@ export function ReviewStudy({
   recognition: ReturnType<typeof theory>;
   lang: Lang;
   notationLang: Lang;
+  practice: (move: Assessment) => void;
   visit: (index: number, variation?: string[]) => void;
 }) {
   const t = tr(lang);
-  const { first, repeated } = useMemo(
+  const { first, repeated, major, picks } = useMemo(
     () => reviewPriorities(game, analysis, profile),
     [game, analysis, profile],
   );
-  const difference = useMemo(
-    () => profile && studiedDeparture(game, moves, profile, lessonLine),
+  const trace = useMemo(
+    () => profile && studyTrace(game, moves, profile, lessonLine),
     [game, moves, profile],
   );
+  const difference = trace?.difference;
+  const lastStudied = trace?.lastStudied;
   const { last, lastBook } = recognition;
+  const transition = analysis.moves.find((m) => m.phase === "middlegame");
   const name = (m: { fen: string; san: string }) => label(m.fen, notation(m.san, notationLang));
   const book = moves[lastBook - 1];
-  if (!first && !difference && !last && !book) return null;
+  if (!first && !difference && !last && !book && !picks.length && lastStudied === undefined && !transition)
+    return null;
   return (
     <section className="rv-study-lesson stack">
       <strong>{t("From game to practice", "De la partida al tablero")}</strong>
@@ -56,6 +62,25 @@ export function ReviewStudy({
       {book && (
         <button onClick={() => visit(lastBook, [])}>
           {t("Last catalog move", "Última jugada del catálogo")} · {name({ fen: book.before, san: book.san })}
+        </button>
+      )}
+      {lastStudied !== undefined && (
+        <button onClick={() => visit(lastStudied + 1, [])}>
+          {t("Last studied move", "Última jugada estudiada")} ·{" "}
+          {name({ fen: moves[lastStudied].before, san: moves[lastStudied].san })}
+        </button>
+      )}
+      {recognition.transposed && (
+        <small>
+          {t(
+            "Same position via a different move order.",
+            "Transposición · misma posición con otro orden de jugadas.",
+          )}
+        </small>
+      )}
+      {transition && (
+        <button onClick={() => visit(transition.ply - 1, [])}>
+          {t("Middlegame transition", "Transición al medio juego")} · {name(transition)}
         </button>
       )}
       {difference && (
@@ -92,6 +117,27 @@ export function ReviewStudy({
         <button onClick={() => visit(first.ply - 1)}>
           {t("First significant loss", "Primera pérdida clara")} · {name(first)} · D{first.depth}
         </button>
+      )}
+      {major && major !== first && (
+        <button onClick={() => visit(major.ply - 1)}>
+          {t("First major mistake", "Primer error importante")} · {name(major)}
+        </button>
+      )}
+      {picks.length > 0 && (
+        <div className="practice-picks">
+          <strong>{t("Practice this game", "Practica esta partida")}</strong>
+          {picks.map((m) => (
+            <button key={m.ply} onClick={() => practice(m)}>
+              {m.solutions.includes(m.san)
+                ? t("Reinforce a resource", "Reforzar un recurso")
+                : t("Practice this position", "Practicar esta posición")}
+              <span>
+                {t("Move ", "Jugada ")}
+                {Math.ceil(m.ply / 2)}
+              </span>
+            </button>
+          ))}
+        </div>
       )}
       {repeated && (
         <button onClick={() => visit(repeated.move.ply - 1)}>

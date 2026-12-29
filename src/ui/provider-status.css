@@ -1,0 +1,63 @@
+.refresh-card {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  min-width: 0;
+  background: var(--panel);
+  border-radius: 16px;
+}
+.refresh-card .refresh-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.refresh-line > div {
+  flex: 1 1 11rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.refresh-line small {
+  display: block;
+  font-size: 0.81rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.refresh-line strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.refresh-line svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.refresh-line button {
+  font-size: 0.88rem;
+}
+.refresh-card p {
+  margin: 0;
+  font-size: 0.93rem;
+}
+.refresh-switch,
+.tf-import label.refresh-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.94rem;
+  line-height: 1.3;
+  font-weight: 600;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.refresh-switch input[type="checkbox"] {
+  appearance: auto;
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--accent);
+  margin: 0;
+}

@@ -1,0 +1,118 @@
+.rv .rv-summary {
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+.rv-summary > strong:first-child {
+  font-family: var(--title);
+  font-size: 1.12rem;
+  letter-spacing: -0.025em;
+}
+.rv-summary small,
+.rv .rv-accuracy small,
+.rv .tf-relative small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+.rv .turning-note {
+  margin: 6px 0 0;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--accent);
+  font-weight: 550;
+}
+.rv .tf-relative {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--panel);
+  gap: 6px;
+  line-height: 1.45;
+}
+.rv .tf-relative strong {
+  font-family: var(--title);
+  font-size: 1.07rem;
+}
+.rv .tf-relative > div {
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: var(--accent);
+}
+.rv .tf-relative summary {
+  color: var(--muted);
+  font-weight: 650;
+}
+.rv .tf-relative p {
+  margin: 6px 0;
+}
+.rv .rv-accuracy,
+.rv .rv-phases > div,
+.rv .rv-official {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.rv .rv-phases > div {
+  display: grid;
+  align-content: start;
+}
+.rv .rv-phases br {
+  display: none;
+}
+.rv .rv-phases small {
+  color: var(--muted);
+}
+.rv .rv-phases b {
+  font-size: 1.12rem;
+}
+.rv .rv-official {
+  padding-block: 8px;
+  border-block: 1px solid var(--line);
+}
+.rv .rv-official div {
+  margin-top: 4px;
+}
+.rv .rv-status:has(.game-status) {
+  margin-block: 3px;
+}
+.rv .rv-status .game-status {
+  padding-inline: 2px;
+}
+.rv .practice-picks {
+  display: grid;
+  gap: 6px;
+}
+.rv .practice-picks button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: start;
+  font-size: 0.95rem;
+}
+.rv .rv-chart i[data-event="mate"] {
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: var(--accent);
+}
+.rv .rv-chart i[data-event="tactic"] {
+  background: #f59d28;
+  width: 11px;
+  height: 11px;
+}
+.rv .rv-chart i[data-event="miss"] {
+  border-radius: 2px;
+  background: #de1c60;
+}
+.rv-graph-phases {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.rv .rv-graph-phases button {
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+  font-size: 0.83rem;
+  min-height: 44px;
+  color: var(--muted);
+}

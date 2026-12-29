@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Tempofoil · Antes y después</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171916;color:#fcfcf6;font:16px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}main{max-width:1280px;padding:18px 25px 28px;margin:auto}header,nav,.comparison{display:flex;align-items:center;gap:16px}header{justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #3f443b}header strong{font-style:italic;font-size:21px}small,p,figcaption{color:#c4c9bf}small,figcaption{font-size:14px}a{color:#a8db68}header a{text-decoration:none}h1{margin:0;font-size:clamp(20px,3vw,32px);letter-spacing:-.035em;line-height:1.2}nav{margin:20px 0 14px;flex-wrap:wrap}select,button{color:inherit;background:#30342e;border:1px solid #50554c;font:inherit;border-radius:10px;min-height:44px;padding:8px 12px}button,select{cursor:pointer}button:last-child{background:#a8db68;color:#192215;font-weight:650}select{max-width:100%;min-width:0}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #f59d28;outline-offset:3px}.meta{margin-left:auto}.comparison{align-items:flex-start;justify-content:center;gap:clamp(10px,3vw,32px)}figure{margin:0;max-width:calc((100% - 32px)/2);border-top:3px solid #50554c;padding-top:9px}figure+figure{border-color:#a8db68}figcaption{margin-bottom:8px}figcaption strong{color:#fcfcf6}img{display:block;max-width:100%;max-height:calc(100vh - 285px);height:auto;border-radius:6px}p{margin:6px 0 16px;max-width:76ch}.lead{margin:auto;width:min(100%,880px)}footer{margin:18px auto;text-align:center}.wide img{max-height:none}.wide figure{max-width:none}.wide .comparison{display:grid}a:focus-visible{display:inline-block}
+@media(max-width:720px){main{padding:14px}nav{gap:8px;margin:16px 0}nav select{order:-1;flex-basis:100%}.meta{margin-left:0;font-size:12px}.comparison{gap:10px;align-items:flex-start}figure{max-width:calc(50% - 5px)}img{max-height:none}header small{display:none}p{font-size:14px}figcaption small{display:none}}
+</style>
+<main>
+<header><strong>Tempofoil</strong><small>Revisión de partidas · Capturas locales</small><a href="http://127.0.0.1:5511/#games">Abrir la app ↗</a></header>
+<div class="lead">
+<nav aria-label="Recorrido de pantallas"><button id="prev">Anterior</button><select aria-label="Pantalla" id="choose"></select><button id="next">Siguiente</button><small class="meta" id="number"></small></nav>
+<div aria-live="polite"><h1 id="heading"></h1><p id="caption"></p></div>
+</div>
+<div class="comparison">
+<figure><figcaption><strong>Antes</strong> <small>· 90af897</small></figcaption><a id="old"><img alt=""></a></figure>
+<figure><figcaption><strong>Después</strong> <small>· Entrenador personal</small></figcaption><a id="new"><img alt=""></a></figure>
+</div>
+<footer><small id="device"></small><br><small>Selecciona una imagen para verla a tamaño completo. Se usaron datos de prueba.</small></footer>
+</main>
+<script>
+const items=[
+ ["home","Tu última partida","Hoy te lleva a la decisión que conviene revisar. El plan de práctica aparece debajo."],
+ ["sync","Conectar Chess.com","La consulta al volver se activa de forma voluntaria. El nombre de jugador basta para leer el archivo público."],
+ ["progress","Análisis en curso","La lectura del motor avanza por etapas. Estas capturas muestran momentos distintos del proceso."],
+ ["report","Resumen de partida","El tablero abre el informe con la partida real. El comentario sitúa la decisión donde se escapó el mate."],
+ ["graph","Gráfica de evaluación","Cada punto del recorrido permite volver a una posición. Las marcas destacan decisiones críticas."],
+ ["classes","Calidad de las jugadas","Los recuentos separan ambos colores y permiten volver a las decisiones del mismo tipo."],
+ ["decision","La decisión crítica","El entrenador empieza en la posición anterior a la jugada que quieres mejorar."],
+ ["retry","Inténtalo antes de ver la solución","El caballo amenaza la dama. La pregunta invita a buscar una respuesta más fuerte que retirarla."],
+ ["why","Por qué funciona","La explicación se puede ampliar al ritmo del jugador y se apoya en el tablero."],
+ ["comparison","Compara las continuaciones","La partida original y la alternativa del motor conservan sus resultados por separado."],
+ ["performance","Rendimiento y muestra","Antes se veía la precisión. El informe actual explica cuándo faltan decisiones para comparar tu rendimiento con tu media."],
+ ["exercises","Entrenamiento de hoy","El plan usa posiciones personales y conserva los ejercicios de la academia."],
+ ["dashboard","Progreso","El informe de actividad se complementa con la revisión de oportunidades y errores a lo largo del tiempo."],
+ ["desktop","Escritorio","El tablero se mantiene a la izquierda mientras revisas el informe de la derecha."]
+];
+const el=id=>document.getElementById(id),sel=el('choose');
+items.forEach(([id,title])=>sel.add(new Option(title,id)));
+function show(index) {
+ const i=(index+items.length)%items.length;
+ sel.selectedIndex=i;
+ const [id,title,copy]=items[i];
+ el('number').textContent=(i+1)+' de '+items.length;
+ el('heading').textContent=title;el('caption').textContent=copy;
+ document.querySelector('main').classList.toggle('wide',id==='desktop');
+ el('device').textContent=id==='desktop'?'Chromium · 1440 × 900':'WebKit · 390 × 844';
+ for(const [link,folder] of [['old','antes'],['new','despues']]){
+ const a=el(link),img=a.querySelector('img');img.src=folder+'/'+id+'.png';a.href=img.src;img.alt=title+' · '+folder;
+ }
+}
+el('next').onclick=()=>show(sel.selectedIndex+1);el('prev').onclick=()=>show(sel.selectedIndex-1);sel.onchange=()=>show(sel.selectedIndex);show(0);
+</script>
+</html>

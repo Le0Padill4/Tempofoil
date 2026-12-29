@@ -1,3 +1,4 @@
+import { mateClosure } from "../domain/retry-teacher";
 import { useMemo } from "react";
 import type { Assessment, Evaluation } from "../domain/analysis";
 import type { Lang } from "../domain/courses";
@@ -104,6 +105,7 @@ export function ReviewInsight({
   const event = move.tactical?.[lang] ?? facts?.consequences[0]?.[lang];
   const pv = facts?.played[1];
   const best = facts?.better[0]?.[lang];
+  const closure = facts?.best[0] && mateClosure(facts.best[0], lang);
   const originalReason = original[lang];
   return (
     <div className="rv-insight stack">
@@ -121,6 +123,7 @@ export function ReviewInsight({
             {san(move.best)} · {result}
           </b>
           <p>{best ? render(best) : lesson(choice[lang].brief)}</p>
+          {closure && <p>{closure}</p>}
           {move.best !== move.san && !move.best.endsWith("#") && <p>{lesson(choice[lang].strategy)}</p>}
           {facts.best.length > 1 && (
             <p className="rv-calculation">{facts.best.map((v) => san(v.san)).join(" ")}</p>
@@ -142,7 +145,7 @@ export function ReviewInsight({
         <p>{lesson((choice ?? original)[lang].remember)}</p>
       </div>
       <details>
-        <summary>{t("Strategy and calculation", "Estrategia y cálculo")}</summary>
+        <summary>{t("Deep analysis", "Análisis profundo")}</summary>
         <p>{lesson(originalReason.strategy)}</p>
         <p>{lesson(originalReason.deep)}</p>
         {choice && move.san !== move.best && (
