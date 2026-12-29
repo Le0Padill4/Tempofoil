@@ -260,9 +260,10 @@ test("a populated installation preserves games, reviews, XP, bookmarks, repertoi
   await button("Importar PGN").tap();
   await expect(page.locator(".batch strong")).toContainText("1/1", { timeout: 30000 });
   await page.locator(".tf-game").filter({ hasText: "Sol" }).getByRole("button").first().tap();
-  await page.locator(".rv-sheet > summary").tap();
+  if (await page.locator(".rv-sheet > summary").count()) await page.locator(".rv-sheet > summary").tap();
   await page.locator(".rv-notation button").filter({ hasText: "Qd1" }).tap();
-  await page.locator(".rv-navigation > summary").tap();
+  if (await page.locator(".rv-navigation > summary").count())
+    await page.locator(".rv-navigation > summary").tap();
   await button("Marcar posición").tap();
   await expect(button("Marcar posición")).toHaveAttribute("aria-pressed", "true");
   await committed();

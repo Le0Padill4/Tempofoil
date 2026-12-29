@@ -37,7 +37,7 @@ export const forms = {
       <path d="M8 42v-3q1-3 6-4l3-5c-10-8-5-15 7-23 12 8 17 15 7 23l3 5q5 1 6 4v3Z" />
       <path className="shade" d="M26 10q16 12 4 20l3 6q6 1 6 5H9v-2h25l-5-3-3-7q11-8 0-19Z" />
       <circle cx="24" cy="6.5" r="3.35" />
-      <path className="etch" d="m30.5 13-8 10M17 30h14M14 35h20M19 23h10" />
+      <path className="etch" d="m30.5 13-8 10M17 30h14M14 35h20" />
     </>
   ),
   k: (

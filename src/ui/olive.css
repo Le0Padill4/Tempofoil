@@ -12,7 +12,7 @@
 .report14 {
   font-weight: 720;
 }
-:root[data-palette="olive"][data-theme="dark"]:not([data-contrast="true"]) {
+:root[data-palette="olive"][data-theme="dark"] {
   --bg: #1d201f;
   --panel: #292d2b;
   --soft: #353a37;
@@ -26,6 +26,10 @@
   --bad: #ffa398;
   --gold: #e8bd45;
   --focus: #f5d76e;
+}
+:root[data-palette="olive"][data-contrast="true"] {
+  --muted: var(--ink);
+  --line: var(--field);
 }
 :root[data-board="linen"]:not([data-contrast="true"]) {
   --board-pale: #f0e7cf;
@@ -44,6 +48,9 @@
 [data-board="linen"]:not([data-contrast="true"]) .chess .cell.capture::after {
   outline: 2px solid #1e2d19;
   outline-offset: -3px;
+}
+.rating-options button {
+  -webkit-tap-highlight-color: transparent;
 }
 .top .tools .streak14 {
   display: flex;
@@ -372,5 +379,15 @@
   .home-copy .home-begin {
     margin-top: 8px;
     min-height: 46px;
+  }
+}
+
+/* Keep a tapped value legible while either theme swaps ink and paper. */
+:root .shell .rating-options button[aria-pressed] {
+  transition-property: scale;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root .shell .chess .cell > :is(.move-badge, .board-badge) {
+    animation-duration: 165ms;
   }
 }

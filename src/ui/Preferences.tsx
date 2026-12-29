@@ -321,7 +321,7 @@ export function Preferences({
           </label>
           <label>
             <input type="checkbox" checked={p.contrast} onChange={() => change({ contrast: !p.contrast })} />
-            {t("High contrast board", "Tablero de alto contraste")}
+            {t("High contrast board and text", "Tablero de alto contraste y texto más nítido")}
           </label>
           <label className="row">
             <input

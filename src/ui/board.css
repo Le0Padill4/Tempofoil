@@ -2,7 +2,7 @@
 .diagram {
   --square-light: var(--board-pale, #edeed9);
   --square-dark: var(--board-deep, #72988b);
-  --board-coordinate: #172009;
+  --board-coordinate: #101608;
   --board-selected: #ffe245;
   --board-focus: #521467;
   --board-target: #203318;
@@ -43,6 +43,7 @@
   width: 100%;
   padding: 0;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: none;
   background: var(--square-light);
   color: var(--board-coordinate);
@@ -124,6 +125,10 @@
   border-radius: 0 0 0 36%;
   pointer-events: none;
 }
+.chess .cell .board-badge svg {
+  width: 82%;
+  height: 82%;
+}
 .chess .retry .board-badge {
   background: var(--board-retry);
 }
@@ -176,7 +181,7 @@
   pointer-events: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 2.1;
+  stroke-width: 2.3;
   stroke: var(--board-outline, #20211f);
   fill: #fffef9;
 }
@@ -205,15 +210,15 @@
   stroke: none;
 }
 .piece.b {
-  fill: #3c3c3b;
+  fill: #323432;
   stroke: var(--board-outline, #181916);
 }
 .piece.b .shade {
-  fill: #2c2c29;
+  fill: #232422;
 }
 .piece.b .etch {
   stroke: #deddd6;
-  stroke-width: 1.45;
+  stroke-width: 1.75;
 }
 .piece.b .eye {
   fill: white;
@@ -305,7 +310,7 @@
     animation: reveal-target 115ms var(--settle);
   }
   .chess .promotion[open] {
-    animation: reveal-promotion 150ms var(--settle);
+    animation: reveal-promotion 185ms var(--settle);
   }
 }
 @keyframes reveal-target {
@@ -334,7 +339,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .chess .cell > :is(.board-badge, .move-badge) {
-    animation: verdict-in 115ms var(--settle);
+    animation: verdict-in 165ms var(--settle);
   }
   .chess .arrows > g {
     animation: tf-arrive 165ms ease-out;

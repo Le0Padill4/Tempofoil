@@ -19,7 +19,7 @@ const metadata: Record<Classification, [string, string, string, string, string, 
     "M12 30h1m12 0h1m12 0h1",
   ],
   brilliant: [
-    "#009C9C",
+    "#1CCDB8",
     "Brilliant",
     "Brillante",
     "A verified sacrifice",
@@ -27,7 +27,7 @@ const metadata: Record<Classification, [string, string, string, string, string, 
     "M20 16v18m0 9v1m11-28v18m0 9v1",
   ],
   great: [
-    "#0956D9",
+    "#5899E2",
     "Great move",
     "Gran jugada",
     "Critical verified resource",
@@ -43,7 +43,7 @@ const metadata: Record<Classification, [string, string, string, string, string, 
     "M31 12 15 33h10l-3 15 15-22H27z",
   ],
   best: [
-    "#009B46",
+    "#8FC75A",
     "Best move",
     "Mejor jugada",
     "Best or verified equivalent",
@@ -51,7 +51,7 @@ const metadata: Record<Classification, [string, string, string, string, string, 
     "M26 12 31 23 43 25 34 33 36 45 26 39 15 45 17 33 9 25 21 23Z",
   ],
   excellent: [
-    "#008651",
+    "#87B56B",
     "Excellent",
     "Excelente",
     "Expected loss below 2 points",
@@ -59,7 +59,7 @@ const metadata: Record<Classification, [string, string, string, string, string, 
     "m8 30 7 7 13-15m-5 10 6 6 14-17",
   ],
   good: [
-    "#469F0D",
+    "#91A89B",
     "Good",
     "Buena",
     "Expected loss from 2 to under 5 points",
@@ -67,7 +67,7 @@ const metadata: Record<Classification, [string, string, string, string, string, 
     "m13 29 9 9 17-18",
   ],
   book: [
-    "#376CB2",
+    "#A88865",
     "Book",
     "De libro",
     "Continuation in the opening catalog",
@@ -75,7 +75,7 @@ const metadata: Record<Classification, [string, string, string, string, string, 
     "M26 23Q20 18 11 19v20q8-1 15 3 7-4 15-3V19q-9-1-15 4v19",
   ],
   inaccuracy: [
-    "#C39200",
+    "#E8BD45",
     "Inaccuracy",
     "Imprecisión",
     "Expected loss from 5 to under 10 points",
@@ -83,7 +83,7 @@ const metadata: Record<Classification, [string, string, string, string, string, 
     "M10 24c0-9 15-9 15 0 0 6-7 6-7 11m0 8v1m18-26v17m0 8v1",
   ],
   mistake: [
-    "#E36200",
+    "#E58A3D",
     "Mistake",
     "Error",
     "Expected loss from 10 to under 20 points",
@@ -91,7 +91,7 @@ const metadata: Record<Classification, [string, string, string, string, string, 
     "M17 24c0-11 18-11 18 0 0 6-9 6-9 11m0 8v1",
   ],
   miss: [
-    "#DE1C60",
+    "#E66B62",
     "Miss",
     "Omisión",
     "A decisive opportunity was missed",
@@ -99,7 +99,7 @@ const metadata: Record<Classification, [string, string, string, string, string, 
     "M15 19 37 41M37 19 15 41",
   ],
   blunder: [
-    "#DA1D1A",
+    "#D94747",
     "Blunder",
     "Error grave",
     "Expected loss of at least 20 points",
@@ -124,6 +124,8 @@ export function MoveClassificationBadge({
   const [color, en, es, desc, razon, path] = metadata[kind];
   const name = lang === "es" ? es : en;
   const fill = kind === "tricky" || kind === "best";
+  // White on the brighter olive-era faces would lose the symbol at 18px.
+  const ink = kind === "forced" || kind === "uncertain" || kind === "tricky" ? "#FFFFFF" : "#070B09";
   const text = name + " · " + (lang === "es" ? razon : desc);
   return (
     <svg
@@ -148,8 +150,8 @@ export function MoveClassificationBadge({
       />
       <path
         d={path}
-        fill={fill ? "white" : "none"}
-        stroke="white"
+        fill={fill ? ink : "none"}
+        stroke={ink}
         strokeWidth={fill ? 1.5 : kind === "book" ? 3.6 : kind === "blunder" ? 4.6 : 5.6}
         strokeLinecap="round"
         strokeLinejoin="round"

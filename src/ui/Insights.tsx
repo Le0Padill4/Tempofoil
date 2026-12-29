@@ -213,7 +213,9 @@ export default function Insights({
                 </p>
                 <div>
                   {selected.every((r) => analyses[r.game.id]) ? (
-                    <a href="#training">{t("Train from my games", "Entrenar con mis partidas")}</a>
+                    <a className="train-report" href="#training">
+                      {t("Train from my games", "Entrenar con mis partidas")}
+                    </a>
                   ) : (
                     <button onClick={() => onReview(selected[0].game)}>{source}</button>
                   )}
