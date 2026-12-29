@@ -283,7 +283,7 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
     .filter((u) => !d.motifs.some((m) => m.squares.includes(u.square) && m.id !== "hanging-piece"))
     .sort((l, r) => worth[r.type] - worth[l.type]);
   const action: Text[] = [];
-  if (d.develops) action.push(text("develops a piece", "desarrolla una pieza"));
+  if (d.develops) action.push(text("comes into play", "entra en juego"));
   if (hits.length) {
     const h = hits.slice(0, 2);
     action.push(text(`attacks ${names(h).en}`, `ataca ${names(h).es}`));
@@ -296,6 +296,14 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
   }
   if (d.clearsCastling)
     action.push(text(`clears ${from} for castling`, `deja libre ${from} para el enroque`));
+  // With no target to name, the squares it now covers are the point of developing it there.
+  const covers = d.develops && !hits.length && !d.rescued.length && d.centerGained.length > 0;
+  if (covers)
+    action.splice(
+      1,
+      0,
+      text(`controls ${squareList(d.centerGained).en}`, `controla ${squareList(d.centerGained).es}`),
+    );
   if (action.length && !d.castles) {
     const listed = listText(action.filter((a) => a.en));
     add(
@@ -305,11 +313,17 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
       text(`The ${the.en} ${listed.en}.`, `${subject} ${listed.es}.`),
       unique([
         ...(d.develops ? ["piece-development"] : []),
+        ...(covers ? ["center-control"] : []),
         ...(d.clearsCastling ? ["castling"] : []),
         ...(d.rescued.length ? ["piece-safety"] : []),
         ...(hits.length ? ["checks-captures-threats"] : []),
       ]),
-      [to, ...hits.slice(0, 2).map((u) => u.square), ...d.rescued.slice(0, 2).map((u) => u.square)],
+      [
+        to,
+        ...(covers ? d.centerGained : []),
+        ...hits.slice(0, 2).map((u) => u.square),
+        ...d.rescued.slice(0, 2).map((u) => u.square),
+      ],
       [
         ...hits.slice(0, 2).map((u) => ray(u.square)),
         ...d.rescued.slice(0, 2).map((u) => ray(u.square, "defense")),
@@ -330,7 +344,7 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
       ["center-control"],
       [to, ...d.center],
     );
-  else if (d.centerGained.length)
+  else if (d.centerGained.length && !covers)
     add(
       "center",
       "controls-center",
