@@ -1,0 +1,98 @@
+.rv .rv-facts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 0.5rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.38;
+}
+.rv .rv-facts > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rv .rv-facts > span + span {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 0.5rem;
+}
+.rv .rv-insight {
+  border-inline-start: 3px solid var(--accent);
+  padding: 0.35rem 0.3rem 0.45rem 0.85rem;
+  gap: 0.9rem;
+}
+.rv .rv-insight p {
+  margin: 0.2rem 0;
+  line-height: 1.45;
+}
+.rv .rv-insight b,
+.rv .rv-insight strong {
+  font-size: 0.95rem;
+}
+.rv .rv-insight > strong,
+.rv .rv-calculation {
+  color: var(--accent);
+}
+.rv .rv-follow-up {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.rv .rv-follow-up button {
+  flex: 1 1 6rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.rv .rv-switch {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.8rem), 1fr));
+  gap: 5px;
+}
+.rv .rv-follow-up button,
+.rv .rv-switch button,
+.rv .rv-trace button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.3rem 0.45rem;
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+.rv .rv-walk .rv-steps {
+  align-items: center;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.rv .rv-walk .rv-pair {
+  flex-wrap: wrap;
+}
+.rv .rv-switch button {
+  text-align: left;
+  justify-content: start;
+}
+.rv .rv-trace {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rv .rv-trace [aria-current] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.rv .rv-walk small {
+  color: var(--muted);
+}
+.rv .rv-study .rv-walk {
+  gap: 6px;
+}
+.rv .rv-walk > .plain {
+  color: var(--accent);
+}
+.rv .rv-calc {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.rv .rv-calc[open] > p {
+  margin: 0.3rem 0;
+}

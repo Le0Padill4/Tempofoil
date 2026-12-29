@@ -96,8 +96,8 @@ export function ReviewSettings({
       </div>
       <p className="muted">
         {t(
-          "Time per search. A move may need two searches. Depth below 5 receives no grade.",
-          "Tiempo por búsqueda. Una jugada puede requerir dos búsquedas. Sin nota por debajo de profundidad 5.",
+          "Target per search. Critical moves may need several searches. Depth below 5 receives no grade.",
+          "Objetivo por búsqueda. Una jugada crítica puede requerir varias búsquedas. Sin nota por debajo de profundidad 5.",
         )}
       </p>
     </details>

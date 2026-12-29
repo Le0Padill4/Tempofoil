@@ -1,4 +1,10 @@
 import type { ReviewGame } from "../application/simulation";
+import type { Replay } from "../domain/review-learning";
+import type { EvaluatedDecision } from "../domain/review-search";
+import { pausedReview, saveReview, removeReview } from "../infrastructure/review-checkpoint";
+import { ReviewReplay } from "./ReviewReplay";
+import { ReviewOrigin } from "./ReviewOrigin";
+import { ReviewFocused } from "./ReviewFocused";
 import CoachPanel, { type CoachOverlay } from "./learning/CoachPanel";
 import type { Color } from "chess.js";
 import { replay } from "../domain/courses";
@@ -23,6 +29,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CLASSIFIER_VERSION,
   PRESETS,
+  accuracy,
   type Analysis,
   type Assessment,
   type Evaluation,
@@ -83,7 +90,6 @@ function Review({
   onPractice,
   onSave,
   saved,
-  onSpar,
   bookmarks,
   onBookmark,
   initialPly,
@@ -114,22 +120,29 @@ function Review({
   const [drawing, draw] = useState(false);
   const arrow = (uci: string) =>
     annotate((old) => (old.includes(uci) ? old.filter((x) => x !== uci) : [...old.slice(-7), uci]));
-  const [params, setParams] = useState(settings);
+  const [resume] = useState(() => (game.provider === "simulation" ? undefined : pausedReview(game)));
+  const completed = useRef(resume?.completed ?? new Map<number, EvaluatedDecision>());
+  const [params, setParams] = useState(resume?.settings ?? settings);
+  const [walkthrough, walk] = useState<Replay>();
+  const [focusResult, focus] = useState<EvaluatedDecision>();
   const [arrows, setArrows] = useState(true);
-  const [status, setStatus] = useState<"idle" | "review" | "paused" | "branch" | "failed">("idle");
-  const [progress, setProgress] = useState(0);
+  const [status, setStatus] = useState<"idle" | "review" | "paused" | "branch" | "failed" | "deep">(
+    resume ? "paused" : "idle",
+  );
+  const [progress, setProgress] = useState(resume?.completed.size ?? 0);
   const task = useRef<AbortController | null>(null);
   const [variations, setVariations] = useState<Branch[]>([]);
   const [line, setLine] = useState<string[]>([]);
   const [lineScore, setLineScore] = useState<{ fen: string; score: Evaluation }>();
-  const running = status === "review" || status === "branch";
+  const running = status === "review" || status === "branch" || status === "deep";
   const revision = useRef(0);
   const branchTask = useRef<AbortController | null>(null);
   const [partial, preview] = useState<Evaluation[]>([]);
   const main = useMemo(() => replay(game.moves, game.fen), [game]);
   const root = ply ? main[ply - 1].after : game.fen;
   const prefix = useMemo(() => main.slice(0, ply), [main, ply]);
-  const branch = !!line.length;
+  const historySan = useMemo(() => prefix.map((m) => m.san), [prefix]);
+  const branch = !!line.length || !!walkthrough;
   const move = branch ? undefined : analysis?.moves[ply];
   const loaded = branch ? undefined : (analysis?.positions[ply] ?? partial[ply]);
   const decision = move && section === "review" ? move : undefined;
@@ -165,15 +178,46 @@ function Review({
   );
   const [layer, overlay] = useState<CoachOverlay>();
   const sketch = layer?.fen === fen ? layer : undefined;
+  const track = walkthrough?.tracks[walkthrough.choice];
+  const replayScore =
+    walkthrough && (track?.kind === "record" || !walkthrough.at)
+      ? analysis?.positions[ply + walkthrough.at]
+      : undefined;
   const visibleScore = branch
     ? lineScore?.fen === fen
       ? lineScore.score
-      : undefined
+      : replayScore
     : frame?.move
       ? frame.score
       : loaded;
   const cursor = frame?.index ?? ply;
   const historyMoves = useMemo(() => [...prefix, ...replay(path, root)], [prefix, path, root]);
+  useEffect(() => {
+    if (!walkthrough || visibleScore || finished || status !== "idle") return;
+    // Re-evaluate the hypothetical position, preserving repetition history.
+    // Pause before starting a search while a learner scrolls through the line.
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      if (document.hidden) return;
+      void engine
+        .position(
+          game.fen,
+          PRESETS.quick,
+          controller.signal,
+          historyMoves.map((m) => m.san),
+        )
+        .then((score) => {
+          if (!controller.signal.aborted) setLineScore({ fen, score });
+        })
+        .catch(() => {
+          /* No substitute score when unavailable. */
+        });
+    }, 230);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [walkthrough, visibleScore, finished, status, engine, game.fen, historyMoves, fen]);
   const recognition = useMemo(
     () => theory(historyMoves, game.fen, { lookup, continuations, exact }),
     [historyMoves, game.fen],
@@ -213,20 +257,35 @@ function Review({
       branchTask.current = null;
       setStatus("idle");
     }
-    if (clearScore) setLineScore(undefined);
+    if (clearScore) {
+      setLineScore(undefined);
+      focus(undefined);
+    }
   }, []);
   const go = useCallback(
-    (index: number, path: string[] = []) => {
+    (index: number, path: string[] = [], preserveFocus = false) => {
       revision.current++;
       selectStage("before");
       annotate([]);
-      cancelPosition();
+      cancelPosition(!preserveFocus);
+      if (preserveFocus) setLineScore(undefined);
       reveal(false);
       setCompared((previous) => (previous === index ? previous : undefined));
       setPly(Math.min(game.moves.length, Math.max(0, index)));
+      walk(undefined);
       setLine(path);
     },
     [game.moves.length, cancelPosition],
+  );
+  const navigateLine = useCallback(
+    (value: Replay) => {
+      play(false);
+      const path = value.tracks[value.choice].moves.slice(0, value.at);
+      go(ply, path, true);
+      walk(value);
+      if (window.scrollY > 80) window.scrollTo(0, 0);
+    },
+    [ply, go],
   );
   useEffect(() => {
     if (!auto) return;
@@ -260,7 +319,13 @@ function Review({
         e.target.closest("input,select,textarea,[contenteditable=true],.chess,[role=dialog]")
       )
         return;
-      if (e.key === "ArrowLeft") {
+      if (walkthrough && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        const max = walkthrough.tracks[walkthrough.choice].moves.length;
+        navigateLine({
+          ...walkthrough,
+          at: Math.max(0, Math.min(max, walkthrough.at + (e.key === "ArrowLeft" ? -1 : 1))),
+        });
+      } else if (e.key === "ArrowLeft") {
         if (line.length) go(ply, line.slice(0, -1));
         else go(cursor - 1);
       } else if (e.key === "ArrowRight") go(ply + 1);
@@ -269,16 +334,59 @@ function Review({
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [ply, cursor, go, line]);
-  function stop(pause: boolean) {
-    const current = task.current;
-    task.current = null;
-    current?.abort();
-    setStatus(pause ? "paused" : "idle");
-    if (!pause) {
-      setProgress(0);
-      preview([]);
-      branchTask.current = null;
+  }, [ply, cursor, go, line, walkthrough, navigateLine]);
+  const stop = useCallback(
+    (pause: boolean) => {
+      const current = task.current;
+      task.current = null;
+      current?.abort();
+      setStatus(pause ? "paused" : "idle");
+      if (pause && game.provider !== "simulation") saveReview(game, params, completed.current);
+      if (!pause) {
+        completed.current.clear();
+        removeReview(game);
+        setProgress(0);
+        preview([]);
+        branchTask.current = null;
+      }
+    },
+    [game, params],
+  );
+  useEffect(() => {
+    if (!running) return;
+    const suspend = () => {
+      if (document.hidden) stop(status === "review");
+    };
+    document.addEventListener("visibilitychange", suspend);
+    return () => document.removeEventListener("visibilitychange", suspend);
+  }, [running, status, stop]);
+  async function deepen() {
+    if (!decision || running || status === "paused") return;
+    play(false);
+    toggleStage("before");
+    const controller = new AbortController();
+    task.current = branchTask.current = controller;
+    setStatus("deep");
+    try {
+      const result = await engine.decision(
+        game.fen,
+        game.moves,
+        ply,
+        {
+          depth: Math.min(22, Math.max(PRESETS.deep.depth, decision.depth + 2)),
+          multiPV: 3,
+          timeMs: Math.max(PRESETS.deep.timeMs, params.timeMs),
+        },
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      focus(result);
+      setStatus("idle");
+    } catch {
+      if (!controller.signal.aborted) setStatus("failed");
+    } finally {
+      if (task.current === controller) task.current = null;
+      if (branchTask.current === controller) branchTask.current = null;
     }
   }
   async function run(single: boolean, deep = false) {
@@ -287,7 +395,12 @@ function Review({
     task.current?.abort();
     task.current = controller;
     if (single) branchTask.current = controller;
-    else if (status !== "paused") preview([]);
+    else if (status !== "paused") {
+      completed.current.clear();
+      removeReview(game);
+      preview([]);
+    }
+    focus(undefined);
     setStatus(single ? "branch" : "review");
     try {
       if (single) {
@@ -311,19 +424,31 @@ function Review({
           game.fen,
           game.moves,
           params,
-          (n, _total, result) => {
+          (n, _total, result, index) => {
             if (controller.signal.aborted) return;
             setProgress(n);
             if (result && !analysis)
               preview((prev) => {
                 const next = prev.slice();
-                next[n - 1] = result;
+                next[index ?? n - 1] = result;
                 return next;
               });
           },
           controller.signal,
+          {
+            completed: completed.current,
+            first:
+              params.depth >= 18 && analysis
+                ? analysis.moves
+                    .filter((m) => m.grade === "uncertain" || m.loss >= 4 || m.classification === "miss")
+                    .sort((a, b) => b.loss - a.loss)
+                    .map((m) => m.ply - 1)
+                : undefined,
+          },
         );
         if (controller.signal.aborted) return;
+        removeReview(game);
+        completed.current.clear();
         const focus = strongestLoss(result, focusSide);
         if (onAnalysis(result) !== false && anchor === revision.current && !branch) {
           tab("review");
@@ -393,11 +518,6 @@ function Review({
           </p>
         </>
       )}
-      {move && onSpar && game.provider !== "simulation" && (
-        <button type="button" onClick={() => onSpar(fen)}>
-          {t("Play against CPU", "Jugar contra CPU")}
-        </button>
-      )}
       {(status === "review" || status === "paused") && (
         <>
           <progress
@@ -406,8 +526,17 @@ function Review({
             max={main.length + 1}
           />
           <span>
-            {progress} / {main.length + 1} {t("positions", "posiciones")}
+            {progress} / {main.length + 1} {t("positions", "posiciones")} · {t("Target", "Objetivo")} D
+            {params.depth}
           </span>
+          {status === "paused" && (
+            <small>
+              {t(
+                "Resume continues from completed positions in this tab.",
+                "Reanudar conserva las posiciones ya analizadas en esta pestaña.",
+              )}
+            </small>
+          )}
         </>
       )}
       {status === "failed" && (
@@ -466,37 +595,78 @@ function Review({
             lang={lang}
             fen={fen}
             color={color}
-            onMove={!finished && line.length < 100 ? (sketch?.choose ?? explore) : undefined}
+            onMove={!finished && line.length < 100 && !walkthrough ? (sketch?.choose ?? explore) : undefined}
             last={last}
             classification={mark}
             onAnnotation={arrow}
             onArrow={drawing && !sketch?.choose && section === "analysis" ? arrow : undefined}
-            marks={recommendation && revealing ? [recommendation.slice(0, 2)] : sketch?.marks}
+            marks={
+              walkthrough && last && walkthrough.at
+                ? [last.slice(2, 4)]
+                : recommendation && revealing
+                  ? [recommendation.slice(0, 2)]
+                  : sketch?.marks
+            }
             arrows={
-              recommendation
-                ? [recommendation]
-                : [
-                    ...ink,
-                    ...(sketch?.arrows ?? []),
-                    ...(!sketch &&
-                    arrows &&
-                    first &&
-                    section !== "overview" &&
-                    (!decision || compared === ply)
-                      ? [first.uci]
-                      : []),
-                  ]
+              walkthrough
+                ? walkthrough.at && last && arrows
+                  ? [last]
+                  : []
+                : recommendation
+                  ? [recommendation]
+                  : [
+                      ...ink,
+                      ...(sketch?.arrows ?? []),
+                      ...(!sketch &&
+                      arrows &&
+                      first &&
+                      section !== "overview" &&
+                      (!decision || compared === ply)
+                        ? [first.uci]
+                        : []),
+                    ]
             }
           />
         </RatedBoard>
         <Player game={game} color={color} />
       </div>
       <div className={"stack rv-study mode-" + section}>
+        {walkthrough && (
+          <ReviewReplay
+            replay={walkthrough}
+            lang={lang}
+            notationLang={notationLang}
+            change={navigateLine}
+            close={() => {
+              go(ply, [], true);
+              if (window.scrollY > 80) window.scrollTo(0, 0);
+            }}
+          />
+        )}
         {decision && move && loaded && (
           <div className="stack rv-coach">
             <ReviewDecision
+              key={ply}
               move={move}
-              recorded={game.moves.slice(ply, ply + 8)}
+              history={historySan}
+              next={analysis?.moves[ply + 1]}
+              elo={elo}
+              opening={opening?.name}
+              context={
+                <ReviewOrigin
+                  start={game.fen}
+                  move={move}
+                  history={historySan}
+                  after={main[ply].after}
+                  deviation={outside === ply}
+                  lang={lang}
+                />
+              }
+              walk={navigateLine}
+              analyze={() => void deepen()}
+              running={running || status === "paused"}
+              calculating={status === "deep"}
+              recorded={game.moves.slice(ply, ply + 12)}
               visit={(count, path) => {
                 play(false);
                 if (path) jump(ply, path);
@@ -526,7 +696,7 @@ function Review({
                   title={
                     isSaved
                       ? t("Saved for practice", "Guardada para practicar")
-                      : t("Save for practice", "Guardar para practicar")
+                      : t("Save for review", "Guardar para repasar")
                   }
                   disabled={isSaved}
                   onClick={() => onSave(move)}
@@ -536,6 +706,35 @@ function Review({
                 </button>
               )}
             </ReviewDecision>
+            {status === "deep" && (
+              <button type="button" onClick={() => stop(false)}>
+                {t("Stop position analysis", "Detener análisis de posición")}
+              </button>
+            )}
+            {focusResult && analysis && (
+              <ReviewFocused
+                result={focusResult}
+                previousDepth={move.depth}
+                recorded={game.moves.slice(ply, ply + 12)}
+                lang={lang}
+                notationLang={notationLang}
+                walk={navigateLine}
+                close={() => focus(undefined)}
+                apply={() => {
+                  const moves = analysis.moves.with(ply, focusResult.assessment);
+                  const positions = analysis.positions.with(ply, focusResult.root);
+                  if (
+                    onAnalysis({
+                      ...analysis,
+                      moves,
+                      positions,
+                      accuracy: { w: accuracy(moves, "w"), b: accuracy(moves, "b") },
+                    })
+                  )
+                    go(ply);
+                }}
+              />
+            )}
             {!previewing && (
               <div className="rv-steps">
                 <button
@@ -566,7 +765,7 @@ function Review({
             )}
           </div>
         )}
-        {section !== "overview" && !auto && !revealing && (
+        {section !== "overview" && !auto && !revealing && !walkthrough && (
           <CoachPanel
             key={section + ply + fen}
             lang={lang}
@@ -733,7 +932,7 @@ function Review({
             )}
           </div>
         )}
-        {branch && (
+        {branch && !walkthrough && (
           <div className="panel stack">
             <strong>
               <GitBranch size={16} /> {t("Variation", "Variante")} · {label(root, san(line[0]))}{" "}
@@ -745,7 +944,12 @@ function Review({
                 {t("Game line", "Partida")}
               </button>
               {!finished && (
-                <button type="button" className="primary" disabled={running} onClick={() => void run(true)}>
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={running || status === "paused"}
+                  onClick={() => void run(true)}
+                >
                   {t("Evaluate line", "Evaluar línea")}
                 </button>
               )}
@@ -777,7 +981,7 @@ function Review({
             )}
           </div>
         )}
-        {comparison && !finished && line.length < 100 && section !== "overview" && (
+        {comparison && !finished && line.length < 100 && section !== "overview" && !walkthrough && (
           <div className="stack rv-more">
             <details
               key={fen}
@@ -803,7 +1007,7 @@ function Review({
                     evaluation={comparison}
                     lang={lang}
                     notationLang={notationLang}
-                    running={running}
+                    running={running || status === "paused"}
                     pending={status === "branch"}
                     search={() => void run(true, true)}
                     explore={(san) => {

@@ -1,7 +1,9 @@
 import { Chess } from "chess.js";
-import { reviewKind } from "../domain/classification";
+import { qualityOf, replayTracks, type Replay } from "../domain/review-learning";
+import { ReviewInsight } from "./ReviewInsight";
+import "./review-personal.css";
 import { principle } from "../domain/analysis";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { Assessment, Evaluation, Score } from "../domain/analysis";
 import type { Lang } from "../domain/courses";
 import type { ReviewStage } from "../application/game-review";
@@ -16,6 +18,15 @@ export function scoreText(s: Score) {
 }
 interface Props {
   move: Assessment;
+  history: string[];
+  next?: Assessment;
+  elo?: number;
+  opening?: string;
+  context?: ReactNode;
+  walk: (replay: Replay) => void;
+  analyze: () => void;
+  running: boolean;
+  calculating: boolean;
   root: Evaluation;
   played?: Evaluation;
   after?: Evaluation;
@@ -32,6 +43,15 @@ interface Props {
 }
 export function ReviewDecision({
   move,
+  history,
+  next,
+  elo,
+  opening,
+  context,
+  walk,
+  analyze,
+  running,
+  calculating,
   root,
   played,
   after,
@@ -49,14 +69,13 @@ export function ReviewDecision({
   const t = tr(lang),
     text = (s: string) => notationText(s, notationLang),
     san = (s: string) => notation(s, notationLang);
+  const [why, explain] = useState(false);
   const facts = useMemo(() => reviewAdvice(move, root), [move, root]);
   const board = useMemo(() => new Chess(move.fen), [move.fen]);
   const best = root.lines[0],
     solution = stage === "solution";
   const original = own ? t("You played", "Jugaste") : t("Opponent", "Rival");
   const friendly = move.color === "w" ? t("White", "Blancas") : t("Black", "Negras");
-  const name =
-    move.color === "w" ? t("White to move", "Juegan blancas") : t("Black to move", "Juegan negras");
   const threatened = board
     .board()
     .flatMap((rank) =>
@@ -95,8 +114,9 @@ export function ReviewDecision({
               "Look for checks, captures and threats for both sides.",
               "Busca jaques, capturas y amenazas de ambos bandos.",
             );
-  const kind = solution ? "best" : reviewKind(move);
-  const showPlayed = stage === "played" || (verified && !move.solutions.includes(move.san));
+  const quality = qualityOf(move, root);
+  const kind = solution || quality === "equivalent" ? "best" : quality;
+  const equivalent = !solution && quality === "equivalent";
   const consequence = facts?.consequences[0];
   const danger = move.grade !== "uncertain" && move.grade !== "forced" && move.loss >= 5;
   const reason = () => {
@@ -116,7 +136,7 @@ export function ReviewDecision({
       );
     if (stage === "played" && consequence && !consequence[lang].includes(move.best))
       return text(consequence[lang]);
-    if (showPlayed && move.classification === "miss" && best?.mate)
+    if (move.classification === "miss" && best?.mate)
       return t(
         "There was a forced mate. Check every way to attack the king.",
         "Había mate forzado. Busca todos los jaques posibles.",
@@ -125,6 +145,17 @@ export function ReviewDecision({
       return t(
         "This allows forced mate. Find a way to protect the king.",
         "Permite mate forzado. Busca cómo proteger al rey.",
+      );
+    if (equivalent)
+      return t(
+        "The alternatives are close. Compare the distinct plans they support.",
+        "La diferencia es pequeña. Compara qué plan permite cada jugada.",
+      );
+    if (danger && facts?.played[1]?.captured)
+      return (
+        t("The reply attacks material on ", "La respuesta captura material en ") +
+        facts.played[1].to +
+        t(". Could you prevent it?", ". ¿Podías impedirlo?")
       );
     if (stage === "played" && facts?.played[1])
       return t("Calculate the reply ", "Calcula la respuesta ") + san(facts.played[1].san) + ".";
@@ -154,16 +185,14 @@ export function ReviewDecision({
       <div className="rv-message" aria-live="polite">
         <div className="rv-pair">
           <strong>
-            {solution
-              ? friendly + " · " + san(best.san)
-              : showPlayed
-                ? original + " · " + san(move.san)
-                : name + " · " + board.moveNumber()}
+            {board.moveNumber()}
+            {move.color === "w" ? ". " : "… "}
+            {solution ? friendly + " · " + san(best.san) : original + " · " + san(move.san)}
           </strong>
           {kind && (
             <b className={solution ? "rv-positive" : danger ? "rv-error" : undefined}>
               <Badge kind={kind} decorative lang={lang} />
-              {classNameFor(kind, lang)}
+              {equivalent ? t("Equivalent alternative", "Alternativa equivalente") : classNameFor(kind, lang)}
             </b>
           )}
         </div>
@@ -171,7 +200,12 @@ export function ReviewDecision({
       </div>
       {verified && (
         <div className="rv-actions">
-          <button className="primary" type="button" onClick={retry}>
+          <button
+            className="primary"
+            type="button"
+            title={t("Retry without hints", "Reintentar sin pistas")}
+            onClick={retry}
+          >
             {t("Retry", "Reintentar")}
           </button>
           <button
@@ -209,6 +243,38 @@ export function ReviewDecision({
         </button>
         {children}
       </fieldset>
+      <div className="rv-facts">
+        {context}
+        <span>Stockfish · D{move.depth}</span>
+        {move.grade !== "uncertain" && move.grade !== "forced" && (
+          <span>
+            {t("Loss", "Pérdida")} · {Number(move.loss.toFixed(2))} pp
+          </span>
+        )}
+      </div>
+      <div className="rv-follow-up">
+        <button type="button" aria-expanded={why} onClick={() => explain(!why)}>
+          {t("Why?", "¿Por qué?")}
+        </button>
+        {verified && (
+          <button
+            type="button"
+            onClick={() => {
+              const tracks = replayTracks(move, root, recorded);
+              const choice = tracks.findIndex((item) => item.kind === "best");
+              if (choice >= 0) walk({ tracks, choice, at: 0 });
+            }}
+          >
+            {t("Compare variations", "Comparar variantes")}
+          </button>
+        )}
+        <button type="button" disabled={running} onClick={analyze}>
+          {calculating ? t("Calculating…", "Calculando…") : t("Deepen analysis", "Profundizar análisis")}
+        </button>
+      </div>
+      {why && (
+        <ReviewInsight {...{ move, root, history, next, elo, opening, recorded, lang, notationLang }} />
+      )}
       {solution && verified && (
         <div className="rv-comparison stack">
           <small>{t("White evaluation", "Evaluación de blancas")}</small>
@@ -271,9 +337,29 @@ export function ReviewDecision({
           <details>
             <summary>{t("Calculation details", "Detalles del cálculo")}</summary>
             <small>
-              D{move.depth} · {move.loss} pp {t("expected loss", "de pérdida esperada")}
+              Stockfish 19.0.2 Lite · D{move.depth} · {move.loss} pp{" "}
+              {t("expected loss", "de pérdida esperada")}
               {move.cpLoss !== undefined && " · " + move.cpLoss + " cp"}
             </small>
+            <p>
+              {move.stability === "consistent"
+                ? t(
+                    "The verification search supported the evaluation.",
+                    "La segunda búsqueda confirmó la evaluación.",
+                  )
+                : move.stability === "changed"
+                  ? t(
+                      "The estimate changed with depth. Study it again before drawing conclusions.",
+                      "La estimación varió al profundizar. Conviene comprobar la línea de nuevo.",
+                    )
+                  : t("A limited search can miss tactics.", "Una búsqueda limitada puede omitir recursos.")}
+            </p>
+            <p>
+              {t(
+                "Expected points lost out of 100 are estimated from the same starting position and depth.",
+                "La pérdida en puntos sobre 100 se estima desde la misma posición y a la misma profundidad.",
+              )}
+            </p>
           </details>
         </div>
       )}
