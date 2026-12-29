@@ -1,3 +1,4 @@
+import { WeeklyReport } from "./WeeklyReport";
 import { useMemo, useState } from "react";
 import { pathHistory } from "../application/learning-path";
 import type { Profile } from "../application/profile";
@@ -21,7 +22,7 @@ const num = (v: number | undefined | null, suffix = "") => (v == null ? "—" : 
 const ratio = (a: number, b: number) => (b ? a + "/" + b + " · " + Math.round((a * 100) / b) + "%" : "—");
 export default function Trends({ p, rows, start, open }: Props) {
   const t = tr(p.lang);
-  const [days, setDays] = useState(30),
+  const [days, setDays] = useState<(typeof windows)[number]>(7),
     [color, side] = useState(""),
     [pace, setPace] = useState(""),
     [family, setFamily] = useState(""),
@@ -99,6 +100,7 @@ export default function Trends({ p, rows, start, open }: Props) {
           </button>
         ))}
       </nav>
+      <WeeklyReport key={[days, color, pace, family].join("/")} sample={r} days={days} lang={p.lang} />
       <h2>{t("Completed games", "Partidas terminadas")}</h2>
       <div className="roll-filters">
         <label>
@@ -158,6 +160,11 @@ export default function Trends({ p, rows, start, open }: Props) {
         t("Mean expected score lost", "Pérdida media de puntuación esperada"),
         num(r.loss, " pp") + " · n=" + expected.length,
         () => moves(expected),
+      )}
+      {stats(
+        t("Verified errors · decisions", "Errores verificados · decisiones"),
+        ratio(r.current.errors.length, r.current.moves.length),
+        () => moves(r.current.errors),
       )}
       {stats(
         t("Blunders per analyzed game", "Errores graves por partida analizada"),
