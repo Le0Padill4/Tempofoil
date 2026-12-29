@@ -49,6 +49,15 @@ try {
           await p.locator("main").first().waitFor();
           if (dest.startsWith("study/")) await p.locator(".ds-board .chess").waitFor();
           if (dest === "openings/london") await p.locator(".ws-board .chess").waitFor();
+          if (dest === "academy") {
+            await p.locator(".academy-filters").waitFor();
+            await p.getByText("Cargando más lecciones…").waitFor({ state: "hidden" });
+            if (label !== "before")
+              await p
+                .getByText("Entregar la dama para dar mate", { exact: false })
+                .first()
+                .waitFor({ state: "attached" });
+          }
           await p.evaluate(() => document.fonts.ready);
           await p.waitForTimeout(300);
           const state = await p.evaluate(() => ({
@@ -74,6 +83,7 @@ try {
 } finally {
   server.close();
   writeFileSync(folder + "/results.json", JSON.stringify({ metrics, errors }, null, 2));
+  if (errors.length || metrics.some((r) => r.overflow > 1)) process.exitCode = 1;
   console.log(
     metrics.length,
     errors,

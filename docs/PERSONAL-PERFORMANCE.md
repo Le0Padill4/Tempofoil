@@ -27,24 +27,24 @@ La salida `output/personal/performance.json` identifica la compilación, los nav
 
 Las sesiones usan una ventana móvil de 390 × 844 píxeles CSS con entrada táctil y configuración regional española. Se ejecutan en el equipo de desarrollo sin limitar su procesador o su red local. Las cifras sirven para comparar compilaciones bajo condiciones parecidas. No extrapolan la velocidad de un iPhone físico, una conexión móvil o una instalación de larga duración.
 
-## Referencia medida durante el desarrollo
+## Referencia de la entrega local
 
-La compilación `tempofoil-fbf34f64ea5efa` se midió en macOS con Chromium 161.0.8219.4 y WebKit 27.2. Cada columna indica la mediana en milisegundos de tres contextos independientes por navegador. La fila de búsqueda agrupa las doce consultas de cada navegador. Las compilaciones posteriores requieren otra medición.
+La compilación `tempofoil-beebd7ec457b03` se midió en macOS con Chromium 161.0.8219.4 y WebKit 27.2. Cada columna indica la mediana en milisegundos de tres contextos independientes por navegador. La fila de búsqueda agrupa las doce consultas de cada navegador. Se ejecutaron en paralelo otras verificaciones locales. [Muestras y tiempos individuales](personal/performance.json). Las compilaciones posteriores requieren otra medición.
 
 | Acción | Chromium | WebKit |
 |---|---:|---:|
-| Inicio hasta la selección de Elo | 424,3 | 445 |
-| Abrir el explorador | 117,2 | 346 |
-| Buscar en el catálogo | 22,95 | 48 |
-| Primera apertura de la lección | 334,1 | 351 |
-| Reabrir en el mismo documento | 13,4 | 21 |
-| Recargar en línea | 399,7 | 393 |
-| Recargar sin servidor | 391,8 | 403 |
-| Toque hasta el primer fotograma en línea | 13,4 | 13 |
-| Toque hasta el primer fotograma sin conexión | 15,6 | 14 |
-| Toque hasta la respuesta automática en línea | 2630,5 | 2629 |
-| Toque hasta la respuesta automática sin conexión | 2615,9 | 2629 |
+| Inicio hasta la selección de Elo | 406,8 | 409 |
+| Abrir el explorador | 80,1 | 337 |
+| Buscar en el catálogo | 18,95 | 39 |
+| Primera apertura de la lección | 330,9 | 339 |
+| Reabrir en el mismo documento | 11,3 | 17 |
+| Recargar en línea | 383,6 | 385 |
+| Recargar sin servidor | 364,5 | 379 |
+| Toque hasta el primer fotograma en línea | 15,5 | 14 |
+| Toque hasta el primer fotograma sin conexión | 16,3 | 13 |
+| Toque hasta la respuesta automática en línea | 2615,3 | 2631 |
+| Toque hasta la respuesta automática sin conexión | 2616,3 | 2629 |
 
 Las seis sesiones pasaron la prueba sin conexión. No hubo solicitudes de paquetes de estudio ni del motor al iniciar. Cada sesión descargó una sola vez el paquete de 184 353 bytes. En cada navegador hubo seis aciertos en nueve búsquedas de caché persistente, con tres fallos iniciales esperados y seis aciertos en seis recargas. La página reutilizó el paquete en memoria sin leer otra vez la caché persistente. El tablero ocupó 366 × 366 píxeles CSS sin desplazamiento horizontal.
 
-El inventario descargado por el trabajador de servicio ocupa 5 578 632 bytes en 219 entradas. Los 162 paquetes opcionales suman 27 639 378 bytes comprimidos y los binarios de Stockfish suman 1 874 331 bytes. En Chromium, las medianas de memoria JavaScript en uso fueron 6,38 MB al inicio, 22,27 MB en el explorador, 21,90 MB al abrir la lección y 50,61 MB después de jugar sin conexión. Se usa 1 MB = 1 000 000 bytes.
+El inventario descargado por el trabajador de servicio ocupa 5 580 438 bytes en 219 entradas. Los 162 paquetes opcionales suman 27 639 378 bytes comprimidos y los binarios de Stockfish suman 1 874 331 bytes. En Chromium, las medianas de memoria JavaScript en uso fueron 6,35 MB al inicio, 27,49 MB en el explorador, 27,08 MB al abrir la lección y 68,82 MB después de jugar sin conexión. Se usa 1 MB = 1 000 000 bytes.
