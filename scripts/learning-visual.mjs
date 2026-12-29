@@ -29,12 +29,21 @@ async function check(engine, width) {
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     page.on("pageerror", (err) => problems.push({ id, error: err.message }));
-    async function snap(name, selector) {
-      const target = page.locator(selector).first();
+    async function center(target) {
       await target.waitFor();
       await page.evaluate(() => document.fonts.ready);
-      await target.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await target.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    }
+    // Let WebKit finish scrolling after hash navigation before hit-testing a touch.
+    async function activate(target) {
+      await center(target);
+      await expect(target).toBeInViewport({ ratio: 0.95 });
+      if (width < 768) await target.tap();
+      else await target.click();
+    }
+    async function snap(name, selector) {
+      await center(page.locator(selector).first());
       await page.screenshot({
         path: folder + "/" + id + "-" + name + ".png",
         scale: "css",
@@ -55,21 +64,23 @@ async function check(engine, width) {
     await page.goto("/#workshop");
     await snap("workshop", ".work-instructions");
     await page.goto("/#openings/eco/c10facbb8c987e48");
-    await page.locator(".dossier summary").first().click();
+    const guide = page.locator(".dossier > summary").filter({ hasText: "Guía de la familia" });
+    await activate(guide);
+    await expect(page.locator(".dossier[open] h3").first()).toBeVisible();
     await snap("dossier", ".dossier h3");
     await page.goto("/#today");
-    for (const square of ["f1", "b5"]) await page.locator('[data-square="' + square + '"]').click();
+    for (const square of ["f1", "b5"]) await activate(page.locator('[data-square="' + square + '"]'));
     if (
       label === "v14" ||
       (await page.getByRole("button", { name: "Ver pieza", exact: true }).count()) ||
       (await page.getByText("¿Qué puede hacer el rival?", { exact: true }).count())
     ) {
       for (const name of ["Ver pista", "Ver pieza", "Ver destino", "Ver jugada"])
-        await page.getByRole("button", { name, exact: true }).click();
-      await page.getByText("¿Qué puede hacer el rival?", { exact: true }).click();
+        await activate(page.getByRole("button", { name, exact: true }));
+      await activate(page.getByText("¿Qué puede hacer el rival?", { exact: true }));
     }
     await expect(page.locator(".engine-reply")).toContainText("Stockfish", { timeout: 25000 });
-    await page.getByText("Comparar variantes", { exact: true }).first().click();
+    await activate(page.getByText("Comparar variantes", { exact: true }).first());
     await snap("compare", ".line-contrast .diagram");
     const routes =
       label === "v11"
