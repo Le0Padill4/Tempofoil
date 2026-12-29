@@ -1,6 +1,6 @@
 {
   "files": {
-    "includes": ["**", "!!**/eco-data.json", "!!**/stats.json", "!!dist", "!!public/engine", "!!node_modules"]
+    "includes": ["**", "!!**/eco-data.json", "!!**/stats.json", "!!**/study-manifest.json", "!!**/study-paths.json", "!!dist", "!!public/engine", "!!node_modules"]
   },
   "formatter": { "indentStyle": "space", "lineWidth": 110 },
   "linter": {

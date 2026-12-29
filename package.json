@@ -24,7 +24,10 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && node scripts/verify-release.mjs",
     "qa": "npm run e2e && node test/performance-integrity.mjs && node scripts/webkit.mjs && node test/performance.mjs",
     "seed": "node scripts/seed.mjs",
-    "migrate": "node scripts/migrate.mjs"
+    "migrate": "node scripts/migrate.mjs",
+    "study:generate": "node scripts/human-sample.mjs --check && node scripts/curriculum/catalog.mjs --inventory && node scripts/curriculum/extend.mjs && node scripts/curriculum/package.mjs && node scripts/curriculum/report.mjs",
+    "study:check": "node scripts/human-sample.mjs --check && node scripts/curriculum/package.mjs --check && node scripts/curriculum/report.mjs --check && node scripts/personal-audit.mjs",
+    "study:performance": "node scripts/personal-performance.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "6.0.0",

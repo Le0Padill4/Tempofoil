@@ -5,6 +5,7 @@ const parts = [
   "Tempofoil. Original teaching text, vector chess set and board.",
   "ECO data — https://github.com/lichess-org/chess-openings (CC0)",
   "Frequencies — https://database.lichess.org (CC0), standard 2026-11, prefix sample.",
+  "Master statistics and references — Lichess Broadcasts, https://database.lichess.org/#broadcast · CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ · selection and aggregates by Tempofoil under the same licence.",
   "Stockfish.js 19.0.2 Lite Single — Stockfish authors and Nathan Rugg, GPLv3. See /engine/Copying.txt and /engine/source.tar.gz on this server.",
 ];
 for (const name of [...Object.keys(pkg.dependencies), "scheduler", "@open-spaced-repetition/srs-kit"]) {
