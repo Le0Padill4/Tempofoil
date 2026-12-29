@@ -4,6 +4,7 @@ test("actual final move stays separate from Stockfish lines", async ({ page }) =
   await page.goto("/");
   await button("1200").click();
   await button("Continue").click();
+  await page.locator(".setup-head summary").click();
   await button("Paste PGN").click();
   await page
     .getByLabel("PGN text")

@@ -6,6 +6,7 @@ test("1200 Rapid guest can set a custom session independently of the active time
   page,
 }) => {
   await page.goto("/");
+  await page.locator(".setup-extra summary").click();
   await button(page, "Rapid").click();
   await button(page, "1200").click();
   await button(page, "Continue").click();

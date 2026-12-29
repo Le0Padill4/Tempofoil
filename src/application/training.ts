@@ -65,16 +65,27 @@ export function checkpoint(
       last.activeSeconds = Math.max(0, session.elapsed - startedAtSecond);
   }
   if (!first && attempt.tries && attempt.answer && session.items[index]?.solutions.includes(attempt.answer)) {
-    const entry = profile.study.history.at(-1);
+    // A resumed retry may follow attempts from another activity, even at
+    // this same position. Bind it to this session’s recorded first attempt.
+    const events = profile.study.history;
+    const owner =
+      session.evidence?.[index] ?? (slot?.items === session.items ? slot.evidence?.[index] : undefined);
+    const key = exerciseKey(session.items[index]);
+    const offset =
+      owner === undefined ? events.length - 1 : events.findLastIndex((a) => a.at === owner && a.key === key);
+    const entry = events[offset];
     if (
       entry?.decision &&
       !entry.decision.completed &&
-      entry.key === exerciseKey(session.items[index]) &&
+      !entry.correct &&
+      entry.at <= at &&
+      entry.key === key &&
       entry.decision.solutions.includes(attempt.answer)
     ) {
       const history = [
-        ...profile.study.history.slice(0, -1),
+        ...events.slice(0, offset),
         { ...entry, decision: { ...entry.decision, completed: at } },
+        ...events.slice(offset + 1),
       ];
       progress.study = { ...profile.study, history };
     }

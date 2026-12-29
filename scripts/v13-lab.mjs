@@ -50,7 +50,11 @@ try {
         await btn("1200").waitFor();
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(300);
-        for (const label of ["1200", "Continuar", "Continuar como invitado"]) await btn(label).press("Enter");
+        for (const label of ["1200", "Continuar", "Continuar como invitado"])
+          await (label === "Continuar como invitado"
+            ? page.getByRole("button", { name: /^(Continuar como invitado|Empezar sin cuenta)$/ })
+            : btn(label)
+          ).press("Enter");
         await expect(page.locator(".chess [data-square]")).toHaveCount(64);
         await page.keyboard.press("Tab");
         await page.waitForTimeout(400);

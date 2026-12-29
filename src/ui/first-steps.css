@@ -1,0 +1,141 @@
+.setup-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.23rem;
+  font-weight: 850;
+  letter-spacing: -0.05em;
+}
+.setup-sign img {
+  border-radius: 9px;
+}
+:root .shell .start-screen .rating {
+  gap: clamp(12px, 2.2svh, 22px);
+}
+:root .shell .start-screen .intro18 {
+  max-width: 32ch;
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+:root .shell .start-screen .rating h1 {
+  font-size: clamp(1.85rem, 6vw, 2.35rem);
+  line-height: 1.13;
+}
+:root .shell .start-screen .rating label {
+  gap: 6px;
+}
+.setup-extra {
+  border-block: 1px solid var(--line);
+}
+.setup-extra > summary {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  gap: 8px;
+  justify-content: space-between;
+  color: var(--muted);
+  font-weight: 650;
+  cursor: pointer;
+  padding: 5px 0;
+}
+.setup-extra > summary::-webkit-details-marker {
+  display: none;
+}
+.setup-extra > summary svg {
+  width: 19px;
+  height: 19px;
+}
+.setup-extra[open] > summary svg {
+  transform: rotate(180deg);
+}
+.setup-extra[open] {
+  padding-bottom: 10px;
+}
+:root .shell .setup-head {
+  max-width: 460px;
+  margin: 0 auto;
+  gap: 14px;
+}
+:root .shell .stack.setup-head h1 {
+  font-size: clamp(1.75rem, 6vw, 2.2rem);
+  line-height: 1.16;
+  margin-top: clamp(12px, 5svh, 64px);
+  letter-spacing: -0.04em;
+}
+.setup-head > .primary {
+  margin-top: 10px;
+}
+.setup-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.95rem;
+}
+:root .setup-head .setup-note svg {
+  flex: none;
+}
+.link-games .tf-import .tf-fields {
+  display: flex;
+  flex-direction: column;
+}
+.link-games .tf-import > form {
+  display: flex;
+  flex-direction: column;
+}
+.link-games .tf-import .primary {
+  width: 100%;
+}
+.import-limit > summary[hidden] {
+  display: none;
+}
+@media (max-height: 680px) {
+  :root .shell .start-screen .rating {
+    gap: 8px;
+  }
+  :root .shell .start-screen .rating h1 {
+    font-size: 1.54rem;
+  }
+  :root .shell .start-screen .rating-options button {
+    min-height: 44px;
+  }
+  :root .shell .stack.setup-head h1 {
+    margin-top: 2px;
+  }
+}
+@media (min-width: 600px) and (max-height: 500px) {
+  .rating .setup-extra {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  :root .shell .setup-head {
+    max-width: 760px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 20px;
+  }
+  .setup-head > .row,
+  .setup-head > h1,
+  .setup-head > p {
+    grid-column: 1;
+  }
+  .setup-head > .primary {
+    grid-area: 1 / 2;
+  }
+  .setup-head > button:not(.primary) {
+    grid-area: 2 / 2;
+  }
+  .setup-head > .setup-extra {
+    grid-area: 3 / 2;
+  }
+}
+
+.loading-view {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 12svh 8px;
+  color: var(--muted);
+}
+.loading-view progress {
+  max-width: 100%;
+}

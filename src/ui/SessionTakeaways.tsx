@@ -1,15 +1,13 @@
-import type { Workout } from "../application/training";
 import { exerciseKey, type Lang } from "../domain/courses";
 import type { Study } from "../domain/learning";
 import { coach } from "../domain/coach";
-import { sessionOutcomes } from "../domain/sessionOutcomes";
+import type { summarizeSession } from "../domain/sessionOutcomes";
 
-type Props = { session: Workout; study: Study; lang: Lang };
+type Props = { summary: ReturnType<typeof summarizeSession>; study: Study; lang: Lang };
 
-export function SessionTakeaways({ session, study, lang }: Props) {
+export function SessionTakeaways({ summary, study, lang }: Props) {
   const t = (en: string, es: string) => (lang === "es" ? es : en);
-  const outcomes = sessionOutcomes(session.items, session.evidence, study.history);
-  if (!outcomes.length) return null;
+  const { outcomes, assisted, skipped, unverified, corrected, unsolved } = summary;
   const learned = outcomes.findLast((r) => r.solved);
   const improved = outcomes.filter((r) => r.improved);
   const retry = outcomes.filter((r) => !r.clean);
@@ -17,9 +15,42 @@ export function SessionTakeaways({ session, study, lang }: Props) {
     .map(({ q }) => study.memory[exerciseKey(q)]?.card.dueAt)
     .filter((at) => at !== undefined)
     .sort((a, b) => +a - +b)[0];
-  const assisted = outcomes.filter((r) => r.assisted).length;
+
   return (
     <section className="session-takeaways" aria-label={t("Session notes", "Resumen de la sesión")}>
+      {skipped > 0 && (
+        <p>
+          <strong>
+            {t("Not attempted", "Sin intentar")} · {skipped}
+          </strong>{" "}
+          {!outcomes.length &&
+            !unverified &&
+            t(
+              "Replay to make your first move. No XP or reviews were added.",
+              "Repite para hacer tu primera jugada. No se sumaron XP ni repasos.",
+            )}
+        </p>
+      )}
+      {unverified > 0 && (
+        <p>
+          {t("Missing result", "Sin resultado verificable")} · {unverified}
+        </p>
+      )}
+      {unsolved > 0 && (
+        <p>
+          {t("Attempted but not solved", "Intentadas sin resolver")} · {unsolved}
+        </p>
+      )}
+      {assisted > 0 && (
+        <p>
+          {t("Solved with help", "Resueltas con ayuda")} · {assisted}
+        </p>
+      )}
+      {corrected > 0 && (
+        <p>
+          {t("Solved on retry", "Resueltas al reintentar")} · {corrected}
+        </p>
+      )}
       {learned && (
         <p>
           <strong>{t("Key idea", "Idea clave")}</strong>{" "}
@@ -40,7 +71,6 @@ export function SessionTakeaways({ session, study, lang }: Props) {
       {retry.length > 0 && (
         <p>
           <strong>{t("Reinforce", "Para reforzar")}</strong> {retry.length} · {retry[0].q.title[lang]}
-          {assisted > 0 && " · " + assisted + t(" with help", " con ayuda")}
         </p>
       )}
       {next && (

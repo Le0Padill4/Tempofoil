@@ -225,3 +225,92 @@ test("Settings refreshes the offline inventory when the first installation takes
   await expect(inventory).toContainText("Lecciones y catálogo · disponible");
   await expect(inventory).toContainText("Stockfish 19 · sin confirmar");
 });
+
+test("a populated installation preserves games, reviews, XP, bookmarks, repertoire and an unfinished lesson offline", async ({
+  page,
+  context,
+  site,
+}) => {
+  test.setTimeout(110_000);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const committed = () => expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+  const snapshot = () =>
+    page.evaluate(async () => {
+      const data = await new Promise<import("../src/application/profile").Profile>((resolve, reject) => {
+        const db = indexedDB.open("tempofoil");
+        db.onerror = () => reject(db.error);
+        db.onsuccess = () => {
+          const result = db.result.transaction("profiles").objectStore("profiles").get("local");
+          result.onsuccess = () => resolve(result.result.data);
+          result.onerror = () => reject(result.error);
+          db.result.close();
+        };
+      });
+      const { games, analyses, bookmarks, study, drill, lines, lang, elo, settings } = data;
+      return { games, analyses, bookmarks, study, drill, lines, lang, elo, settings };
+    });
+  await page.goto(site.origin + "/#games");
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await button("Pegar PGN").tap();
+  await page
+    .getByLabel("Texto PGN")
+    .fill(
+      '[White "Nube"]\n[Black "Sol"]\n[Result "1/2-1/2"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qd1 1/2-1/2',
+    );
+  await button("Importar PGN").tap();
+  await expect(page.locator(".batch strong")).toContainText("1/1", { timeout: 30000 });
+  await page.locator(".tf-game").filter({ hasText: "Sol" }).getByRole("button").first().tap();
+  await page.locator(".rv-sheet > summary").tap();
+  await page.locator(".rv-notation button").filter({ hasText: "Qd1" }).tap();
+  await page.locator(".rv-navigation > summary").tap();
+  await button("Marcar posición").tap();
+  await expect(button("Marcar posición")).toHaveAttribute("aria-pressed", "true");
+  await committed();
+
+  await page.goto(site.origin + "/#openings/courses");
+  await page
+    .getByRole("button", { name: /Apertura italiana/i })
+    .first()
+    .tap();
+  await button("Añadir al repertorio").tap();
+  await expect(page.getByText("Guardada en tu repertorio").first()).toBeVisible();
+  await committed();
+  await page.goto(site.origin + "/#openings/london");
+  await button("De memoria").tap();
+  for (const square of ["d2", "d4"]) await page.locator('[data-square="' + square + '"]').tap();
+  await button("Continuar").tap();
+  await expect(page.locator(".tf-step .count")).toHaveText("2 / 6");
+  await button("Ver pista").tap();
+  await page.getByRole("link", { name: "Ajustes", exact: true }).tap();
+  const elo = page.getByLabel("Elo estimado");
+  await elo.fill("1375");
+  await elo.blur();
+  await committed();
+  await expect(page.locator(meta)).toHaveAttribute("content", site.current);
+  const before = await snapshot();
+  expect(before.games).toHaveLength(1);
+  expect(before.lines).toHaveLength(1);
+  const source = before.games[0].id;
+  expect(before.bookmarks[source]).toHaveLength(1);
+  expect(before.analyses[source].moves.at(-1)?.san).toBe("Qd1");
+  expect(before.study.history.map((a) => a.xp)).toEqual([10]);
+  expect(before.drill).toMatchObject({ index: 1, attempt: { hint: 1 } });
+  expect(before.elo).toBe(1375);
+
+  site.publish();
+  await page.locator(".app-update button").tap();
+  await expect(page.locator(meta)).toHaveAttribute("content", site.next, { timeout: 20000 });
+  await expect(elo).toHaveValue("1375");
+  await context.setOffline(true);
+  // Force a post-migration profile write rather than comparing an untouched old snapshot.
+  await elo.fill("1376");
+  await elo.blur();
+  await committed();
+  await page.reload();
+  await expect(elo).toHaveValue("1376");
+  expect(await snapshot()).toEqual({ ...before, elo: 1376 });
+  await page.goto(site.origin + "/#lesson");
+  await expect(page.locator(".tf-step .count")).toHaveText("2 / 6");
+  await expect(button("Ver pieza")).toBeVisible();
+  await expect(page.locator('[data-square="d5"]')).toHaveAccessibleName(/peón negro, última jugada/);
+});

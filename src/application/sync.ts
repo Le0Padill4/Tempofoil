@@ -1,21 +1,11 @@
+import { snapshotValue as value } from "./snapshot-value";
+import { parked } from "./activities";
 import { combineGame, forProfile } from "../domain/game";
 import { exerciseKey, legacyExerciseKey } from "../domain/courses";
 import type { PersonalLine } from "../domain/repertoire";
 import type { Attempt, Study } from "../domain/learning";
 import { migrate, type Profile } from "./profile";
 
-// Compare parsed snapshots by value, including dates, without relying on property order.
-function value(data: unknown) {
-  return JSON.stringify(data, (_, v) =>
-    v && typeof v === "object" && !Array.isArray(v)
-      ? Object.fromEntries(
-          Object.keys(v)
-            .sort()
-            .map((k) => [k, v[k]]),
-        )
-      : v,
-  );
-}
 export const snapshotValue = value;
 const equal = (a: unknown, b: unknown) => value(a) === value(b);
 function conflict(code = "diverged"): never {
@@ -142,6 +132,12 @@ export function mergeProfiles(device: Profile, server: unknown, prefer: Settings
     const key = who.provider + "/" + who.username.toLowerCase();
     if ((linkedProfiles.get(key)?.at ?? -1) < who.at) linkedProfiles.set(key, who);
   }
+  const drill = chosen.drill ?? extra.drill;
+  const pausedDrills = parked(drill, [
+    ...(chosen.pausedDrills ?? []),
+    extra.drill,
+    ...(extra.pausedDrills ?? []),
+  ]);
   return migrate({
     ...chosen,
     ...(linkedProfiles.size ? { linkedProfiles: [...linkedProfiles.values()] } : {}),
@@ -154,7 +150,8 @@ export function mergeProfiles(device: Profile, server: unknown, prefer: Settings
     study: combineStudy(chosen.study, extra.study),
     saved: [...saved.values()],
     session: chosen.session ?? extra.session,
-    drill: chosen.drill ?? extra.drill,
+    drill,
+    pausedDrills,
   });
 }
 

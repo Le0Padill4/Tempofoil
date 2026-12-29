@@ -175,7 +175,7 @@ async function exercise(engine) {
           await hit(btn("1200"));
           await hit(btn("Continuar"));
           await snap("connect", ".tf-import");
-          await hit(btn("Continuar como invitado"));
+          await hit(btn("Empezar sin cuenta"));
           await snap("today", ".taskActions", true);
           await hit(btn("Aprender esta apertura"));
           await snap("guided", '.workout[data-lesson="guided"] .tf-cue', true);

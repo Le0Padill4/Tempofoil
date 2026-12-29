@@ -1,4 +1,4 @@
-import { Connection, type Base } from "./Setup";
+import { Connection, Guest, type Base } from "./Setup";
 import { useState, useEffect, useRef } from "react";
 import { CloudDownload, FileText, RefreshCw } from "lucide-react";
 import { activeFor, type Game } from "../domain/game";
@@ -76,6 +76,7 @@ type Props = {
   sync?: Sync;
   onDisconnect?: () => void;
   setup?: Base;
+  method?: string;
   onImport: (allGames: Game[], sync?: Sync, imported?: Game[]) => void;
   onReview: (game: Game) => void;
   onDemo: () => void;
@@ -93,6 +94,7 @@ export default function Games({
   connections,
   onDisconnect,
   setup,
+  method,
   onReview,
   onDemo,
   analyzed,
@@ -106,11 +108,15 @@ export default function Games({
     visit.offset === undefined ? games.length > 0 : (visit.historyFirst ?? games.length > 0),
   );
   const historyFirst = !setup && returning && games.length > 0;
-  const [choice, selectChoice] = useState(false);
-  const [local, setLocal] = useState(visit.pgn ?? false);
-  const [provider, setProvider] = useState(sync?.provider || "chess.com");
-  const [username, setUsername] = useState(sync?.username || "");
-  const [limit, setLimit] = useState(sync?.limit || 100);
+  const choice = method === "chess.com" || method === "lichess" || method === "pgn";
+  const pending = setup?.p.onboarding;
+  const [local, setLocal] = useState(setup ? method === "pgn" : (visit.pgn ?? false));
+  const [provider, setProvider] = useState<Sync["provider"]>(
+    setup ? (method === "lichess" ? "lichess" : "chess.com") : sync?.provider || "chess.com",
+  );
+  const [username, setUsername] = useState(setup ? (pending?.handle ?? "") : sync?.username || "");
+  const [limit, setLimit] = useState(setup ? (pending?.limit ?? 100) : sync?.limit || 100);
+  const [empty, emptyResult] = useState(false);
   const [pgn, setPgn] = useState("");
   const [pgnName, setPgnName] = useState("");
   const [color, setColor] = useState<Game["color"]>("w");
@@ -123,7 +129,13 @@ export default function Games({
   useEffect(() => {
     current.current = games;
   }, [games]);
-  useEffect(() => () => task.current?.abort(), []);
+  useEffect(
+    () => () => {
+      task.current?.abort();
+      task.current = null;
+    },
+    [],
+  );
   const identity = sync?.provider + "/" + sync?.username;
   const previousIdentity = useRef(identity);
   const fromSubmit = useRef(false);
@@ -135,12 +147,13 @@ export default function Games({
     }
     previousIdentity.current = identity;
     fromSubmit.current = false;
+    if (setup) return;
     if (sync) {
       setProvider(sync.provider);
       setUsername(sync.username);
       setLimit(sync.limit);
     } else setUsername("");
-  }, [identity, history.setFilters, sync]);
+  }, [identity, history.setFilters, sync, setup]);
   const name = username.trim().toLowerCase();
   const linked = sync?.provider === provider && sync.username === name;
   async function submit() {
@@ -149,6 +162,15 @@ export default function Games({
     task.current = controller;
     const signal = controller.signal;
     setBusy(true);
+    emptyResult(false);
+    const checkpoint = {
+      version: 1 as const,
+      step: "import" as const,
+      method: local ? ("pgn" as const) : provider,
+      handle: local ? undefined : name,
+      limit,
+    };
+    if (setup) setup.change({ onboarding: { ...checkpoint, pending: true } });
     setCount(0);
     setMessage("");
     const at = Date.now();
@@ -172,7 +194,11 @@ export default function Games({
             incomplete: report.incomplete,
             limit,
           };
-      if (report.games.length || !local) {
+      if (setup && !report.games.length) {
+        emptyResult(!report.skipped && !report.incomplete);
+        setup.change({ onboarding: checkpoint });
+      }
+      if (report.games.length || (!local && !setup)) {
         fromSubmit.current = !!newSync && !linked;
         onImport(all, newSync, report.games);
       }
@@ -201,6 +227,7 @@ export default function Games({
           .join(" "),
       );
     } catch (e) {
+      if (setup && task.current === controller) setup.change({ onboarding: checkpoint });
       setMessage(reason(signal.aborted ? "cancelled" : e instanceof Error ? e.message : "unavailable", lang));
     } finally {
       setBusy(false);
@@ -208,17 +235,7 @@ export default function Games({
     }
   }
 
-  if (setup && !choice)
-    return (
-      <Connection
-        {...setup}
-        choose={(v) => {
-          setLocal(v === "pgn");
-          if (v !== "pgn") setProvider(v);
-          selectChoice(true);
-        }}
-      />
-    );
+  if (setup && !choice) return <Connection {...setup} />;
   const list = !setup && (
     <GameHistory
       lang={lang}
@@ -249,7 +266,14 @@ export default function Games({
       ) : (
         <div className="row spread">
           <h1>{local ? "PGN" : provider === "lichess" ? "Lichess" : "Chess.com"}</h1>
-          <button className="plain" disabled={busy} onClick={() => selectChoice(false)}>
+          <button
+            className="plain"
+            disabled={busy}
+            onClick={() => {
+              setup.change({ onboarding: { version: 1, step: "choice" } });
+              setup.go("connect");
+            }}
+          >
             {t("Back", "Volver")}
           </button>
         </div>
@@ -273,62 +297,77 @@ export default function Games({
       )}
       <div className="game-import14" ref={importPanel}>
         <section className="panel stack tf-import" aria-label={t("Import", "Importación")}>
-          <div className="row tf-modes">
-            <button
-              disabled={busy}
-              aria-pressed={!local}
-              onClick={() => {
-                setLocal(false);
-                setMessage("");
-              }}
-            >
-              <CloudDownload size={18} aria-hidden />
-              {t("Public profile", "Perfil público")}
-            </button>
-            <button
-              disabled={busy}
-              aria-pressed={local}
-              onClick={() => {
-                setLocal(true);
-                setMessage("");
-              }}
-            >
-              <FileText size={18} aria-hidden />
-              {t("Paste PGN", "Pegar PGN")}
-            </button>
-            {setup ? null : games.some((g) => g.provider === "demo") ? (
+          {!setup && (
+            <div className="row tf-modes">
               <button
                 disabled={busy}
+                aria-pressed={!local}
                 onClick={() => {
-                  if (
-                    !window.confirm(
-                      t(
-                        "Remove demo games and their linked analyses, drills and review dates?",
-                        "¿Quitar las partidas demo y sus análisis, ejercicios y fechas de repaso?",
-                      ),
+                  setLocal(false);
+                  setMessage("");
+                }}
+              >
+                <CloudDownload size={18} aria-hidden />
+                {t("Public profile", "Perfil público")}
+              </button>
+              <button
+                disabled={busy}
+                aria-pressed={local}
+                onClick={() => {
+                  setLocal(true);
+                  setMessage("");
+                }}
+              >
+                <FileText size={18} aria-hidden />
+                {t("Paste PGN", "Pegar PGN")}
+              </button>
+              {setup ? null : games.some((g) => g.provider === "demo") ? (
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    if (
+                      !window.confirm(
+                        t(
+                          "Remove demo games and their linked analyses, drills and review dates?",
+                          "¿Quitar las partidas demo y sus análisis, ejercicios y fechas de repaso?",
+                        ),
+                      )
                     )
+                      return;
+                    onImport(games.filter((g) => g.provider !== "demo"));
+                    history.setFilters(initialFilters);
+                    setMessage("");
+                  }}
+                >
+                  {t("Remove demo games", "Quitar partidas demo")}
+                </button>
+              ) : (
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    onDemo();
+                    history.setFilters({ ...initialFilters, source: "demo" });
+                    setMessage("");
+                  }}
+                >
+                  {t("Load demo", "Cargar demo")}
+                </button>
+              )}
+            </div>
+          )}
+          {setup && pending?.pending && !busy && (
+            <p role="status">
+              {local
+                ? t(
+                    "Import interrupted. Select your PGN file again.",
+                    "Importación interrumpida. Vuelve a elegir el archivo PGN.",
                   )
-                    return;
-                  onImport(games.filter((g) => g.provider !== "demo"));
-                  history.setFilters(initialFilters);
-                  setMessage("");
-                }}
-              >
-                {t("Remove demo games", "Quitar partidas demo")}
-              </button>
-            ) : (
-              <button
-                disabled={busy}
-                onClick={() => {
-                  onDemo();
-                  history.setFilters({ ...initialFilters, source: "demo" });
-                  setMessage("");
-                }}
-              >
-                {t("Load demo", "Cargar demo")}
-              </button>
-            )}
-          </div>
+                : t(
+                    "Import interrupted. You can retry with the same public profile.",
+                    "Importación interrumpida. Puedes reintentar con el mismo perfil público.",
+                  )}
+            </p>
+          )}
           <form
             className="stack"
             onSubmit={(e) => {
@@ -405,17 +444,19 @@ export default function Games({
             ) : (
               <>
                 <div className="tf-fields">
-                  <label>
-                    {t("Platform", "Plataforma")}
-                    <select
-                      value={provider}
-                      disabled={busy}
-                      onChange={(e) => setProvider(e.target.value as Sync["provider"])}
-                    >
-                      <option value="chess.com">Chess.com</option>
-                      <option value="lichess">Lichess</option>
-                    </select>
-                  </label>
+                  {!setup && (
+                    <label>
+                      {t("Platform", "Plataforma")}
+                      <select
+                        value={provider}
+                        disabled={busy}
+                        onChange={(e) => setProvider(e.target.value as Sync["provider"])}
+                      >
+                        <option value="chess.com">Chess.com</option>
+                        <option value="lichess">Lichess</option>
+                      </select>
+                    </label>
+                  )}
                   <label>
                     {t("Public username", "Usuario público")}
                     <input
@@ -429,16 +470,29 @@ export default function Games({
                       onChange={(e) => setUsername(e.target.value)}
                     />
                   </label>
-                  <label>
-                    {t("Games to import", "Partidas a importar")}
-                    <select value={limit} disabled={busy} onChange={(e) => setLimit(Number(e.target.value))}>
-                      {[20, 50, 100, 200, 500].map((n) => (
-                        <option key={n} value={n}>
-                          {n}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <details open={!setup} className={setup ? "setup-extra" : "import-limit"}>
+                    {setup ? (
+                      <summary>
+                        {t("Recent games", "Partidas recientes")} · {limit}
+                      </summary>
+                    ) : (
+                      <summary hidden />
+                    )}
+                    <label>
+                      {t("Games to import", "Partidas a importar")}
+                      <select
+                        value={limit}
+                        disabled={busy}
+                        onChange={(e) => setLimit(Number(e.target.value))}
+                      >
+                        {[20, 50, 100, 200, 500].map((n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </details>
                 </div>
                 <small className="muted">
                   {t(
@@ -446,7 +500,7 @@ export default function Games({
                     "Importación pública sin iniciar sesión. Al importar autorizas la lectura y el guardado en este dispositivo de partidas estándar terminadas. Nunca escribas una contraseña.",
                   )}
                 </small>
-                {sync && (
+                {!setup && sync && (
                   <small>
                     {source[sync.provider]} · {sync.username} ·{" "}
                     {sync.at > 0 &&
@@ -480,10 +534,18 @@ export default function Games({
                 </button>
               )}
               <span role="status">
-                {busy ? t(`Importing games… ${count}`, `Importando partidas… ${count}`) : message}
+                {busy
+                  ? t(`Importing games… ${count}`, `Importando partidas… ${count}`)
+                  : empty
+                    ? t(
+                        "No completed standard games found. Check the name or try a lesson.",
+                        "No encontramos partidas terminadas de ajedrez estándar. Revisa el nombre o empieza una lección.",
+                      )
+                    : message}
               </span>
             </div>
           </form>
+          {setup && !busy && <Guest setup={setup} />}
         </section>
         {!busy && !setup && connections}
         {sync && onDisconnect && (

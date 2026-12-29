@@ -78,6 +78,7 @@ export function mergeLibrary(p: Profile, games: Game[], sync: Profile["sync"]): 
     sync,
     session: p.session?.items.every(keep) ? p.session : undefined,
     drill: p.drill?.items.every(keep) ? p.drill : undefined,
+    pausedDrills: p.pausedDrills?.filter((d) => d.items.every(keep)),
     study,
     analyses: Object.fromEntries(Object.entries(p.analyses).filter(([k]) => kept.has(k))),
     bookmarks: Object.fromEntries(Object.entries(p.bookmarks).filter(([k]) => kept.has(k))),
@@ -127,5 +128,6 @@ export function applyReview(
     saved,
     session: p.session?.items.some(linked) ? undefined : p.session,
     drill: p.drill?.items.some(linked) ? undefined : p.drill,
+    pausedDrills: p.pausedDrills?.filter((d) => !d.items.some(linked)),
   };
 }

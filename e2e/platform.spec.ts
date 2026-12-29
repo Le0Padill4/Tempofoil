@@ -28,6 +28,7 @@ test("1200 Elo, PGN, opening practice and persistent retry before the missed mat
   await page.goto("/");
   await button("1200").tap();
   await button("Continuar").tap();
+  await page.locator(".setup-head summary").click();
   await button("Pegar PGN").tap();
   await page.getByLabel("Texto PGN").fill(missedMate);
   await button("Importar PGN").tap();

@@ -86,3 +86,44 @@ export function safeContext(text: string | undefined, expected: string) {
   const target = expected.match(/[a-h][1-8](?=(?:=[QRBN])?[+#]?$)/)?.[0] ?? "O-O";
   return text?.includes(target) ? undefined : text;
 }
+
+// Key examples by a legal position and the plan being studied. Other moves
+// from these positions (for example the Spanish) have different objectives.
+const startingKey = positionKey(new Chess().fen());
+const openKey = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -";
+const pianoKey = "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -";
+export function openingPrompt(fen: string, expected: string, lang: Lang, elo: number) {
+  const es = lang === "es";
+  const position = positionKey(fen);
+  if (expected === "e4" && position === startingKey)
+    return es
+      ? "Tu alfil de f1 está encerrado. ¿Qué peón puedes avanzar dos pasos para darle salida y ocupar el centro?"
+      : "Your bishop on f1 is blocked in. Which pawn can move two squares to free it and occupy the center?";
+  if (expected === "Nf3" && position === openKey)
+    return es
+      ? "Las negras también quieren el centro. ¿Qué pieza puedes sacar para atacar su peón de e5?"
+      : "Black also wants the center. Which piece can you develop to attack the pawn on e5?";
+  if (expected === "Bc4" && position === italianKey)
+    return es
+      ? "Solo el rey defiende f7. ¿Cómo desarrollarías el alfil para presionar el punto débil f7?"
+      : "Only the king guards f7. How would you develop the bishop to put pressure on the weak point f7?";
+  if (expected === "c3" && position === pianoKey) {
+    if (elo >= 1600)
+      return es
+        ? "La ruptura d4 ganaría un tiempo sobre el alfil de c5. ¿Cómo la preparas sin mover el caballo de b1?"
+        : "The d4 break would gain time against the bishop on c5. How can you prepare it without moving the b1 knight?";
+    return es
+      ? "Avanzar a d4 atacaría al alfil de c5. ¿Cómo apoyas ese avance con otro peón?"
+      : "Pushing to d4 would attack the bishop on c5. How can another pawn support that push?";
+  }
+}
+
+export function gamePrompt(verifiedLoss: boolean, lang: Lang) {
+  if (verifiedLoss)
+    return lang === "es"
+      ? "Busca jaques, capturas y amenazas de ambos bandos. ¿Cómo mejorarías tu jugada?"
+      : "Check both sides for checks, captures and threats. How could you improve your move?";
+  return lang === "es"
+    ? "Vuelve a decidir desde esta posición de tu partida. ¿Qué amenaza el rival y cuál es tu plan?"
+    : "Play this position from your game again. What does your opponent threaten and what is your plan?";
+}

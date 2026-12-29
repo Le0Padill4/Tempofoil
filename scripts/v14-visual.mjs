@@ -22,7 +22,7 @@ const sizes = [
   [1440, 900],
   [1920, 1080],
 ];
-const out = "output/v14/visual";
+const out = process.env.VISUAL_OUT ?? "output/v14/visual";
 const dist = resolve(process.env.VISUAL_DIST ?? "dist");
 const selected = new RegExp(process.env.VISUAL_ONLY ?? ".");
 const server = createApp({ dataDir: ":memory:", dist });
@@ -195,7 +195,7 @@ async function guest({ page, context, tap, move, snap }) {
   await snap("rating-selected", ".rating button[aria-pressed=true]");
   await tap("Continuar");
   await snap("connection", ".setup-head");
-  await tap("Continuar como invitado");
+  await tap("Empezar sin cuenta");
   await snap("daily", ".tf-instruction", { required: [".chess", ".tf-instruction", ".taskActions button"] });
   await move("f1", "b5");
   await snap("alternative", '.tf-cue:text("Alternativa válida")');

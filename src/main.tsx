@@ -1,3 +1,4 @@
+import { PieceTheme } from "./ui/pieceSet";
 import { useAutoSync } from "./ui/useAutoSync";
 import { links, detach } from "./application/public-profiles";
 import { Mission } from "./ui/Mission";
@@ -9,6 +10,9 @@ import "./style.css";
 import "./ui/platform.css";
 import "./ui/polish.css";
 import "./ui/olive.css";
+import "./ui/first-steps.css";
+import { entry, journey } from "./application/journey";
+import { keepDrill } from "./application/activities";
 const TodayHome = lazy(() => import("./ui/TodayHome").then((m) => ({ default: m.TodayHome })));
 const Learn = lazy(() => import("./ui/TodayHome").then((m) => ({ default: m.Learn })));
 import { Batch } from "./ui/Batch";
@@ -24,7 +28,7 @@ const CourseLibrary = lazy(() => import("./ui/WhiteLibrary"));
 const VariationPractice = lazy(() => import("./ui/VariationPractice"));
 const CourseLesson = lazy(() => import("./ui/WhiteCourse"));
 const Explorer = lazy(() => import("./ui/Explorer"));
-import { useLayoutEffect, useEffect, useMemo, useState, lazy, Suspense, useRef } from "react";
+import { useEffectEvent, useLayoutEffect, useEffect, useMemo, useState, lazy, Suspense, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   House,
@@ -140,9 +144,15 @@ function App({ store }: { store: Local }) {
     current.current = profile;
   }
   const current = useRef(p);
-  const [hash, route] = useState(
-    location.hash.slice(1) || (store.fresh || p.onboarded === false ? "rating" : "home"),
-  );
+  const [hash, route] = useState(() => entry(p, !!store.fresh, location.hash.slice(1)));
+  // On standalone restart there may be no browser history. Reconstruct only
+  // the incomplete setup steps. Explicit links always retain their target.
+  useLayoutEffect(() => {
+    if (location.hash || !["rating", "connect"].includes(hash.split("/")[0])) return;
+    history.replaceState({ ...history.state, setupVisit: true }, "", "#rating");
+    if (hash.startsWith("connect")) history.pushState({ setupVisit: true }, "", "#connect");
+    if (hash.startsWith("connect/")) history.pushState({ setupVisit: true }, "", "#" + hash);
+  }, [hash]);
   const gameOrigin: string = [
     "transfer",
     "insights",
@@ -167,7 +177,13 @@ function App({ store }: { store: Local }) {
   const lang = p.lang,
     t = tr(lang);
   const go = (path: string) => {
-    location.hash = path;
+    if (area === "connect" && (path === "today" || path === "training" || path === "home")) {
+      history.replaceState(null, "", "#" + path);
+    } else {
+      location.hash = path;
+      if (path === "connect" || path === "rating" || path.startsWith("connect/"))
+        history.replaceState({ ...history.state, setupVisit: true }, "");
+    }
     route(path);
   };
   function replace(profile: Profile) {
@@ -183,11 +199,24 @@ function App({ store }: { store: Local }) {
     store,
   );
   const change = (values: Partial<Profile>) => replace({ ...current.current, ...values });
+  const hashChanged = useEffectEvent(() => {
+    const now = current.current;
+    let next = entry(now, !!store.fresh, location.hash.slice(1));
+    const setupVisit = history.state?.setupVisit;
+    if (setupVisit && now.onboarded && /^(rating|connect)(\/|$)/.test(next)) {
+      next = "home";
+      history.replaceState(null, "", "#home");
+    } else if (next === "rating" && now.onboarding?.step === "choice") {
+      change({ onboarding: { version: 1, step: "level" } });
+    } else if (next === "connect" && now.onboarding?.step === "import") {
+      change({ onboarding: { version: 1, step: "choice" } });
+    }
+    if (now.onboarding?.step === "diagnosis" && next !== "training") change({ onboarding: undefined });
+    route(next);
+    refresh(Date.now());
+  });
   useEffect(() => {
-    const update = () => {
-      route(location.hash.slice(1) || "home");
-      refresh(Date.now());
-    };
+    const update = () => hashChanged();
     const net = () => {
       disconnect(!navigator.onLine);
       refresh(Date.now());
@@ -230,12 +259,11 @@ function App({ store }: { store: Local }) {
     root.dataset.haptics = String(!!p.haptics);
     root.dataset.palette = p.palette ?? "classic";
     root.dataset.board = p.board ?? "classic";
-    root.dataset.pieces = p.pieces ?? "tempo";
     root.dataset.contrast = String(p.contrast);
     sync();
     if (p.systemTheme) system.addEventListener("change", sync);
     return () => system.removeEventListener("change", sync);
-  }, [lang, p.audio, p.board, p.palette, p.light, p.contrast, p.haptics, p.pieces, p.systemTheme]);
+  }, [lang, p.audio, p.board, p.palette, p.light, p.contrast, p.haptics, p.systemTheme]);
   const focusedArea = useRef<string>("");
   useLayoutEffect(() => {
     const label = tr(lang);
@@ -328,8 +356,8 @@ function App({ store }: { store: Local }) {
       ...(newLines.length
         ? { recent: [...new Set([...newLines, ...(current.current.recent ?? [])])].slice(0, 30) }
         : {}),
-      lastWorkout: "lesson",
-      drill: {
+      onboarding: undefined,
+      ...keepDrill(current.current, {
         mode,
         masteryTest,
         budget: mode === "mixed" ? current.current.sessionSeconds : undefined,
@@ -340,7 +368,7 @@ function App({ store }: { store: Local }) {
           area === "lesson"
             ? (current.current.drill?.origin ?? "practice")
             : location.hash.slice(1) || "practice",
-      },
+      }),
     });
     runDrill((v) => v + 1);
     go("lesson");
@@ -550,16 +578,33 @@ function App({ store }: { store: Local }) {
       imported?.length || switching
         ? queueFor(games, imported?.[0]?.provider === "pgn" ? undefined : sync)
         : latest.batch;
-    change({ ...mergeLibrary(latest, games, sync), batch, linkedProfiles: links(latest, sync) });
+    change({
+      ...mergeLibrary(latest, games, sync),
+      batch,
+      linkedProfiles: links(latest, sync),
+      ...(area === "connect" && imported?.length
+        ? { onboarded: true, onboarding: { version: 1 as const, step: "diagnosis" as const } }
+        : {}),
+    });
     if (area === "connect" && imported?.length) go("training");
   }
+  const preparing = (
+    <section role="status" className="loading-view">
+      <img src="/icon.svg" alt="" width={36} height={36} />
+      <strong>
+        {area === "home" || area === "training"
+          ? t("Preparing your training…", "Preparando tu entrenamiento…")
+          : t("Opening Tempofoil…", "Abriendo Tempofoil…")}
+      </strong>
+      <progress aria-label={t("Loading", "Cargando")} />
+    </section>
+  );
   function render() {
     if (tour && ["settings", "share", "welcome", "games", "connect", "prepare"].includes(area))
       return <Demo p={p} />;
     switch (area) {
       case "home":
-        if ((p.games.length && !catalog) || (p.trainingPlan && (!education || !catalog)))
-          return <progress aria-label={t("Preparing training", "Preparando tu entrenamiento")} />;
+        if ((p.games.length && !catalog) || (p.trainingPlan && (!education || !catalog))) return preparing;
         return (
           <TodayHome
             {...{ p, change, go, catalog, ranked, planned }}
@@ -571,16 +616,7 @@ function App({ store }: { store: Local }) {
       case "learn":
         return <Learn p={p} />;
       case "rating":
-        return (
-          <>
-            <Rating p={p} change={change} go={tour ? () => go("demo") : go} />
-            {!tour && (
-              <a className="tf-trend-link" href="#demo">
-                {t("Try synthetic games", "Probar con partidas de ejemplo")}
-              </a>
-            )}
-          </>
-        );
+        return <Rating p={p} change={change} go={tour ? () => go("demo") : go} />;
       case "training":
         if (!catalog && p.games.length)
           return (
@@ -695,6 +731,8 @@ function App({ store }: { store: Local }) {
         return (
           <div className={area === "connect" ? "link-games stack" : "stack"}>
             <Games
+              key={area + "/" + (id ?? "")}
+              method={area === "connect" ? id : undefined}
               connections={
                 <Suspense fallback={null}>
                   {!temporary && <Linked p={p} change={change} onImport={gamesChanged} />}
@@ -923,6 +961,7 @@ function App({ store }: { store: Local }) {
                     saved: p.saved.filter((q) => !affected(q)),
                     session: p.session?.items.some(affected) ? undefined : p.session,
                     drill: p.drill?.items.some(affected) ? undefined : p.drill,
+                    pausedDrills: p.pausedDrills?.filter((d) => !d.items.some(affected)),
                   });
                 }}
                 onTrain={(l) => start(personalDrills(l), "recall")}
@@ -956,6 +995,7 @@ function App({ store }: { store: Local }) {
               </a>
             )}
             <Practice
+              firstVisit={!!p.onboarded && !p.study.history.length}
               elo={p.elo}
               onSave={(exercise) => {
                 if (
@@ -1029,8 +1069,20 @@ function App({ store }: { store: Local }) {
                   }),
                 );
               }}
-              onIndex={(index, attempt, elapsed) => {
-                change(checkpoint(current.current, { ...session, elapsed }, Date.now(), index, attempt));
+              onIndex={(index, attempt, elapsed, limit?: number) => {
+                change(
+                  checkpoint(
+                    current.current,
+                    {
+                      ...session,
+                      items: limit === undefined ? session.items : session.items.slice(0, limit),
+                      elapsed,
+                    },
+                    Date.now(),
+                    index,
+                    attempt,
+                  ),
+                );
                 window.scrollTo(0, 0);
               }}
               onSource={(q) => {
@@ -1077,7 +1129,7 @@ function App({ store }: { store: Local }) {
     }
   }
   return (
-    <>
+    <PieceTheme value={p.pieces ?? "tempo"}>
       <button
         className="skip"
         onClick={(e) => {
@@ -1148,7 +1200,14 @@ function App({ store }: { store: Local }) {
           </div>
         </div>
       </header>
-      <main className="shell" data-area={area} id="main" aria-busy={saving > 0} tabIndex={-1}>
+      <main
+        className="shell"
+        data-area={area}
+        data-journey={journey(p, area, time)}
+        id="main"
+        aria-busy={saving > 0}
+        tabIndex={-1}
+      >
         {tour && (
           <div className="tour-notice">
             <a href="#demo">{t("Synthetic games · Tour", "Partidas sintéticas · Recorrido")}</a>
@@ -1205,12 +1264,12 @@ function App({ store }: { store: Local }) {
             show={["training", "games", "welcome", "demo"].includes(area)}
             open={() => go(area === "training" ? "insights" : "training")}
           />
-          <Suspense fallback={<progress aria-label={t("Loading", "Cargando")} />}>
+          <Suspense fallback={preparing}>
             <Screen draw={render} />
           </Suspense>
         </Recovery>
       </main>
-    </>
+    </PieceTheme>
   );
 }
 const mount = document.getElementById("root");

@@ -14,6 +14,7 @@ test("summary, private decision path, solution replay and deep MultiPV stay tied
   await page.goto("/");
   await button("1200").tap();
   await button("Continue").tap();
+  await page.locator(".setup-head summary").click();
   await button("Paste PGN").tap();
   await page.getByLabel("PGN text").fill(pgn);
   await button("Import PGN").tap();

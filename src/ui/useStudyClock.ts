@@ -14,6 +14,9 @@ export function useStudyClock(
   const [paused, setPaused] = useState(initialPause);
   const sampleNow = useRef<(() => void) | undefined>(undefined);
   const persist = useEffectEvent(() => {
+    // Answers, pauses and the final index are checkpointed synchronously.
+    // Effect cleanup must not write into the next day's (or replay's) queue.
+    if (!enabled || paused) return;
     const s = Math.floor(elapsed.current / 1000);
     if (last.current === s) return;
     last.current = s;

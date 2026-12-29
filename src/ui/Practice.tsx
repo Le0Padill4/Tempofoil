@@ -1,3 +1,4 @@
+import { summarizeSession } from "../domain/sessionOutcomes";
 import { SessionTakeaways } from "./SessionTakeaways";
 import { teachingBands } from "../domain/dossier";
 import {
@@ -5,6 +6,8 @@ import {
   hintAction,
   hintFor,
   italianWhy,
+  openingPrompt,
+  gamePrompt,
   safeContext,
   solutionLevel,
   teachingLevel,
@@ -94,6 +97,7 @@ const modes = {
   recall: ["Recall", "De memoria"],
 } as const;
 type Props = {
+  firstVisit?: boolean;
   elo: number;
   onSave: (q: Exercise) => void;
   saved: Exercise[];
@@ -122,7 +126,7 @@ type Props = {
   minutes: number;
   onMinutes: (n: number) => void;
   study: Study;
-  onIndex?: (n: number, attempt: Attempt, elapsed: number) => void;
+  onIndex?: (n: number, attempt: Attempt, elapsed: number, limit?: number) => void;
   onAttempt?: (attempt: Attempt, elapsed: number) => void;
   onTime?: (seconds: number, paused: boolean) => void;
   due?: number;
@@ -274,30 +278,48 @@ export function Practice(props: Props) {
   const t = tr(lang);
   const total = session.items.length;
   const q = session.items[i];
+  const [started, begin] = useState(
+    () =>
+      !props.firstVisit ||
+      session.mode !== "daily" ||
+      !!session.budget ||
+      !!session.elapsed ||
+      !!session.start ||
+      !!seed.hint ||
+      !!seed.tries ||
+      !!session.paused,
+  );
+  const interact = started ? undefined : () => begin(true);
   const timer = useStudyClock(
-    !!q && !(seed.answer && q.solutions.includes(seed.answer)),
+    started && !!q && !(seed.answer && q.solutions.includes(seed.answer)),
     session.elapsed ?? 0,
     !!session.paused,
     props.onTime,
   );
   const reached = !stage && !!session.budget && timer.seconds >= session.budget;
   const failed = session.items.filter((_, index) => session.missed?.includes(index));
-  if (!q)
+  if (!q) {
+    const summary = summarizeSession(session.items, session.evidence, props.study.history);
+    const { independent, complete } = summary;
     return (
       <section className="tf-finish" data-lesson={!!stage || undefined}>
-        <Trophy aria-hidden="true" />
-        <h1>{t("Session complete", "Sesión completada")}</h1>
+        {complete && independent === total ? <Trophy aria-hidden="true" /> : <BookOpen aria-hidden="true" />}
+        <h1>
+          {complete
+            ? t("Session complete", "Sesión completada")
+            : t("Session unfinished", "Sesión pendiente")}
+        </h1>
         <p>
           {session.mode === "guided"
             ? t("Guided practice", "Práctica guiada")
-            : seed.wins + " " + t("unassisted in this session", "sin ayuda en esta sesión")}{" "}
+            : independent + " " + t("unassisted in this session", "sin ayuda en esta sesión")}{" "}
           · {total} {total === 1 ? t("position", "posición") : t("positions", "posiciones")}
         </p>
         <p>
           {t("Active time", "Tiempo activo")} · {clock(session.elapsed ?? 0)}
         </p>
-        <SessionTakeaways session={session} lang={lang} study={props.study} />
-        {stage && (
+        <SessionTakeaways summary={summary} lang={lang} study={props.study} />
+        {complete && stage && (
           <LessonFinish
             session={session}
             line={props.endLine}
@@ -315,12 +337,15 @@ export function Practice(props: Props) {
             {t("Practice missed positions", "Practicar posiciones falladas")} · {failed.length}
           </button>
         )}
-        <button onClick={() => props.restart(session)}>{t("Replay session", "Repetir sesión")}</button>
-        <button className={stage ? "plain" : "primary"} onClick={onDone}>
+        <button className={!complete ? "primary" : undefined} onClick={() => props.restart(session)}>
+          {t("Replay session", "Repetir sesión")}
+        </button>
+        <button className={!complete || stage ? "plain" : "primary"} onClick={onDone}>
           {t("View progress", "Ver progreso")} <ArrowRight />
         </button>
       </section>
     );
+  }
   if (timer.paused)
     return (
       <section className="tf-finish">
@@ -334,7 +359,7 @@ export function Practice(props: Props) {
     );
   const [en, es] = modes[session.mode];
   return (
-    <div className="workout" data-lesson={stage}>
+    <div className="workout" data-lesson={stage} onPointerDownCapture={interact} onKeyDownCapture={interact}>
       <div className="tf-session">
         <h1>
           <Zap aria-hidden="true" />
@@ -379,7 +404,7 @@ export function Practice(props: Props) {
             });
           const fresh = { ...freshAttempt(wins), flip: !!stage && seed.flip, autoReply: seed.autoReply };
           setPosition({ i: end, seed: fresh });
-          props.onIndex?.(end, fresh, timer.seconds);
+          props.onIndex?.(index, fresh, timer.seconds, reached && index < total ? index : undefined);
         }}
       />
     </div>
@@ -490,8 +515,8 @@ function Task({
     () => teachingLevel(elo, study.history, exerciseKey(q), manual),
     [elo, study.history, q, manual],
   );
-  const italian = bishopChallenge(q.fen, q.solutions[0]);
-  const model = guidance && !italian;
+  const italian = q.kind === "opening" && bishopChallenge(q.fen, q.solutions[0]);
+  const model = guidance && !italian && q.kind !== "game";
   const help = useMemo(() => hintFor(q.fen, q.solutions[0], hint, lang, band.min), [q, hint, lang, band]);
   const forced = useMemo(() => new Chess(q.fen).moves().length === 1, [q]);
   const expired = timed && remaining === 0;
@@ -531,7 +556,7 @@ function Task({
   const detail = safe(q.detail[lang]) ?? "";
   const prompt = !blind
     ? (safe(q.title[lang]) ?? t("Find your move", "Busca tu jugada"))
-    : q.title.en === "Find a better move"
+    : loss
       ? t("Find a better move", "Busca una mejora")
       : t("Find your move", "Busca tu jugada");
   const protectedMove = line?.warnings[ply];
@@ -615,18 +640,18 @@ function Task({
               "No está entre las líneas verificadas. Inténtalo otra vez.",
             )
         : t("Try another move that meets the goal.", "Prueba otra jugada que cumpla el objetivo.");
-  const question = italian
-    ? t(
-        "How would you develop the bishop to put pressure on the weak point f7?",
-        "¿Cómo desarrollarías el alfil para presionar el punto débil f7?",
-      )
-    : q.kind === "game"
-      ? t("Can you improve on your move?", "¿Puedes mejorar tu jugada?")
-      : line && detail && detail !== line.eco
-        ? detail
-        : opening
-          ? t("Which move comes next?", "¿Qué jugada sigue en esta variante?")
-          : detail || t("Find your move", "Busca tu jugada");
+  const concept =
+    opening && q.solutions.length === 1
+      ? safe(openingPrompt(q.fen, q.solutions[0], lang, band.min))
+      : undefined;
+  const question =
+    q.kind === "game"
+      ? gamePrompt(!!loss, lang)
+      : opening
+        ? (concept ??
+          safe(coaching?.goal) ??
+          t("Which move fits your plan?", "¿Qué jugada encaja en tu plan?"))
+        : detail || t("Find your move", "Busca tu jugada");
   const visual =
     success && guidance
       ? (courseStep?.after ?? (chapter ? londonEffect(answer, lang) : undefined))
@@ -650,7 +675,10 @@ function Task({
                 "¿Cómo responderías? Hay varias jugadas válidas.",
               )
             : (model || q.applied) && coaching
-              ? (safe(courseStep?.before ?? chapter?.notes[ply]?.[lang]) ?? coaching.goal)
+              ? (safe(courseStep?.before ?? chapter?.notes[ply]?.[lang]) ??
+                concept ??
+                safe(coaching.goal) ??
+                question)
               : question));
   const orientation = flip ? (side === "w" ? "b" : "w") : side;
   const marks = success ? coaching?.marks : help?.marks;

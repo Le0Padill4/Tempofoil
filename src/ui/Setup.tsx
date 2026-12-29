@@ -1,20 +1,39 @@
 import { useState } from "react";
-import { ArrowRight, ChevronLeft, ShieldCheck } from "lucide-react";
+import { ArrowRight, ChevronLeft, ShieldCheck, ChevronDown } from "lucide-react";
 import type { Profile } from "../application/profile";
-
+import { guestProfile } from "../application/journey";
 import { tr } from "./Practice";
 import { Diagram } from "./Board";
 import { replay } from "../domain/courses";
-const italian = replay(["e4", "e5", "Nf3", "Nc6", "Bc4"]).at(-1)?.after;
 
+const italian = replay(["e4", "e5", "Nf3", "Nc6", "Bc4"]).at(-1)?.after;
 export type Base = { p: Profile; change: (patch: Partial<Profile>) => void; go: (path: string) => void };
-const choices = [600, 900, 1200, 1500, 1800, 2100];
+const controls = ["rapid", "blitz", "bullet", "daily"] as const;
 export function Rating({ p, change, go }: Base) {
-  const [rating, set] = useState(p.onboarded && p.ratingKnown !== false ? String(p.elo) : "");
+  const [rating, set] = useState(p.ratingKnown ? String(p.elo) : "");
   const [tempo, select] = useState<NonNullable<Profile["tempo"]>>(p.tempo ?? "rapid");
   const t = tr(p.lang);
+  const tempos = t("Rapid,Blitz,Bullet,Daily", "Rápidas,Blitz,Bala,Diarias").split(",");
+  function choose(value: string, control = tempo) {
+    set(value);
+    select(control);
+    if (Number.isInteger(+value) && +value >= 100 && +value <= 3500)
+      change({
+        onboarded: false,
+        tempo: control,
+        ratingKnown: true,
+        elo: +value,
+        onboarding: { version: 1, step: "level" },
+      });
+  }
   function submit(known: boolean) {
-    change({ tempo, ratingKnown: known, elo: known ? Number(rating) : 800, onboarded: true });
+    change({
+      tempo,
+      ratingKnown: known,
+      elo: known ? Number(rating) : 800,
+      onboarded: false,
+      onboarding: { version: 1, step: "choice" },
+    });
     go("connect");
   }
   return (
@@ -34,7 +53,9 @@ export function Rating({ p, change, go }: Base) {
         }}
       >
         <div className="row spread">
-          <span className="kicker">{t("Training profile", "Perfil de entrenamiento")} · 1/3</span>
+          <span className="setup-sign">
+            <img src="/icon.svg" width="36" height="36" alt="" /> Tempofoil
+          </span>
           <button
             type="button"
             className="plain"
@@ -43,23 +64,18 @@ export function Rating({ p, change, go }: Base) {
             {t("Español", "English")}
           </button>
         </div>
-        <h1>{t("What’s your approximate Elo?", "¿Cuál es tu Elo aproximado?")}</h1>
-        <p>
-          {t(
-            "Use your Chess.com rating. You can change it later.",
-            "Usa tu Elo de Chess.com. Puedes cambiarlo después.",
-          )}
+        <p className="intro18">
+          {t("Learn to play better with your own games.", "Aprende a jugar mejor con tus propias partidas.")}
         </p>
-        <fieldset aria-label={t("Time control", "Ritmo de juego")} className="time-options">
-          {(["rapid", "blitz", "bullet", "daily"] as const).map((k, i) => (
-            <button type="button" aria-pressed={tempo === k} key={k} onClick={() => select(k)}>
-              {t(["Rapid", "Blitz", "Bullet", "Daily"][i], ["Rápidas", "Blitz", "Bala", "Diarias"][i])}
-            </button>
-          ))}
-        </fieldset>
-        <fieldset aria-label={t("Approximate rating", "Elo aproximado")} className="rating-options">
-          {choices.map((n) => (
-            <button type="button" aria-pressed={Number(rating) === n} key={n} onClick={() => set(String(n))}>
+        <h1>{t("What’s your approximate Elo?", "¿Cuál es tu Elo aproximado?")}</h1>
+        <fieldset className="rating-options" aria-label={t("Approximate rating", "Elo aproximado")}>
+          {[600, 900, 1200, 1500, 1800, 2100].map((n) => (
+            <button
+              type="button"
+              key={n}
+              aria-pressed={Number(rating) === n}
+              onClick={() => choose(String(n))}
+            >
               {n}
             </button>
           ))}
@@ -74,12 +90,23 @@ export function Rating({ p, change, go }: Base) {
             max={3500}
             value={rating}
             placeholder="100 – 3500"
-            onChange={(e) => set(e.target.value)}
+            onChange={(e) => choose(e.target.value)}
           />
         </label>
+        <details className="setup-extra">
+          <summary>
+            {t("Time control", "Ritmo de juego")} · {tempos[controls.indexOf(tempo)]} <ChevronDown />
+          </summary>
+          <fieldset className="time-options" aria-label={t("Time control", "Ritmo de juego")}>
+            {controls.map((k, i) => (
+              <button key={k} type="button" aria-pressed={tempo === k} onClick={() => choose(rating, k)}>
+                {tempos[i]}
+              </button>
+            ))}
+          </fieldset>
+        </details>
         <button className="primary">
-          {t("Continue", "Continuar")}
-          <ArrowRight />
+          {t("Continue", "Continuar")} <ArrowRight />
         </button>
         <button className="plain" type="button" onClick={() => submit(false)}>
           {t("I don’t know my rating", "No sé mi Elo")}
@@ -88,56 +115,82 @@ export function Rating({ p, change, go }: Base) {
     </div>
   );
 }
-
-export function Connection({
-  p,
-  go,
-  choose,
-}: Base & { choose: (source: "chess.com" | "lichess" | "pgn") => void }) {
+export function Guest({ setup }: { setup: Base }) {
+  const { p, change, go } = setup;
+  return (
+    <button
+      onClick={() => {
+        change(guestProfile(p));
+        go(p.drill || p.session ? "home" : "today");
+      }}
+    >
+      {tr(p.lang)("Continue as a guest", "Empezar sin cuenta")}
+    </button>
+  );
+}
+export function Connection({ p, go, change }: Base) {
   const t = tr(p.lang);
+  const choose = (method: "chess.com" | "lichess" | "pgn") => {
+    change({ onboarding: { version: 1, step: "import", method }, onboarded: false });
+    go("connect/" + method);
+  };
   return (
     <div className="stack setup-head">
       <div className="row spread">
-        <button onClick={() => go("rating")} className="plain">
+        <button
+          className="plain"
+          onClick={() => {
+            change({ onboarding: { version: 1, step: "level" } });
+            go("rating");
+          }}
+        >
           <ChevronLeft />
           {p.ratingKnown
             ? p.elo +
               " · " +
-              {
-                rapid: t("Rapid", "Rápidas"),
-                blitz: "Blitz",
-                bullet: t("Bullet", "Bala"),
-                daily: t("Daily", "Diarias"),
-              }[p.tempo ?? "rapid"]
+              t("Rapid,Blitz,Bullet,Daily", "Rápidas,Blitz,Bala,Diarias").split(",")[
+                controls.indexOf(p.tempo ?? "rapid")
+              ]
             : t("Level", "Nivel")}
         </button>
-        <span className="kicker">2/3</span>
+        <span className="setup-sign">
+          <img src="/icon.svg" width="32" height="32" alt="Tempofoil" />
+        </span>
       </div>
-      <h1>
-        {t(
-          "Would you like training based on your games?",
-          "¿Quieres que preparemos un entrenamiento basado en tus partidas?",
-        )}
-      </h1>
+      <h1>{t("Want to train with your own games?", "¿Quieres entrenar con tus propias partidas?")}</h1>
       <p>
-        <ShieldCheck size={18} />{" "}
         {t(
-          "Use a public username or import a PGN. This is not a sign-in. We analyze up to 100 recent finished games on this device.",
-          "Usa un nombre público o importa un PGN. No es un inicio de sesión. Analizamos hasta 100 partidas recientes terminadas en este dispositivo.",
+          "We’ll look for openings and missed opportunities in your last 100 completed games.",
+          "Buscaremos aperturas y oportunidades de mejora en tus últimas 100 partidas terminadas.",
         )}
       </p>
       <button className="primary" onClick={() => choose("chess.com")}>
         {t("Import from Chess.com", "Importar desde Chess.com")} <ArrowRight />
       </button>
-      <button onClick={() => go("today")}>{t("Continue as a guest", "Continuar como invitado")}</button>
-      <div className="dual14">
-        <button className="plain" onClick={() => choose("lichess")}>
-          Lichess
-        </button>
-        <button className="plain" onClick={() => choose("pgn")}>
-          {t("Paste PGN", "Pegar PGN")}
-        </button>
-      </div>
+      <Guest setup={{ p, go, change }} />
+      <details className="setup-extra">
+        <summary>
+          {t("More options", "Más opciones")} <ChevronDown />
+        </summary>
+        <div className="dual14">
+          <button className="plain" onClick={() => choose("lichess")}>
+            Lichess
+          </button>
+          <button className="plain" onClick={() => choose("pgn")}>
+            {t("Paste PGN", "Pegar PGN")}
+          </button>
+        </div>
+        <a className="tf-trend-link" href="?tour=1#rating">
+          {t("Try synthetic games", "Probar con partidas de ejemplo")}
+        </a>
+      </details>
+      <p className="setup-note">
+        <ShieldCheck size={20} aria-hidden />
+        {t(
+          "Only your public username is needed. This is not a sign-in.",
+          "Solo necesitas tu nombre público. La importación no inicia sesión.",
+        )}
+      </p>
     </div>
   );
 }

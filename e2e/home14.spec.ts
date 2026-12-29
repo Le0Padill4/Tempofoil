@@ -7,13 +7,15 @@ test("1200 Rapid, guest and a single tap back to the same position, hint and pau
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "¿Cuál es tu Elo aproximado?" })).toBeVisible();
+  await expect(page.locator(".setup-extra summary")).toContainText("Rápidas");
+  await page.locator(".setup-extra summary").tap();
   await expect(button("Rápidas")).toHaveAttribute("aria-pressed", "true");
   await button("1200").tap();
   await button("Continuar").tap();
   await expect(
-    page.getByRole("heading", { name: "¿Quieres que preparemos un entrenamiento basado en tus partidas?" }),
+    page.getByRole("heading", { name: "¿Quieres entrenar con tus propias partidas?" }),
   ).toBeVisible();
-  await button("Continuar como invitado").tap();
+  await button("Empezar sin cuenta").tap();
   const task = page.locator(".task");
   await expect(task).toContainText("f7");
   const pieces = () =>

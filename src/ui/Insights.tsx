@@ -201,13 +201,22 @@ export default function Insights({
               <section className="tf-next stack">
                 <h2>{t("Recommended practice", "Práctica recomendada")}</h2>
                 <p>
-                  {t(
-                    "Analyze a game to uncover practice positions.",
-                    "Analiza una partida para encontrar posiciones de práctica.",
-                  )}
+                  {selected.every((r) => analyses[r.game.id])
+                    ? t(
+                        "No verified mistake here. Train a line you play often.",
+                        "No hay un error confirmado aquí. Practica una línea habitual.",
+                      )
+                    : t(
+                        "Analyze a game to uncover practice positions.",
+                        "Analiza una partida para encontrar posiciones de práctica.",
+                      )}
                 </p>
                 <div>
-                  <button onClick={() => onReview(selected[0].game)}>{source}</button>
+                  {selected.every((r) => analyses[r.game.id]) ? (
+                    <a href="#training">{t("Train from my games", "Entrenar con mis partidas")}</a>
+                  ) : (
+                    <button onClick={() => onReview(selected[0].game)}>{source}</button>
+                  )}
                 </div>
               </section>
             )}

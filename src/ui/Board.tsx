@@ -1,18 +1,19 @@
 import type { ReviewKind as Classification } from "../domain/classification";
 import { MoveClassificationBadge, classNameFor } from "./MoveClassificationBadge";
 import { SQUARES, type Move, type PieceSymbol, type Square } from "chess.js";
-import { memo, useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Lang, Color } from "../domain/courses";
 import { boardPosition, readMove } from "../domain/board";
 import { useBoardMotion } from "./boardMotion";
 import "./board.css";
 
-import { pieceSets } from "./pieceSet";
+import { PieceTheme, pieceSets } from "./pieceSet";
 import { knock } from "./pieceSound";
 export function Piece({ type, color, set }: { type: PieceSymbol; color: Color; set?: string }) {
+  const theme = useContext(PieceTheme);
   return (
     <svg className={"piece " + color} viewBox="0 0 48 48" aria-hidden="true">
-      {(pieceSets[set ?? document.documentElement.dataset.pieces ?? "tempo"] ?? pieceSets.tempo)[type]}
+      {(pieceSets[set ?? theme] ?? pieceSets.tempo)[type]}
     </svg>
   );
 }
@@ -237,8 +238,13 @@ export function Board({
     reject(undefined);
     if (move) {
       if (document.documentElement.dataset.audio === "true") knock(!!move.captured);
-      if (document.documentElement.dataset.haptics === "true" && navigator.userActivation?.isActive)
-        navigator.vibrate?.(move.captured ? 16 : 8);
+      if (document.documentElement.dataset.haptics === "true" && navigator.userActivation?.isActive) {
+        try {
+          navigator.vibrate?.(move.captured ? 16 : 8);
+        } catch {
+          // A denied optional actuator must never cancel a legal move.
+        }
+      }
       submitted.current = move.after;
       onMove?.(move.san);
     }
@@ -347,17 +353,7 @@ export function Board({
         const checked = board.check === sq;
         const verdict =
           invalid === sq ? "illegal" : feedback && marked === sq && !selected ? feedback.kind : "";
-        const badge = checked
-          ? mate
-            ? "#"
-            : "!"
-          : verdict === "illegal"
-            ? "×"
-            : verdict === "retry"
-              ? "↺"
-              : verdict === "correct"
-                ? "✓"
-                : "";
+        const badge = checked ? (mate ? "#" : "!") : verdict;
         const label = [
           sq,
           piece,
@@ -451,7 +447,29 @@ export function Board({
             )}
             {badge && (
               <span className="board-badge" aria-hidden="true">
-                {badge}
+                {checked ? (
+                  badge
+                ) : (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path
+                      d={
+                        badge === "illegal"
+                          ? "M4 4l8 8m0-8-8 8"
+                          : badge === "retry"
+                            ? "M2 2v5h5M2 7a5.5 5.5 0 1 1 1 5"
+                            : "M2 8l4 4 8-8"
+                      }
+                    />
+                  </svg>
+                )}
               </span>
             )}
           </button>

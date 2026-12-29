@@ -1,3 +1,5 @@
+import { snapshotValue } from "../application/snapshot-value";
+import { activities, keepDrill, type Activity } from "../application/activities";
 import { adviceTitle } from "./adviceTitle";
 import { activeMemory } from "../application/learner";
 import { useMemo } from "react";
@@ -56,6 +58,8 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
   const count = plan.items.length - plan.index;
   const stats = progress(p.study.history, now);
   const target = p.pathSettings?.daily ?? 5;
+  const complete = stats.today >= target;
+  const alternatives = activities(p).slice(1);
   const due = dueList(memory, now);
   const active = p.study.history
     .filter((a) => day(a.at) === day(now))
@@ -79,12 +83,17 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
       (current.kind === "game"
         ? t("A decision from your games", "Una decisión de tus partidas")
         : current.title[p.lang]));
+  const resume = (choice: Activity) => {
+    if (choice.route === "lesson") change(keepDrill(p, choice.saved));
+    else change({ lastWorkout: "daily" });
+    go(choice.route);
+  };
   const begin = () => {
-    if (!plan.saved)
-      change({
-        lastWorkout: "daily",
-        session: { items: plan.items, index: 0, budget: plan.budget, day: day(Date.now()) },
-      });
+    if (plan.saved) return resume(plan);
+    change({
+      lastWorkout: "daily",
+      session: { items: plan.items, index: 0, budget: plan.budget, day: day(Date.now()) },
+    });
     go(plan.route);
   };
   return (
@@ -94,7 +103,11 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
           {greeting}
           {p.sync?.username ? ", " + p.sync.username : ""}
         </span>
-        <h1>{t("Your training today", "Tu entrenamiento de hoy")}</h1>
+        <h1>
+          {complete && !plan.saved
+            ? t("Daily goal reached", "Objetivo diario cumplido")
+            : t("Your training today", "Tu entrenamiento de hoy")}
+        </h1>
       </header>
       <section className="home-board">
         <div className="home-position">
@@ -108,13 +121,15 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
           <div className="home-kicker">
             {plan.saved
               ? t("Continue", "Para retomar")
-              : pick?.kind === "review"
-                ? t("Review", "Repaso")
-                : pick
-                  ? t("From your games", "De tus partidas")
-                  : due.length
-                    ? t("Review", "Repaso")
-                    : t("Recommended", "Recomendación")}
+              : complete
+                ? t("Optional practice", "Práctica opcional")
+                : pick?.kind === "review"
+                  ? t("Review", "Repaso")
+                  : pick
+                    ? t("From your games", "De tus partidas")
+                    : due.length
+                      ? t("Review", "Repaso")
+                      : t("Recommended", "Recomendación")}
           </div>
           <h2>{title}</h2>
           <p>
@@ -154,7 +169,9 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
           <button className="primary home-begin" onClick={begin}>
             {plan.saved
               ? t("Continue training", "Continuar entrenamiento")
-              : t("Start training", "Empezar entrenamiento")}{" "}
+              : complete
+                ? t("Practice a little more", "Practicar un poco más")
+                : t("Start training", "Empezar entrenamiento")}{" "}
             <ArrowRight />
           </button>
           <details className="home-options">
@@ -162,6 +179,25 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
               <SlidersHorizontal />
               {t("Change training", "Cambiar entrenamiento")}
             </summary>
+            {alternatives.length > 0 && (
+              <div className="stack">
+                <strong>{t("Other saved activities", "Otras actividades guardadas")}</strong>
+                {alternatives.map((choice) => {
+                  const { saved } = choice;
+                  const exercise = saved.items[saved.index];
+                  const seat = previousPlayer(p, saved.items, saved.index);
+                  return (
+                    <button key={snapshotValue(saved)} onClick={() => resume(choice)}>
+                      {choice.route === "today"
+                        ? t("Daily practice", "Práctica diaria")
+                        : exercise.title[p.lang]}{" "}
+                      · {saved.index + 1}/{saved.items.length}
+                      {seat && " · " + (seat.name || t("Previous profile", "Perfil anterior"))}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             {!plan.saved && (
               <fieldset aria-label={t("Active time", "Tiempo activo")}>
                 {[5, 10, 15].map((n) => (
@@ -185,7 +221,9 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
       </section>
       <div className="home-goal">
         <div>
-          <strong>{t("Daily goal", "Objetivo diario")}</strong>
+          <strong>
+            {complete ? t("Goal reached", "Meta alcanzada") : t("Daily goal", "Objetivo diario")}
+          </strong>
           <small>
             {Math.floor(active / 60)} / {p.minutes} min
           </small>

@@ -1,3 +1,4 @@
+import { activities } from "./activities";
 import { sameSeat } from "./learner";
 import { distinct, dueList, workout, type Recommendation, type Study } from "../domain/learning";
 import { exerciseKey, type Exercise } from "../domain/courses";
@@ -6,11 +7,8 @@ import type { Advice } from "./personalCoach";
 import { estimateSeconds } from "./duration";
 
 // The resume target must never change when a worker finishes a new game.
-export function resumeTarget(p: Pick<Profile, "drill" | "session" | "lastWorkout">) {
-  const drill = p.drill && p.drill.index < p.drill.items.length ? p.drill : undefined;
-  const daily = p.session && p.session.index < p.session.items.length ? p.session : undefined;
-  if (drill && (!daily || p.lastWorkout !== "daily")) return { route: "lesson", saved: drill };
-  if (daily) return { route: "today", saved: daily };
+export function resumeTarget(p: Pick<Profile, "drill" | "session" | "lastWorkout" | "pausedDrills">) {
+  return activities(p).at(0);
 }
 
 export function previousPlayer(p: Pick<Profile, "games" | "sync">, items: Exercise[], index: number) {

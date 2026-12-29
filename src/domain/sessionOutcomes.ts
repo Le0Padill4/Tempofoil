@@ -27,3 +27,28 @@ export function sessionOutcomes(
     ];
   });
 }
+
+// A skipped position has no recorded submission. A missing history entry after
+// sync is different: don't quietly award it or tell the learner they skipped it.
+export function summarizeSession(
+  items: Exercise[],
+  evidence: Record<string, number> | undefined,
+  history: Attempt[],
+) {
+  const outcomes = sessionOutcomes(items, evidence, history);
+  const skipped = items.filter((_, index) => evidence?.[index] === undefined).length;
+  const independent = outcomes.filter((r) => r.clean).length;
+  const assisted = outcomes.filter((r) => r.assisted).length;
+  const corrected = outcomes.filter((r) => r.solved && !r.clean && !r.assisted).length;
+  const solved = independent + assisted + corrected;
+  return {
+    outcomes,
+    independent,
+    assisted,
+    corrected,
+    skipped,
+    unsolved: outcomes.length - solved,
+    unverified: items.length - skipped - outcomes.length,
+    complete: solved > 0 && solved === items.length,
+  };
+}

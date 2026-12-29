@@ -1,5 +1,8 @@
 import type { PieceSymbol } from "chess.js";
-import type { ReactNode } from "react";
+import { createContext, type ReactNode } from "react";
+
+// A context also refreshes memoized diagrams when a different profile opens.
+export const PieceTheme = createContext<"tempo" | "club">("tempo");
 
 // Registries contain trusted SVG children only. Never inject untrusted SVG markup or remote URLs.
 export type PieceSet = Record<PieceSymbol, ReactNode>;
@@ -9,12 +12,9 @@ export type PieceSet = Record<PieceSymbol, ReactNode>;
 export const forms = {
   p: (
     <>
-      <path d="M10 42v-2c0-4 3-6 6-7 2-2 3-5 3-8a9 9 0 1 1 10 0c0 3 1 6 3 8 3 1 6 3 6 7v2Z" />
-      <path
-        className="shade"
-        d="M27 10a8 8 0 0 1 1 14q0 6 3 10 6 2 6 7H11v-2h21q0-2-4-4-3-4-3-12c6-3 6-9 2-13Z"
-      />
-      <path className="etch" d="M16 34h16" />
+      <path d="M10 42v-2q0-4 6-7l3-6q-4-1-1-4a8.6 8.6 0 1 1 12 0q3 3-1 4l3 6q6 3 6 7v2Z" />
+      <path className="shade" d="M26 10a7 7 0 0 1 2 13l-1 3 4 8q6 2 6 7H11v-2h21q0-2-4-4l-3-12q8-6 1-13Z" />
+      <path className="etch" d="M19 27h10M16 34h16" />
     </>
   ),
   n: (
@@ -22,7 +22,7 @@ export const forms = {
       <path d="M8 42v-2c0-5 4-8 9-11 3-2 5-4 6-8l-5 3-5 5-5-1-3-5 8-11 2-2 1-6 5 4 6-4-1 5c11 3 15 14 13 28l1 3v2Z" />
       <path className="shade" d="M26 10q15 5 12 27l1 4H9v-2h25q2-20-8-29Z" />
       <path className="etch" d="M28 14q7 6 6.5 18M11 36.5h27M21 22q4-1 4-5M9 24l1-1" />
-      <path className="eye" d="M15 16q1-3 5-2c-1 3-3 4-5 2Z" />
+      <path className="eye" d="M14 16q2-4 6-2c-1 3-4 5-6 2Z" />
     </>
   ),
   r: (
@@ -37,7 +37,7 @@ export const forms = {
       <path d="M8 42v-3q1-3 6-4l3-5c-10-8-5-15 7-23 12 8 17 15 7 23l3 5q5 1 6 4v3Z" />
       <path className="shade" d="M26 10q16 12 4 20l3 6q6 1 6 5H9v-2h25l-5-3-3-7q11-8 0-19Z" />
       <circle cx="24" cy="6.5" r="3.35" />
-      <path className="etch" d="m30.5 13-8 10M17 30h14M14 35h20" />
+      <path className="etch" d="m30.5 13-8 10M17 30h14M14 35h20M19 23h10" />
     </>
   ),
   k: (

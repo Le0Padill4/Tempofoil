@@ -44,6 +44,7 @@ async function run(engine) {
       await page.goto("/");
       await button("1200").tap();
       await button(en ? "Continue" : "Continuar").tap();
+      await page.locator(".setup-head summary").tap();
       await button(en ? "Paste PGN" : "Pegar PGN").tap();
       await page.getByLabel(en ? "PGN text" : "Texto PGN").fill(pgn);
       await button(en ? "Import PGN" : "Importar PGN").tap();

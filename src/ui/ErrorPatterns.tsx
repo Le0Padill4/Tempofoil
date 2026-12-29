@@ -148,7 +148,7 @@ export function ErrorPatterns({ rows, analyses, lang, san, review, play }: Props
                 : t("No analysis yet", "Pendiente de análisis")}
           </small>
         </span>
-        <span className="os-count">{first ? count(first) : result.sample || "—"}</span>
+        <span className="os-count">{first ? count(first) : result.sample ? "0/" + result.sample : "—"}</span>
         <ChevronDown size={18} aria-hidden />
       </summary>
       <div className="os-body">

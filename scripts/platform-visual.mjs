@@ -107,7 +107,7 @@ async function check(engine) {
       await activate(button("Continuar"));
       await page.locator(".tf-import").waitFor();
       await sample("connect");
-      await activate(button("Continuar como invitado"));
+      await activate(button("Empezar sin cuenta"));
       await page.locator(".taskActions").waitFor();
       await sample("today", true);
       await go("welcome");

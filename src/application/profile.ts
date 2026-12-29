@@ -122,6 +122,16 @@ const data = z.object({
   palette: z.enum(["classic", "ocean", "olive"]).optional(),
   board: z.enum(["classic", "jade", "blue", "sage", "walnut", "navy", "linen"]).optional(),
   onboarded: z.boolean().optional(),
+  onboarding: z
+    .object({
+      version: z.literal(1),
+      step: z.enum(["level", "choice", "import", "diagnosis"]),
+      method: z.enum(["chess.com", "lichess", "pgn"]).optional(),
+      handle: z.string().max(64).optional(),
+      limit: z.int().min(1).max(500).optional(),
+      pending: z.boolean().optional(),
+    })
+    .optional(),
   pathSettings: z
     .object({
       daily: z.int().min(1).max(100),
@@ -204,6 +214,7 @@ const data = z.object({
   saved: z.array(exerciseSchema),
   session: checkpoint.refine((c) => c.items.length <= 100).optional(),
   drill: drill.optional(),
+  pausedDrills: z.array(drill).optional(),
 });
 export type Profile = Omit<z.infer<typeof data>, "study"> & { study: Study };
 export function initial(lang: Lang): Profile {
@@ -271,6 +282,7 @@ export function migrate(input: unknown, inspectParsed?: (p: Profile) => void): P
     ...p.saved,
     ...(p.session?.items ?? []),
     ...(p.drill?.items ?? []),
+    ...(p.pausedDrills ?? []).flatMap((d) => d.items),
     ...Object.values(p.study.memory).map((m) => m.exercise),
   ];
   for (const q of exercises) {

@@ -8,6 +8,7 @@ test("before, played, solution and retry stay synchronized at the missed mate", 
   await page.goto("/");
   await button("1200").tap();
   await button("Continuar").tap();
+  await page.locator(".setup-head summary").tap();
   await button("Pegar PGN").tap();
   await page
     .getByLabel("Texto PGN")
