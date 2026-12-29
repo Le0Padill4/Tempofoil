@@ -141,3 +141,28 @@
 .rep-notice:empty {
   display: none;
 }
+
+.rep-collections > summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 700;
+}
+.rep-collections button,
+.rep-practice button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+}
+.rep-collections .stack {
+  padding: 8px 0;
+}
+.rep-collections select,
+.rep-collections input {
+  width: 100%;
+  min-width: 0;
+}
+.rep-practice {
+  flex-wrap: wrap;
+}

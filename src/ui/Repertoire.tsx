@@ -1,3 +1,5 @@
+import BranchMap from "./BranchMap";
+import Collections from "./Collections";
 import {
   ArrowUpRight,
   Check,
@@ -41,7 +43,8 @@ type Props = {
   lang: "en" | "es";
   lines: PersonalLine[];
   onChange: (lines: PersonalLine[]) => void;
-  onTrain: (line: PersonalLine) => void;
+  onTrain: (line: PersonalLine, ply?: number) => void;
+  onSpar: (fen: string, side: Side) => void;
 };
 type Side = PersonalLine["color"];
 type History = { before: PersonalLine[]; after: PersonalLine[]; id?: string };
@@ -85,7 +88,7 @@ function useBranches(lines: PersonalLine[], side: Side) {
   return index?.lines === lines && index.side === side ? index.graph : undefined;
 }
 
-export default function Repertoire({ lang, lines, onChange, onTrain }: Props) {
+export default function Repertoire({ lang, lines, onChange, onTrain, onSpar }: Props) {
   const t = (en: string, es: string) => (lang === "en" ? en : es);
   const [draft, setDraft] = useState(() => lines[0] ?? blank("w"));
   const [ply, setPly] = useState(0);
@@ -106,7 +109,11 @@ export default function Repertoire({ lang, lines, onChange, onTrain }: Props) {
   const { fen, last } = positions[ply];
   const estimate = useMemo(() => bookEstimate(fen, through(fen)[0]), [fen]);
   const graph = useBranches(lines, side);
-  const routes = (graph?.get(positionKey(fen)) ?? []).filter((r) => r.line.id !== draft.id || r.ply !== ply);
+  const routes = (graph?.get(positionKey(fen)) ?? [])
+    .filter((r) => r.line.id !== draft.id || r.ply !== ply)
+    .sort(
+      (a, b) => Number(!!b.line.preferred?.includes(b.ply)) - Number(!!a.line.preferred?.includes(a.ply)),
+    );
   const path = draft.moves.slice(0, ply).join(" ");
   const autoName = draft.moves.slice(0, 8).join(" ");
   const maxed = !saved && lines.length >= maxBranches;
@@ -176,7 +183,11 @@ export default function Repertoire({ lang, lines, onChange, onTrain }: Props) {
   }
   function save() {
     try {
-      const next = saveBranch(lines, { ...draft, name: draft.name.trim() || autoName });
+      const next = saveBranch(lines, {
+        ...draft,
+        collection: draft.collection?.trim() || undefined,
+        name: draft.name.trim() || autoName,
+      });
       apply(next, next[0], ply, t("Branch saved.", "Variante guardada."));
     } catch {
       setNotice(
@@ -389,6 +400,20 @@ export default function Repertoire({ lang, lines, onChange, onTrain }: Props) {
               </button>
             ))}
           </div>
+          <div className="row rep-practice">
+            <button disabled={dirty} onClick={() => onSpar(fen, side)}>
+              {t("Play from here", "Jugar desde aquí")}
+            </button>
+            {saved &&
+              !dirty &&
+              ply > 0 &&
+              ply + (ply % 2 === (side === "w" ? 0 : 1) ? 0 : 1) < saved.moves.length && (
+                <button onClick={() => onTrain(saved, ply)}>
+                  {t("Recall from here", "Recordar desde aquí")}
+                </button>
+              )}
+          </div>
+          {graph && book.length > 0 && <BranchMap graph={graph} fen={fen} lang={lang} select={select} />}
           {drawing && (
             <p className="muted">
               {t(
@@ -410,7 +435,8 @@ export default function Repertoire({ lang, lines, onChange, onTrain }: Props) {
                   <option value="">{t("New branch", "Nueva variante")}</option>
                   {book.map((l, i) => (
                     <option value={l.id} key={l.id}>
-                      {i + 1}. {l.name} · {l.moves.slice(-3).join(" ")}
+                      {i + 1}. {l.collection && l.collection + " · "}
+                      {l.name} · {l.moves.slice(-3).join(" ")}
                     </option>
                   ))}
                 </select>
@@ -489,6 +515,30 @@ export default function Repertoire({ lang, lines, onChange, onTrain }: Props) {
                 }}
               />
             </label>
+            <Collections
+              draft={draft}
+              update={setDraft}
+              book={book}
+              lang={lang}
+              ply={ply}
+              dirty={dirty}
+              select={select}
+              download={download}
+              transfer={(incoming) => {
+                try {
+                  const next = mergeBranches(lines, incoming);
+                  if (next.length === lines.length)
+                    return setNotice(
+                      t("All branches are already saved.", "Todas las variantes ya están guardadas."),
+                    );
+                  apply(next, next[0], 0, t("Repertoire copied.", "Repertorio copiado."));
+                } catch {
+                  setNotice(
+                    t("Not enough room. No changes made.", "No hay espacio. No se aplicaron cambios."),
+                  );
+                }
+              }}
+            />
             <div className="row rep-actions">
               <button
                 className="primary"

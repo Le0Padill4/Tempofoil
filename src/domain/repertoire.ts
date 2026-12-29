@@ -43,8 +43,16 @@ export const lineSchema = z
     moves: z.array(z.string().min(2).max(12)).min(1).max(maxPlies),
     marks: z.array(markSchema).max(maxPlies + 1),
     version: z.int().positive(),
+    collection: z.string().trim().min(1).max(60).optional(),
+    stars: z
+      .array(z.int().nonnegative())
+      .max(maxPlies + 1)
+      .optional(),
+    preferred: z.array(z.int().nonnegative()).max(maxPlies).optional(),
   })
   .refine((line) => {
+    if (line.stars?.some((n) => n > line.moves.length) || line.preferred?.some((n) => n >= line.moves.length))
+      return false;
     if (line.moves.length > maxPlies || line.marks.length > maxPlies + 1) return false;
     if (
       line.marks.some((m) => m.ply > line.moves.length) ||
@@ -81,9 +89,16 @@ export function extend(line: PersonalLine, ply: number, san: string): PersonalLi
     ...(fork ? { id: crypto.randomUUID(), version: 1 } : {}),
     moves: [...line.moves.slice(0, ply), san],
     marks: line.marks.filter((m) => m.ply <= ply),
+    ...(fork ? trimPreferences(line, ply) : {}),
   });
 }
 
+function trimPreferences(line: PersonalLine, ply: number) {
+  return {
+    ...(line.stars && { stars: line.stars.filter((n) => n <= ply) }),
+    ...(line.preferred && { preferred: line.preferred.filter((n) => n < ply) }),
+  };
+}
 export function annotate(line: PersonalLine, mark: Mark) {
   const marks = line.marks.filter((m) => m.ply !== mark.ply);
   if (mark.note || mark.arrows.length) marks.push(markSchema.parse(mark));
@@ -143,6 +158,9 @@ export function exportBranches(lines: PersonalLine[]) {
         ["Result", "*"],
         ["StudyColor", line.color],
         ["StudyVersion", String(line.version)],
+        ...(line.collection ? [["StudyCollection", line.collection]] : []),
+        ...(line.stars?.length ? [["StudyStars", line.stars.join(",")]] : []),
+        ...(line.preferred?.length ? [["StudyPreferred", line.preferred.join(",")]] : []),
       ];
       const body = [comment(byPly.get(0))];
       for (const [ply, san] of line.moves.entries()) {
@@ -200,7 +218,9 @@ export function importBranches(input: string, color: Color, fallbackName: string
     if (!current?.moves.length) throw new StudyError("invalid");
     cost += current.moves.length;
     if (output.length >= 200 || cost > 4000) throw new StudyError("limit");
-    output.push(current);
+    const parsed = lineSchema.safeParse(current);
+    if (!parsed.success) throw new StudyError("invalid");
+    output.push(parsed.data);
   }
   let pos = 0;
   while (pos < input.length) {
@@ -230,6 +250,9 @@ export function importBranches(input: string, color: Color, fallbackName: string
         color: side === "b" || side === "w" ? side : color,
         name: (event && event !== "?" ? event : fallbackName).slice(0, 120),
         version: 1,
+        ...(tags.get("studycollection") && { collection: tags.get("studycollection") }),
+        ...(tags.has("studystars") && { stars: tags.get("studystars")?.split(",").map(Number) }),
+        ...(tags.has("studypreferred") && { preferred: tags.get("studypreferred")?.split(",").map(Number) }),
         moves: [],
         marks: [],
       };
@@ -250,6 +273,7 @@ export function importBranches(input: string, color: Color, fallbackName: string
         id: crypto.randomUUID(),
         moves: current.moves.slice(0, ply),
         marks: current.marks.filter((m) => m.ply <= ply),
+        ...trimPreferences(current, ply),
       };
     } else if (t === ")") {
       const frame = stack.pop();
@@ -281,7 +305,8 @@ export function importBranches(input: string, color: Color, fallbackName: string
 }
 
 export function mergeBranches(existing: PersonalLine[], incoming: PersonalLine[]) {
-  const identity = (l: PersonalLine) => JSON.stringify([l.color, l.moves, l.marks]);
+  const identity = (l: PersonalLine) =>
+    JSON.stringify([l.color, l.moves, l.marks, l.collection, l.stars ?? [], l.preferred ?? []]);
   const keys = new Set(existing.map(identity));
   const unique = incoming.filter((l) => {
     const key = identity(l);

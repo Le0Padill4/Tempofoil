@@ -1,3 +1,4 @@
+import { BranchCoverage } from "./learning/BranchCoverage";
 import { Chess, DEFAULT_POSITION, type Color } from "chess.js";
 import { useMemo, useState, type ReactNode } from "react";
 import { GitBranch, ListChecks, Pencil } from "lucide-react";
@@ -437,6 +438,7 @@ export function RepertoireLab({ children, rows, ...props }: Props) {
         </button>
       </div>
       {view === "tree" && <Tree {...props} />}
+      {data && <BranchCoverage p={props.p} rows={rows} start={props.start} />}
       {data && <Gaps key={routeKey} {...props} data={data} />}
       <div hidden={view !== "editor"}>{children}</div>
     </div>
