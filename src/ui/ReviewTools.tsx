@@ -1,3 +1,4 @@
+import type { ReviewGame } from "../application/simulation";
 import { useState, useMemo } from "react";
 import { notation } from "../domain/notation";
 import { Play, Pause } from "lucide-react";
@@ -85,7 +86,7 @@ export function Classes({
     </section>
   );
 }
-export function Player({ game, color }: { game: Game; color: Color }) {
+export function Player({ game, color }: { game: ReviewGame; color: Color }) {
   const white = color === "w";
   return (
     <div className="rv-pair rv-players">
@@ -124,7 +125,7 @@ export function TheoryPanel({
   notationLang: Lang;
   history: Move[];
   recognition: ReturnType<typeof theory>;
-  game: Game;
+  game: ReviewGame;
   lang: Lang;
   jump: (n: number) => void;
   branch: boolean;

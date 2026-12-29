@@ -74,7 +74,8 @@ import { demos } from "./infrastructure/demo";
 import { mergeGames } from "./infrastructure/import";
 import { Engine } from "./infrastructure/engine";
 import { localStore, download, recovery } from "./infrastructure/storage";
-import { Practice, Spar, type Session, tr } from "./ui/Practice";
+import { Practice, type Session, tr } from "./ui/Practice";
+const Spar = lazy(() => import("./ui/Spar"));
 const Hub = lazy(() => import("./ui/Hub").then((m) => ({ default: m.Hub })));
 const Progress = lazy(() => import("./ui/Hub").then((m) => ({ default: m.Progress })));
 const PuzzleHub = lazy(() => import("./ui/Hub").then((m) => ({ default: m.PuzzleHub })));
@@ -166,6 +167,7 @@ function App({ store }: { store: Local }) {
     ? history.state.reviewFrom
     : "games";
   const visits = useRef<{ games: Visit; insights: Visit }>({ games: {}, insights: {} });
+  const [observed, observe] = useState<Map<string, string[]>>();
   const [fen, sparAt] = useState("");
   const [sparColor, setSparColor] = useState<"w" | "b">();
   const [time, refresh] = useState(Date.now);
@@ -375,13 +377,14 @@ function App({ store }: { store: Local }) {
     if (area === "analysis" || area === "lesson")
       history.replaceState({ ...history.state, reviewFrom: gameOrigin }, "");
   };
-  const spar = (fen: string, color?: "w" | "b", source?: string) => {
+  const spar = (fen: string, color?: "w" | "b", source?: string, model?: Map<string, string[]>) => {
+    observe(model);
     if (source) notify(source);
     setSparColor(color);
     sparAt(fen);
     go("spar");
   };
-  const reviewActions = (source: Game) => ({
+  const reviewActions = (source: Pick<Game, "color">) => ({
     games: relevant.map((r) => r.game),
     reviewGame: (g: Game, ply: number) => go("analysis/" + g.id + "/" + ply),
     studyLine: async (line: AtlasLine, mode: "family" | "practice" | "save" | "explore") => {
@@ -901,7 +904,15 @@ function App({ store }: { store: Local }) {
           );
         return <Share key={id} p={p} change={change} go={go} token={id} />;
       case "prepare":
-        return <Prepare p={p} rows={relevant} start={start} open={openGame} />;
+        return (
+          <Prepare
+            onSpar={(fen, side, model) => spar(fen, side, undefined, model)}
+            p={p}
+            rows={relevant}
+            start={start}
+            open={openGame}
+          />
+        );
       case "explore":
         return <Explore localOnly={temporary} p={p} rows={relevant} start={start} open={openGame} id={id} />;
       case "trends":
@@ -942,6 +953,7 @@ function App({ store }: { store: Local }) {
               ply={n ? Number(n) : undefined}
             >
               <Repertoire
+                onSpar={spar}
                 lang={lang}
                 lines={p.lines}
                 onChange={(lines) => {
@@ -965,7 +977,12 @@ function App({ store }: { store: Local }) {
                     pausedDrills: p.pausedDrills?.filter((d) => !d.items.some(affected)),
                   });
                 }}
-                onTrain={(l) => start(personalDrills(l), "recall")}
+                onTrain={(l, ply = 0) =>
+                  start(
+                    personalDrills(l).filter((q) => (q.ply ?? 0) >= ply),
+                    "recall",
+                  )
+                }
               />
             </RepertoireLab>
             <a className="tf-trend-link" href="#share">
@@ -975,7 +992,19 @@ function App({ store }: { store: Local }) {
           </>
         );
       case "spar":
-        if (fen) return <Spar initialColor={sparColor} fen={fen} lang={lang} engine={engine} elo={p.elo} />;
+        if (fen)
+          return (
+            <Spar
+              reviewActions={reviewActions}
+              notationLang={p.notationLang}
+              observed={observed}
+              initialColor={sparColor}
+              fen={fen}
+              lang={lang}
+              engine={engine}
+              elo={p.elo}
+            />
+          );
         return <Hub {...hub} />;
       default:
         if (courseStudy && (!materials || !catalog))

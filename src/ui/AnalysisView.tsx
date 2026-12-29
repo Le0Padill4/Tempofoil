@@ -1,3 +1,4 @@
+import type { ReviewGame } from "../application/simulation";
 import CoachPanel, { type CoachOverlay } from "./learning/CoachPanel";
 import type { Color } from "chess.js";
 import { replay } from "../domain/courses";
@@ -27,7 +28,6 @@ import {
   type Evaluation,
   type Settings,
 } from "../domain/analysis";
-import type { Game } from "../domain/game";
 import type { Engine } from "../infrastructure/engine";
 import { Board } from "./Board";
 import { RatedBoard } from "./PositionMeter";
@@ -49,16 +49,16 @@ interface Props {
   lines?: PersonalLine[];
   actions: TheoryActions;
   busy?: (v: boolean) => void;
-  game: Game;
+  game: ReviewGame;
   analysis?: Analysis;
   settings: Settings;
   engine: Engine;
   lang: "en" | "es";
   onAnalysis: (a: Analysis) => boolean;
   saved: (number | undefined)[];
-  onSave: (m: Assessment) => void;
+  onSave?: (m: Assessment) => void;
   onPractice: (m: Assessment) => void;
-  onSpar: (fen: string) => void;
+  onSpar?: (fen: string) => void;
   bookmarks: number[];
   onBookmark: (ply: number) => void;
   initialPly?: number;
@@ -92,7 +92,10 @@ function Review({
 }: Props) {
   const t: Translate = (en, es) => (lang === "en" ? en : es);
   const [color, setColor] = useState<Color>(game.color);
-  const outside = useMemo(() => firstUnprepared(game, lines), [game, lines]);
+  const outside = useMemo(
+    () => (game.provider === "simulation" ? undefined : firstUnprepared(game, lines)),
+    [game, lines],
+  );
   const [ply, setPly] = useState(
     Math.min(game.moves.length, Math.max(0, Number.isInteger(initialPly) ? (initialPly ?? 0) : 0)),
   );
@@ -390,7 +393,7 @@ function Review({
           </p>
         </>
       )}
-      {move && (
+      {move && onSpar && game.provider !== "simulation" && (
         <button type="button" onClick={() => onSpar(fen)}>
           {t("Play against CPU", "Jugar contra CPU")}
         </button>
@@ -513,7 +516,7 @@ function Review({
               notationLang={notationLang}
               retry={() => onPractice(move)}
             >
-              {canTrain && (
+              {canTrain && onSave && game.provider !== "simulation" && (
                 <button
                   aria-label={
                     isSaved
@@ -814,7 +817,7 @@ function Review({
           </div>
         )}
         {analysis && engineControls}
-        {!branch && stage !== "solution" && cursor > 0 && (
+        {game.provider !== "simulation" && !branch && stage !== "solution" && cursor > 0 && (
           <a className="rv-add" href={`#repertoire/${game.id}/${cursor}`}>
             {t("Edit this game line in my repertoire", "Editar esta línea de partida en mi repertorio")}
           </a>

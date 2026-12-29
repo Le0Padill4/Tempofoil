@@ -103,3 +103,52 @@
     top: 16px;
   }
 }
+.prep-overview,
+.opponent-profile small,
+.prep-family > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.prep-overview {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.opponent-prepare .prep-overview label {
+  flex: 1 1 150px;
+}
+.prep-columns h2 {
+  scroll-margin-top: 64px;
+}
+.prep-overview .row {
+  flex: 1 1 206px;
+}
+.prep-overview button {
+  flex: auto;
+}
+.prep-family > div {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.prep-family strong,
+.opponent-profile small strong {
+  color: var(--accent);
+  white-space: nowrap;
+}
+.prep-notes summary {
+  cursor: pointer;
+  color: var(--accent);
+  min-height: 44px;
+  padding-block: 12px;
+}
+.prep-choice details button {
+  margin-bottom: 6px;
+}
+.opponent-prepare span[role="status"]:empty {
+  display: none;
+}
+.opponent-prepare > form label:nth-child(2) {
+  flex: 1 1 160px;
+}

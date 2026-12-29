@@ -17,7 +17,6 @@ import { retryFocus } from "../domain/openingFeedback";
 import { lazy, Suspense } from "react";
 const CoachPanel = lazy(() => import("./learning/CoachPanel"));
 const DossierStep = lazy(() => import("./Dossier").then((m) => ({ default: m.DossierStep })));
-import { ContinueStudy } from "./ContinueStudy";
 import { notationText } from "../domain/notation";
 import { useStudyClock } from "./useStudyClock";
 import { clock, estimateSeconds } from "../application/duration";
@@ -37,15 +36,12 @@ import {
   Target,
   Swords,
   Clock3,
-  RotateCcw,
   Trophy,
   ChevronRight,
   Flag,
   BrainCircuit,
   Zap,
   CalendarClock,
-  Undo2,
-  ArrowLeftRight,
 } from "lucide-react";
 import { Chess } from "chess.js";
 import { Board } from "./Board";
@@ -67,15 +63,7 @@ import { MoveClassificationBadge, classNameFor } from "./MoveClassificationBadge
 import { type Lang, type Exercise, type Color, exerciseKey } from "../domain/courses";
 import { day, type Study } from "../domain/learning";
 import type { Attempt } from "../application/profile";
-import {
-  type SparEngine,
-  freshAttempt,
-  lessonFrame,
-  submitMove,
-  sparFrame,
-  sparLevel,
-  sparReply,
-} from "../application/practice";
+import { freshAttempt, lessonFrame, submitMove } from "../application/practice";
 
 import type { CourseStep } from "../application/whiteLesson";
 import type { Workout } from "../application/training";
@@ -172,7 +160,7 @@ function Minutes({ minutes, onMinutes, lang }: Pick<Props, "minutes" | "onMinute
   return portal ? createPortal(selector, portal) : selector;
 }
 
-function BoardTools({
+export function BoardTools({
   lang,
   side,
   solved,
@@ -256,7 +244,7 @@ function BoardTools({
   );
 }
 
-function MoveList({ moves, lang }: { moves?: string[]; lang: Lang }) {
+export function MoveList({ moves, lang }: { moves?: string[]; lang: Lang }) {
   if (!moves || moves.length < 2) return null;
   return (
     <details className="tf-history">
@@ -1210,152 +1198,5 @@ function Task({
         )}
       </section>
     </>
-  );
-}
-
-export function Spar({
-  initialColor,
-  fen,
-  lang,
-  engine,
-  elo,
-}: {
-  fen: string;
-  lang: Lang;
-  engine: SparEngine;
-  initialColor?: Color;
-  elo: number;
-}) {
-  const t = tr(lang);
-  const [level, setLevel] = useState(() => sparLevel(elo));
-  const [moves, setMoves] = useState<string[]>([]);
-  const [error, setError] = useState(false);
-  const [flip, setFlip] = useState(false);
-  const frame = useMemo(() => sparFrame(fen, moves), [fen, moves]);
-  const [human, side] = useState(initialColor ?? frame.firstSide);
-  const think = frame.turn !== human && !frame.over;
-  const [visible, show] = useState(!document.hidden);
-  useEffect(() => {
-    const sync = () => show(!document.hidden);
-    document.addEventListener("visibilitychange", sync);
-    return () => document.removeEventListener("visibilitychange", sync);
-  }, []);
-  const current = frame.fen;
-  useEffect(() => {
-    if (!think || error || !visible) return;
-    const abort = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        const san = await sparReply(engine, current, level, abort.signal);
-        if (!abort.signal.aborted) setMoves((old) => [...old, san]);
-      } catch {
-        if (!abort.signal.aborted) setError(true);
-      }
-    }, 250);
-    return () => {
-      clearTimeout(timer);
-      abort.abort();
-    };
-  }, [current, think, level, error, engine, visible]);
-  return (
-    <div className="workout tf-spar">
-      <div className="tf-session">
-        <h1>
-          <Swords />
-          {t("Sparring", "Entrenamiento libre")}
-        </h1>
-        <label>
-          {t("Opponent", "Rival")}
-          <select
-            value={level}
-            onChange={(e) => {
-              setError(false);
-              setLevel(Number(e.target.value));
-            }}
-          >
-            {[t("Gentle", "Suave"), t("Club", "Club"), t("Strong", "Fuerte")].map((v, i) => (
-              <option value={i} key={v}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div className="tf-board">
-        <Board
-          fen={current}
-          color={flip ? (human === "w" ? "b" : "w") : human}
-          last={frame.last}
-          lang={lang}
-          onMove={frame.over || think ? undefined : (m) => setMoves([...moves, m])}
-        />
-        <BoardTools
-          lang={lang}
-          side={frame.turn}
-          finished={frame.over}
-          moves={moves}
-          firstSide={frame.firstSide}
-          firstMove={frame.firstMove}
-          flip={() => setFlip(!flip)}
-        />
-      </div>
-      <section className="tf-spar-tools">
-        <h2 className="tf-cue" role="status">
-          {frame.over
-            ? frame.mate
-              ? t("Checkmate", "Jaque mate")
-              : t("Draw", "Tablas")
-            : error
-              ? t("Engine unavailable. Reconnect and retry.", "Motor no disponible. Vuelve a conectarte.")
-              : think
-                ? t("Thinking…", "Pensando…")
-                : t("Your move", "Tu turno")}
-        </h2>
-        {error && (
-          <button className="primary" onClick={() => setError(false)}>
-            {t("Retry", "Reintentar")}
-          </button>
-        )}
-        <button
-          disabled={!moves.length}
-          onClick={() => {
-            setError(false);
-            setMoves(moves.slice(0, think ? -1 : -2));
-          }}
-        >
-          <Undo2 />
-          {t("Take back", "Deshacer")}
-        </button>
-        <button
-          onClick={() => {
-            setError(false);
-            setFlip(false);
-            side(human === "w" ? "b" : "w");
-          }}
-        >
-          <ArrowLeftRight />
-          {t("Switch sides", "Cambiar de lado")}
-        </button>
-        <button
-          className="plain"
-          onClick={() => {
-            setMoves([]);
-            setError(false);
-          }}
-        >
-          <RotateCcw />
-          {t("Restart", "Reiniciar")}
-        </button>
-        <ContinueStudy
-          fen={fen}
-          moves={moves}
-          human={human}
-          lang={lang}
-          current={current}
-          ready={!think && !frame.over}
-        />
-        <MoveList moves={moves} lang={lang} />
-      </section>
-    </div>
   );
 }

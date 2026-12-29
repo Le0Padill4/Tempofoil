@@ -1,3 +1,4 @@
+import type { ReviewGame } from "../application/simulation";
 import { Chess, type Move } from "chess.js";
 import { useRef, useEffect, useCallback } from "react";
 import {
@@ -17,14 +18,13 @@ import { reviewLabel, gradeText, label, type Branch } from "./ReviewPanels";
 import { reviewKind } from "../domain/classification";
 import type { Analysis, Evaluation } from "../domain/analysis";
 import type { Lang } from "../domain/courses";
-import type { Game } from "../domain/game";
 import { notation as renderSan } from "../domain/notation";
 import { tr } from "./Practice";
 
 type Translate = (en: string, es: string) => string;
 type Go = (index: number, line?: string[]) => void;
 interface Sheet {
-  game: Game;
+  game: ReviewGame;
   analysis?: Analysis;
   lang: Lang;
   notationLang: Lang;
@@ -53,7 +53,7 @@ function download(name: string, data: string, type: string) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-function annotated(game: Game, analysis: Analysis, lang: Lang, t: Translate) {
+function annotated(game: ReviewGame, analysis: Analysis, lang: Lang, t: Translate) {
   const board = new Chess(game.fen);
   board.header(
     "White",
