@@ -1,3 +1,4 @@
+import { useLearning } from "./learning/contract";
 import { summarizeSession } from "../domain/sessionOutcomes";
 import { SessionTakeaways } from "./SessionTakeaways";
 import { teachingBands } from "../domain/dossier";
@@ -609,6 +610,30 @@ function Task({
     if (result.record) onRecord(q, result.correct, result.assisted, result.attempt, session.elapsed ?? 0);
     else onAttempt?.(result.attempt, session.elapsed ?? 0);
   }
+  const context = {
+    lang,
+    elo,
+    fen: q.fen,
+    color: side,
+    openingId: q.line,
+    exerciseId: exerciseKey(q),
+    objective: q.objective,
+    history: q.order ?? (line?.fens[ply] === q.fen ? line.moves.slice(0, ply) : undefined),
+    hidden: success || show ? undefined : q.solutions,
+  };
+  const result = useLearning(
+    "evaluateStudentMove",
+    answer && !show && !hint ? { ...context, move: answer } : undefined,
+  ).data;
+  const suggestion = useLearning(
+    "generateHint",
+    hint && !success && !show ? { ...context, hint } : undefined,
+  ).data;
+  // A valid deviation must not silently change the target of a recall exercise.
+  const accepted = result && (result.verdict === "correct") === success ? result : undefined;
+  const validAlternative =
+    wrong && (accepted ? accepted.verdict === "alternative" : italian && answer === "Bb5");
+  const explanation = suggestion ?? accepted;
   const spanish = italian && wrong && answer === "Bb5";
   const opening = q.kind === "opening" || q.kind === "personal";
   const coaching = useMemo(
@@ -657,7 +682,7 @@ function Task({
       ? (courseStep?.after ?? (chapter ? londonEffect(answer, lang) : undefined))
       : undefined;
   const bishopSolved = success && italian && answer === "Bc4";
-  const text = success
+  const localText = success
     ? bishopSolved
       ? italianWhy(lang, band.min)
       : (visual?.why ??
@@ -680,8 +705,9 @@ function Task({
                 safe(coaching.goal) ??
                 question)
               : question));
+  const text = explanation?.summary ?? localText;
   const orientation = flip ? (side === "w" ? "b" : "w") : side;
-  const marks = success ? coaching?.marks : help?.marks;
+  const marks = explanation?.squares ?? (success ? coaching?.marks : help?.marks);
   const detailed =
     !finalReply &&
     coaching &&
@@ -728,9 +754,13 @@ function Task({
             color={orientation}
             onMove={success ? undefined : move}
             last={finalReply?.uci ?? frame.last}
-            arrows={finalReply ? finalReply.arrows : (visual?.arrows ?? frame.arrows)}
+            arrows={
+              finalReply
+                ? finalReply.arrows
+                : (explanation?.arrows?.map((a) => a.from + a.to) ?? visual?.arrows ?? frame.arrows)
+            }
             feedback={
-              answer && !finalReply && !spanish
+              answer && !finalReply && !validAlternative
                 ? { move: answer, kind: success ? "correct" : "retry" }
                 : undefined
             }
@@ -795,7 +825,7 @@ function Task({
             data-status={
               success
                 ? "success"
-                : spanish
+                : validAlternative
                   ? "alternative"
                   : wrong && !hint
                     ? "other"
@@ -808,7 +838,7 @@ function Task({
               <strong
                 className={
                   "tf-cue" +
-                  (spanish
+                  (validAlternative
                     ? " alternative"
                     : wrong && !hint && !expired
                       ? " negative"
@@ -833,7 +863,7 @@ function Task({
                   t("Play this move", "Juega esta opción")
                 ) : hint ? (
                   t("Hint ", "Pista ") + hint + " / 4"
-                ) : spanish ? (
+                ) : validAlternative ? (
                   displayMove(answer) + " · " + t("Valid alternative", "Alternativa válida")
                 ) : wrong ? (
                   displayMove(answer) + " · " + t("Try again", "Vuelve a intentarlo")
@@ -908,7 +938,7 @@ function Task({
                 fen={q.fen}
                 played={answer}
                 expected={q.solutions[0]}
-                context={alt}
+                context={accepted?.detail ?? alt}
                 retry={() => change({ answer: "", hint: 0 })}
                 save={() => onSave(q)}
                 saved={saved.some((item) => exerciseKey(item) === exerciseKey(q))}
