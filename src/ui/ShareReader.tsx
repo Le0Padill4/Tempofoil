@@ -68,8 +68,13 @@ export function DownloadStudy({ data, lang, version }: { data: SharedStudy; lang
   );
 }
 
-type ViewerProps = { lines: SharedLine[]; lang: Lang; edit?: (index: number, next: SharedLine) => void };
-export function Viewer({ lines, lang, edit }: ViewerProps) {
+type ViewerProps = {
+  lines: SharedLine[];
+  lang: Lang;
+  notationLang?: Lang;
+  edit?: (index: number, next: SharedLine) => void;
+};
+export function Viewer({ lines, lang, notationLang = lang, edit }: ViewerProps) {
   const t = labels(lang);
   const [pos, view] = useState({ index: 0, ply: 0 });
   const index = Math.min(lines.length - 1, pos.index);
@@ -106,7 +111,7 @@ export function Viewer({ lines, lang, edit }: ViewerProps) {
                 {i + 1} · {l.color === "w" ? t("White", "Blancas") : t("Black", "Negras")} ·{" "}
                 {l.moves
                   .slice(0, 5)
-                  .map((s) => notation(s, lang))
+                  .map((s) => notation(s, notationLang))
                   .join(" ")}
               </option>
             ))}
@@ -120,7 +125,7 @@ export function Viewer({ lines, lang, edit }: ViewerProps) {
               aria-current={i === ply ? "step" : undefined}
               onClick={() => jump(index, i)}
             >
-              {s ? Math.ceil(i / 2) + (i % 2 ? "." : "…") + notation(s, lang) : t("Start", "Inicio")}
+              {s ? Math.ceil(i / 2) + (i % 2 ? "." : "…") + notation(s, notationLang) : t("Start", "Inicio")}
               {line.annotations.some((a) => a.ply === i) && (
                 <PencilLine aria-label={t("Annotation", "Anotación")} size={14} />
               )}

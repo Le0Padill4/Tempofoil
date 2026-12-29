@@ -1,3 +1,4 @@
+import { sessionChanged } from "./session-events";
 import { z } from "zod";
 
 const snapshot = z.object({
@@ -7,11 +8,15 @@ const snapshot = z.object({
 });
 export type AccountSnapshot = z.infer<typeof snapshot>;
 
-async function request(route: string, method: string, data?: object) {
+async function request(route: string, method: string, data?: object, actingAs?: string) {
   try {
     const res = await fetch(`/api/${route}`, {
       method,
-      headers: { "X-Tempofoil": "1", "Content-Type": "application/json" },
+      headers: {
+        ...(actingAs ? { "X-Tempofoil-Account": actingAs } : {}),
+        "X-Tempofoil": "1",
+        "Content-Type": "application/json",
+      },
       credentials: "same-origin",
       cache: "no-store",
       redirect: "error",
@@ -20,17 +25,56 @@ async function request(route: string, method: string, data?: object) {
     });
     const body = await res.json();
     if (!res.ok) throw Error(body.error);
+    if (["login", "register", "logout", "recover", "account/revoke"].includes(route) || method === "DELETE")
+      sessionChanged();
     return body;
   } catch (e) {
     if (
       e instanceof Error &&
-      ["invalid", "credentials", "taken", "expired", "conflict", "tooLarge", "rate"].includes(e.message)
+      [
+        "invalid",
+        "credentials",
+        "taken",
+        "expired",
+        "conflict",
+        "tooLarge",
+        "rate",
+        "missing",
+        "forbidden",
+        "duplicate",
+        "closed",
+        "disabled",
+      ].includes(e.message)
     )
       throw e;
     throw Error("unavailable");
   }
 }
 export const account = {
+  async social(
+    group: "friends" | "community" | "contests",
+    op: string,
+    body: object,
+    username?: string,
+  ): Promise<unknown> {
+    if (!/^[a-z][a-z0-9-]{0,39}$/.test(op)) throw Error("invalid");
+    return request(`social/${group}/${op}`, "POST", body, username);
+  },
+  async archive(username: string) {
+    const result = await request("account/export", "GET", undefined, username);
+    if (result?.format !== "tempofoil-account-v2" || result.username !== username) throw Error("conflict");
+    return result;
+  },
+  async code(username: string, password: string) {
+    return z
+      .object({ code: z.string().length(32) })
+      .parse(await request("account/code", "POST", { username, password }));
+  },
+  async recover(username: string, password: string, code: string) {
+    return z
+      .object({ ok: z.literal(true) })
+      .parse(await request("recover", "POST", { username, password, code }));
+  },
   async register(username: string, password: string) {
     return snapshot.parse(await request("register", "POST", { username, password }));
   },
@@ -61,8 +105,8 @@ export const account = {
   async remove(password: string, username: string) {
     await request("account", "DELETE", { password, username });
   },
-  async logout() {
-    await request("logout", "POST");
+  async logout(username: string) {
+    await request("logout", "POST", undefined, username);
   },
 };
 

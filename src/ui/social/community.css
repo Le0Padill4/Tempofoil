@@ -1,0 +1,75 @@
+.community {
+  overflow-wrap: anywhere;
+}
+.community :is(button:not(.cell), select, input:not([type="checkbox"]), summary) {
+  min-height: 44px;
+}
+.community summary {
+  padding-block: 12px;
+  cursor: pointer;
+}
+.community :is(.community-search, .community-link) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px;
+  gap: 8px;
+}
+.community .community-search select {
+  grid-column: 1 / -1;
+}
+.community .community-consent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.community .community-entry {
+  display: flex;
+  min-height: 64px;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+.community .community-entry span {
+  flex: 1;
+  min-width: 0;
+}
+.community .community-entry small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.community .community-entry strong {
+  color: var(--ink);
+}
+.community .community-entry:hover strong {
+  color: var(--accent);
+}
+.community .community-entry svg,
+.community .community-consent input {
+  flex-shrink: 0;
+}
+.community :is(.row > a, button) {
+  white-space: normal;
+}
+@media (min-width: 640px) {
+  .community .community-search:has(select) {
+    grid-template-columns: minmax(0, 1fr) 46px minmax(165px, 30%);
+  }
+  .community .community-search select {
+    grid-column: 3;
+  }
+}
+@media (max-width: 700px) {
+  /* Return to the library from the board without stacking two navigation bars. */
+  .tf-social:has(> .community .share-view) > :is(nav, header) {
+    display: none;
+  }
+  .tf-social .community:has(.share-view),
+  .tf-social .community:has(.share-view) > section,
+  .tf-social .community .share-view,
+  .tf-social .community .share-view .stack {
+    gap: 8px;
+  }
+}

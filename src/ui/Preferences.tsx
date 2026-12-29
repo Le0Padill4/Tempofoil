@@ -9,10 +9,13 @@ import { type AccountSnapshot, account } from "../infrastructure/account";
 import { download, largeProfile, readBackup } from "../infrastructure/storage";
 import { tr } from "./Practice";
 import { Piece } from "./Board";
+import { Recovery } from "./AccountRecovery";
+import { onSessionChange } from "../infrastructure/session-events";
 import { AccountMerge } from "./AccountMerge";
 import { AppUpdate } from "./AppUpdate";
 export function Preferences({
   autoSync,
+  showAccount,
   temporary,
   p,
   change,
@@ -23,6 +26,7 @@ export function Preferences({
 }: {
   p: Profile;
   autoSync?: AutoSync;
+  showAccount?: boolean;
   temporary: boolean;
   storageBlocked: boolean;
   offline: boolean;
@@ -39,6 +43,15 @@ export function Preferences({
     sw.addEventListener("controllerchange", activated);
     return () => sw.removeEventListener("controllerchange", activated);
   }, []);
+  const accountArea = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!showAccount) return;
+    const frame = requestAnimationFrame(() => {
+      accountArea.current?.scrollIntoView({ block: "start" });
+      accountArea.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [showAccount]);
   const [auth, setAuth] = useState<AccountSnapshot>();
   useEffect(() => {
     if (autoSync?.status === "expired") {
@@ -120,17 +133,35 @@ export function Preferences({
   };
   useEffect(() => {
     if (temporary || import.meta.env.VITE_DEVICE_DEMO === "1") return;
-    let active = true;
-    account
-      .get()
-      .then((a) => {
-        if (active) setAuth(a);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
+    let revision = 0;
+    const verify = async () => {
+      if (document.hidden || busy) return;
+      const id = ++revision;
+      try {
+        const next = await account.revision();
+        // Keep the version the user actually saw until an explicit merge.
+        if (id === revision)
+          setAuth((old) => (old?.username === next.username ? old : { ...next, data: undefined }));
+      } catch (error) {
+        if (id === revision && (error as Error).message === "expired") setAuth(undefined);
+      }
     };
-  }, [temporary]);
+    void verify();
+    document.addEventListener("visibilitychange", verify);
+    window.addEventListener("focus", verify);
+    window.addEventListener("pageshow", verify);
+    const stop = onSessionChange(() => {
+      setAuth(undefined);
+      void verify();
+    });
+    return () => {
+      stop();
+      revision++;
+      document.removeEventListener("visibilitychange", verify);
+      window.removeEventListener("focus", verify);
+      window.removeEventListener("pageshow", verify);
+    };
+  }, [temporary, busy]);
   async function run(fn: () => Promise<void>) {
     setBusy(true);
     msg("");
@@ -364,7 +395,12 @@ export function Preferences({
           </small>
         </section>
         {!temporary && import.meta.env.VITE_DEVICE_DEMO !== "1" && (
-          <section className="panel stack">
+          <section
+            ref={accountArea}
+            tabIndex={-1}
+            className="panel stack"
+            style={{ scrollMarginTop: "5rem" }}
+          >
             <h2>
               <Cloud /> {t("Optional sync", "Sincronización opcional")}
             </h2>
@@ -383,14 +419,14 @@ export function Preferences({
                 onSubmit={(e) => {
                   e.preventDefault();
                   const data = new FormData(e.currentTarget);
-                  run(async () =>
-                    setAuth(
-                      await account[create ? "register" : "login"](
-                        String(data.get("username")),
-                        String(data.get("password")),
-                      ),
-                    ),
-                  );
+                  run(async () => {
+                    const signedIn = await account[create ? "register" : "login"](
+                      String(data.get("username")),
+                      String(data.get("password")),
+                    );
+                    mode(false);
+                    setAuth(signedIn);
+                  });
                 }}
               >
                 <label>
@@ -432,6 +468,7 @@ export function Preferences({
               </form>
             ) : (
               <>
+                <a href="#social">{t("Friends and community", "Amigos y comunidad")}</a>
                 <strong>
                   @{auth.username} · {t("Revision", "Versión")} {auth.revision}
                 </strong>
@@ -480,8 +517,9 @@ export function Preferences({
                     disabled={busy}
                     onClick={() =>
                       run(async () => {
-                        await Promise.all([autoSync?.toggle(), account.logout()]);
+                        await account.logout(auth.username);
                         setAuth(undefined);
+                        await autoSync?.toggle();
                       })
                     }
                   >
@@ -490,6 +528,7 @@ export function Preferences({
                   </button>
                 </div>
                 <AccountMerge
+                  key={auth.username}
                   p={p}
                   auth={auth}
                   disabled={busy || offline || storageBlocked}
@@ -502,7 +541,7 @@ export function Preferences({
                     setElo(String(profile.elo));
                   }}
                 />
-                <details>
+                <details key={auth.username}>
                   <summary>{t("Delete server account", "Eliminar cuenta del servidor")}</summary>
                   <form
                     className="stack"
@@ -518,9 +557,9 @@ export function Preferences({
                         )
                       )
                         run(async () => {
-                          await autoSync?.toggle();
                           await account.remove(pw, auth.username);
                           setAuth(undefined);
+                          await autoSync?.toggle();
                           msg(t("Account deleted", "Cuenta eliminada"));
                         });
                     }}
@@ -536,6 +575,13 @@ export function Preferences({
                 </details>
               </>
             )}
+            <Recovery
+              key={auth?.username}
+              t={t}
+              username={auth?.username}
+              disabled={busy || offline}
+              run={run}
+            />
           </section>
         )}
         <section className="panel stack">

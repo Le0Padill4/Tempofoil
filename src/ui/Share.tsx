@@ -3,6 +3,7 @@ import { ArrowLeft, Check, Copy, PencilLine, Share2, X } from "lucide-react";
 import { publicBranch, prepareShare, sharedPgn } from "../application/sharing";
 import { shareMax, sharePlies, type SharedLine, type SharedStudy, type ShareMeta } from "../domain/share";
 import { notation } from "../domain/notation";
+import { onSessionChange } from "../infrastructure/session-events";
 import { shares } from "../infrastructure/shares";
 import { labels, message, type Props, Reader, Viewer, DownloadStudy } from "./ShareReader";
 import "./Share.css";
@@ -21,6 +22,18 @@ function OwnerPanel({ p }: Props) {
   const [preview, inspect] = useState<SharedStudy>();
   const [target, revise] = useState<ShareMeta>();
   const [error, warn] = useState("");
+  useEffect(
+    () =>
+      onSessionChange(() => {
+        identify(undefined);
+        show(undefined);
+        revise(undefined);
+        inspect(undefined);
+        select(new Map());
+        refresh((n) => n + 1);
+      }),
+    [],
+  );
   useEffect(() => {
     let active = true;
     if (epoch) notify("");

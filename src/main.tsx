@@ -76,6 +76,7 @@ import { Engine } from "./infrastructure/engine";
 import { localStore, download, recovery } from "./infrastructure/storage";
 import { Practice, type Session, tr } from "./ui/Practice";
 const Spar = lazy(() => import("./ui/Spar"));
+const Social = lazy(() => import("./ui/social/Social"));
 const Academy = lazy(() => import("./ui/learning/Academy"));
 const Hub = lazy(() => import("./ui/Hub").then((m) => ({ default: m.Hub })));
 const Progress = lazy(() => import("./ui/Hub").then((m) => ({ default: m.Progress })));
@@ -281,6 +282,7 @@ function App({ store }: { store: Local }) {
       training: label("Training plan", "Plan de práctica"),
       path: label("Learning path", "Ruta de aprendizaje"),
       tactics: label("Personal puzzles", "Problemas personales"),
+      social: label("Community", "Comunidad"),
       share: label("Share repertoire", "Compartir repertorio"),
       prepare: label("Opponent preparation", "Preparar rival"),
       explore: label("Position explorer", "Explorador de posiciones"),
@@ -562,7 +564,7 @@ function App({ store }: { store: Local }) {
     ? "home"
     : ["games", "insights", "analysis", "training", "prepare"].includes(area)
       ? "games"
-      : ["progress", "trends", "transfer"].includes(area)
+      : ["progress", "trends", "transfer", "social"].includes(area)
         ? "progress"
         : ["welcome", "settings", "demo", "rating", "connect"].includes(area)
           ? undefined
@@ -607,7 +609,7 @@ function App({ store }: { store: Local }) {
     </section>
   );
   function render() {
-    if (tour && ["settings", "share", "welcome", "games", "connect", "prepare"].includes(area))
+    if (tour && ["settings", "share", "social", "welcome", "games", "connect", "prepare"].includes(area))
       return <Demo p={p} />;
     switch (area) {
       case "home":
@@ -923,6 +925,10 @@ function App({ store }: { store: Local }) {
         return <Trends p={p} rows={real} start={start} open={openGame} />;
       case "demo":
         return <Demo p={p} />;
+      case "social":
+        return (
+          <Social tab={id} slug={n} p={p} change={change} go={go} offline={offline} temporary={temporary} />
+        );
       case "academy":
         return (
           <Academy key={id ?? "root"} slug={id} p={p} change={change} go={go} start={start} rows={real} />
@@ -939,6 +945,7 @@ function App({ store }: { store: Local }) {
         return (
           <Preferences
             autoSync={autoSync}
+            showAccount={id === "account"}
             p={p}
             change={change}
             replace={restore}
@@ -993,6 +1000,12 @@ function App({ store }: { store: Local }) {
                 }
               />
             </RepertoireLab>
+            {!temporary && import.meta.env.VITE_DEVICE_DEMO !== "1" && (
+              <a className="tf-trend-link" href="#social/community">
+                {t("Community repertoires", "Repertorios de la comunidad")}
+                <ArrowUpRight />
+              </a>
+            )}
             <a className="tf-trend-link" href="#share">
               {t("Share a copy", "Compartir una copia")}
               <ArrowUpRight />

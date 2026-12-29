@@ -322,6 +322,7 @@ export function Progress({ p, start, go }: HubProps) {
         <a href="#path">{t("Mastery", "Dominio")}</a>
         <a href="#trends">{t("Trends", "Tendencias")}</a>
         <a href="#transfer">{t("In my games", "En mis partidas")}</a>
+        {import.meta.env.VITE_DEVICE_DEMO !== "1" && <a href="#social">{t("Community", "Comunidad")}</a>}
       </div>
       <div className="columns">
         <section className="panel stack">

@@ -9,7 +9,7 @@ const env = process.env;
 const url = env.JOURNEY_URL || "http://127.0.0.1:5480";
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(url))
   throw Error("Run this audit against a local test instance only.");
-const out = "output/leo/journey/";
+const out = env.JOURNEY_OUT ?? "output/leo/journey/";
 mkdirSync(out, { recursive: true });
 const browser = await (env.ENGINE === "webkit" ? webkit : chromium).launch();
 const root = out + (env.ENGINE === "webkit" ? "WK" : "");

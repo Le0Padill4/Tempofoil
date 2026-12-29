@@ -1,0 +1,173 @@
+.friend-directory {
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  width: min(100%, 44rem);
+  overflow-wrap: anywhere;
+}
+.friend-directory h2,
+.friend-directory h3 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+.friend-heading,
+.friend-heading h2,
+.friend-identity,
+.friend-actions,
+.friend-option,
+.friend-directory summary,
+.friend-avatars {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.friend-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.friend-directory [role="status"]:not(:empty) {
+  padding-block: 8px;
+  color: var(--accent);
+}
+.friend-directory small,
+.friend-directory p {
+  display: block;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.friend-directory button,
+.friend-directory input:not([type="checkbox"]),
+.friend-directory select,
+.friend-option,
+.friend-directory summary {
+  min-height: 44px;
+}
+.friend-directory input:not([type="checkbox"]),
+.friend-directory select {
+  width: 100%;
+  min-width: 0;
+}
+.friend-directory summary {
+  cursor: pointer;
+  list-style: none;
+}
+.friend-directory summary::-webkit-details-marker {
+  display: none;
+}
+.friend-portrait {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 20%, var(--panel));
+}
+.friend-portrait .piece {
+  width: 78%;
+}
+.friend-editor {
+  margin-block: 14px;
+  border-block: 1px solid var(--line);
+}
+.friend-editor summary {
+  padding-block: 12px;
+}
+.friend-editor summary > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.friend-editor summary > svg {
+  flex-shrink: 0;
+}
+.friend-editor[open] summary > svg {
+  transform: rotate(180deg);
+}
+.friend-editor form {
+  padding-block: 4px 10px;
+  gap: 6px;
+}
+.friend-link {
+  color: var(--accent);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.friend-editor label {
+  line-height: 1.42;
+}
+.friend-editor input:not([type="checkbox"]) {
+  margin-top: 6px;
+}
+.friend-editor input[type="checkbox"] {
+  flex: none;
+  accent-color: var(--accent);
+  width: 20px;
+  height: 20px;
+}
+.friend-avatars {
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-block: 6px;
+}
+.friend-avatars button {
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+}
+.friend-avatars [aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.friend-find {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding-block: 8px;
+}
+.friend-find label,
+.friend-find small {
+  grid-column: 1 / -1;
+}
+.friend-find button {
+  padding-inline: 12px;
+}
+.friend-directory section {
+  padding-block: 16px 8px;
+}
+.friend-directory ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.friend-directory li {
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+.friend-directory li summary {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.friend-actions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.friend-actions:not(:empty) {
+  margin-block: 8px;
+}
+.friend-actions select {
+  flex: 1 1 9rem;
+}
+@media (max-width: 350px) {
+  .friend-find {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.friend-avatars {
+  margin: 0;
+  border: 0;
+  min-inline-size: 0;
+  padding-inline: 0;
+}
