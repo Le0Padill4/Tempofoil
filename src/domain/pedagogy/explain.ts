@@ -330,6 +330,31 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
       ],
     );
   }
+  // c3 before d4: the new guard matters because another pawn can go there next.
+  const step = color === "w" ? -1 : 1;
+  const prepared =
+    move.piece === "p"
+      ? d.centerGained.find((s) => {
+          const own = (rank: number) => {
+            const u = after.get(`${s[0]}${rank}` as Square);
+            return u?.type === "p" && u.color === color;
+          };
+          const rank = Number(s[1]);
+          const start = color === "w" ? 2 : 7;
+          const between = after.get(`${s[0]}${rank + step}` as Square);
+          return !after.get(s) && (own(rank + step) || (!between && rank + 2 * step === start && own(start)));
+        })
+      : undefined;
+  if (prepared)
+    add(
+      "center",
+      "prepares-advance",
+      245,
+      text(`It supports the advance ${prepared}.`, `Apoya el avance ${prepared}.`),
+      ["center-control"],
+      [prepared],
+      [ray(prepared, "idea")],
+    );
   if (d.occupiesCenter && move.piece === "p")
     add(
       "center",
@@ -344,7 +369,7 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
       ["center-control"],
       [to, ...d.center],
     );
-  else if (d.centerGained.length && !covers)
+  else if (d.centerGained.length && !covers && !out.some((p) => p.fact === "prepares-advance"))
     add(
       "center",
       "controls-center",

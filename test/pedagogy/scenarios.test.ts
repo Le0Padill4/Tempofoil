@@ -221,3 +221,16 @@ describe("Move orders", () => {
     expect(shared?.orders).toHaveLength(2);
   });
 });
+
+describe("Opening explanations", () => {
+  const explain = (moves: string, move: string) =>
+    value(engine.explainMove({ fen: fenAfter(moves), move, elo: 1200 }));
+  it("says that a quiet pawn move prepares the central advance", () => {
+    expect(explain("e4 e5 Nf3 Nc6 Bc4 Bc5", "c3").short.es).toBe("Apoya el avance d4.");
+    expect(explain("e4", "e6").short.es).toBe("Apoya el avance d5.");
+  });
+  it("does not announce an advance that is no longer possible", () => {
+    expect(explain("d4 d5 c4", "c6").detailed.es).not.toContain("Apoya el avance");
+    expect(explain("e4", "c5").detailed.es).not.toContain("Apoya el avance");
+  });
+});
