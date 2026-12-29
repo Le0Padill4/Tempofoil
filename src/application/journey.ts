@@ -4,7 +4,7 @@ import type { Profile } from "./profile";
 import { resumeTarget } from "./daily-guide";
 
 const areas = new Set(
-  "home learn academy social rating connect training welcome plans openings games analysis transfer insights path tactics share prepare explore trends demo workshop practice puzzles progress settings repertoire spar today lesson".split(
+  "home study packages learn academy social rating connect training welcome plans openings games analysis transfer insights path tactics share prepare explore trends demo workshop practice puzzles progress settings repertoire spar today lesson".split(
     " ",
   ),
 );

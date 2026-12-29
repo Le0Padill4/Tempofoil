@@ -1,16 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  ArrowRight,
-  BookOpen,
-  Brain,
-  Check,
-  Flag,
-  GitBranch,
-  Medal,
-  RefreshCcw,
-  Route,
-  Trophy,
-} from "lucide-react";
+import { ArrowRight, BookOpen, Brain, Check, Flag, GitBranch, RefreshCcw, Route } from "lucide-react";
 import { pathChoices, pathDeck, pathHistory } from "../application/learning-path";
 import type { Mode, Profile } from "../application/profile";
 import type { Exercise, Color } from "../domain/courses";
@@ -105,14 +94,6 @@ export function LearningPath({ p, rows, start, update }: Props) {
       </header>
 
       <section className="lp-track">
-        {deck.passed > 0 && goals.gamification && (
-          <strong className="lp-target">
-            <Medal aria-hidden="true" />
-            {deck.passed === deck.recall.length
-              ? t("¡Línea dominada!", "Line mastered!")
-              : t("¡Ya retienes decisiones de esta línea!", "You are retaining decisions in this line!")}
-          </strong>
-        )}
         <details className="path-choice">
           <summary>
             {deck.custom?.name ?? (es ? line.nameEs : line.name)} ·{" "}
@@ -212,8 +193,8 @@ export function LearningPath({ p, rows, start, update }: Props) {
         </div>
         <p>
           {t(
-            "Solo se cuentan decisiones que ya tienes en tu cola. El dominio y los XP se miden por separado.",
-            "Only decisions already in your queue are included. Mastery and XP are tracked separately.",
+            "Solo se cuentan decisiones que ya tienes en tu cola.",
+            "Only decisions already in your queue are included.",
           )}
         </p>
         {!groups.length && (
@@ -278,104 +259,47 @@ function Achievements({
   pending: number;
 }) {
   const t = (es: string, en: string) => (p.lang === "es" ? es : en);
-  const awards: Record<string, string> = {
-    first: t("Primer acierto sin ayuda", "First independent win"),
-    "25": t("25 repasos", "25 reviews"),
-    "100": t("100 repasos", "100 reviews"),
-    exam: t("Acierto en una prueba", "Mastery test success"),
-  };
   return (
     <section className="lp-progress">
-      <div className="lp-target">
-        <h2>{t("Metas y logros", "Goals and achievements")}</h2>
-        <label>
-          <input
-            type="checkbox"
-            checked={goals.gamification}
-            onChange={(e) => adjust({ gamification: e.target.checked })}
-          />
-          {t("Mostrar", "Show")}
-        </label>
-      </div>
-      {goals.gamification && (
-        <>
-          <p>
-            <Trophy aria-hidden="true" /> {t("Nivel", "Level")} {r.level} · {r.xp} XP · {r.streak}{" "}
-            {t("días de racha", "day streak")} {r.recovered && t("(recuperada)", "(recovered)")}
-          </p>
-          {(["daily", "weekly"] as const).map((key) => {
-            const value = key === "daily" ? r.daily : r.weekTotal;
-            const limit = key === "daily" ? 100 : 700;
-            const label = key === "daily" ? t("Hoy", "Today") : t("Esta semana", "This week");
-            return (
-              <label className="lp-goal" key={key}>
-                {label} · {value}/{goals[key]}
-                <input
-                  aria-label={label}
-                  type="number"
-                  min={1}
-                  max={limit}
-                  key={goals[key]}
-                  defaultValue={goals[key]}
-                  onBlur={(event) => {
-                    const next = Math.min(
-                      limit,
-                      Math.max(1, Math.round(Number(event.target.value) || goals[key])),
-                    );
-                    event.target.value = String(next);
-                    adjust({ [key]: next });
-                  }}
-                />
-                <progress value={Math.min(value, goals[key])} max={goals[key]} />
-              </label>
-            );
-          })}
-          <small>
-            {t(
-              "Cada meta cuenta posiciones nuevas o vencidas resueltas al primer intento sin ayuda.",
-              "Goals count new or due decisions answered correctly on the first try without help.",
-            )}
-          </small>
-          <p>
-            {r.weekXp} XP · {t("Semana anterior", "Previous week")} {r.previous} ·{" "}
-            {t("Récord diario", "Daily best")} {r.record} · {t("Mejor racha", "Best streak")} {r.best}
-          </p>
-          <p>
-            {!pending && r.reviews > 0
-              ? t("¡Repasos de hoy completados!", "Today’s review queue is clear!")
-              : t("Repasos resueltos hoy", "Reviews completed today") + " · " + r.reviews}
-          </p>
-          <label>
+      <h2>{t("Metas de aprendizaje", "Study goals")}</h2>
+      {(["daily", "weekly"] as const).map((key) => {
+        const value = key === "daily" ? r.daily : r.weekTotal;
+        const limit = key === "daily" ? 100 : 700;
+        const label = key === "daily" ? t("Hoy", "Today") : t("Esta semana", "This week");
+        return (
+          <label className="lp-goal" key={key}>
+            {label} · {value}/{goals[key]}
             <input
-              type="checkbox"
-              checked={goals.recovery}
-              onChange={(e) => adjust({ recovery: e.target.checked })}
+              aria-label={label}
+              type="number"
+              min={1}
+              max={limit}
+              key={goals[key]}
+              defaultValue={goals[key]}
+              onBlur={(event) => {
+                const next = Math.min(
+                  limit,
+                  Math.max(1, Math.round(Number(event.target.value) || goals[key])),
+                );
+                event.target.value = String(next);
+                adjust({ [key]: next });
+              }}
             />
-            {t(
-              "Al completar la meta de hoy, unir la racha tras un día de descanso esta semana. El día sin actividad no suma.",
-              "Meet today’s goal to bridge one rest day in the past week. The rest day earns no credit.",
-            )}
+            <progress value={Math.min(value, goals[key])} max={goals[key]} />
           </label>
-          {r.badges.length > 0 && (
-            <details>
-              <summary>
-                <Medal aria-hidden="true" /> {t("Historial de logros", "Achievement history")} ·{" "}
-                {r.badges.length}
-              </summary>
-              <ul>
-                {r.badges.map((b) => (
-                  <li key={b.name}>
-                    {awards[b.name] ?? b.name.slice(7)} ·{" "}
-                    <time dateTime={new Date(b.at).toISOString()}>
-                      {new Date(b.at).toLocaleDateString(p.lang)}
-                    </time>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </>
-      )}
+        );
+      })}
+      <small>
+        {t(
+          "Cada meta cuenta posiciones nuevas o vencidas resueltas al primer intento sin ayuda.",
+          "Goals count new or due decisions answered correctly on the first try without help.",
+        )}
+      </small>
+      <p>
+        {!pending && r.reviews > 0
+          ? t("¡Repasos de hoy completados!", "Today’s review queue is clear!")
+          : t("Repasos resueltos hoy", "Reviews completed today") + " · " + r.reviews}
+      </p>
     </section>
   );
 }

@@ -115,7 +115,9 @@ export default function Spar({
   const [changed, changeSides] = useState(false);
   const [limit, seconds] = useState(0);
   const [ended, finish] = useState<"clock" | "review">();
-  const think = frame.turn !== human && !frame.over && !ended;
+  const [target, setTarget] = useState(3);
+  const reached = turns.filter((m) => !m.reply).length >= target && frame.turn === human;
+  const think = !reached && frame.turn !== human && !frame.over && !ended;
   const [visible, show] = useState(!document.hidden);
   useEffect(() => {
     const sync = () => show(!document.hidden);
@@ -183,13 +185,13 @@ export default function Spar({
     book: t("Catalog", "Catálogo"),
     engine: "Stockfish 19",
   };
-  const done = frame.over || !!ended;
+  const done = frame.over || !!ended || reached;
   return (
     <div className="workout tf-spar">
       <div className="tf-session">
         <h1>
           <Swords />
-          {t("Sparring", "Entrenamiento libre")}
+          {t("Plan practice", "Ensaya un plan")}
         </h1>
         <label>
           {t("Opponent", "Rival")}
@@ -233,13 +235,18 @@ export default function Spar({
               ? frame.mate
                 ? t("Checkmate", "Jaque mate")
                 : t("Draw", "Tablas")
-              : ended
-                ? t("Time is up", "Tiempo agotado")
-                : error
-                  ? t("Engine unavailable. Reconnect and retry.", "Motor no disponible. Vuelve a conectarte.")
-                  : think
-                    ? t("Thinking…", "Pensando…")
-                    : t("Your move", "Tu turno")}
+              : reached
+                ? t("Review your plan", "Revisa tu plan")
+                : ended
+                  ? t("Time is up", "Tiempo agotado")
+                  : error
+                    ? t(
+                        "Engine unavailable. Reconnect and retry.",
+                        "Motor no disponible. Vuelve a conectarte.",
+                      )
+                    : think
+                      ? t("Thinking…", "Pensando…")
+                      : t("Your move", "Tu turno")}
           </h2>
           {limit > 0 && !think && !done && (
             <TurnTimer key={turns.length + "-" + limit} limit={limit} running={visible} expired={expire} />
@@ -336,6 +343,8 @@ export default function Spar({
           </button>
         )}
         <ContinueStudy
+          target={target}
+          set={setTarget}
           fen={fen}
           moves={moves}
           human={human}

@@ -299,9 +299,16 @@ function Training({ line, color, book }: { line: AtlasLine; color: Color; book: 
   const { p, patch, start } = book;
   const t = text(p.lang);
   const course = bookFor(color).family(line);
+  const full = (
+    <a className="ws-course-link" href={"#study/" + line.id + "/" + color}>
+      <BookOpen aria-hidden="true" />
+      {t("Full lesson to the middlegame", "Lección completa hasta el medio juego")}
+    </a>
+  );
   if (color === "b" && line.moves.length < 2)
     return (
       <>
+        {full}
         <p>
           {t(
             "This entry ends with White’s first move. Open the course to learn a response.",
@@ -319,6 +326,7 @@ function Training({ line, color, book }: { line: AtlasLine; color: Color; book: 
     start(lesson(line, color, mode, p.elo), mode === "puzzle" ? "mixed" : mode);
   return (
     <>
+      {full}
       <a className="ws-course-link" href={studyUrl(course.main.id, color)}>
         <BookOpen aria-hidden="true" />
         {course[p.lang]} · {t("Learn the main line", "Aprender la línea principal")}

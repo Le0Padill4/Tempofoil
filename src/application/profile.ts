@@ -110,6 +110,25 @@ const linked = z.object({
   incomplete: z.boolean(),
   limit: z.int().positive().max(500),
 });
+const courseCursor = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,32}$/),
+  color: z.enum(["w", "b"]),
+  mode: z.enum(["learn", "recall", "transition", "random", "compare"]),
+  ply: z.int().min(0).max(128),
+  start: z.int().min(0).max(128),
+  hint: z.int().min(0).max(4),
+  tries: z.int().min(0),
+  answer: z.string().max(12),
+  assisted: z.boolean(),
+  rescue: z.boolean(),
+  done: z.boolean(),
+  at: z.int().nonnegative(),
+  version: z.string().max(64),
+  signature: z.string().max(1100).optional(),
+  paused: z.boolean().optional(),
+  visited: z.array(z.string().max(32)).max(4000).optional(),
+  family: z.string().max(64).optional(),
+});
 const data = z.object({
   version: z.literal(2),
   lang: z.enum(["en", "es"]),
@@ -217,6 +236,8 @@ const data = z.object({
   drill: drill.optional(),
   pausedDrills: z.array(drill).optional(),
   academy: academySchema.optional(),
+  deepStudy: courseCursor.optional(),
+  pausedCourses: z.array(courseCursor).optional(),
 });
 export type Profile = Omit<z.infer<typeof data>, "study"> & { study: Study };
 export function initial(lang: Lang): Profile {

@@ -56,9 +56,6 @@ export function Mission({
           : stats.today >= goal
             ? t("Daily goal complete. Explore a new branch.", "Objetivo cumplido. Explora otra rama.")
             : t("Recall a different decision without hints.", "Recuerda una decisión diferente sin pistas.")}
-        {p.pathSettings?.gamification !== false && stats.streak > 0
-          ? " · " + t("Streak", "Racha") + " " + stats.streak
-          : ""}
       </p>
       {most && (
         <p>

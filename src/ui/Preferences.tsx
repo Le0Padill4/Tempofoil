@@ -380,6 +380,11 @@ export function Preferences({
                 change({ settings: Object.values(PRESETS).find((s) => s.depth === Number(e.target.value)) })
               }
             >
+              {!Object.values(PRESETS).some((s) => s.depth === p.settings.depth) && (
+                <option value={p.settings.depth}>
+                  {t("Saved depth", "Profundidad guardada")} · {p.settings.depth}
+                </option>
+              )}
               {Object.values(PRESETS).map((s, i) => (
                 <option value={s.depth} key={s.depth}>
                   {[t("Quick", "Rápido"), t("Standard", "Estándar"), t("Deep", "Profundo")][i]} · {s.depth}
@@ -468,7 +473,6 @@ export function Preferences({
               </form>
             ) : (
               <>
-                <a href="#social">{t("Friends and community", "Amigos y comunidad")}</a>
                 <strong>
                   @{auth.username} · {t("Revision", "Versión")} {auth.revision}
                 </strong>

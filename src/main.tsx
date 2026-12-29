@@ -24,6 +24,8 @@ const Rating = lazy(() => import("./ui/Setup").then((m) => ({ default: m.Rating 
 
 const TrainingPlan = lazy(() => import("./ui/TrainingPlan").then((m) => ({ default: m.TrainingPlan })));
 import { londonMain } from "./application/whiteCourse";
+const DeepStudy = lazy(() => import("./ui/DeepStudy"));
+const StudyDownloads = lazy(() => import("./ui/StudyDownloads"));
 const CourseLibrary = lazy(() => import("./ui/WhiteLibrary"));
 const VariationPractice = lazy(() => import("./ui/VariationPractice"));
 const CourseLesson = lazy(() => import("./ui/WhiteCourse"));
@@ -37,7 +39,6 @@ import {
   ArrowUpRight,
   ChartNoAxesColumn,
   Layers,
-  Flame,
   ChartNoAxesCombined,
   Play,
   Settings2,
@@ -76,7 +77,8 @@ import { Engine } from "./infrastructure/engine";
 import { localStore, download, recovery } from "./infrastructure/storage";
 import { Practice, type Session, tr } from "./ui/Practice";
 const Spar = lazy(() => import("./ui/Spar"));
-const Social = lazy(() => import("./ui/social/Social"));
+const Social =
+  import.meta.env.VITE_ARCHIVE_SERVICES === "1" ? lazy(() => import("./ui/social/Social")) : null;
 const Academy = lazy(() => import("./ui/learning/Academy"));
 const Hub = lazy(() => import("./ui/Hub").then((m) => ({ default: m.Hub })));
 const Progress = lazy(() => import("./ui/Hub").then((m) => ({ default: m.Progress })));
@@ -92,7 +94,10 @@ const Library = lazy(() => import("./ui/Library"));
 const TransferPanel = lazy(() => import("./ui/TransferPanel"));
 const LearningPath = lazy(() => import("./ui/LearningPath").then((m) => ({ default: m.LearningPath })));
 const PersonalTactics = lazy(() => import("./ui/PersonalTactics"));
-const Share = lazy(() => import("./ui/Share").then((m) => ({ default: m.Share })));
+const Share =
+  import.meta.env.VITE_ARCHIVE_SERVICES === "1"
+    ? lazy(() => import("./ui/Share").then((m) => ({ default: m.Share })))
+    : null;
 const Prepare = lazy(() => import("./ui/Prepare"));
 const Explore = lazy(() => import("./ui/Explore"));
 const Trends = lazy(() => import("./ui/Trends"));
@@ -202,7 +207,7 @@ function App({ store }: { store: Local }) {
     !!error ||
       manual ||
       saving > 0 ||
-      ["lesson", "analysis", "spar", "tactics", "today", "academy"].includes(area),
+      ["lesson", "analysis", "spar", "tactics", "today", "academy", "study"].includes(area),
     store,
   );
   const change = (values: Partial<Profile>) => replace({ ...current.current, ...values });
@@ -275,6 +280,9 @@ function App({ store }: { store: Local }) {
   useLayoutEffect(() => {
     const label = tr(lang);
     const titles: Record<string, string> = {
+      study: label("Study", "Estudio"),
+      packages: label("Offline courses", "Cursos sin conexión"),
+      academy: label("Academy", "Academia"),
       learn: label("Learn", "Aprender"),
       home: label("Today", "Hoy"),
       rating: label("Your level", "Tu nivel"),
@@ -556,8 +564,8 @@ function App({ store }: { store: Local }) {
   const hub = { p, change, ranked, go, spar, start };
   const sections = [
     ["home", House, t("Today", "Hoy")],
-    ["learn", BookOpen, t("Learn", "Aprender")],
-    ["games", Layers, t("Games", "Partidas")],
+    ["openings", BookOpen, t("Openings", "Aperturas")],
+    ["games", Layers, t("My games", "Mis partidas")],
     ["progress", ChartNoAxesColumn, t("Progress", "Progreso")],
   ] as const;
   const active = ["home", "today"].includes(area)
@@ -568,7 +576,7 @@ function App({ store }: { store: Local }) {
         ? "progress"
         : ["welcome", "settings", "demo", "rating", "connect"].includes(area)
           ? undefined
-          : "learn";
+          : "openings";
   const nav = (
     <nav aria-label={t("Main", "Principal")}>
       {sections.map(([path, Icon, title]) => (
@@ -899,6 +907,7 @@ function App({ store }: { store: Local }) {
       case "tactics":
         return <PersonalTactics p={p} rows={relevant} change={change} open={openGame} engine={engine} />;
       case "share":
+        if (!Share) return <Learn p={p} />;
         if (temporary)
           return (
             <p>
@@ -925,7 +934,20 @@ function App({ store }: { store: Local }) {
         return <Trends p={p} rows={real} start={start} open={openGame} />;
       case "demo":
         return <Demo p={p} />;
+      case "study":
+        return (
+          <DeepStudy
+            key={hash}
+            {...{ p, go, change, start }}
+            id={id}
+            side={n === "b" ? "b" : "w"}
+            action={requestedView}
+          />
+        );
+      case "packages":
+        return <StudyDownloads lang={lang} />;
       case "social":
+        if (!Social) return <Learn p={p} />;
         return (
           <Social tab={id} slug={n} p={p} change={change} go={go} offline={offline} temporary={temporary} />
         );
@@ -1000,14 +1022,8 @@ function App({ store }: { store: Local }) {
                 }
               />
             </RepertoireLab>
-            {!temporary && import.meta.env.VITE_DEVICE_DEMO !== "1" && (
-              <a className="tf-trend-link" href="#social/community">
-                {t("Community repertoires", "Repertorios de la comunidad")}
-                <ArrowUpRight />
-              </a>
-            )}
-            <a className="tf-trend-link" href="#share">
-              {t("Share a copy", "Compartir una copia")}
+            <a className="tf-trend-link" href="#openings">
+              {t("Opening library", "Biblioteca de aperturas")}
               <ArrowUpRight />
             </a>
           </>
@@ -1224,13 +1240,6 @@ function App({ store }: { store: Local }) {
           )}
           {nav}
           <div className="tools">
-            {p.pathSettings?.gamification !== false && stats.streak > 0 && (
-              <span className="streak14" title={t("Day streak", "Días de racha")}>
-                <span className="sr-only">{t("Day streak", "Días de racha")} </span>
-                <Flame />
-                {stats.streak}
-              </span>
-            )}
             <a
               href="#settings"
               aria-current={area === "settings" ? "page" : undefined}

@@ -1,0 +1,244 @@
+.ds {
+  display: grid;
+  max-width: 1120px;
+  grid-template-columns: minmax(0, min(58%, 100dvh - 125px)) minmax(0, 1fr);
+  grid-template-areas: "board head" "board lead" "board tools";
+  grid-template-rows: auto auto 1fr;
+  gap: 10px clamp(18px, 3.4vw, 46px);
+  margin: auto;
+  align-items: start;
+}
+.ds header {
+  display: flex;
+  grid-area: head;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ds :where(header) a,
+.ds-tools a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 700;
+}
+.ds :where(header) a:where(:first-child) {
+  width: 44px;
+  justify-content: center;
+  background: var(--panel);
+  border-radius: 50%;
+  flex: none;
+}
+.ds :where(header) a {
+  flex: none;
+  white-space: nowrap;
+}
+.ds h1 {
+  min-width: 0;
+  font: 800 clamp(1.15rem, 2vw, 1.65rem) / 1.15 var(--title);
+  margin: 0 auto 0 0;
+  overflow-wrap: anywhere;
+}
+.ds-board {
+  grid-area: board;
+  min-width: 0;
+  position: sticky;
+  top: 80px;
+}
+.ds-lead {
+  grid-area: lead;
+  min-width: 0;
+}
+.ds-tools {
+  grid-area: tools;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.ds-actions,
+.ds-status,
+.ds-modes,
+.ds-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ds-status {
+  font-variant-numeric: tabular-nums;
+  justify-content: space-between;
+  line-height: 1.2;
+}
+.ds-status strong {
+  color: var(--accent);
+}
+.ds-status span:last-child,
+.ds small {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.ds progress {
+  appearance: none;
+  display: block;
+  height: 4px;
+  width: 100%;
+  margin: 8px 0;
+  border: none;
+  border-radius: 8px;
+  accent-color: var(--accent);
+  overflow: hidden;
+  background: var(--soft);
+}
+.ds progress::-webkit-progress-bar {
+  background: var(--soft);
+}
+.ds progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.ds-actions > :nth-child(2) {
+  flex: 1;
+}
+.ds button,
+.ds summary {
+  min-height: 44px;
+  min-width: 44px;
+}
+.ds-why {
+  margin-top: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ds-why small {
+  display: block;
+  margin-bottom: 4px;
+}
+.ds-why p,
+.ds :where(details) p {
+  margin: 0 0 8px;
+}
+.ds-modes,
+.ds-list {
+  flex-wrap: wrap;
+}
+.ds-modes > button,
+.ds-modes > a,
+.ds-list > button {
+  font-size: 0.9rem;
+  padding: 7px 10px;
+  flex: 1 0 auto;
+}
+.ds-list button {
+  flex: none;
+}
+.ds button[aria-pressed="true"],
+.ds button[aria-current="step"] {
+  background: var(--soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.ds details {
+  padding: 0 8px;
+  border-top: 1px solid var(--soft);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ds summary {
+  cursor: pointer;
+  line-height: 1.3;
+  padding: 12px 0;
+  font-weight: 700;
+}
+.ds details > button {
+  margin: 3px;
+}
+.ds .diagram {
+  width: 130px;
+  flex: none;
+}
+.study-candidate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+.study-candidate p {
+  flex: 1 0 130px;
+}
+.study-branches a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  line-height: 1.4;
+  padding: 10px 0;
+}
+.study-branches small {
+  font-weight: 500;
+}
+@media (max-width: 820px) and (orientation: portrait), (max-width: 540px) {
+  .ds {
+    max-width: 550px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "board" "lead" "tools";
+    grid-template-rows: auto;
+    gap: 9px;
+  }
+  .ds-board {
+    position: static;
+    width: min(100%, 66dvh);
+    margin: auto;
+  }
+  .ds header {
+    gap: 5px;
+  }
+  .ds h1 {
+    font-size: 1.03rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .ds :where(header) a:last-child {
+    font-size: 0.91rem;
+  }
+  .ds-why {
+    font-size: 0.96rem;
+    margin-top: 8px;
+  }
+}
+@media (max-height: 610px) and (orientation: portrait) {
+  .ds {
+    gap: 5px;
+  }
+  .ds-board {
+    width: min(100%, 45dvh);
+  }
+  .ds progress {
+    margin: 5px 0;
+  }
+  .ds-status,
+  .ds-why {
+    font-size: 0.87rem;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .ds {
+    grid-template-columns: minmax(0, 45%) minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .ds-board {
+    max-width: calc(100dvh - 86px);
+    width: 100%;
+    margin: auto;
+    top: 4px;
+    align-self: start;
+    margin-top: 0;
+  }
+  .ds h1 {
+    font-size: 1rem;
+  }
+  .ds-why {
+    font-size: 0.91rem;
+  }
+}

@@ -545,3 +545,29 @@
   color: var(--on-accent);
   background: var(--accent);
 }
+
+.ws-shelf li {
+  display: flex;
+  flex-direction: column;
+}
+.ws-long {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.9rem;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.atl-extras {
+  display: flex;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+}
+.atl-extras a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

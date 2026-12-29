@@ -132,6 +132,16 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
             : t("Your training today", "Tu entrenamiento de hoy")}
         </h1>
       </header>
+      {p.deepStudy && !p.deepStudy.done && (
+        <a href={"#study/" + p.deepStudy.id + "/" + p.deepStudy.color} className="jump14 resume-study">
+          <BookOpen />
+          <span>
+            {t("Resume opening", "Retomar apertura")} · {Math.floor(p.deepStudy.ply / 2) + 1}
+            <small>{p.deepStudy.color === "w" ? t("White", "Blancas") : t("Black", "Negras")}</small>
+          </span>
+          <ChevronRight />
+        </a>
+      )}
       <section className={"home-board" + (mainLesson && !mainLesson.local ? " home-no-preview" : "")}>
         {mainLesson?.local && (
           <div className="home-position">
@@ -283,7 +293,7 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
             )}
             {!plan.saved && (
               <fieldset aria-label={t("Active time", "Tiempo activo")}>
-                {[5, 10, 15].map((n) => (
+                {[5, 10, 15, 30].map((n) => (
                   <button
                     key={n}
                     aria-pressed={plan.budget === n * 60}
@@ -341,6 +351,11 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
           {stats.today} / {target} {t("positions without hints", "posiciones sin pistas")}
         </span>
       </div>
+      <a className="jump14" href="#academy">
+        <GraduationCap />
+        <span>{t("Chess academy", "Academia de ajedrez")}</span>
+        <ChevronRight />
+      </a>
       <a className="jump14" href={rows.length ? "#insights" : "#games"}>
         <ChartNoAxesCombined />
         <span>

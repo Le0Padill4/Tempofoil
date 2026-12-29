@@ -17,11 +17,10 @@ import {
   Flag,
   Compass,
   GraduationCap,
-  Medal,
   Route,
   Swords,
   Target,
-  Trophy,
+  ChartNoAxesColumn,
 } from "lucide-react";
 import type { Profile } from "../application/profile";
 import { book, exerciseKey, puzzles, type Exercise } from "../domain/courses";
@@ -48,7 +47,7 @@ export function Hub({ p, change, ranked, go, start, spar }: HubProps) {
       <div className="row spread">
         <h1>{t("Practice", "Práctica")}</h1>
         <button onClick={() => go("progress")}>
-          <Trophy />
+          <ChartNoAxesColumn />
           {t("Progress", "Progreso")}
         </button>
       </div>
@@ -168,7 +167,7 @@ export function Hub({ p, change, ranked, go, start, spar }: HubProps) {
 
           <h2>
             <Target />
-            {t("Daily challenge", "Reto diario")}
+            {t("Daily position", "Posición del día")}
           </h2>
           <div className="challenge">
             <Diagram fen={challenge.fen} color={challenge.fen.split(" ")[1] === "b" ? "b" : "w"} />
@@ -178,7 +177,7 @@ export function Hub({ p, change, ranked, go, start, spar }: HubProps) {
             </div>
           </div>
           <button onClick={() => start([challenge], "recall")} className="primary">
-            {t("Solve challenge", "Resolver reto")} <ChevronRight />
+            {t("Solve position", "Resolver posición")} <ChevronRight />
           </button>
           <button onClick={() => go("puzzles")}>
             <Flag />
@@ -186,7 +185,7 @@ export function Hub({ p, change, ranked, go, start, spar }: HubProps) {
           </button>
           <button onClick={() => spar(DEFAULT_POSITION)}>
             <Swords />
-            {t("Play the computer", "Jugar contra el motor")}
+            {t("Rehearse an opening", "Ensayar una apertura")}
           </button>
           <button onClick={() => go("openings")}>
             <BookOpen />
@@ -322,7 +321,6 @@ export function Progress({ p, start, go }: HubProps) {
         <a href="#path">{t("Mastery", "Dominio")}</a>
         <a href="#trends">{t("Trends", "Tendencias")}</a>
         <a href="#transfer">{t("In my games", "En mis partidas")}</a>
-        {import.meta.env.VITE_DEVICE_DEMO !== "1" && <a href="#social">{t("Community", "Comunidad")}</a>}
       </div>
       <div className="columns">
         <section className="panel stack">
@@ -370,43 +368,19 @@ export function Progress({ p, start, go }: HubProps) {
           </section>
           <p>
             {daily.length} {daily.length === 1 ? t("attempt", "intento") : t("attempts", "intentos")} ·{" "}
-            {p.pathSettings?.gamification !== false && (
-              <>
-                {stats.xp} XP · {stats.streak}{" "}
-                {t("day streak", stats.streak === 1 ? "día de racha" : "días de racha")}
-              </>
+            {mastered}{" "}
+            {t(
+              "with a review interval of two weeks or more",
+              "con un intervalo de repaso de dos semanas o más",
             )}
           </p>
-          {p.pathSettings?.gamification !== false && (
-            <small>
-              {t(
-                "10 XP for an unaided first or due recall. Budget about one minute per position.",
-                "10 XP por recordar sin ayuda una posición nueva o pendiente. Calcula un minuto por posición.",
-              )}
-            </small>
-          )}
-        </section>
-        <section className="panel stack" hidden={p.pathSettings?.gamification === false}>
-          <h2>
-            <Medal />
-            {t("Milestones", "Hitos")}
-          </h2>
-          {[
-            [1, t("First recall", "Primer acierto")],
-            [10, t("Ten positions", "Diez posiciones")],
-            [50, t("Fifty positions", "Cincuenta posiciones")],
-          ].map(([n, name]) => (
-            <div className="row spread" key={name}>
-              <b>{name}</b>
-              {stats.solved >= Number(n) ? <Trophy /> : stats.solved + " / " + n}
-            </div>
-          ))}
-          <p>
-            {mastered}{" "}
-            {mastered === 1
-              ? t("stable position (interval ≥14 days)", "posición estable (intervalo ≥14 días)")
-              : t("stable positions (interval ≥14 days)", "posiciones estables (intervalo ≥14 días)")}
-          </p>
+          <details>
+            <summary>{t("Study history", "Historial de estudio")}</summary>
+            <p>
+              {daily.length} {t("attempts", "intentos")} · {stats.xp} XP · {stats.streak}{" "}
+              {t("day streak", "días de racha")}
+            </p>
+          </details>
         </section>
       </div>
       <section className="panel stack">

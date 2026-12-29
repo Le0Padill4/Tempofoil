@@ -122,6 +122,11 @@ function Directory({ book, update }: { book: Sheet; update: (v: Partial<Filters>
           {t("Guided courses", "Cursos guiados")}
         </a>
       </div>
+      <div className="atl-extras">
+        <a href="#academy">{t("Academy", "Academia")}</a>
+        <a href="#learn">{t("Study tools", "Más herramientas")}</a>
+        <a href="#packages">{t("Offline", "Sin conexión")}</a>
+      </div>
       <div className="atl-search">
         <label>
           <Search aria-hidden="true" />

@@ -257,6 +257,12 @@ export default function CourseLesson({ id, lang, elo, study, start, color, onMis
             </button>
           )}
         </div>
+        <a className="ws-course-link" href={"#study/" + line.id + "/" + color + (ply ? "/at-" + ply : "")}>
+          <BookOpen aria-hidden="true" />
+          {last
+            ? t("Continue to the middlegame", "Seguir al medio juego")
+            : t("Full lesson to the middlegame", "Lección completa hasta el medio juego")}
+        </a>
         <div className="ws-start">
           <button onClick={() => launch("guided")}>
             <BookOpen aria-hidden="true" />

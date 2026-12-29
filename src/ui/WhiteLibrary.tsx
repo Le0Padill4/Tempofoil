@@ -190,6 +190,11 @@ export default function CourseLibrary({
                 </span>
                 <ChevronRight aria-hidden="true" />
               </a>
+              {!shuffle && (
+                <a className="ws-long" href={"#study/" + line.id + "/" + color} onClick={remember}>
+                  {t("Full lesson", "Lección completa")} · {t("Middlegame", "Medio juego")}
+                </a>
+              )}
             </li>
           );
         })}

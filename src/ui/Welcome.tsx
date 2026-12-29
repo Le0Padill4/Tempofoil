@@ -1,5 +1,13 @@
 import { SessionControls } from "./SessionControls";
-import { BookOpen, ChevronRight, Gamepad2, ShieldCheck, Trophy, UserRound, UsersRound } from "lucide-react";
+import {
+  BookOpen,
+  ChevronRight,
+  Gamepad2,
+  ShieldCheck,
+  ChartNoAxesColumn,
+  UserRound,
+  UsersRound,
+} from "lucide-react";
 import { progress } from "../domain/learning";
 import type { Profile } from "../application/profile";
 import { tr } from "./Practice";
@@ -27,8 +35,8 @@ export default function Welcome({ p, change, go, loadDemo }: Props) {
           {t("Day streak", "Días de racha")}
         </span>
         <span>
-          <b>{summary.xp}</b>
-          {t("Total XP", "XP acumulada")}
+          <b>{summary.solved}</b>
+          {t("Positions recalled", "Posiciones recordadas")}
         </span>
       </div>
       <div className="columns">
@@ -40,8 +48,8 @@ export default function Welcome({ p, change, go, loadDemo }: Props) {
           <h2>{t("Make practice your own", "Personaliza tu práctica")}</h2>
           <p>
             {t(
-              "You can learn as a guest. Your rating sets the starting level for computer practice.",
-              "Puedes aprender como invitado. Tu Elo ajusta la dificultad inicial al jugar contra el motor.",
+              "You can learn as a guest. Your rating sets the starting level for opening rehearsals.",
+              "Puedes aprender como invitado. Tu Elo ajusta la dificultad inicial de los ensayos de apertura.",
             )}
           </p>
           <button onClick={() => go("rating")}>
@@ -107,7 +115,7 @@ export default function Welcome({ p, change, go, loadDemo }: Props) {
             {t("Explore demo games", "Explorar partidas de ejemplo")}
           </button>
           <button onClick={() => go("progress")}>
-            <Trophy />
+            <ChartNoAxesColumn />
             {t("Your progress", "Tu progreso")}
           </button>
           <button onClick={() => go("settings")}>
