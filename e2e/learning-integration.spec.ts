@@ -14,7 +14,9 @@ test("partial learning engine recognizes Bb5 without exposing the Italian answer
           if (!file.endsWith("src/infrastructure/integrations/learning-engine/index.ts")) return;
           return source.replace(
             "= undefined;",
-            `= {version:1,methods:{evaluateStudentMove:({move,uci})=>move==="Bb5" && uci==="f1b5" ? {verdict:"alternative",summary:"Variante de prueba verificada."}:{verdict:"retry",summary:"Bc4"}}};`,
+            `= {version:1,methods:{
+             generateTrainingPlan:({minutes,facts})=>({activities:facts.choices.slice(0,2).map(({id},i)=>({id,exerciseId:id,kind:"opening",title:"Plan de prueba "+minutes,reason:"Objetivo verificado "+i}))}),
+             evaluateStudentMove:({move,uci})=>move==="Bb5" && uci==="f1b5" ? {verdict:"alternative",summary:"Variante de prueba verificada."}:{verdict:"retry",summary:"Bc4"}}};`,
           );
         },
       },
@@ -41,6 +43,22 @@ test("partial learning engine recognizes Bb5 without exposing the Italian answer
     await move("e2");
     await expect(page.locator(".tf-cue")).toContainText("Vuelve a intentarlo");
     await expect(page.locator(".tf-response")).not.toContainText(/c4|de prueba/i);
+    const fresh = await browser.newContext({
+      locale: "es-EC",
+      hasTouch: true,
+      viewport: { width: 390, height: 844 },
+    });
+    const home = await fresh.newPage();
+    await home.goto(new URL("/#home", page.url()).href);
+    await expect(home.locator(".home-copy h2")).toHaveText("Plan de prueba 5");
+    await home.locator(".home-options summary").tap();
+    await home.getByRole("button", { name: "10 min", exact: true }).tap();
+    await expect(home.locator(".home-copy h2")).toHaveText("Plan de prueba 10");
+    await home.locator(".home-begin").tap();
+    await expect(home.locator(".count")).toHaveText("1 / 2");
+    await home.reload();
+    await expect(home.locator(".count")).toHaveText("1 / 2");
+    await fresh.close();
     await context.close();
   } finally {
     await vite.close();

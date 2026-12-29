@@ -15,6 +15,7 @@ import {
 } from "../domain/teaching";
 import { retryFocus } from "../domain/openingFeedback";
 import { lazy, Suspense } from "react";
+const CoachPanel = lazy(() => import("./learning/CoachPanel"));
 const DossierStep = lazy(() => import("./Dossier").then((m) => ({ default: m.DossierStep })));
 import { ContinueStudy } from "./ContinueStudy";
 import { notationText } from "../domain/notation";
@@ -928,6 +929,23 @@ function Task({
               )}{" "}
               / {minutes} min
             </small>
+          )}
+          {success && !finalReply && (
+            <Suspense fallback={null}>
+              <CoachPanel
+                key={q.fen}
+                lang={lang}
+                fen={q.fen}
+                color={side}
+                elo={elo}
+                move={answer}
+                objective={text}
+                openingId={q.line}
+                evaluation={report?.positions[ply]}
+                notationLang={moveLang}
+                history={context.history}
+              />
+            </Suspense>
           )}
           {wrong && opening && (
             <div role="status">

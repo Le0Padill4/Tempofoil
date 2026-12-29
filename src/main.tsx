@@ -791,6 +791,7 @@ function App({ store }: { store: Local }) {
                 </button>
               </div>
               <AnalysisView
+                elo={p.elo}
                 initialSolution={requestedView === "solution"}
                 key={game.id}
                 notationLang={p.notationLang ?? "en"}

@@ -28,8 +28,13 @@ Se usó una copia limpia aislada de Git, npm ci, la compilación de producción 
 - [x] Inspección y auditoría de la aplicación instalada en un origen local. Reproducir fallos y registrar pantallas iniciales.
 - [x] Verificar fuentes e interacciones accesibles antes de editar.
 - [x] 1.4 Conservar estado y enseñar antes de evaluar. Comprobar persistencia y diagnóstico.
-- [ ] 1.5 Entrenador, temas con evidencia, prioridades y balance semanal.
+- [x] 1.5 Entrenador, temas con evidencia, prioridades y balance semanal.
 - [ ] 1.6 Repertorios, preparación y transición al medio juego.
 - [ ] 1.7 Programa formativo jugable.
 - [ ] 1.8 Funciones sociales opcionales en Node con SQLite.
 - [ ] Pruebas integradas, auditoría independiente, galería e instrucciones finales.
+
+## Registro de aceptación
+
+- 1.4. En la nueva rama se verificaron los casos históricos aplicables a la base según la tabla de recorridos y las pruebas. Las pruebas de acuerdos con Soaks usaron proveedores de prueba. [Recorridos A–J](LEO-JOURNEY.md), [diseño](V18-DESIGN.md) y [coordinación](COLLABORATION.md). La revisión posterior corrigió la cabecera de Morris, el formulario de Chess.com, la acción del informe y el estado de carga. Se comprobó visualmente el resultado en F y L. El informe de catálogo conservó todas sus filas y métricas al actualizar su huella de entradas obsoleta.
+- 1.5. El entrenador conserva la posición y compara alternativas. Abre la consulta sólo tras resolver una práctica. Hoy conserva la sesión y permite 5, 10 o 15 minutos. La agenda enlaza actividades por identificadores locales efímeros y respeta el orden de la respuesta. Se verificaron Ab5 y una agenda de dos posiciones con un proveedor sintético. En ausencia del motor educativo se muestran las funciones locales previas, hechos del tablero y líneas verificadas. Informe móvil a 7, 30 y 90 días con comparación y denominadores. Se pasó el control completo con 417 pruebas y una externa omitida, además de las pruebas dirigidas de Chromium. Evidencia local en output/leo.

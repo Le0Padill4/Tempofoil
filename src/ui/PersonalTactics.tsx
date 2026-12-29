@@ -1,5 +1,5 @@
 import { hintAction, hintFor, solutionLevel } from "../domain/teaching";
-import { useMemo, useState, useEffect, useEffectEvent } from "react";
+import { lazy, Suspense, useMemo, useState, useEffect, useEffectEvent } from "react";
 import { Chess } from "chess.js";
 import { Bookmark, ArrowRight, RotateCcw } from "lucide-react";
 import type { Profile } from "../application/profile";
@@ -15,6 +15,7 @@ import { tr } from "./Practice";
 import { Board } from "./Board";
 import "./personal-tactics.css";
 
+const CoachPanel = lazy(() => import("./learning/CoachPanel"));
 type Props = {
   p: Profile;
   rows: Report[];
@@ -214,6 +215,19 @@ function Tactic({ p, change, open, engine, puzzle, done }: Props & { puzzle: Puz
               <RotateCcw size={16} aria-hidden />
               {t("Replay", "Repetir")}
             </button>
+            <Suspense fallback={null}>
+              <CoachPanel
+                lang={p.lang}
+                elo={p.elo}
+                fen={q.fen}
+                color={game.color}
+                startFen={game.fen}
+                history={game.moves.slice(0, m.ply - 1)}
+                move={m.best}
+                evaluation={p.analyses[game.id]?.positions[m.ply - 1]}
+                notationLang={p.notationLang}
+              />
+            </Suspense>
             <button onClick={() => open(game, m.ply - 1)}>{t("Source game", "Partida de origen")}</button>
           </>
         ) : (

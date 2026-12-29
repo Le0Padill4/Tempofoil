@@ -1,3 +1,4 @@
+import CoachPanel, { type CoachOverlay } from "./learning/CoachPanel";
 import type { Color } from "chess.js";
 import { replay } from "../domain/courses";
 import { reviewKind } from "../domain/classification";
@@ -44,6 +45,7 @@ import { theory } from "../application/theory";
 import type { PersonalLine } from "../domain/repertoire";
 import { firstUnprepared } from "../domain/repertoire-lab";
 interface Props {
+  elo?: number;
   lines?: PersonalLine[];
   actions: TheoryActions;
   busy?: (v: boolean) => void;
@@ -69,6 +71,7 @@ export default function AnalysisView(props: Props) {
 }
 function Review({
   lines = [],
+  elo,
   actions,
   busy,
   game,
@@ -157,6 +160,8 @@ function Review({
     () => variation(root, path, main[ply - 1]?.lan, prefix),
     [root, path, main, ply, prefix],
   );
+  const [layer, overlay] = useState<CoachOverlay>();
+  const sketch = layer?.fen === fen ? layer : undefined;
   const visibleScore = branch
     ? lineScore?.fen === fen
       ? lineScore.score
@@ -458,18 +463,23 @@ function Review({
             lang={lang}
             fen={fen}
             color={color}
-            onMove={!finished && line.length < 100 ? explore : undefined}
+            onMove={!finished && line.length < 100 ? (sketch?.choose ?? explore) : undefined}
             last={last}
             classification={mark}
             onAnnotation={arrow}
-            onArrow={drawing && section === "analysis" ? arrow : undefined}
-            marks={recommendation && revealing ? [recommendation.slice(0, 2)] : undefined}
+            onArrow={drawing && !sketch?.choose && section === "analysis" ? arrow : undefined}
+            marks={recommendation && revealing ? [recommendation.slice(0, 2)] : sketch?.marks}
             arrows={
               recommendation
                 ? [recommendation]
                 : [
                     ...ink,
-                    ...(arrows && first && section !== "overview" && (!decision || compared === ply)
+                    ...(sketch?.arrows ?? []),
+                    ...(!sketch &&
+                    arrows &&
+                    first &&
+                    section !== "overview" &&
+                    (!decision || compared === ply)
                       ? [first.uci]
                       : []),
                   ]
@@ -552,6 +562,28 @@ function Review({
               </div>
             )}
           </div>
+        )}
+        {section !== "overview" && !auto && !revealing && (
+          <CoachPanel
+            key={section + ply + fen}
+            lang={lang}
+            fen={fen}
+            startFen={game.fen}
+            history={historyMoves.map((m) => m.san)}
+            notationLang={notationLang}
+            elo={elo}
+            openingId={opening?.id}
+            move={move?.fen === fen ? move.san : undefined}
+            classification={move?.fen === fen ? reviewKind(move) : undefined}
+            color={game.color}
+            evaluation={comparison}
+            overlay={overlay}
+            busy={running}
+            explore={(san) => {
+              explore(san);
+              window.scrollTo(0, 0);
+            }}
+          />
         )}
         {!analysis && engineControls}
         <div className="rv-tabs">
