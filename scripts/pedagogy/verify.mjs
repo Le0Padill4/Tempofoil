@@ -4,6 +4,7 @@
 //   node scripts/pedagogy/verify.mjs concepts
 //   node scripts/pedagogy/verify.mjs lines <module>
 // --check compares stored hashes and rules without starting an engine or a request.
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { Chess } from "chess.js";
@@ -22,7 +23,14 @@ const checkOnly = process.argv.includes("--check");
 const root = new URL("../../src/content/pedagogy/", import.meta.url);
 const load = (f) => import(pathToFileURL(new URL(f, root).pathname.replace(/^\/(\w:)/, "$1")).href);
 const read = (f) => (existsSync(new URL(f, root)) ? JSON.parse(readFileSync(new URL(f, root), "utf8")) : {});
-const save = (f, v) => writeFileSync(new URL(f, root), JSON.stringify(v, null, 1) + "\n");
+const save = (f, v) => {
+  writeFileSync(new URL(f, root), JSON.stringify(v, null, 1) + "\n");
+  // Same style as the rest of the repository, so format:check passes.
+  const biome = "node_modules/@biomejs/biome/bin/biome";
+  execFileSync(process.execPath, [biome, "format", "--write", "src/content/pedagogy/" + f], {
+    stdio: "ignore",
+  });
+};
 const problems = [];
 const fail = (id, why) => problems.push(id + ": " + why);
 let engine;

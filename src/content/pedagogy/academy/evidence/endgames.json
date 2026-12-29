@@ -1,902 +1,884 @@
 {
- "example:endgames-queen-mate/cage": {
-  "hash": "[\"8/8/8/4k3/8/8/8/K2Q4 w - - 0 1\",[\"Qd3\",\"Kf4\",\"Qe2\",\"Kf5\",\"Qe3\",\"Kf6\",\"Qe4\",\"Kf7\",\"Qe5\"],null]",
-  "method": "engine"
- },
- "example:endgames-queen-mate/stalemate": {
-  "hash": "[\"7k/3Q4/8/6K1/8/8/8/8 w - - 0 1\",[\"Qf7\"],[0]]",
-  "method": "engine"
- },
- "example:endgames-queen-mate/demo": {
-  "hash": "[\"7k/8/8/8/8/3K4/6Q1/8 w - - 0 1\",[\"Ke4\",\"Kh7\",\"Kf5\",\"Kh8\",\"Kf6\",\"Kh7\",\"Qg7#\"],null]",
-  "method": "engine"
- },
- "endgames-queen-mate/protected": {
-  "hash": "v-653da4c12634cad7",
-  "method": "mate"
- },
- "endgames-queen-mate/king-first": {
-  "hash": "v-52551aede56748f2",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": [
-   "Qb2",
-   "Qb3",
-   "Qb4",
-   "Qb5",
-   "Qh7",
-   "Kc5",
-   "Kd6",
-   "Kc4",
-   "Kd4",
-   "Ke4",
-   "Ke5",
-   "Ke6",
-   "Qa1+",
-   "Qc1",
-   "Qd1",
-   "Qe1",
-   "Qf1",
-   "Qg1",
-   "Qh1",
-   "Qa2+",
-   "Qc2",
-   "Qd3",
-   "Qe4",
-   "Qf5",
-   "Qg6"
-  ]
- },
- "endgames-queen-mate/is-it-won": {
-  "hash": "v-e979a727fb5537e4",
-  "method": "tablebase",
-  "verdict": "draw"
- },
- "endgames-queen-mate/edge": {
-  "hash": "v-12c31a5b637a5eb9",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": [
-   "Qg7",
-   "Qg8",
-   "Kf4",
-   "Ke5",
-   "Qg1",
-   "Qg3",
-   "Kf3",
-   "Kd4",
-   "Kd5",
-   "Kd3",
-   "Ke3",
-   "Qf1",
-   "Qh1+",
-   "Qa2",
-   "Qb2",
-   "Qc2",
-   "Qd2",
-   "Qe2+",
-   "Qf2",
-   "Qh2+",
-   "Qf3+",
-   "Qh3+"
-  ]
- },
- "endgames-queen-mate/quiet-queen": {
-  "hash": "v-6ee59f4b8158c899",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": [
-   "Qd2",
-   "Qe2",
-   "Qf2",
-   "Qb4+",
-   "Kc4",
-   "Qa1+",
-   "Qc1+",
-   "Qd1",
-   "Qc3+",
-   "Qe3+",
-   "Qg3+",
-   "Qa5+",
-   "Qe6",
-   "Kd4",
-   "Kb5",
-   "Kd5",
-   "Qf1",
-   "Qg1",
-   "Qh1",
-   "Qe4",
-   "Qh4",
-   "Qe5",
-   "Qe7",
-   "Qe8",
-   "Kb6",
-   "Kc6",
-   "Kd6"
-  ]
- },
- "endgames-queen-mate/with-pawn": {
-  "hash": "v-061f989552ea3a1b",
-  "method": "mate"
- },
- "example:endgames-rook-mate/pattern": {
-  "hash": "[\"4k3/8/4K3/8/8/8/8/R7 w - - 0 1\",[\"Ra8#\"],null]",
-  "method": "engine"
- },
- "example:endgames-rook-mate/safe-distance": {
-  "hash": "[\"8/8/8/3K4/8/2R5/1k6/8 w - - 0 1\",[\"Rh3\",\"Kc2\",\"Kd4\",\"Kd2\",\"Rh2+\"],null]",
-  "method": "engine"
- },
- "example:endgames-rook-mate/demo": {
-  "hash": "[\"3k4/7R/4K3/8/8/8/8/8 w - - 0 1\",[\"Rg7\",\"Kc8\",\"Kd6\",\"Kb8\",\"Kc6\",\"Ka8\",\"Kb6\",\"Kb8\",\"Rg8#\"],null]",
-  "method": "engine"
- },
- "endgames-rook-mate/waiting": {
-  "hash": "v-603be9e2a1e24dfc",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": [
-   "Kd6",
-   "Rd4+",
-   "Re5",
-   "Re1",
-   "Re2",
-   "Re3",
-   "Ra4",
-   "Rb4",
-   "Rf4",
-   "Rg4",
-   "Rh4",
-   "Kd5",
-   "Kf6",
-   "Ke5",
-   "Kf5",
-   "Kf7"
-  ]
- },
- "endgames-rook-mate/side-wall": {
-  "hash": "v-8b72843c534bba98",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": [
-   "Kf4",
-   "Ra4+",
-   "Re5",
-   "Ra1",
-   "Ra2",
-   "Rb5",
-   "Rc5",
-   "Rd5",
-   "Ra6",
-   "Ra7",
-   "Ra8",
-   "Ke4",
-   "Kf6",
-   "Ke5",
-   "Ke6",
-   "Kg6"
-  ]
- },
- "endgames-rook-mate/black-attacks": {
-  "hash": "v-f5c947ef7859f84d",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": [
-   "Kf3",
-   "Rd7",
-   "Kf4",
-   "Rc2",
-   "Rc3",
-   "Rf7+",
-   "Ra7",
-   "Rb7",
-   "Kg4",
-   "Rc1+",
-   "Rc4",
-   "Rc5",
-   "Rc6",
-   "Rc8",
-   "Rg7",
-   "Rh7",
-   "Kh2",
-   "Kh3",
-   "Kh4"
-  ]
- },
- "endgames-rook-mate/careful": {
-  "hash": "v-360517ef262c98de",
-  "method": "tablebase",
-  "verdict": "draw"
- },
- "endgames-rook-mate/lift": {
-  "hash": "v-2f2a742e2f315d78",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": [
-   "Kc7",
-   "Rd5",
-   "Kd7",
-   "Rb3",
-   "Rd1",
-   "Rd2",
-   "Rc3",
-   "Rd7+",
-   "Ra3+",
-   "Re3",
-   "Rf3",
-   "Rg3",
-   "Rh3",
-   "Rd4",
-   "Kd8",
-   "Rd8"
-  ]
- },
- "endgames-rook-mate/two-rooks": {
-  "hash": "v-9a946829e234f342",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": [
-   "Rb1",
-   "Rb2",
-   "Rb3",
-   "Rb4",
-   "Rc5",
-   "Rbb6",
-   "Rb8",
-   "Rc6",
-   "Kb1",
-   "Ka2",
-   "Kb2",
-   "Rd5",
-   "Re5",
-   "Rf5",
-   "Rg5+",
-   "Rh5",
-   "Rd6",
-   "Re6",
-   "Ra7+",
-   "Rba5",
-   "Ra2",
-   "Ra3",
-   "Ra4",
-   "Raa5",
-   "Rab6",
-   "Ra8",
-   "Rf6",
-   "Rg6+",
-   "Rh6"
-  ]
- },
- "example:endgames-king-and-pawn/king-ahead": {
-  "hash": "[\"4k3/8/4K3/4P3/8/8/8/8 w - - 0 1\",[\"Kd6\",\"Kd8\",\"e6\",\"Ke8\",\"e7\",\"Kf7\",\"Kd7\"],null]",
-  "method": "engine"
- },
- "example:endgames-king-and-pawn/king-behind": {
-  "hash": "[\"4k3/8/4P3/4K3/8/8/8/8 w - - 0 1\",[\"Kd6\",\"Kd8\",\"e7+\",\"Ke8\",\"Ke6\"],null]",
-  "method": "engine"
- },
- "example:endgames-king-and-pawn/demo": {
-  "hash": "[\"8/8/8/8/3p4/3k4/8/3K4 b - - 0 1\",[\"Kc3\",\"Kc1\",\"d3\",\"Kd1\",\"d2\",\"Ke2\",\"Kc2\"],null]",
-  "method": "engine"
- },
- "endgames-king-and-pawn/no-check": {
-  "hash": "v-31bc3ec231237c31",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-king-and-pawn/step-back": {
-  "hash": "v-f5765ce6d2658625",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-king-and-pawn/sixth-rank": {
-  "hash": "v-e0c0ada92ed72a0d",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-king-and-pawn/white-defends": {
-  "hash": "v-ab6e27e44cece2ec",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-king-and-pawn/hold-the-front": {
-  "hash": "v-8cf82cd18a2cf9ec",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-king-and-pawn/simplify": {
-  "hash": "v-e57bbe43daba7b59",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "example:endgames-opposition/take-it": {
-  "hash": "[\"8/3k4/8/8/3KP3/8/8/8 w - - 0 1\",[\"Kd5\",\"Kc7\",\"Ke6\",\"Kd8\",\"Kf7\"],null]",
-  "method": "engine"
- },
- "example:endgames-opposition/who-moves": {
-  "hash": "[\"8/8/4k3/8/4K3/4P3/8/8 b - - 0 1\",[\"Kd6\",\"Kf5\",\"Ke7\",\"Ke5\"],null]",
-  "method": "engine"
- },
- "example:endgames-opposition/rook-pawn": {
-  "hash": "[\"k7/8/K7/P7/8/8/8/8 b - - 0 1\",[\"Kb8\",\"Kb6\",\"Ka8\",\"a6\",\"Kb8\",\"a7+\",\"Ka8\"],null]",
-  "method": "engine"
- },
- "example:endgames-opposition/demo": {
-  "hash": "[\"8/8/8/2kp4/8/8/3K4/8 b - - 0 1\",[\"Kd4\",\"Kc2\",\"Ke3\",\"Kd1\",\"Kd3\"],null]",
-  "method": "engine"
- },
- "endgames-opposition/e-file": {
-  "hash": "v-1bc8f75eb7f4e237",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-opposition/save-the-draw": {
-  "hash": "v-66e121c6120792f0",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-opposition/distant": {
-  "hash": "v-69d746a326c613ca",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-opposition/f-pawn": {
-  "hash": "v-51e67c8aadc926d2",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-opposition/long-look": {
-  "hash": "v-cc2e802cbe79079a",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-opposition/blocked-pawns": {
-  "hash": "v-074e29d3d30b50bd",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "example:endgames-key-squares/e4-pawn": {
-  "hash": "[\"8/1k6/8/8/4P3/3K4/8/8 w - - 0 1\",[\"Kd4\",\"Kc6\",\"Ke5\",\"Kd7\",\"Kf6\"],null]",
-  "method": "engine"
- },
- "example:endgames-key-squares/a-pawn": {
-  "hash": "[\"3k4/8/2K5/P7/8/8/8/8 w - - 0 1\",[\"Kb7\",\"Kd7\",\"a6\"],null]",
-  "method": "engine"
- },
- "example:endgames-key-squares/demo": {
-  "hash": "[\"8/8/2k5/8/8/8/3PK3/8 w - - 0 1\",[\"Ke3\",\"Kd5\",\"Kd3\",\"Kc5\",\"Ke4\"],null]",
-  "method": "engine"
- },
- "endgames-key-squares/name-them": {
-  "hash": "v-a6d912208c951c8f",
-  "method": "editorial"
- },
- "endgames-key-squares/e3-route": {
-  "hash": "v-d107f3bd9ca5f53d",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-key-squares/black-guards": {
-  "hash": "v-1bad40aff03f6d95",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-key-squares/rook-pawn-defence": {
-  "hash": "v-03eb8404b4a394c1",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-key-squares/rook-pawn-attack": {
-  "hash": "v-e10af748153b902e",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-key-squares/far-pawn": {
-  "hash": "v-812a6838482158ae",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-key-squares/around-the-pawn": {
-  "hash": "v-a0498a5fc3845b45",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "example:endgames-rule-of-the-square/outside": {
-  "hash": "[\"8/8/8/8/P4k2/8/8/7K w - - 0 1\",[\"a5\",\"Ke5\",\"a6\",\"Kd6\",\"a7\",\"Kc7\",\"a8=Q\"],null]",
-  "method": "engine"
- },
- "example:endgames-rule-of-the-square/double-step": {
-  "hash": "[\"8/8/8/8/8/6k1/P7/7K w - - 0 1\",[\"a4\",\"Kf4\",\"a5\",\"Ke5\",\"a6\",\"Kd6\",\"a7\"],null]",
-  "method": "engine"
- },
- "example:endgames-rule-of-the-square/demo": {
-  "hash": "[\"8/8/8/8/P4k2/8/8/7K b - - 0 1\",[\"Ke5\",\"a5\",\"Kd6\",\"a6\",\"Kc7\",\"a7\",\"Kb7\"],null]",
-  "method": "engine"
- },
- "endgames-rule-of-the-square/run": {
-  "hash": "v-31839f40dd1b9a62",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-rule-of-the-square/enter": {
-  "hash": "v-00a926619ad95600",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-rule-of-the-square/home-pawn": {
-  "hash": "v-29953a805cf937ec",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-rule-of-the-square/obstacle": {
-  "hash": "v-bc960b25864256e1",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-rule-of-the-square/verdict": {
-  "hash": "v-2de7e47f7caafc16",
-  "method": "tablebase",
-  "verdict": "black-wins"
- },
- "endgames-rule-of-the-square/two-goals": {
-  "hash": "v-3ad509e6108fabc2",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "example:endgames-pawn-races/one-move-faster": {
-  "hash": "[\"8/8/8/P6p/8/8/1K6/7k w - - 0 1\",[\"a6\",\"h4\",\"a7\",\"h3\",\"a8=Q+\"],null]",
-  "method": "engine"
- },
- "example:endgames-pawn-races/queen-against-center-pawn": {
-  "hash": "[\"8/8/8/5K2/8/8/3pk3/Q7 w - - 0 1\",[\"Qe5+\",\"Kf2\",\"Qd4+\",\"Ke2\",\"Qe4+\",\"Kf2\",\"Qd3\",\"Ke1\",\"Qe3+\",\"Kd1\"],null]",
-  "method": "engine"
- },
- "example:endgames-pawn-races/demo": {
-  "hash": "[\"8/8/1P6/8/8/4k1p1/K7/8 w - - 0 1\",[\"b7\",\"g2\",\"b8=Q\",\"g1=Q\",\"Qb6+\"],null]",
-  "method": "engine"
- },
- "endgames-pawn-races/with-check": {
-  "hash": "v-cd7c5fa4e91a8405",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-pawn-races/count-black": {
-  "hash": "v-7b8c3bac62654c6f",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-pawn-races/bishop-pawn": {
-  "hash": "v-31adf71adc540243",
-  "method": "tablebase",
-  "verdict": "draw"
- },
- "endgames-pawn-races/use-the-block": {
-  "hash": "v-583af4fa46c3d9cd",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-pawn-races/patience": {
-  "hash": "v-ffdd6fab43477587",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-pawn-races/near-king": {
-  "hash": "v-d237a512631773bf",
-  "method": "tablebase",
-  "verdict": "white-wins"
- },
- "example:endgames-passed-pawns/breakthrough": {
-  "hash": "[\"8/ppp5/8/PPP5/5k2/8/8/7K w - - 0 1\",[\"b6\",\"axb6\",\"c6\",\"bxc6\",\"a6\"],null]",
-  "method": "engine"
- },
- "example:endgames-passed-pawns/separated-pair": {
-  "hash": "[\"8/8/2P1P3/3k4/8/8/8/6K1 w - - 0 1\",[\"c7\",\"Kd6\",\"c8=Q\"],null]",
-  "method": "engine"
- },
- "example:endgames-passed-pawns/demo": {
-  "hash": "[\"8/8/1p1k4/1P6/3K3P/8/8/8 w - - 0 1\",[\"h5\",\"Ke6\",\"Ke4\",\"Kf6\",\"Kd5\",\"Kg5\",\"Kc6\",\"Kxh5\",\"Kxb6\"],null]",
-  "method": "engine"
- },
- "endgames-passed-pawns/connected": {
-  "hash": "v-b2418818e3c7bd42",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-passed-pawns/make-one": {
-  "hash": "v-f539b65c8ef35404",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-passed-pawns/blockade": {
-  "hash": "v-b3c8659caa4430bc",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-passed-pawns/two-files-apart": {
-  "hash": "v-610d3a58bac5e6a2",
-  "method": "tablebase",
-  "verdict": "white-wins"
- },
- "endgames-passed-pawns/protected": {
-  "hash": "v-764de6acfeba7d76",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-passed-pawns/with-rooks": {
-  "hash": "v-f7dd8682662572e5",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "example:endgames-king-activity/outflank": {
-  "hash": "[\"8/4k3/3p4/3P1K2/8/8/8/8 w - - 0 1\",[\"Kg6\",\"Ke8\",\"Kf6\",\"Kd7\",\"Kf7\",\"Kd8\",\"Ke6\",\"Kc7\",\"Ke7\"],null]",
-  "method": "engine"
- },
- "example:endgames-king-activity/help-the-rook": {
-  "hash": "[\"8/8/4K3/8/3p4/2k5/8/7R w - - 0 1\",[\"Kd5\",\"d3\",\"Ke4\",\"d2\",\"Ke3\",\"Kc2\",\"Ke2\"],null]",
-  "method": "engine"
- },
- "example:endgames-king-activity/demo": {
-  "hash": "[\"8/8/5kp1/8/3K2P1/8/8/8 b - - 0 1\",[\"Kg5\",\"Ke3\",\"Kxg4\",\"Kf2\",\"Kh3\"],null]",
-  "method": "engine"
- },
- "endgames-king-activity/keep-room": {
-  "hash": "v-1216cf5ec79649c8",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-king-activity/rook-and-king": {
-  "hash": "v-846a17b58f68423c",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-king-activity/defend-actively": {
-  "hash": "v-d557febe163e0547",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-king-activity/two-sides": {
-  "hash": "v-acf98014005b316f",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-king-activity/escort": {
-  "hash": "v-7eb2df2035cd0f09",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "example:endgames-rook-principles/behind-own-pawn": {
-  "hash": "[\"8/3K4/7P/5k2/8/R7/4r3/8 w - - 0 1\",[\"Rh3\"],null]",
-  "method": "engine"
- },
- "example:endgames-rook-principles/behind-enemy-pawn": {
-  "hash": "[\"8/P1k5/8/4K3/5r2/8/8/5R2 b - - 0 1\",[\"Ra4\"],null]",
-  "method": "engine"
- },
- "example:endgames-rook-principles/cut-off": {
-  "hash": "[\"8/6K1/1k6/1p6/8/8/8/7R w - - 0 1\",[\"Rh5\",\"b4\",\"Kf6\",\"b3\",\"Rh3\",\"b2\",\"Rb3+\"],null]",
-  "method": "engine"
- },
- "example:endgames-rook-principles/demo": {
-  "hash": "[\"R7/P4k2/8/8/8/8/r7/6K1 w - - 0 1\",[\"Rh8\",\"Rxa7\",\"Rh7+\"],null]",
-  "method": "engine"
- },
- "endgames-rook-principles/cut-the-king": {
-  "hash": "v-99ad7a0ae7ceb36d",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-rook-principles/stop-the-runner": {
-  "hash": "v-03725d27af3685a8",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-rook-principles/in-front": {
-  "hash": "v-5886bd2afee096f0",
-  "method": "tablebase",
-  "verdict": "draw"
- },
- "endgames-rook-principles/king-helps": {
-  "hash": "v-d2a7434796d44e7d",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-rook-principles/avoid-the-skewer": {
-  "hash": "v-4670797659aa6190",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-rook-principles/push-first": {
-  "hash": "v-532751ff78607e8a",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "example:endgames-lucena/bridge": {
-  "hash": "[\"3K4/3P1k2/8/8/8/8/2r5/4R3 w - - 0 1\",[\"Rf1+\",\"Kg7\",\"Rf4\",\"Rc1\",\"Ke7\",\"Re1+\",\"Kd6\",\"Rd1+\",\"Ke6\",\"Re1+\",\"Kd5\",\"Rd1+\",\"Rd4\"],null]",
-  "method": "engine"
- },
- "example:endgames-lucena/rook-pawn": {
-  "hash": "[\"K7/P3k3/8/8/8/8/1r6/2R5 w - - 0 1\",[\"Rc8\",\"Kd7\",\"Rb8\",\"Ra2\",\"Kb7\",\"Rb2+\",\"Ka6\",\"Ra2+\",\"Kb6\",\"Rb2+\",\"Kc5\"],null]",
-  "method": "engine"
- },
- "example:endgames-lucena/demo": {
-  "hash": "[\"2r5/R7/8/8/8/8/1p1K4/1k6 b - - 0 1\",[\"Rd8+\",\"Ke2\",\"Rd5\",\"Ra8\",\"Kc2\",\"Rc8+\",\"Kb3\",\"Rb8+\",\"Kc3\",\"Rc8+\",\"Kb4\",\"Rb8+\",\"Rb5\"],null]",
-  "method": "engine"
- },
- "endgames-lucena/foundation": {
-  "hash": "v-1f9838a5cdc3c3cf",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": [
-   "Rf5",
-   "Rf3",
-   "Rd1",
-   "Re1",
-   "Rg1+",
-   "Ke7",
-   "Ke8",
-   "Ra1",
-   "Rb1",
-   "Rh1"
-  ]
- },
- "endgames-lucena/close-it": {
-  "hash": "v-bef57fdd543a54a1",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": [
-   "Kc6",
-   "Ka6"
-  ]
- },
- "endgames-lucena/a-pawn": {
-  "hash": "v-1b021cc2f8651dc7",
-  "method": "tablebase",
-  "verdict": "draw"
- },
- "endgames-lucena/side-checks": {
-  "hash": "v-8816f18651dcd9e6",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-lucena/in-check": {
-  "hash": "v-0919e4621143f09c",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": [
-   "Kd5",
-   "Kd6",
-   "Kf5"
-  ]
- },
- "endgames-lucena/too-close": {
-  "hash": "v-c9103417ab5953f4",
-  "method": "tablebase",
-  "verdict": "white-wins"
- },
- "example:endgames-philidor/two-steps": {
-  "hash": "[\"4k3/R7/8/3KP3/8/8/8/1r6 b - - 0 1\",[\"Rb6\",\"e6\",\"Rb1\",\"Kd6\",\"Rd1+\",\"Ke5\",\"Re1+\"],null]",
-  "method": "engine"
- },
- "example:endgames-philidor/passive": {
-  "hash": "[\"1r2k3/R7/4K3/4P3/8/8/8/8 w - - 0 1\",[\"Kf6\",\"Rb6+\",\"e6\",\"Rb8\",\"Rh7\"],null]",
-  "method": "engine"
- },
- "example:endgames-philidor/demo": {
-  "hash": "[\"1R6/8/8/8/3kp3/8/r7/4K3 w - - 0 1\",[\"Rb3\",\"e3\",\"Rb8\",\"Kd3\",\"Rd8+\",\"Ke4\",\"Re8+\"],null]",
-  "method": "engine"
- },
- "endgames-philidor/switch": {
-  "hash": "v-0915f302064ca907",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-philidor/bishop-pawn": {
-  "hash": "v-21923c7da821f96c",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-philidor/last-chance": {
-  "hash": "v-7d4243b9e8e60ad4",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-philidor/knight-pawn": {
-  "hash": "v-6a5faae13e177f62",
-  "method": "tablebase",
-  "verdict": "draw"
- },
- "endgames-philidor/white-check": {
-  "hash": "v-b2382c962593d5d5",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-philidor/from-behind": {
-  "hash": "v-5f8c384d848001a4",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "example:endgames-minor-pieces/knight-tempo": {
-  "hash": "[\"K1k5/P7/8/8/8/8/8/N7 w - - 0 1\",[\"Nb3\",\"Kc7\",\"Nd4\",\"Kc8\",\"Nb5\",\"Kd7\",\"Kb7\"],null]",
-  "method": "engine"
- },
- "example:endgames-minor-pieces/demo": {
-  "hash": "[\"8/8/3kn3/8/2BK4/4P3/8/8 w - - 0 1\",[\"Bxe6\",\"Kxe6\",\"Ke4\"],null]",
-  "method": "engine"
- },
- "endgames-minor-pieces/long-range": {
-  "hash": "v-6ff34abf44bee6b4",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-minor-pieces/knight-fork": {
-  "hash": "v-6684b43dbf3603ee",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-minor-pieces/dominate": {
-  "hash": "v-9edb84ec4f9da290",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-minor-pieces/opposite-bishops": {
-  "hash": "v-7c4343ab7364a7c2",
-  "method": "tablebase",
-  "verdict": "draw"
- },
- "endgames-minor-pieces/black-dominates": {
-  "hash": "v-7dbad7608d2845e2",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-minor-pieces/color-count": {
-  "hash": "v-11b028c38949a756",
-  "method": "tablebase",
-  "verdict": "white-wins"
- },
- "example:endgames-drawing/wrong-corner": {
-  "hash": "[\"6k1/8/5K2/7P/8/3B4/8/8 b - - 0 1\",[\"Kh8\",\"Kg6\",\"Kg8\",\"h6\",\"Kh8\",\"h7\"],null]",
-  "method": "engine"
- },
- "example:endgames-drawing/fortress": {
-  "hash": "[\"k7/p7/3r4/8/1Q6/6K1/8/8 b - - 0 1\",[\"Rb6\"],null]",
-  "method": "engine"
- },
- "example:endgames-drawing/demo": {
-  "hash": "[\"8/8/8/5K2/8/1Q6/2p5/1k6 b - - 0 1\",[\"Ka1\",\"Qc3+\",\"Kb1\",\"Qb3+\",\"Ka1\",\"Qxc2\"],null]",
-  "method": "engine"
- },
- "endgames-drawing/reach-the-corner": {
-  "hash": "v-e0c27d62bd4c855a",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-drawing/wrong-bishop": {
-  "hash": "v-3b71a90ae637d198",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-drawing/bishop-vs-rook": {
-  "hash": "v-cfdc594b3fe16936",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-drawing/queen-vs-fortress": {
-  "hash": "v-66876eb5dff7ebdb",
-  "method": "tablebase",
-  "verdict": "draw"
- },
- "endgames-drawing/white-stalemate": {
-  "hash": "v-3c18eac9ec256bb8",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "endgames-drawing/sacrifice": {
-  "hash": "v-0864dd353688650e",
-  "method": "tablebase",
-  "verdict": "draw",
-  "equals": []
- },
- "example:endgames-conversion/good-exchange": {
-  "hash": "[\"8/3r4/4k3/3R4/4PK2/8/8/8 w - - 0 1\",[\"Rxd7\",\"Kxd7\",\"Kf5\",\"Ke7\",\"Ke5\"],null]",
-  "method": "engine"
- },
- "example:endgames-conversion/bad-exchange": {
-  "hash": "[\"8/3rk3/8/3RP3/4K3/8/8/8 w - - 0 1\",[\"Rxd7+\",\"Kxd7\",\"Kd5\",\"Ke7\",\"e6\",\"Ke8\",\"Kd6\",\"Kd8\"],null]",
-  "method": "engine"
- },
- "example:endgames-conversion/demo": {
-  "hash": "[\"1r6/8/1k6/3P2K1/2R5/8/8/8 w - - 0 1\",[\"Rb4+\",\"Kc7\",\"Rxb8\",\"Kxb8\",\"Kf6\"],null]",
-  "method": "engine"
- },
- "endgames-conversion/exchange-now": {
-  "hash": "v-b8fcedf203c64761",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-conversion/keep-the-right-pawn": {
-  "hash": "v-9d27c6016c29d7e6",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-conversion/two-extra-pawns": {
-  "hash": "v-f0d6b7b936726d5f",
-  "method": "tablebase",
-  "verdict": "draw"
- },
- "endgames-conversion/black-simplifies": {
-  "hash": "v-b3b17122c780af9a",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-conversion/better-version": {
-  "hash": "v-c929dd80815d8e15",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- },
- "endgames-conversion/pawn-exchange": {
-  "hash": "v-2ce9c31c918ed1e2",
-  "method": "tablebase",
-  "verdict": "win",
-  "equals": []
- }
+  "example:endgames-queen-mate/cage": {
+    "hash": "[\"8/8/8/4k3/8/8/8/K2Q4 w - - 0 1\",[\"Qd3\",\"Kf4\",\"Qe2\",\"Kf5\",\"Qe3\",\"Kf6\",\"Qe4\",\"Kf7\",\"Qe5\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-queen-mate/stalemate": {
+    "hash": "[\"7k/3Q4/8/6K1/8/8/8/8 w - - 0 1\",[\"Qf7\"],[0]]",
+    "method": "engine"
+  },
+  "example:endgames-queen-mate/demo": {
+    "hash": "[\"7k/8/8/8/8/3K4/6Q1/8 w - - 0 1\",[\"Ke4\",\"Kh7\",\"Kf5\",\"Kh8\",\"Kf6\",\"Kh7\",\"Qg7#\"],null]",
+    "method": "engine"
+  },
+  "endgames-queen-mate/protected": {
+    "hash": "v-653da4c12634cad7",
+    "method": "mate"
+  },
+  "endgames-queen-mate/king-first": {
+    "hash": "v-52551aede56748f2",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": [
+      "Qb2",
+      "Qb3",
+      "Qb4",
+      "Qb5",
+      "Qh7",
+      "Kc5",
+      "Kd6",
+      "Kc4",
+      "Kd4",
+      "Ke4",
+      "Ke5",
+      "Ke6",
+      "Qa1+",
+      "Qc1",
+      "Qd1",
+      "Qe1",
+      "Qf1",
+      "Qg1",
+      "Qh1",
+      "Qa2+",
+      "Qc2",
+      "Qd3",
+      "Qe4",
+      "Qf5",
+      "Qg6"
+    ]
+  },
+  "endgames-queen-mate/is-it-won": {
+    "hash": "v-e979a727fb5537e4",
+    "method": "tablebase",
+    "verdict": "draw"
+  },
+  "endgames-queen-mate/edge": {
+    "hash": "v-12c31a5b637a5eb9",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": [
+      "Qg7",
+      "Qg8",
+      "Kf4",
+      "Ke5",
+      "Qg1",
+      "Qg3",
+      "Kf3",
+      "Kd4",
+      "Kd5",
+      "Kd3",
+      "Ke3",
+      "Qf1",
+      "Qh1+",
+      "Qa2",
+      "Qb2",
+      "Qc2",
+      "Qd2",
+      "Qe2+",
+      "Qf2",
+      "Qh2+",
+      "Qf3+",
+      "Qh3+"
+    ]
+  },
+  "endgames-queen-mate/quiet-queen": {
+    "hash": "v-6ee59f4b8158c899",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": [
+      "Qd2",
+      "Qe2",
+      "Qf2",
+      "Qb4+",
+      "Kc4",
+      "Qa1+",
+      "Qc1+",
+      "Qd1",
+      "Qc3+",
+      "Qe3+",
+      "Qg3+",
+      "Qa5+",
+      "Qe6",
+      "Kd4",
+      "Kb5",
+      "Kd5",
+      "Qf1",
+      "Qg1",
+      "Qh1",
+      "Qe4",
+      "Qh4",
+      "Qe5",
+      "Qe7",
+      "Qe8",
+      "Kb6",
+      "Kc6",
+      "Kd6"
+    ]
+  },
+  "endgames-queen-mate/with-pawn": {
+    "hash": "v-061f989552ea3a1b",
+    "method": "mate"
+  },
+  "example:endgames-rook-mate/pattern": {
+    "hash": "[\"4k3/8/4K3/8/8/8/8/R7 w - - 0 1\",[\"Ra8#\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-rook-mate/safe-distance": {
+    "hash": "[\"8/8/8/3K4/8/2R5/1k6/8 w - - 0 1\",[\"Rh3\",\"Kc2\",\"Kd4\",\"Kd2\",\"Rh2+\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-rook-mate/demo": {
+    "hash": "[\"3k4/7R/4K3/8/8/8/8/8 w - - 0 1\",[\"Rg7\",\"Kc8\",\"Kd6\",\"Kb8\",\"Kc6\",\"Ka8\",\"Kb6\",\"Kb8\",\"Rg8#\"],null]",
+    "method": "engine"
+  },
+  "endgames-rook-mate/waiting": {
+    "hash": "v-603be9e2a1e24dfc",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": [
+      "Kd6",
+      "Rd4+",
+      "Re5",
+      "Re1",
+      "Re2",
+      "Re3",
+      "Ra4",
+      "Rb4",
+      "Rf4",
+      "Rg4",
+      "Rh4",
+      "Kd5",
+      "Kf6",
+      "Ke5",
+      "Kf5",
+      "Kf7"
+    ]
+  },
+  "endgames-rook-mate/side-wall": {
+    "hash": "v-8b72843c534bba98",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": [
+      "Kf4",
+      "Ra4+",
+      "Re5",
+      "Ra1",
+      "Ra2",
+      "Rb5",
+      "Rc5",
+      "Rd5",
+      "Ra6",
+      "Ra7",
+      "Ra8",
+      "Ke4",
+      "Kf6",
+      "Ke5",
+      "Ke6",
+      "Kg6"
+    ]
+  },
+  "endgames-rook-mate/black-attacks": {
+    "hash": "v-f5c947ef7859f84d",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": [
+      "Kf3",
+      "Rd7",
+      "Kf4",
+      "Rc2",
+      "Rc3",
+      "Rf7+",
+      "Ra7",
+      "Rb7",
+      "Kg4",
+      "Rc1+",
+      "Rc4",
+      "Rc5",
+      "Rc6",
+      "Rc8",
+      "Rg7",
+      "Rh7",
+      "Kh2",
+      "Kh3",
+      "Kh4"
+    ]
+  },
+  "endgames-rook-mate/careful": {
+    "hash": "v-360517ef262c98de",
+    "method": "tablebase",
+    "verdict": "draw"
+  },
+  "endgames-rook-mate/lift": {
+    "hash": "v-2f2a742e2f315d78",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": [
+      "Kc7",
+      "Rd5",
+      "Kd7",
+      "Rb3",
+      "Rd1",
+      "Rd2",
+      "Rc3",
+      "Rd7+",
+      "Ra3+",
+      "Re3",
+      "Rf3",
+      "Rg3",
+      "Rh3",
+      "Rd4",
+      "Kd8",
+      "Rd8"
+    ]
+  },
+  "endgames-rook-mate/two-rooks": {
+    "hash": "v-9a946829e234f342",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": [
+      "Rb1",
+      "Rb2",
+      "Rb3",
+      "Rb4",
+      "Rc5",
+      "Rbb6",
+      "Rb8",
+      "Rc6",
+      "Kb1",
+      "Ka2",
+      "Kb2",
+      "Rd5",
+      "Re5",
+      "Rf5",
+      "Rg5+",
+      "Rh5",
+      "Rd6",
+      "Re6",
+      "Ra7+",
+      "Rba5",
+      "Ra2",
+      "Ra3",
+      "Ra4",
+      "Raa5",
+      "Rab6",
+      "Ra8",
+      "Rf6",
+      "Rg6+",
+      "Rh6"
+    ]
+  },
+  "example:endgames-king-and-pawn/king-ahead": {
+    "hash": "[\"4k3/8/4K3/4P3/8/8/8/8 w - - 0 1\",[\"Kd6\",\"Kd8\",\"e6\",\"Ke8\",\"e7\",\"Kf7\",\"Kd7\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-king-and-pawn/king-behind": {
+    "hash": "[\"4k3/8/4P3/4K3/8/8/8/8 w - - 0 1\",[\"Kd6\",\"Kd8\",\"e7+\",\"Ke8\",\"Ke6\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-king-and-pawn/demo": {
+    "hash": "[\"8/8/8/8/3p4/3k4/8/3K4 b - - 0 1\",[\"Kc3\",\"Kc1\",\"d3\",\"Kd1\",\"d2\",\"Ke2\",\"Kc2\"],null]",
+    "method": "engine"
+  },
+  "endgames-king-and-pawn/no-check": {
+    "hash": "v-31bc3ec231237c31",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-king-and-pawn/step-back": {
+    "hash": "v-f5765ce6d2658625",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-king-and-pawn/sixth-rank": {
+    "hash": "v-e0c0ada92ed72a0d",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-king-and-pawn/white-defends": {
+    "hash": "v-ab6e27e44cece2ec",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-king-and-pawn/hold-the-front": {
+    "hash": "v-8cf82cd18a2cf9ec",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-king-and-pawn/simplify": {
+    "hash": "v-e57bbe43daba7b59",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "example:endgames-opposition/take-it": {
+    "hash": "[\"8/3k4/8/8/3KP3/8/8/8 w - - 0 1\",[\"Kd5\",\"Kc7\",\"Ke6\",\"Kd8\",\"Kf7\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-opposition/who-moves": {
+    "hash": "[\"8/8/4k3/8/4K3/4P3/8/8 b - - 0 1\",[\"Kd6\",\"Kf5\",\"Ke7\",\"Ke5\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-opposition/rook-pawn": {
+    "hash": "[\"k7/8/K7/P7/8/8/8/8 b - - 0 1\",[\"Kb8\",\"Kb6\",\"Ka8\",\"a6\",\"Kb8\",\"a7+\",\"Ka8\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-opposition/demo": {
+    "hash": "[\"8/8/8/2kp4/8/8/3K4/8 b - - 0 1\",[\"Kd4\",\"Kc2\",\"Ke3\",\"Kd1\",\"Kd3\"],null]",
+    "method": "engine"
+  },
+  "endgames-opposition/e-file": {
+    "hash": "v-1bc8f75eb7f4e237",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-opposition/save-the-draw": {
+    "hash": "v-66e121c6120792f0",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-opposition/distant": {
+    "hash": "v-69d746a326c613ca",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-opposition/f-pawn": {
+    "hash": "v-51e67c8aadc926d2",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-opposition/long-look": {
+    "hash": "v-cc2e802cbe79079a",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-opposition/blocked-pawns": {
+    "hash": "v-074e29d3d30b50bd",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "example:endgames-key-squares/e4-pawn": {
+    "hash": "[\"8/1k6/8/8/4P3/3K4/8/8 w - - 0 1\",[\"Kd4\",\"Kc6\",\"Ke5\",\"Kd7\",\"Kf6\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-key-squares/a-pawn": {
+    "hash": "[\"3k4/8/2K5/P7/8/8/8/8 w - - 0 1\",[\"Kb7\",\"Kd7\",\"a6\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-key-squares/demo": {
+    "hash": "[\"8/8/2k5/8/8/8/3PK3/8 w - - 0 1\",[\"Ke3\",\"Kd5\",\"Kd3\",\"Kc5\",\"Ke4\"],null]",
+    "method": "engine"
+  },
+  "endgames-key-squares/name-them": {
+    "hash": "v-a6d912208c951c8f",
+    "method": "editorial"
+  },
+  "endgames-key-squares/e3-route": {
+    "hash": "v-d107f3bd9ca5f53d",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-key-squares/black-guards": {
+    "hash": "v-1bad40aff03f6d95",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-key-squares/rook-pawn-defence": {
+    "hash": "v-03eb8404b4a394c1",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-key-squares/rook-pawn-attack": {
+    "hash": "v-e10af748153b902e",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-key-squares/far-pawn": {
+    "hash": "v-812a6838482158ae",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-key-squares/around-the-pawn": {
+    "hash": "v-a0498a5fc3845b45",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "example:endgames-rule-of-the-square/outside": {
+    "hash": "[\"8/8/8/8/P4k2/8/8/7K w - - 0 1\",[\"a5\",\"Ke5\",\"a6\",\"Kd6\",\"a7\",\"Kc7\",\"a8=Q\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-rule-of-the-square/double-step": {
+    "hash": "[\"8/8/8/8/8/6k1/P7/7K w - - 0 1\",[\"a4\",\"Kf4\",\"a5\",\"Ke5\",\"a6\",\"Kd6\",\"a7\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-rule-of-the-square/demo": {
+    "hash": "[\"8/8/8/8/P4k2/8/8/7K b - - 0 1\",[\"Ke5\",\"a5\",\"Kd6\",\"a6\",\"Kc7\",\"a7\",\"Kb7\"],null]",
+    "method": "engine"
+  },
+  "endgames-rule-of-the-square/run": {
+    "hash": "v-31839f40dd1b9a62",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-rule-of-the-square/enter": {
+    "hash": "v-00a926619ad95600",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-rule-of-the-square/home-pawn": {
+    "hash": "v-29953a805cf937ec",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-rule-of-the-square/obstacle": {
+    "hash": "v-bc960b25864256e1",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-rule-of-the-square/verdict": {
+    "hash": "v-2de7e47f7caafc16",
+    "method": "tablebase",
+    "verdict": "black-wins"
+  },
+  "endgames-rule-of-the-square/two-goals": {
+    "hash": "v-3ad509e6108fabc2",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "example:endgames-pawn-races/one-move-faster": {
+    "hash": "[\"8/8/8/P6p/8/8/1K6/7k w - - 0 1\",[\"a6\",\"h4\",\"a7\",\"h3\",\"a8=Q+\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-pawn-races/queen-against-center-pawn": {
+    "hash": "[\"8/8/8/5K2/8/8/3pk3/Q7 w - - 0 1\",[\"Qe5+\",\"Kf2\",\"Qd4+\",\"Ke2\",\"Qe4+\",\"Kf2\",\"Qd3\",\"Ke1\",\"Qe3+\",\"Kd1\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-pawn-races/demo": {
+    "hash": "[\"8/8/1P6/8/8/4k1p1/K7/8 w - - 0 1\",[\"b7\",\"g2\",\"b8=Q\",\"g1=Q\",\"Qb6+\"],null]",
+    "method": "engine"
+  },
+  "endgames-pawn-races/with-check": {
+    "hash": "v-cd7c5fa4e91a8405",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-pawn-races/count-black": {
+    "hash": "v-7b8c3bac62654c6f",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-pawn-races/bishop-pawn": {
+    "hash": "v-31adf71adc540243",
+    "method": "tablebase",
+    "verdict": "draw"
+  },
+  "endgames-pawn-races/use-the-block": {
+    "hash": "v-583af4fa46c3d9cd",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-pawn-races/patience": {
+    "hash": "v-ffdd6fab43477587",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-pawn-races/near-king": {
+    "hash": "v-d237a512631773bf",
+    "method": "tablebase",
+    "verdict": "white-wins"
+  },
+  "example:endgames-passed-pawns/breakthrough": {
+    "hash": "[\"8/ppp5/8/PPP5/5k2/8/8/7K w - - 0 1\",[\"b6\",\"axb6\",\"c6\",\"bxc6\",\"a6\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-passed-pawns/separated-pair": {
+    "hash": "[\"8/8/2P1P3/3k4/8/8/8/6K1 w - - 0 1\",[\"c7\",\"Kd6\",\"c8=Q\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-passed-pawns/demo": {
+    "hash": "[\"8/8/1p1k4/1P6/3K3P/8/8/8 w - - 0 1\",[\"h5\",\"Ke6\",\"Ke4\",\"Kf6\",\"Kd5\",\"Kg5\",\"Kc6\",\"Kxh5\",\"Kxb6\"],null]",
+    "method": "engine"
+  },
+  "endgames-passed-pawns/connected": {
+    "hash": "v-b2418818e3c7bd42",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-passed-pawns/make-one": {
+    "hash": "v-f539b65c8ef35404",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-passed-pawns/blockade": {
+    "hash": "v-b3c8659caa4430bc",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-passed-pawns/two-files-apart": {
+    "hash": "v-610d3a58bac5e6a2",
+    "method": "tablebase",
+    "verdict": "white-wins"
+  },
+  "endgames-passed-pawns/protected": {
+    "hash": "v-764de6acfeba7d76",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-passed-pawns/with-rooks": {
+    "hash": "v-f7dd8682662572e5",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "example:endgames-king-activity/outflank": {
+    "hash": "[\"8/4k3/3p4/3P1K2/8/8/8/8 w - - 0 1\",[\"Kg6\",\"Ke8\",\"Kf6\",\"Kd7\",\"Kf7\",\"Kd8\",\"Ke6\",\"Kc7\",\"Ke7\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-king-activity/help-the-rook": {
+    "hash": "[\"8/8/4K3/8/3p4/2k5/8/7R w - - 0 1\",[\"Kd5\",\"d3\",\"Ke4\",\"d2\",\"Ke3\",\"Kc2\",\"Ke2\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-king-activity/demo": {
+    "hash": "[\"8/8/5kp1/8/3K2P1/8/8/8 b - - 0 1\",[\"Kg5\",\"Ke3\",\"Kxg4\",\"Kf2\",\"Kh3\"],null]",
+    "method": "engine"
+  },
+  "endgames-king-activity/keep-room": {
+    "hash": "v-1216cf5ec79649c8",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-king-activity/rook-and-king": {
+    "hash": "v-846a17b58f68423c",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-king-activity/defend-actively": {
+    "hash": "v-d557febe163e0547",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-king-activity/two-sides": {
+    "hash": "v-acf98014005b316f",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-king-activity/escort": {
+    "hash": "v-7eb2df2035cd0f09",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "example:endgames-rook-principles/behind-own-pawn": {
+    "hash": "[\"8/3K4/7P/5k2/8/R7/4r3/8 w - - 0 1\",[\"Rh3\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-rook-principles/behind-enemy-pawn": {
+    "hash": "[\"8/P1k5/8/4K3/5r2/8/8/5R2 b - - 0 1\",[\"Ra4\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-rook-principles/cut-off": {
+    "hash": "[\"8/6K1/1k6/1p6/8/8/8/7R w - - 0 1\",[\"Rh5\",\"b4\",\"Kf6\",\"b3\",\"Rh3\",\"b2\",\"Rb3+\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-rook-principles/demo": {
+    "hash": "[\"R7/P4k2/8/8/8/8/r7/6K1 w - - 0 1\",[\"Rh8\",\"Rxa7\",\"Rh7+\"],null]",
+    "method": "engine"
+  },
+  "endgames-rook-principles/cut-the-king": {
+    "hash": "v-99ad7a0ae7ceb36d",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-rook-principles/stop-the-runner": {
+    "hash": "v-03725d27af3685a8",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-rook-principles/in-front": {
+    "hash": "v-5886bd2afee096f0",
+    "method": "tablebase",
+    "verdict": "draw"
+  },
+  "endgames-rook-principles/king-helps": {
+    "hash": "v-d2a7434796d44e7d",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-rook-principles/avoid-the-skewer": {
+    "hash": "v-4670797659aa6190",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-rook-principles/push-first": {
+    "hash": "v-532751ff78607e8a",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "example:endgames-lucena/bridge": {
+    "hash": "[\"3K4/3P1k2/8/8/8/8/2r5/4R3 w - - 0 1\",[\"Rf1+\",\"Kg7\",\"Rf4\",\"Rc1\",\"Ke7\",\"Re1+\",\"Kd6\",\"Rd1+\",\"Ke6\",\"Re1+\",\"Kd5\",\"Rd1+\",\"Rd4\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-lucena/rook-pawn": {
+    "hash": "[\"K7/P3k3/8/8/8/8/1r6/2R5 w - - 0 1\",[\"Rc8\",\"Kd7\",\"Rb8\",\"Ra2\",\"Kb7\",\"Rb2+\",\"Ka6\",\"Ra2+\",\"Kb6\",\"Rb2+\",\"Kc5\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-lucena/demo": {
+    "hash": "[\"2r5/R7/8/8/8/8/1p1K4/1k6 b - - 0 1\",[\"Rd8+\",\"Ke2\",\"Rd5\",\"Ra8\",\"Kc2\",\"Rc8+\",\"Kb3\",\"Rb8+\",\"Kc3\",\"Rc8+\",\"Kb4\",\"Rb8+\",\"Rb5\"],null]",
+    "method": "engine"
+  },
+  "endgames-lucena/foundation": {
+    "hash": "v-1f9838a5cdc3c3cf",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": ["Rf5", "Rf3", "Rd1", "Re1", "Rg1+", "Ke7", "Ke8", "Ra1", "Rb1", "Rh1"]
+  },
+  "endgames-lucena/close-it": {
+    "hash": "v-bef57fdd543a54a1",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": ["Kc6", "Ka6"]
+  },
+  "endgames-lucena/a-pawn": {
+    "hash": "v-1b021cc2f8651dc7",
+    "method": "tablebase",
+    "verdict": "draw"
+  },
+  "endgames-lucena/side-checks": {
+    "hash": "v-8816f18651dcd9e6",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-lucena/in-check": {
+    "hash": "v-0919e4621143f09c",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": ["Kd5", "Kd6", "Kf5"]
+  },
+  "endgames-lucena/too-close": {
+    "hash": "v-c9103417ab5953f4",
+    "method": "tablebase",
+    "verdict": "white-wins"
+  },
+  "example:endgames-philidor/two-steps": {
+    "hash": "[\"4k3/R7/8/3KP3/8/8/8/1r6 b - - 0 1\",[\"Rb6\",\"e6\",\"Rb1\",\"Kd6\",\"Rd1+\",\"Ke5\",\"Re1+\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-philidor/passive": {
+    "hash": "[\"1r2k3/R7/4K3/4P3/8/8/8/8 w - - 0 1\",[\"Kf6\",\"Rb6+\",\"e6\",\"Rb8\",\"Rh7\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-philidor/demo": {
+    "hash": "[\"1R6/8/8/8/3kp3/8/r7/4K3 w - - 0 1\",[\"Rb3\",\"e3\",\"Rb8\",\"Kd3\",\"Rd8+\",\"Ke4\",\"Re8+\"],null]",
+    "method": "engine"
+  },
+  "endgames-philidor/switch": {
+    "hash": "v-0915f302064ca907",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-philidor/bishop-pawn": {
+    "hash": "v-21923c7da821f96c",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-philidor/last-chance": {
+    "hash": "v-7d4243b9e8e60ad4",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-philidor/knight-pawn": {
+    "hash": "v-6a5faae13e177f62",
+    "method": "tablebase",
+    "verdict": "draw"
+  },
+  "endgames-philidor/white-check": {
+    "hash": "v-b2382c962593d5d5",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-philidor/from-behind": {
+    "hash": "v-5f8c384d848001a4",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "example:endgames-minor-pieces/knight-tempo": {
+    "hash": "[\"K1k5/P7/8/8/8/8/8/N7 w - - 0 1\",[\"Nb3\",\"Kc7\",\"Nd4\",\"Kc8\",\"Nb5\",\"Kd7\",\"Kb7\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-minor-pieces/demo": {
+    "hash": "[\"8/8/3kn3/8/2BK4/4P3/8/8 w - - 0 1\",[\"Bxe6\",\"Kxe6\",\"Ke4\"],null]",
+    "method": "engine"
+  },
+  "endgames-minor-pieces/long-range": {
+    "hash": "v-6ff34abf44bee6b4",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-minor-pieces/knight-fork": {
+    "hash": "v-6684b43dbf3603ee",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-minor-pieces/dominate": {
+    "hash": "v-9edb84ec4f9da290",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-minor-pieces/opposite-bishops": {
+    "hash": "v-7c4343ab7364a7c2",
+    "method": "tablebase",
+    "verdict": "draw"
+  },
+  "endgames-minor-pieces/black-dominates": {
+    "hash": "v-7dbad7608d2845e2",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-minor-pieces/color-count": {
+    "hash": "v-11b028c38949a756",
+    "method": "tablebase",
+    "verdict": "white-wins"
+  },
+  "example:endgames-drawing/wrong-corner": {
+    "hash": "[\"6k1/8/5K2/7P/8/3B4/8/8 b - - 0 1\",[\"Kh8\",\"Kg6\",\"Kg8\",\"h6\",\"Kh8\",\"h7\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-drawing/fortress": {
+    "hash": "[\"k7/p7/3r4/8/1Q6/6K1/8/8 b - - 0 1\",[\"Rb6\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-drawing/demo": {
+    "hash": "[\"8/8/8/5K2/8/1Q6/2p5/1k6 b - - 0 1\",[\"Ka1\",\"Qc3+\",\"Kb1\",\"Qb3+\",\"Ka1\",\"Qxc2\"],null]",
+    "method": "engine"
+  },
+  "endgames-drawing/reach-the-corner": {
+    "hash": "v-e0c27d62bd4c855a",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-drawing/wrong-bishop": {
+    "hash": "v-3b71a90ae637d198",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-drawing/bishop-vs-rook": {
+    "hash": "v-cfdc594b3fe16936",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-drawing/queen-vs-fortress": {
+    "hash": "v-66876eb5dff7ebdb",
+    "method": "tablebase",
+    "verdict": "draw"
+  },
+  "endgames-drawing/white-stalemate": {
+    "hash": "v-3c18eac9ec256bb8",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "endgames-drawing/sacrifice": {
+    "hash": "v-0864dd353688650e",
+    "method": "tablebase",
+    "verdict": "draw",
+    "equals": []
+  },
+  "example:endgames-conversion/good-exchange": {
+    "hash": "[\"8/3r4/4k3/3R4/4PK2/8/8/8 w - - 0 1\",[\"Rxd7\",\"Kxd7\",\"Kf5\",\"Ke7\",\"Ke5\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-conversion/bad-exchange": {
+    "hash": "[\"8/3rk3/8/3RP3/4K3/8/8/8 w - - 0 1\",[\"Rxd7+\",\"Kxd7\",\"Kd5\",\"Ke7\",\"e6\",\"Ke8\",\"Kd6\",\"Kd8\"],null]",
+    "method": "engine"
+  },
+  "example:endgames-conversion/demo": {
+    "hash": "[\"1r6/8/1k6/3P2K1/2R5/8/8/8 w - - 0 1\",[\"Rb4+\",\"Kc7\",\"Rxb8\",\"Kxb8\",\"Kf6\"],null]",
+    "method": "engine"
+  },
+  "endgames-conversion/exchange-now": {
+    "hash": "v-b8fcedf203c64761",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-conversion/keep-the-right-pawn": {
+    "hash": "v-9d27c6016c29d7e6",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-conversion/two-extra-pawns": {
+    "hash": "v-f0d6b7b936726d5f",
+    "method": "tablebase",
+    "verdict": "draw"
+  },
+  "endgames-conversion/black-simplifies": {
+    "hash": "v-b3b17122c780af9a",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-conversion/better-version": {
+    "hash": "v-c929dd80815d8e15",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  },
+  "endgames-conversion/pawn-exchange": {
+    "hash": "v-2ce9c31c918ed1e2",
+    "method": "tablebase",
+    "verdict": "win",
+    "equals": []
+  }
 }
