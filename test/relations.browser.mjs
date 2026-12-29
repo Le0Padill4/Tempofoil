@@ -9,7 +9,11 @@ import { createApp } from "../server/index.mjs";
 
 const out = "output/leo/relations";
 await mkdir(out, { recursive: true });
-const server = createApp({ dataDir: ":memory:", dist: resolve(process.env.VISUAL_DIST || "dist") });
+const server = createApp({
+  archiveServices: true,
+  dataDir: ":memory:",
+  dist: resolve(process.env.VISUAL_DIST || "dist"),
+});
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
 const origin = "http://127.0.0.1:" + server.address().port;

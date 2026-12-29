@@ -75,6 +75,7 @@ export function createApp({
   origin,
   archiveFetch,
   competitionPolicy,
+  archiveServices = false,
   providerFetch,
   lichessClient = process.env.LICHESS_CLIENT_ID,
 } = {}) {
@@ -105,6 +106,8 @@ export function createApp({
       const url = new URL(req.url, source);
       const path = url.pathname;
       if (path.startsWith("/api/")) {
+        if (!archiveServices && /^\/api\/(?:social|shares)(?:\/|$)/.test(path))
+          return json(res, 404, { error: "unavailable" });
         if ((req.method !== "GET" || req.headers.origin) && req.headers.origin !== source)
           return json(res, 403, { error: "invalid" });
         if (path.startsWith("/api/lichess/")) {

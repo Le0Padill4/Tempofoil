@@ -45,6 +45,7 @@ test("guest, keyboard bishop move, FSRS score, offline cold reload and next less
   await page.reload();
   await expect(page.locator(".count")).toHaveText("2 / 5");
   await page.goto("/#progress");
+  await page.locator("summary").filter({ hasText: "Study history" }).click();
   await expect(page.getByText(/10 XP · 1 day/)).toBeVisible();
   await page.goto("/#openings/courses");
   await btn(page, "Recognition quiz").click();
@@ -66,7 +67,8 @@ test("a miss schedules a due review, hints prevent XP", async ({ page }) => {
   await move(page, "f1", "c4");
   await btn(page, "Finish").click();
   await btn(page, "View progress").click();
-  await expect(page.getByText(/0 attempts|2 attempts · 0 XP/)).toBeVisible();
+  await page.locator("summary").filter({ hasText: "Study history" }).click();
+  await expect(page.getByText(/(?:0|2) attempts · 0 XP/)).toBeVisible();
 });
 test("paste and file PGN, reject unfinished, duplicate, review, saved mistake, offline engine", async ({
   page,
@@ -106,7 +108,7 @@ test("paste and file PGN, reject unfinished, duplicate, review, saved mistake, o
   await page.locator(".mode-review .rv-precision > summary").click({ timeout: 70000 });
   await expect(page.getByText("Move precision", { exact: true })).toBeVisible();
   await page.goto("/#practice");
-  await btn(page, "Play the computer").click();
+  await btn(page, "Rehearse an opening").click();
   await move(page, "e2", "e4");
   await expect(page.getByText("Your move")).toBeVisible();
   await expect(page.locator(".tf-scores b")).toHaveText(["e4", /^[A-Za-z0-9+#=-]+$/]);

@@ -41,7 +41,7 @@ test("isolated Spanish tour, real engine, inspectable history and clean exit", a
 });
 
 for (const mode of ["tour", "recovery"]) {
-  test(`${mode} cannot read connected sessions or overwrite an account`, async ({ page }) => {
+  test(`${mode} cannot read connected sessions or overwrite an account`, async ({ page }, info) => {
     const requests: string[] = [];
     page.on("request", (req) => {
       if (/\/api\/(account|lichess|explorer|shares)/.test(req.url())) requests.push(req.url());
@@ -59,7 +59,17 @@ for (const mode of ["tour", "recovery"]) {
       await page.evaluate(() => {
         location.hash = "share";
       });
-      await expect(page.getByText("Sharing is unavailable in a temporary session.")).toBeVisible();
+      if (info.project.name === "archive") {
+        await expect(page.getByText("Sharing is unavailable in a temporary session.")).toBeVisible();
+      } else {
+        await expect(page.getByRole("heading", { name: "Learn", exact: true })).toBeVisible();
+        await page.evaluate(() => {
+          location.hash = "social";
+        });
+        await expect(page).toHaveURL(/#social$/);
+        await expect(page.getByRole("heading", { name: "Learn", exact: true })).toBeVisible();
+        await expect(page.locator('a[href="#share"], a[href="#social"]')).toHaveCount(0);
+      }
       await page.evaluate(() => {
         location.hash = "explore";
       });

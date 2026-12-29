@@ -16,7 +16,7 @@ const offer = (id = "puzzle") => ({ id, version: "test-1" });
 async function run(competitionPolicy, dataDir = ":memory:") {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(now);
-  const app = createApp({ dataDir, competitionPolicy });
+  const app = createApp({ archiveServices: true, dataDir, competitionPolicy });
   app.listen(0, "127.0.0.1");
   await once(app, "listening");
   const origin = "http://127.0.0.1:" + app.address().port;

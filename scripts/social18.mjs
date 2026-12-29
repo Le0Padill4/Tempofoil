@@ -11,6 +11,7 @@ const btn = (p, name) => p.getByRole("button", { name, exact: true });
 const text = (p, name) => p.getByText(name, { exact: true });
 for (const engine of [chromium, webkit]) {
   const server = createApp({
+    archiveServices: true,
     dataDir: ":memory:",
     dist: process.env.VISUAL_DIST,
     competitionPolicy: fixture(),

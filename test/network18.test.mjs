@@ -12,7 +12,7 @@ afterEach(async () => {
   while (cleanup.length) await cleanup.pop()();
 });
 async function launch(dataDir = ":memory:") {
-  const server = createApp({ dataDir });
+  const server = createApp({ archiveServices: true, dataDir });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const origin = "http://127.0.0.1:" + server.address().port;

@@ -7,6 +7,7 @@ import { fixture } from "./contests-fixture.mjs";
 
 // Isolated authority and synthetic accounts. The normal server has no fixture switch.
 const server = createApp({
+  archiveServices: true,
   dataDir: ":memory:",
   competitionPolicy: fixture(),
   dist: resolve(process.env.CONTEST_DIST ?? "dist"),

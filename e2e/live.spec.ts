@@ -32,7 +32,7 @@ if (process.env.PUBLIC_SMOKE === "1") {
       await expect(page.getByRole("heading", { name: "Opening insights" })).toBeVisible();
       await expect(page.locator(".tf-family").first()).toBeVisible();
       await page.screenshot({ path: `${prefix}-insights.png` });
-      await page.getByRole("link", { name: "Games", exact: true }).click();
+      await page.getByRole("link", { name: "My games", exact: true }).click();
       for (let index = 0; index < Math.min(3, count); index++) {
         await list
           .nth(index)
@@ -63,7 +63,7 @@ if (process.env.PUBLIC_SMOKE === "1") {
           expect(errors).toEqual([]);
           return;
         }
-        await page.getByRole("link", { name: "Games", exact: true }).click();
+        await page.getByRole("link", { name: "My games", exact: true }).click();
       }
       throw Error("No engine-confirmed turning point in current public sample");
     });

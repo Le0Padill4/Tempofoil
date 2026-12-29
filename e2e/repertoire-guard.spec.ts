@@ -5,7 +5,7 @@ test("discard guard keeps cancelled drafts, permits confirmed navigation and lea
 }) => {
   await page.goto("/#repertoire");
   const note = page.getByLabel("Note for this position");
-  const games = page.getByRole("link", { name: "Games", exact: true });
+  const games = page.getByRole("link", { name: "My games", exact: true });
   const prompts: string[] = [];
   let allow = false;
   page.on("dialog", async (dialog) => {

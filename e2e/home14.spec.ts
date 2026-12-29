@@ -29,7 +29,7 @@ test("1200 Rapid, guest and a single tap back to the same position, hint and pau
   await page.getByRole("link", { name: "Guardar y salir" }).tap();
   await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
   await page.goto("/");
-  await expect(page.locator("nav a")).toHaveText(["Hoy", "Aprender", "Partidas", "Progreso"]);
+  await expect(page.locator("nav a")).toHaveText(["Hoy", "Aperturas", "Mis partidas", "Progreso"]);
   const resume = button("Continuar entrenamiento");
   await expect(resume).toBeInViewport();
   await resume.tap();

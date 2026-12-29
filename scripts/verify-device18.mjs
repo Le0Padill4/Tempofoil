@@ -29,8 +29,15 @@ try {
       await expect(p.getByRole("heading", { name: "Tu perfil" })).toBeVisible();
       await expect(p.getByLabel("Usuario de Tempofoil")).toHaveCount(0);
       await p.goto("/#social");
-      await expect(btn("Practicar en este dispositivo")).toBeVisible();
+      await expect(p.getByRole("heading", { name: "Aprender", exact: true })).toBeVisible();
+      await expect(p.locator('[href^="#social"],[href^="#share"]')).toHaveCount(0);
+      await p.goto("/#study/f21db3f039822f3d/w");
+      await expect(p.locator(".ds .chess [data-square]")).toHaveCount(64);
+      await btn("Mostrar 1.e4").tap();
+      await expect(p.locator(".ds")).toHaveAttribute("data-ply", "1");
       await p.context().setOffline(true);
+      await p.reload();
+      await expect(p.locator(".ds .chess [data-square]")).toHaveCount(64);
       await p.goto("/#today");
       await p.reload();
       await expect(p.locator(".chess [data-square]")).toHaveCount(64);

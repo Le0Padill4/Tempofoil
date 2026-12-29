@@ -47,6 +47,8 @@ try {
           const start = performance.now();
           await p.goto("/#" + dest);
           await p.locator("main").first().waitFor();
+          if (dest.startsWith("study/")) await p.locator(".ds-board .chess").waitFor();
+          if (dest === "openings/london") await p.locator(".ws-board .chess").waitFor();
           await p.evaluate(() => document.fonts.ready);
           await p.waitForTimeout(300);
           const state = await p.evaluate(() => ({

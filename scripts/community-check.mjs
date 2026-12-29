@@ -12,7 +12,7 @@ const out = "output/leo/community";
 mkdirSync(out, { recursive: true });
 const dist = resolve(process.argv[2] ?? "dist");
 for (const engine of [chromium, webkit]) {
-  const server = createApp({ dist, dataDir: ":memory:" });
+  const server = createApp({ archiveServices: true, dist, dataDir: ":memory:" });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const origin = "http://127.0.0.1:" + server.address().port;

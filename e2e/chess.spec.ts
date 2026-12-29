@@ -60,8 +60,7 @@ test("Caro-Kann branches, recognition and searchable ECO practice", async ({ pag
   await button(page, "Show square").click();
   await button(page, "Show move").click();
   await expect(page.locator(".chess .arrows")).toBeVisible();
-  await page.getByRole("link", { name: "Learn", exact: true }).click();
-  await page.getByRole("link", { name: /^Openings / }).click();
+  await page.locator("nav").getByRole("link", { name: "Openings", exact: true }).click();
   await page.getByRole("link", { name: "Guided courses", exact: true }).click();
   await button(page, "Recognition quiz").click();
   await page.locator(".panel button").first().click();

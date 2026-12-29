@@ -76,6 +76,7 @@ test("Home opens a due queue in one tap and preserves a solved, flipped attempt 
   await assertBoard(page, "e4 e5 Nf3 Nc6 Bc4", true);
   await button(page, "Finish").tap();
   await button(page, "View progress").tap();
+  await page.locator("summary").filter({ hasText: "Study history" }).click();
   await expect(page.getByText(/2 attempts · 10 XP/)).toBeVisible();
 });
 

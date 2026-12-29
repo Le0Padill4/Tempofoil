@@ -148,6 +148,7 @@ try {
       await touch.reload();
       await expect(touch.locator(".count")).toHaveText("2 / 5");
       await touch.goto("/#progress");
+      await touch.getByText("Study history", { exact: true }).tap();
       await expect(touch.getByText(/10 XP · 1 day/)).toBeVisible();
       await width(touch, "offline");
       await shot(touch, "offline");
@@ -236,9 +237,9 @@ try {
       await ctx.setOffline(true);
       await games.goto("/#practice");
       // Complete the offline navigation before testing a second, cold page load.
-      await btn(games, "Play the computer").waitFor();
+      await btn(games, "Rehearse an opening").waitFor();
       await games.reload();
-      await btn(games, "Play the computer").tap();
+      await btn(games, "Rehearse an opening").tap();
       await square(games, "e2").tap();
       await square(games, "e4").tap();
       await expect(games.getByText("Your move")).toBeVisible();

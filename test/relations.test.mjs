@@ -138,7 +138,7 @@ it("removes friendships on block, prevents rediscovery and cascades reports and 
 });
 
 it("binds every HTTP mutation to its authenticated account and isolates a third account", async () => {
-  const app = createApp({ dataDir: ":memory:" });
+  const app = createApp({ archiveServices: true, dataDir: ":memory:" });
   app.listen(0, "127.0.0.1");
   await once(app, "listening");
   clean.push(async () => {

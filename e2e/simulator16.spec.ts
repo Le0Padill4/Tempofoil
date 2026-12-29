@@ -5,7 +5,7 @@ test("human samples, bounded decision time and isolated review of unscored pract
 }, info) => {
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await page.goto("/#practice");
-  await button("Play the computer").tap();
+  await button("Rehearse an opening").tap();
   await page.getByRole("combobox", { name: "Replies", exact: true }).selectOption("human");
   for (const s of ["e2", "e4"]) await page.locator('[data-square="' + s + '"]').tap();
   await expect(page.locator(".spar-status")).toContainText("Lichess sample");
@@ -31,7 +31,7 @@ test("human samples, bounded decision time and isolated review of unscored pract
 test("time out ends the exercise and restart opens a fresh clock", async ({ page }) => {
   await page.clock.install();
   await page.goto("/#practice");
-  await page.getByRole("button", { name: "Play the computer" }).tap();
+  await page.getByRole("button", { name: "Rehearse an opening" }).tap();
   await page.getByRole("combobox", { name: "Per move", exact: true }).selectOption("15");
   await page.clock.fastForward(16000);
   await expect(page.locator(".tf-spar-tools .tf-cue")).toHaveText("Time is up");

@@ -18,7 +18,7 @@ afterEach(async () => {
   while (clean.length) await clean.pop()();
 });
 async function app(directory = ":memory:") {
-  const s = createApp({ dataDir: directory });
+  const s = createApp({ archiveServices: true, dataDir: directory });
   s.listen(0, "127.0.0.1");
   await once(s, "listening");
   const stop = async () => {

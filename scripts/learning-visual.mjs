@@ -87,7 +87,7 @@ async function check(engine, width) {
         ? []
         : label === "v12"
           ? ["path", "tactics"]
-          : ["path", "tactics", "trends", "prepare", "share", "demo"];
+          : ["path", "tactics", "trends", "prepare", "packages", "demo"];
     if (label === "v14") routes.push("home", "learn");
     for (const route of routes) {
       await page.goto("/#" + route);

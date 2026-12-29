@@ -25,7 +25,7 @@ const guest = {};
 const password = "synthetic:test-12345";
 const group = "social/community/";
 async function launch(dataDir = ":memory:") {
-  const app = createApp({ dataDir });
+  const app = createApp({ archiveServices: true, dataDir });
   app.listen(0, "127.0.0.1");
   await once(app, "listening");
   const stop = async () => {
