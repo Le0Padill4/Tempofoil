@@ -1,6 +1,6 @@
-import { supportedError } from "../domain/evidence";
-import { type Exercise, exerciseKey } from "../domain/courses";
 import type { Analysis } from "../domain/analysis";
+import { type Exercise, exerciseKey } from "../domain/courses";
+import { supportedError } from "../domain/evidence";
 import { activeFor, forProfile, type Game } from "../domain/game";
 import { fromError, newMemory, type Report } from "../domain/learning";
 import type { Profile } from "./profile";
@@ -105,22 +105,52 @@ export function applyReview(
         assessment,
       );
   }
-  const saved = p.saved.flatMap((q) => refresh(q) ?? []);
-  for (const [key, entry] of Object.entries(memory)) {
+  // A deeper search can expand the accepted replies without changing the skill.
+  // Removing even one reply can invalidate earlier successes, regardless of list size.
+  function stillValid(q: Exercise, next: Exercise) {
+    return (
+      exerciseKey({ ...next, solutions: q.solutions }) === exerciseKey(q) &&
+      q.solutions.every((san) => next.solutions.includes(san))
+    );
+  }
+  let destructive = false;
+  const saved = p.saved.flatMap((q) => {
+    if (!linked(q)) return [q];
+    const exercise = refresh(q);
+    if (!exercise || !stillValid(q, exercise)) destructive = true;
+    return exercise ?? [];
+  });
+
+  // Remove stale keys first so a replacement never overwrites a different schedule.
+  const transfers = new Map<string, { key: string; exercise: Exercise }[]>();
+  for (const [key, entry] of Object.entries(p.study.memory)) {
     if (!linked(entry.exercise)) continue;
     const exercise = refresh(entry.exercise);
-    if (exercise && exerciseKey(exercise) === key) memory[key] = { ...entry, exercise };
-    else {
-      delete memory[key];
-      if (exercise) memory[exerciseKey(exercise)] ??= newMemory(exercise, at);
+    if (exercise && exerciseKey(exercise) === key) {
+      memory[key] = { ...entry, exercise };
+      continue;
+    }
+    delete memory[key];
+    if (!exercise) {
+      destructive = true;
+      continue;
+    }
+    const target = exerciseKey(exercise);
+    const candidates = transfers.get(target) ?? [];
+    candidates.push({ key, exercise });
+    transfers.set(target, candidates);
+  }
+  for (const [target, candidates] of transfers) {
+    const { key, exercise } = candidates[0];
+    const previous = p.study.memory[key];
+    if (candidates.length === 1 && !p.study.memory[target] && stillValid(previous.exercise, exercise)) {
+      memory[target] = { ...previous, exercise };
+    } else {
+      destructive = true;
+      memory[target] ??= newMemory(exercise, at);
     }
   }
-  // An inconclusive new search must never silently destroy previously validated work.
-  if (
-    (saved.length < p.saved.length || Object.keys(memory).length < Object.keys(p.study.memory).length) &&
-    !confirmRemoval()
-  )
-    return {};
+  if (destructive && !confirmRemoval()) return {};
   seedLosses(game, analysis, memory, at);
   return {
     study: { memory, history: p.study.history },
