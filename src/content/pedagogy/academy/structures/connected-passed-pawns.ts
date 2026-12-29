@@ -102,7 +102,7 @@ const connectedPassedPawns: Lesson = {
           es: "El rey está una casilla demasiado lejos.",
         },
         {
-          en: "The pawn will promote. If the king goes to d8, c7+ or b8=Q decides.",
+          en: "The pawn will promote. If the king goes to d8, b8=Q+ decides.",
           es: "El peón va a coronar. Si el rey va a d8, b8=Q+ decide.",
         },
       ],

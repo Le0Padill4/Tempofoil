@@ -422,8 +422,8 @@ const attackMap: Lesson = {
       solutions: ["Nd5"],
       unique: false,
       explanation: t(
-        "No white unit attacks d5 at this moment. On g4 the queen would take the knight, and on e4 the pawn could chase it with d3.",
-        "En este momento nada blanco ataca d5. En g4 la dama capturaría el caballo, y en e4 el peón podría echarlo con d3.",
+        "No white unit attacks d5 at this moment. On g4 the queen would take the knight, and on e4 the pawn could chase it with d3. On d5 only c4 can bother it, and then b6 is free.",
+        "En este momento nada blanco ataca d5. En g4 la dama capturaría el caballo, y en e4 el peón podría echarlo con d3. En d5 solo c4 puede molestarlo, y entonces b6 está libre.",
       ),
     },
   ],

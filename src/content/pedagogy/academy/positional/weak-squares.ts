@@ -251,8 +251,8 @@ const weakSquares: Lesson = {
         es: "Solo quedan reyes y peones. ¿Qué jugada de rey se dirige a los agujeros del lado negro?",
       },
       idea: {
-        en: "Black has no pawns on the kingside, so nothing guards the light squares near the black king.",
-        es: "Las negras no tienen peones en el flanco de rey, así que nada defiende las casillas claras cerca de su rey.",
+        en: "Black has no pawns on the kingside, so no pawn guards the light squares near the black king.",
+        es: "Las negras no tienen peones en el flanco de rey, así que ningún peón defiende las casillas claras cerca de su rey.",
       },
       explanation: {
         en: "In an endgame the king can use the holes. From f5 it looks at e6 and g6 and makes Black defend. Careful play can still hold for Black: a hole gives chances, not an automatic win.",

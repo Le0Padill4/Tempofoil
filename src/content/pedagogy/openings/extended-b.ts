@@ -2131,7 +2131,7 @@ const briefs: Brief[] = [
       "Devuelve material en el momento justo para completar el desarrollo.",
     ],
     squares: {
-      f7: ["The c4 bishop's natural target.", "El blanco natural del alfil de c4."],
+      f7: ["The c4 bishop's natural target.", "El objetivo natural del alfil de c4."],
       d5: [
         "Black's equalizing pawn push arrives here.",
         "El avance de peón igualador de las negras llega aquí.",

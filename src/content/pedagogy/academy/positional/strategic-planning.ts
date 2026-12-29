@@ -124,8 +124,8 @@ const strategicPlanning: Lesson = {
     line: ["Nge7", "Nc3", "Nf5"],
     notes: [
       {
-        en: "The knight takes the only good route, because e5 covers f6.",
-        es: "El caballo toma la única buena ruta, porque e5 controla f6.",
+        en: "The knight heads for f5, because e5 covers f6.",
+        es: "El caballo va hacia f5, porque e5 controla f6.",
       },
       {
         en: "White develops.",
@@ -152,12 +152,12 @@ const strategicPlanning: Lesson = {
         es: "El centro está cerrado en esta India de Rey. La cadena blanca va de e4 a d5. ¿Dónde está el plan natural de las blancas?",
       },
       idea: {
-        en: "Follow the direction of the white pawns and find the base of Black's chain.",
-        es: "Sigue la dirección de los peones blancos y encuentra la base de la cadena negra.",
+        en: "Follow the direction of the white pawns and find the pawn that supports e5.",
+        es: "Sigue la dirección de los peones blancos y encuentra el peón que apoya e5.",
       },
       explanation: {
-        en: "White's pawns point to the queenside and c5 attacks d6, the base of Black's chain. Black will play on the other wing with …f4 and …g5.",
-        es: "Los peones blancos apuntan al flanco de dama y c5 ataca d6, la base de la cadena negra. Las negras jugarán en el otro flanco con …f4 y …g5.",
+        en: "White's pawns point to the queenside and c5 attacks d6, the support of e5. Black will play on the other wing with …f4 and …g5.",
+        es: "Los peones blancos apuntan al flanco de dama y c5 ataca d6, el apoyo de e5. Las negras jugarán en el otro flanco con …f4 y …g5.",
       },
       options: [
         {
@@ -207,8 +207,8 @@ const strategicPlanning: Lesson = {
       stage: "independent",
       fen: "r2q1rk1/pp1bppbp/2np1np1/8/2BNP3/2N1BP2/PPPQ2PP/2KR3R b - - 6 10",
       prompt: {
-        en: "The kings are on opposite wings. Which plan suits White?",
-        es: "Los reyes están en flancos opuestos. ¿Qué plan les conviene a las blancas?",
+        en: "The kings are on opposite wings and it is Black's move. Which plan suits White next?",
+        es: "Los reyes están en flancos opuestos y les toca a las negras. ¿Qué plan les conviene a las blancas después?",
       },
       idea: {
         en: "Which pawns can White push without exposing White's own king?",

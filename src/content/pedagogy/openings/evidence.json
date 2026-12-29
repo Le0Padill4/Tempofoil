@@ -1451,6 +1451,24 @@
     "depth": 14,
     "cp": 82
   },
+  "d4 c5 dxc5 e6 b4 a5 c3 | axb4": {
+    "depth": 16,
+    "loss": 0.421,
+    "best": "b5"
+  },
+  "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7 Be2 O-O O-O Nxe4 | Nxe4": {
+    "depth": 16,
+    "loss": 0.461,
+    "best": "Bg4"
+  },
+  "line d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7 Be2 O-O O-O Re8": {
+    "depth": 14,
+    "cp": 80
+  },
+  "line d4 c5 d5 Nf6 Nc3 g6 e4 d6": {
+    "depth": 14,
+    "cp": 65
+  },
   "d4 g5 | Bxg5": {
     "depth": 16,
     "loss": 0.476,
@@ -2732,23 +2750,5 @@
   "line d4 Nf6 c4 g6 Qc2 d5 cxd5 Nxd5 e4 Nb6": {
     "depth": 14,
     "cp": 87
-  },
-  "d4 c5 dxc5 e6 b4 a5 c3 | axb4": {
-    "depth": 16,
-    "loss": 0.421,
-    "best": "b5"
-  },
-  "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7 Be2 O-O O-O Nxe4 | Nxe4": {
-    "depth": 16,
-    "loss": 0.461,
-    "best": "Bg4"
-  },
-  "line d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7 Be2 O-O O-O Re8": {
-    "depth": 14,
-    "cp": 80
-  },
-  "line d4 c5 d5 Nf6 Nc3 g6 e4 d6": {
-    "depth": 14,
-    "cp": 65
   }
 }

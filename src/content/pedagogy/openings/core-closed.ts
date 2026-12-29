@@ -100,8 +100,8 @@ export const coreClosed: OpeningProfile[] = [
       ),
       line(
         "d4 d5 Bf4 c5 e3 Nc6 Nf3 Nf6 c3 Qb6 Qb3 c4",
-        "La prueba más directa: las damas se enfrentan en b3 y b6. Tras Qxb6 axb6 se abre la columna a para las negras.",
-        "The most direct test: queens face off on b3 and b6. After Qxb6 axb6 Black gets the open a-file.",
+        "La prueba más directa: las damas se enfrentan en b3 y b6. Tras Qxb6 axb6 las negras obtienen la columna a semiabierta.",
+        "The most direct test: queens face off on b3 and b6. After Qxb6 axb6 Black gets the half-open a-file.",
       ),
     ],
     tactics: [
@@ -213,8 +213,8 @@ export const coreClosed: OpeningProfile[] = [
       push(
         "b",
         "e5",
-        "En líneas del gambito aceptado libera al alfil de c8.",
-        "In accepted lines it frees the c8 bishop.",
+        "En líneas del gambito aceptado disputa el centro y da juego a las piezas.",
+        "In accepted lines it challenges the center and gives the pieces play.",
       ),
     ],
     structures: ["carlsbad-structure", "isolated-pawns", "minority-attack"],
@@ -267,7 +267,7 @@ export const coreClosed: OpeningProfile[] = [
     plans: [
       plan(
         "w",
-        "Según la estructura: con cxd5 exd5, ataque de minoría en b; con d5 cedida, avanza e4 y usa el espacio central.",
+        "Según la estructura: con cxd5 exd5, ataque de minorías en b; con d5 cedida, avanza e4 y usa el espacio central.",
         "Follow the structure: after cxd5 exd5, use the minority attack on the b-file; if d5 is given up, push e4 and use the central space.",
       ),
       plan(
@@ -362,7 +362,7 @@ export const coreClosed: OpeningProfile[] = [
     continuations: [
       line(
         "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6",
-        "Sistema Tartakower: …b6 activa el alfil de c8. Si aparecen peones colgantes en c5 y d5, serán fuerza y blanco a la vez.",
+        "Sistema Tartakower: …b6 activa el alfil de c8. Si aparecen peones colgantes en c5 y d5, serán fuerza y objetivo a la vez.",
         "Tartakower system: …b6 activates the c8 bishop. If hanging pawns appear on c5 and d5, they are both strength and target.",
       ),
       line(
@@ -884,7 +884,7 @@ export const coreClosed: OpeningProfile[] = [
         "Con el centro cerrado inicia el asalto al rey.",
         "With the center closed it starts the assault on the king.",
       ),
-      push("w", "c5", "Ataca d6, la base de la cadena negra.", "It attacks d6, the base of Black's chain."),
+      push("w", "c5", "Ataca d6, el apoyo de e5.", "It attacks d6, the support of e5."),
     ],
     structures: ["kings-indian-structures", "pawn-chains"],
     continuations: [
@@ -1180,7 +1180,7 @@ export const coreClosed: OpeningProfile[] = [
       ),
       line(
         "d4 Nf6 c4 e6 Nc3 Bb4 a3 Bxc3+ bxc3 c5 e3 Nc6",
-        "Sämisch: los peones doblados sostienen d4, pero c4 será un blanco constante para …Ba6 y …Na5.",
+        "Sämisch: los peones doblados sostienen d4, pero c4 será un objetivo constante para …Ba6 y …Na5.",
         "Sämisch: the doubled pawns support d4, but c4 will be a constant target for …Ba6 and …Na5.",
       ),
     ],
@@ -1628,7 +1628,7 @@ export const coreClosed: OpeningProfile[] = [
     family: "Grünfeld Defense",
     tier: "core",
     idea: t(
-      "Las negras invitan a las blancas a formar un gran centro con cxd5 y e4, y luego lo atacan con …Bg7, …c5 y …Nc6. d4 es el blanco de todas las piezas.",
+      "Las negras invitan a las blancas a formar un gran centro con cxd5 y e4, y luego lo atacan con …Bg7, …c5 y …Nc6. d4 es el objetivo de todas las piezas.",
       "Black invites White to build a big center with cxd5 and e4, then attacks it with …Bg7, …c5 and …Nc6. Every piece aims at d4.",
     ),
     white: t(

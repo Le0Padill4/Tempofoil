@@ -218,8 +218,8 @@ const goodBadBishops: Lesson = {
       stage: "assessment",
       fen: "8/1p1b1k2/2p1p1p1/3pPp1p/3P1P1P/2PN1KP1/1P6/8 w - - 0 1",
       prompt: {
-        en: "White has a good knight against a bad bishop, but every pawn is locked. What is a fair verdict?",
-        es: "Las blancas tienen un buen caballo contra un alfil malo, pero todos los peones están bloqueados. ¿Cuál es un juicio justo?",
+        en: "White has a good knight against a bad bishop, but the center is locked. What is a fair verdict?",
+        es: "Las blancas tienen un buen caballo contra un alfil malo, pero el centro está bloqueado. ¿Cuál es un juicio justo?",
       },
       idea: {
         en: "A better piece needs a way in. Look for an open path for White's king or a pawn break.",

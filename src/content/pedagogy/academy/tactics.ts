@@ -266,7 +266,7 @@ const pinLesson: Lesson = {
       ],
       explanation: {
         en: "A pinned piece is an easy target. Attack it again, best of all with a pawn.",
-        es: "Una pieza clavada es un blanco fácil. Atácala otra vez, y mejor aún con un peón.",
+        es: "Una pieza clavada es un objetivo fácil. Atácala otra vez, y mejor aún con un peón.",
       },
     },
     {
@@ -571,8 +571,8 @@ const skewerLesson: Lesson = {
       stage: "independent",
       fen: "r7/7p/6p1/2r2p2/k7/3nP1P1/p1N2P1P/R1RK4 w - - 1 48",
       prompt: {
-        en: "A black pawn stands on a2, close to promotion. How does White solve that and win a rook?",
-        es: "Hay un peón negro en a2, cerca de coronar. ¿Cómo resuelven eso las blancas y además ganan una torre?",
+        en: "A black pawn is one step from promotion. How does White solve that and win a rook?",
+        es: "Un peón negro está a un paso de coronar. ¿Cómo resuelven eso las blancas y además ganan una torre?",
       },
       idea: {
         en: "Remove the danger with check and look at what is behind the king.",
@@ -934,7 +934,7 @@ const doubleAttackLesson: Lesson = {
         { en: "White collects the bishop.", es: "Las blancas recogen el alfil." },
       ],
       explanation: {
-        en: "From c3 the queen saw two undefended targets: the king and the bishop. Black could only deal with one.",
+        en: "From c3 the queen saw two targets: the king and the undefended bishop. Black could only deal with one.",
         es: "Desde c3 la dama veía dos objetivos: el rey y un alfil sin defensa. Las negras solo podían atender uno.",
       },
       source: "lichess:aPzc1",
@@ -1233,8 +1233,8 @@ const removingDefenderLesson: Lesson = {
       stage: "independent",
       fen: "2r3k1/1p4pp/p3N1n1/3pq1b1/8/N5PP/PP2Q1P1/3R2K1 w - - 0 27",
       prompt: {
-        en: "Black has just placed the queen on e5. How does White win a piece?",
-        es: "Las negras acaban de poner la dama en e5. ¿Cómo ganan una pieza las blancas?",
+        en: "Black has just offered a queen trade. How does White win a piece?",
+        es: "Las negras acaban de ofrecer el cambio de damas. ¿Cómo ganan una pieza las blancas?",
       },
       idea: {
         en: "Black's queen protects a bishop along the rank. Your knight is looking at that bishop.",
@@ -1522,8 +1522,8 @@ const backRankLesson: Lesson = {
       es: "Después del enroque, los tres peones delante del rey lo protegen. También le cierran la salida.",
     },
     {
-      en: "A rook or queen that reaches the last rank with check can be mate. The only defense is a piece that guards that rank.",
-      es: "Una torre o una dama que llega con jaque a la última fila puede dar mate. La única defensa es una pieza que cuide esa fila.",
+      en: "A rook or queen that reaches the last rank with check can be mate. There are two main defenses: a piece that guards that rank, or an escape square made by a pawn move such as h3.",
+      es: "Una torre o una dama que llega con jaque a la última fila puede dar mate. Hay dos defensas principales: una pieza que cuide esa fila o abrirle al rey una salida con un peón, como h3.",
     },
     {
       en: "So count: how many of your pieces can reach the last rank, and how many defend it?",
@@ -1665,8 +1665,8 @@ const backRankLesson: Lesson = {
       stage: "assessment",
       fen: "4rrk1/1b3ppp/p5n1/1p1p4/3B2q1/1PP3QR/P1B2PPP/3R2K1 b - - 6 23",
       prompt: {
-        en: "White's rook on d1 guards the back rank. How does Black get rid of that guard?",
-        es: "La torre blanca de d1 cuida la última fila. ¿Cómo la eliminan las negras?",
+        en: "A single white rook guards the back rank. How does Black get rid of that guard?",
+        es: "Una sola torre blanca cuida su última fila. ¿Cómo la eliminan las negras?",
       },
       idea: {
         en: "A guard can be captured, even by the queen, if what follows is mate.",
@@ -1703,7 +1703,7 @@ const backRankLesson: Lesson = {
   ],
   summary: {
     en: "Check both back ranks on every move. A king without an exit turns any rook check into a possible mate.",
-    es: "Revisa las dos últimas filas en cada jugada. Un rey sin salida convierte cualquier jaque de torre en un posible mate.",
+    es: "Revisa la última fila de cada bando en cada jugada. Un rey sin salida convierte cualquier jaque de torre en un posible mate.",
   },
 };
 
@@ -1789,8 +1789,8 @@ const deflectionLesson: Lesson = {
         es: "La dama negra tiene un solo protector, en d8. ¿Qué lo haría dejar la columna d?",
       },
       explanation: {
-        en: "Re8+ attacks the king. When the rook on d8 captures, it leaves the d-file and Qxd2 wins the queen. If the king steps to h7, White wins material as well.",
-        es: "Re8+ da jaque. Cuando la torre de d8 captura, deja la columna d y Qxd2 gana la dama. Si el rey va a h7, las blancas también ganan material.",
+        en: "Re8+ attacks the king. When the rook on d8 captures, it leaves the d-file and Qxd2 wins the queen. If the king steps to h7, Qf5+ g6 Qxf7# is mate.",
+        es: "Re8+ da jaque. Cuando la torre de d8 captura, deja la columna d y Qxd2 gana la dama. Si el rey va a h7, Qf5+ g6 Qxf7# es mate.",
       },
       solutions: ["Re8+"],
       line: ["Re8+", "Rxe8", "Qxd2"],
@@ -1986,8 +1986,8 @@ const overloadingLesson: Lesson = {
       stage: "guided",
       fen: "3r1rk1/p5pp/8/1p4b1/6q1/P1PR2P1/1P2QP2/2N2RK1 b - - 2 30",
       prompt: {
-        en: "One white piece protects both the queen on e2 and the rook on d3. How does Black exploit it?",
-        es: "Una sola pieza blanca protege la dama de e2 y la torre de d3. ¿Cómo lo aprovechan las negras?",
+        en: "One white piece protects both the queen and a rook. How does Black exploit it?",
+        es: "Una sola pieza blanca protege la dama y una torre. ¿Cómo lo aprovechan las negras?",
       },
       idea: {
         en: "Find the piece with two jobs near the first rank, and make it recapture.",
@@ -2211,8 +2211,8 @@ const decoyLesson: Lesson = {
       stage: "independent",
       fen: "7r/8/1p1p3k/pPpPpP1r/P3Pb2/3P1R1R/5K2/8 w - - 0 42",
       prompt: {
-        en: "Black has just captured on h5 with the rook. How does White win a full rook?",
-        es: "Las negras acaban de capturar en h5 con la torre. ¿Cómo ganan las blancas una torre entera?",
+        en: "Black has just captured with the rook. How does White win a full rook?",
+        es: "Las negras acaban de capturar con la torre. ¿Cómo ganan las blancas una torre entera?",
       },
       idea: {
         en: "You want Black's king and the other rook on one open file. Trade first.",
@@ -2231,8 +2231,8 @@ const decoyLesson: Lesson = {
       stage: "independent",
       fen: "8/6p1/8/4p3/2nk2p1/6P1/P1R4r/2K2R2 b - - 7 42",
       prompt: {
-        en: "White's king and rooks are close together on c1, c2 and f1. How does Black win material?",
-        es: "El rey y las torres blancas están cerca, en c1, c2 y f1. ¿Cómo ganan material las negras?",
+        en: "White's king and rooks are close together. How does Black win material?",
+        es: "El rey y las torres blancas están cerca entre sí. ¿Cómo ganan material las negras?",
       },
       idea: {
         en: "Your knight would like the king on another square. A rook trade can bring him there.",
@@ -2338,7 +2338,7 @@ const zwischenzugLesson: Lesson = {
     },
     {
       en: "It must be forcing, usually a check. Otherwise your opponent uses the time to save the piece that captured.",
-      es: "Debe ser forzada, normalmente un jaque. Si no, tu rival usa ese tiempo para salvar la pieza que capturó.",
+      es: "Debe obligar al rival a responder; normalmente es un jaque. Si no, tu rival usa ese tiempo para salvar la pieza que capturó.",
     },
     {
       en: "Ask two questions. Can I recapture one move later? Will the position be better for me then?",
@@ -2379,7 +2379,7 @@ const zwischenzugLesson: Lesson = {
     line: ["Rc8+", "Kg7", "Bxd5"],
     notes: [
       {
-        en: "The attacked rook moves away with check.",
+        en: "The rook that would fall to the fork leaves with check.",
         es: "La torre que caería en la horquilla se va con jaque.",
       },
       { en: "The king moves.", es: "El rey se mueve." },
@@ -2465,8 +2465,8 @@ const zwischenzugLesson: Lesson = {
         es: "Mira qué puede capturar con jaque tu caballo de e4.",
       },
       explanation: {
-        en: "Nxf6+ takes the queen with check. After gxf6 the rook on d7 is still there and Qxd7 takes it. Qxd7 at once would leave Black's queen alive to check on h4.",
-        es: "Nxf6+ toma la dama con jaque. Tras gxf6 la torre de d7 sigue ahí y Qxd7 la toma. Qxd7 de inmediato dejaría viva a la dama negra, que daría jaque en h4.",
+        en: "Nxf6+ takes the queen with check. After gxf6 the rook on d7 is still there and Qxd7 takes it. Qxd7 at once would let Black's queen escape with …Qxf3.",
+        es: "Nxf6+ toma la dama con jaque. Tras gxf6 la torre de d7 sigue ahí y Qxd7 la toma. Qxd7 de inmediato dejaría escapar a la dama negra con …Qxf3.",
       },
       solutions: ["Nxf6+"],
       line: ["Nxf6+", "gxf6", "Qxd7"],
@@ -2548,7 +2548,7 @@ const matingCombinationsLesson: Lesson = {
     },
     {
       en: "A smothered mate is a special case: the king is surrounded by his own pieces and a knight gives mate.",
-      es: "El mate ahogado, o mate de la coz, es un caso especial: el rey está rodeado por sus propias piezas y un caballo da mate.",
+      es: "El mate de la coz, también llamado mate ahogado, es un caso especial: el rey está rodeado por sus propias piezas y un caballo da mate.",
     },
   ],
   examples: [
@@ -2683,8 +2683,8 @@ const matingCombinationsLesson: Lesson = {
       stage: "assessment",
       fen: "7k/pp4pp/2nq1r2/8/2BpN3/8/PPP2bPP/R2Q3K b - - 1 18",
       prompt: {
-        en: "White's knight on e4 attacks two pieces. Why does that not matter?",
-        es: "El caballo blanco de e4 ataca dos piezas. ¿Por qué no importa?",
+        en: "White's knight on e4 attacks three pieces. Why does that not matter?",
+        es: "El caballo blanco de e4 ataca tres piezas. ¿Por qué no importa?",
       },
       idea: {
         en: "Your bishop on f2 covers g1 and g3. Think of the king on the h-file with a rook checking.",
@@ -2816,8 +2816,8 @@ const defenseLesson: Lesson = {
         es: "Quédate cerca del rey negro y del peón de g6.",
       },
       explanation: {
-        en: "Kf6 attacks the pawn on g6 and keeps Black's king on the back rank, where the rook threatens mate. After Rf2+ the king takes on g6. Going to the d-file gives up the pressure.",
-        es: "Kf6 ataca el peón de g6 y mantiene al rey negro en la última fila, donde la torre amenaza mate. Tras Rf2+ el rey toma en g6. Ir a la columna d abandona la presión.",
+        en: "Kf6 attacks the pawn on g6 and keeps Black's king shut in on the back rank. After Rf2+ the king takes on g6. Going to the d-file gives up the pressure.",
+        es: "Kf6 ataca el peón de g6 y deja al rey negro encerrado en la última fila. Tras Rf2+ el rey toma en g6. Ir a la columna d abandona la presión.",
       },
       solutions: ["Kf6"],
       line: ["Kf6", "Rf2+", "Kxg6"],
@@ -2888,7 +2888,7 @@ const defenseLesson: Lesson = {
       stage: "assessment",
       fen: "8/p5kp/1p4p1/2pb4/3p3n/1P3PR1/P3Q2N/1q5K w - - 6 37",
       prompt: {
-        en: "White is in check on the first rank. There are three ways to block. Which one is right?",
+        en: "White is in check on the first rank. There are several ways to block. Which one is right?",
         es: "Las blancas están en jaque por la primera fila. Hay varias formas de tapar. ¿Cuál es la correcta?",
       },
       idea: {

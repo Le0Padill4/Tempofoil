@@ -122,8 +122,8 @@ const carlsbad: Lesson = {
           es: "Las negras controlan las casillas centrales.",
         },
         {
-          en: "The bishop goes outside before any e3.",
-          es: "El alfil sale antes de jugar e3.",
+          en: "The bishop takes an open diagonal and controls e5.",
+          es: "El alfil sale a una diagonal abierta y controla e5.",
         },
         {
           en: "Black's bishop gets out too.",
@@ -235,7 +235,7 @@ const carlsbad: Lesson = {
         es: "Esta vez el caballo está en e2. ¿Qué jugada de peón prepara un centro fuerte?",
       },
       idea: {
-        en: "The e-pawn wants to advance two ranks from the first. Give it support from a neighbour.",
+        en: "The e-pawn wants to reach the fourth rank. Give it support from a neighbour.",
         es: "El peón e quiere llegar a la cuarta fila. Dale apoyo con un vecino.",
       },
       explanation: {

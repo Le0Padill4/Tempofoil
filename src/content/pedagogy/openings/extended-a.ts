@@ -191,7 +191,7 @@ const briefs: Brief[] = [
         "e3 e5 c4 d6 Nc3 Nc6 b3 Nf6 f4",
         "exf4",
         [
-          "After the exchange on f4 White's king is open and the b2 bishop is still at home on c1.",
+          "After the exchange on f4 White's king is open and the dark-squared bishop is still on c1.",
           "Tras el cambio en f4 el rey blanco queda abierto y el alfil sigue en c1.",
         ],
       ],
@@ -419,7 +419,7 @@ const briefs: Brief[] = [
       ],
       b: [
         "Develop as you would with White. If White castles short, the h3 pawn can become a target for a bishop on c8.",
-        "Desarrolla como lo harías con blancas. Si las blancas enrocan corto, el peón de h3 puede ser un blanco para el alfil de c8.",
+        "Desarrolla como lo harías con blancas. Si las blancas enrocan corto, el peón de h3 puede ser un objetivo para el alfil de c8.",
       ],
     },
   },
@@ -990,7 +990,7 @@ const briefs: Brief[] = [
         "d3 g6 g4",
         "d5",
         [
-          "The g4 pawn loses its guard idea and the c8 bishop now looks straight at it.",
+          "The g4 pawn is left exposed: the c8 bishop now looks straight at it.",
           "El peón de g4 queda expuesto: el alfil de c8 ahora lo mira de frente.",
         ],
       ],
@@ -1192,8 +1192,8 @@ const briefs: Brief[] = [
       [
         "c3 e5 d4 exd4 cxd4 d5",
         [
-          "A symmetrical structure known from the Exchange Slav or Caro-Kann appears.",
-          "Aparece una estructura simétrica conocida por la variante del Cambio en la Eslava o la Caro-Kann.",
+          "The Exchange Queen's Gambit (Carlsbad) structure appears; it is not symmetrical.",
+          "Aparece la estructura del Gambito de Dama del Cambio (Carlsbad), que no es simétrica.",
         ],
       ],
       [
@@ -1216,8 +1216,8 @@ const briefs: Brief[] = [
     ],
     plans: {
       w: [
-        "In the symmetrical structure develop Nc3, Bf4 and e3, and use the c-file for a rook.",
-        "En la estructura simétrica desarrolla Nc3, Bf4 y e3, y usa la columna c para una torre.",
+        "In the Carlsbad structure develop Nc3, Bf4 and e3, and use the c-file for a rook.",
+        "En la estructura Carlsbad desarrolla Nc3, Bf4 y e3, y usa la columna c para una torre.",
       ],
       b: [
         "Mirror White's development and bring the c8 bishop to f5 before playing …e6.",
@@ -1490,8 +1490,8 @@ const briefs: Brief[] = [
       [
         "e3 e5 d4 exd4 exd4 d5 Nf3",
         [
-          "The symmetrical Exchange French appears with White a move ahead.",
-          "Aparece la simétrica Francesa del Cambio con una jugada más para las blancas.",
+          "This is exactly the Exchange French, with no extra tempo.",
+          "Es exactamente la Francesa del Cambio, sin tiempo extra.",
         ],
       ],
       [
@@ -1548,8 +1548,8 @@ const briefs: Brief[] = [
     ],
     squares: {
       b4: [
-        "No white pawn can attack a piece here comfortably after a4.",
-        "Tras a4, ningún peón blanco puede atacar cómodamente una pieza situada aquí.",
+        "After a4 there is no a3; only c3 can chase a piece from here.",
+        "Tras a4 ya no existe a3; solo c3 puede echar una pieza de aquí.",
       ],
     },
     breaks: [
@@ -1807,7 +1807,7 @@ const briefs: Brief[] = [
       ],
       b: [
         "Retreat the queen before it becomes a target, then press d4 with …Nc6.",
-        "Retira la dama antes de que sea un blanco y presiona d4 con …Nc6.",
+        "Retira la dama antes de que sea un objetivo y presiona d4 con …Nc6.",
       ],
     },
   },
@@ -2039,7 +2039,7 @@ const briefs: Brief[] = [
     ],
     white: ["Play e4 with tempo against the f5 bishop.", "Juega e4 ganando tiempo contra el alfil de f5."],
     black: [
-      "Give the bishop the h7 square with …h6 and keep it on the long diagonal.",
+      "Give the bishop the h7 square with …h6 and keep it on its diagonal.",
       "Dale al alfil la casilla h7 con …h6 y consérvalo en su diagonal.",
     ],
     squares: {
@@ -2275,7 +2275,7 @@ const briefs: Brief[] = [
         "c4 Nf6 Nf3 g6 b4 Bg7 Bb2 O-O e3 d6",
         [
           "With the f8 bishop on g7, b4 is no longer a target.",
-          "Con el alfil de f8 en g7, b4 deja de ser un blanco.",
+          "Con el alfil de f8 en g7, b4 deja de ser un objetivo.",
         ],
       ],
       [
@@ -2934,7 +2934,7 @@ const briefs: Brief[] = [
     level: 3,
     idea: [
       "Black blocks the c-pawn and lets White gain time with d5, hoping that the advanced center becomes a target.",
-      "Las negras bloquean su peón c y permiten que las blancas ganen tiempo con d5, con la esperanza de que ese centro avanzado sea un blanco.",
+      "Las negras bloquean su peón c y permiten que las blancas ganen tiempo con d5, con la esperanza de que ese centro avanzado sea un objetivo.",
     ],
     white: [
       "Gain space with d5 at a moment when the c6 knight has no good square.",
@@ -3399,7 +3399,7 @@ const briefs: Brief[] = [
     squares: {
       e5: [
         "This pawn is the first target because only pieces or f4 can defend it.",
-        "Este peón es el primer blanco, porque solo pueden defenderlo las piezas o f4.",
+        "Este peón es el primer objetivo, porque solo pueden defenderlo las piezas o f4.",
       ],
       d5: [
         "No white pawn protects it after e4-e5 unless c4 is played.",

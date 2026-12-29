@@ -23,7 +23,7 @@ const candidates: Lesson = {
     ),
     t(
       "Step 1: ask what your opponent threatens. Step 2: list your checks, captures and threats. Step 3: calculate each one, the most forcing first.",
-      "Paso 1: pregunta qué amenaza tu rival. Paso 2: anota tus jaques, capturas y amenazas. Paso 3: calcula cada una, primero la más forzada.",
+      "Paso 1: pregunta qué amenaza tu rival. Paso 2: anota tus jaques, capturas y amenazas. Paso 3: calcula cada una, primero la que más obliga al rival.",
     ),
     t(
       "Step 4: compare the final positions. Step 5: before you move, look for a simple reply you may have missed.",
@@ -216,8 +216,8 @@ const candidates: Lesson = {
       stage: "transfer",
       fen: "6k1/R5p1/p3r3/1p5p/3KN1b1/8/P6P/8 w - - 1 47",
       prompt: t(
-        "An endgame without queens. Compare the checks Rxg7+, Nf6+ and Ra8+. Which one wins the rook?",
-        "Un final sin damas. Compara los jaques Rxg7+, Nf6+ y Ra8+. ¿Cuál gana la torre?",
+        "An endgame without queens. White has three checks. Compare them. Which one wins the rook?",
+        "Un final sin damas. Las blancas tienen tres jaques. Compáralos. ¿Cuál gana la torre?",
       ),
       idea: t(
         "You need two checks in a row. The second one should come from the knight.",
@@ -349,8 +349,8 @@ const checks: Lesson = {
       stage: "guided",
       fen: "r2n1k1r/pp3ppp/4n3/1Q6/8/8/q2B1PPP/4R1K1 w - - 2 20",
       prompt: t(
-        "Two pieces can check from b4. Which check is the right one?",
-        "Dos piezas pueden dar jaque desde b4. ¿Cuál es el jaque correcto?",
+        "Two pieces can check from the same square. Which check is the right one?",
+        "Dos piezas pueden dar jaque desde la misma casilla. ¿Cuál es el jaque correcto?",
       ),
       idea: t(
         "The queen has a better square of her own on the last rank. Which piece should prepare it?",
@@ -599,8 +599,8 @@ const captures: Lesson = {
       line: ["Rxa1", "d1=Q+", "Rxd1", "Rxd1+", "Kh2"],
       source: "lichess:3vdZ6",
       explanation: t(
-        "The rook takes the queen and returns to d1 to take the new one. White loses the rook but keeps the queen. After Qxd2 Black exchanges everything on d1 and stays a rook up.",
-        "La torre captura la dama y vuelve a d1 para capturar la nueva. Las blancas pierden la torre pero conservan la dama. Tras Qxd2 las negras cambian todo en d1 y quedan con una torre de más.",
+        "The rook takes the queen and returns to d1 to take the new one. White loses the rook but keeps the queen. After Qxd2 Black exchanges everything on d1 and stays a rook and a knight up.",
+        "La torre captura la dama y vuelve a d1 para capturar la nueva. Las blancas pierden la torre pero conservan la dama. Tras Qxd2 las negras cambian todo en d1 y quedan con torre y caballo de más.",
       ),
     },
     {
@@ -830,8 +830,8 @@ const threats: Lesson = {
       stage: "independent",
       fen: "r4rk1/ppp1qppp/3b4/4p3/4P1b1/nPP3P1/2Q1NPBP/R1B2RK1 w - - 0 15",
       prompt: t(
-        "White takes on a3 and Black recaptures. The idea needs a quiet move later. How does it start?",
-        "Las blancas capturan en a3 y las negras recapturan. La idea necesita después una jugada tranquila. ¿Cómo empieza?",
+        "White gives up a piece and Black recaptures. The idea needs a quiet move later. How does it start?",
+        "Las blancas entregan una pieza y las negras recapturan. La idea necesita después una jugada tranquila. ¿Cómo empieza?",
       ),
       idea: t(
         "Choose the capture that leaves the black bishop on the edge, with your rook behind it.",

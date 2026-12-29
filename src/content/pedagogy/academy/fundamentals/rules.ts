@@ -448,7 +448,7 @@ const checkmate: Lesson = {
       solutions: ["Rh7#", "Qh7#"],
       source: "lichess:XzHIf",
       explanation: t(
-        "On h7 the rook is protected by the queen, and the queen by the rook, so both captures of that square mate. The rook on g8 blocks its own king.",
+        "On h7 the rook is protected by the queen, and the queen by the rook, so both moves to that square give mate. The rook on g8 blocks its own king.",
         "En h7 la dama protege la torre y la torre protege la dama, así que las dos jugadas dan mate. La torre de g8 tapa a su propio rey.",
       ),
     },
@@ -467,7 +467,7 @@ const checkmate: Lesson = {
       solutions: ["Qg4#"],
       source: "lichess:lIg28",
       explanation: t(
-        "The knight on f6 protects the queen on g4. She covers h4 and g3, and White's own pawns occupy g2 and h2. An open king can be mated in the middle of the board too.",
+        "The knight on f6 protects the queen on g4. She covers h4 and g3, and White's own pawns occupy g2 and h2. An open king can be mated away from its corner too.",
         "El caballo de f6 protege la dama en g4. Ella cubre h4 y g3, y los peones blancos ocupan g2 y h2. Un rey expuesto también recibe mate lejos de su rincón.",
       ),
     },

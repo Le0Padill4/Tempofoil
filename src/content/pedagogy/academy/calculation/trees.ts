@@ -812,8 +812,8 @@ const trees: Lesson = {
       difficulty: 4,
       fen: "4rrk1/3R1p1p/ppb3p1/2q5/2B2p2/PQP2P2/6PP/5R1K w - - 2 24",
       prompt: t(
-        "Two white pieces can take on f7. Check all the replies. Which capture wins?",
-        "Dos piezas blancas pueden capturar en f7. Revisa todas las respuestas. ¿Qué captura gana?",
+        "Two white pieces can take the same pawn. Check all the replies. Which capture wins?",
+        "Dos piezas blancas pueden capturar el mismo peón. Revisa todas las respuestas. ¿Qué captura gana?",
       ),
       idea: t(
         "In the branch where Black recaptures, look at the diagonal of your queen.",

@@ -149,8 +149,8 @@ const coordination: Lesson = {
       stage: "independent",
       fen: "r1bqkb1r/p2n1ppp/2p1pn2/1p6/3P4/2NBPN2/PP3PPP/R1BQK2R b KQkq - 1 8",
       prompt: {
-        en: "In this Meran, Black's knights protect each other. Which bishop move adds a piece that aims at e4?",
-        es: "En esta Merano, los caballos negros se protegen entre sí. ¿Qué jugada de alfil suma una pieza que apunta a e4?",
+        en: "In this Meran, Black's knights protect each other. Which bishop move prepares pressure on e4?",
+        es: "En esta Merano, los caballos negros se protegen entre sí. ¿Qué jugada de alfil prepara presión sobre e4?",
       },
       idea: {
         en: "The b-pawn has moved, so a new square is free behind it.",

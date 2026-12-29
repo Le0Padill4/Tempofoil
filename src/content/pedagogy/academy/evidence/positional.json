@@ -1226,15 +1226,15 @@
     "method": "editorial"
   },
   "positional-bishop-pair/two-against-one": {
-    "hash": "v-3026a55821dc0d05",
+    "hash": "v-8f97f40be906a8d4",
     "method": "engine",
     "depth": 18,
     "verdict": "white-wins",
     "lines": [
       {
-        "san": "a6",
-        "cp": 551,
-        "pv": ["a6", "Kf1", "f6", "Bc5", "Kf7", "Bd5+"]
+        "san": "Bb4",
+        "cp": 318,
+        "pv": ["Bb4", "Bxb7", "Ke7", "Ke2", "Kd6", "Kd3"]
       }
     ]
   },

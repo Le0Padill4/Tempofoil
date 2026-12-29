@@ -155,8 +155,8 @@ const bishopPair: Lesson = {
       stage: "guided",
       fen: "rnbq1rk1/pppp1ppp/4pn2/8/2PP4/P1b5/1PQ1PPPP/R1B1KBNR w KQ - 0 6",
       prompt: {
-        en: "Black has taken on c3 with check. Which recapture gives White the bishop pair without doubling pawns?",
-        es: "Las negras tomaron en c3 con jaque. ¿Qué captura les da a las blancas la pareja de alfiles sin doblar peones?",
+        en: "Black has given up a bishop for a knight, with check. Which recapture gives White the bishop pair without doubling pawns?",
+        es: "Las negras cambiaron su alfil por un caballo, con jaque. ¿Qué captura les da a las blancas la pareja de alfiles sin doblar peones?",
       },
       idea: {
         en: "White prepared this moment on move four.",
@@ -273,25 +273,25 @@ const bishopPair: Lesson = {
     {
       id: "positional-bishop-pair/two-against-one",
       stage: "transfer",
-      fen: "6k1/pp3ppp/2n5/8/8/1P2B1P1/P3PPBP/6K1 b - - 0 1",
+      fen: "5k2/pp2bppp/1n6/8/8/1P2B1P1/P4PBP/5K2 b - - 0 1",
       prompt: {
-        en: "In this endgame Black has a knight and White has two bishops. Which side is clearly better, and why?",
-        es: "En este final las negras tienen un caballo y las blancas dos alfiles. ¿Quién está claramente mejor y por qué?",
+        en: "In this endgame Black has a bishop and a knight, White has two bishops, and the pawns are equal. Who is better, and why?",
+        es: "En este final las negras tienen alfil y caballo, las blancas dos alfiles, y hay los mismos peones. ¿Quién está mejor y por qué?",
       },
       idea: {
         en: "Count the pieces first. Then ask whether the diagonals are open.",
         es: "Cuenta primero las piezas. Luego pregúntate si las diagonales están abiertas.",
       },
       explanation: {
-        en: "The bishops attack b7 and a7 through the knight and across the open board, and White is a piece up. The pair is strongest when few pawns stand in the way.",
-        es: "Los alfiles apuntan a b7 y a7 en un tablero abierto, y las blancas tienen una pieza de más. La pareja es más fuerte cuando pocos peones estorban.",
+        en: "The bishops hit two targets on two colors from far away: b7 and the knight on b6. Black cannot cover everything and loses a pawn. The pair is strongest when few pawns stand in the way.",
+        es: "Los alfiles atacan desde lejos dos objetivos de distinto color: b7 y el caballo de b6. Las negras no pueden cubrirlo todo y pierden un peón. La pareja es más fuerte cuando pocos peones estorban.",
       },
       options: [
         {
           id: "a",
           text: {
-            en: "White: an extra piece and open diagonals on both colours",
-            es: "Las blancas: una pieza de más y diagonales abiertas en los dos colores",
+            en: "White: open diagonals on both colours",
+            es: "Las blancas: diagonales abiertas en los dos colores",
           },
         },
         {
@@ -312,7 +312,7 @@ const bishopPair: Lesson = {
       correct: "a",
       rule: {
         type: "verdict",
-        expect: "white-better",
+        expect: "white-wins",
       },
     },
   ],

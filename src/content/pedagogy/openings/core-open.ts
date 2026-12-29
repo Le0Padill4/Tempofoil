@@ -300,7 +300,7 @@ export const coreOpen: OpeningProfile[] = [
       ),
       plan(
         "b",
-        "Mantén un caballo firme en d5, cambia piezas y convierte d4 en un blanco. En las líneas con d3, prepara …Be6 y …d5.",
+        "Mantén un caballo firme en d5, cambia piezas y convierte d4 en un objetivo. En las líneas con d3, prepara …Be6 y …d5.",
         "Keep a knight firm on d5, trade pieces and turn d4 into a target. In the d3 lines, prepare …Be6 and …d5.",
       ),
     ],
@@ -349,7 +349,7 @@ export const coreOpen: OpeningProfile[] = [
         "b",
         "B",
         "d6",
-        "Apoya a los peones de e5 y e4 y apunta al enroque blanco.",
+        "Apoya al peón e y apunta al enroque blanco.",
         "It supports the e-pawn and points at White's castled king.",
       ),
     ],
@@ -366,7 +366,7 @@ export const coreOpen: OpeningProfile[] = [
       ),
       sq(
         "e4",
-        "Es el blanco de …Nf6 y, más tarde, la casilla que gana un peón negro para expulsar al caballo de f3.",
+        "Es el objetivo de …Nf6 y, más tarde, la casilla que gana un peón negro para expulsar al caballo de f3.",
         "It is the target of …Nf6 and later the square a black pawn takes to kick the f3 knight.",
       ),
     ],
@@ -579,8 +579,8 @@ export const coreOpen: OpeningProfile[] = [
       slip(
         "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1 Nd6 Nxe5 Nxb5",
         "Nxc6+",
-        "Tomar el alfil olvida que el rey negro está en la columna de la torre. El jaque descubierto cuesta la dama; …Be7 era necesario.",
-        "Taking the bishop forgets that Black's king shares a file with the rook. The discovered check costs the queen; …Be7 was needed.",
+        "Tomar el alfil olvida que el rey negro está en la columna de la torre. El jaque descubierto cuesta la dama; …Be7 o …Nxe5 eran correctas.",
+        "Taking the bishop forgets that Black's king shares a file with the rook. The discovered check costs the queen; …Be7 or …Nxe5 was right.",
       ),
     ],
     plans: [
@@ -602,7 +602,7 @@ export const coreOpen: OpeningProfile[] = [
     family: "Scotch Game",
     tier: "core",
     idea: t(
-      "Con d4 en la tercera jugada las blancas abren el centro sin preparación. A cambio de esa libertad, el caballo de d4 se vuelve un blanco inmediato.",
+      "Con d4 en la tercera jugada las blancas abren el centro sin preparación. A cambio de esa libertad, el caballo de d4 se vuelve un objetivo inmediato.",
       "With d4 on move three White opens the center without preparation. In return for that freedom, the d4 knight becomes an immediate target.",
     ),
     white: t(
@@ -1331,7 +1331,7 @@ export const coreOpen: OpeningProfile[] = [
         "b",
         "N",
         "d4",
-        "Contra Bb5 ataca al alfil y evita la clavada.",
+        "Contra Bb5 ataca al alfil y evita la presión sobre c6.",
         "Against Bb5 it attacks the bishop and avoids the pressure on c6.",
       ),
     ],
@@ -1624,7 +1624,7 @@ export const coreOpen: OpeningProfile[] = [
       ),
       sq(
         "e6",
-        "En las líneas con …e6 es el blanco de Bc4, f4-f5 y sacrificios.",
+        "En las líneas con …e6 es el objetivo de Bc4, f4-f5 y sacrificios.",
         "In the …e6 lines it is the target of Bc4, f4-f5 and sacrifices.",
       ),
     ],
@@ -2076,7 +2076,7 @@ export const coreOpen: OpeningProfile[] = [
       ),
       line(
         "e4 c5 Nc3 e6 g3 d5 exd5 exd5 Bg2 Nf6",
-        "Las negras evitan el juego lento y rompen con …d5. El peón de d5 da espacio y es blanco de g2 y c3.",
+        "Las negras evitan el juego lento y rompen con …d5. El peón de d5 da espacio y es objetivo desde g2 y c3.",
         "Black avoids slow play and breaks with …d5. The d5 pawn gives space and is a target for g2 and c3.",
       ),
     ],
@@ -2214,7 +2214,7 @@ export const coreOpen: OpeningProfile[] = [
       ),
       line(
         "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6",
-        "Variante del Cambio. Bd3 impide …Bf5, y las negras preparan …Bg4 o el ataque de minoría.",
+        "Variante del Cambio. Bd3 impide …Bf5, y las negras preparan …Bg4 o el ataque de minorías.",
         "Exchange Variation. Bd3 stops …Bf5, and Black prepares …Bg4 or a minority attack.",
       ),
     ],
@@ -2223,7 +2223,7 @@ export const coreOpen: OpeningProfile[] = [
         "mating-patterns",
         "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#",
         10,
-        "Mate ahogado temprano: la dama de e2 clava al peón de e7, así que nadie puede capturar al caballo de d6.",
+        "Mate de la coz temprano: la dama de e2 clava al peón de e7, así que nadie puede capturar al caballo de d6.",
         "An early smothered mate: the e2 queen pins the e7 pawn, so nothing can capture the d6 knight.",
       ),
       trick(
@@ -2694,7 +2694,7 @@ export const coreOpen: OpeningProfile[] = [
     family: "Modern Defense",
     tier: "core",
     idea: t(
-      "…g6 y …Bg7 llegan antes que …Nf6. Sin el caballo en f6 no hay blanco para e5, pero las blancas tienen manos libres, incluso para jugar c4.",
+      "…g6 y …Bg7 llegan antes que …Nf6. Sin el caballo en f6 e5 no ataca nada, pero las blancas tienen manos libres, incluso para jugar c4.",
       "…g6 and …Bg7 come before …Nf6. With no knight on f6 there is no target for e5, but White has a free hand, even for c4.",
     ),
     white: t(

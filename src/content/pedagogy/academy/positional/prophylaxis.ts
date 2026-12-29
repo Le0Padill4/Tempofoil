@@ -46,8 +46,8 @@ const prophylaxis: Lesson = {
           es: "Las blancas le quitan g4 al alfil.",
         },
         {
-          en: "Black gains space on the queenside.",
-          es: "Las negras ganan espacio en el flanco de dama.",
+          en: "Black attacks the bishop and frees the c-pawn.",
+          es: "Las negras atacan el alfil y liberan el peón c.",
         },
         {
           en: "The bishop keeps an eye on e4.",

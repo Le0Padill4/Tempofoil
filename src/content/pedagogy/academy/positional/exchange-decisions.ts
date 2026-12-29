@@ -155,8 +155,8 @@ const exchangeDecisions: Lesson = {
       stage: "guided",
       fen: "r2q1rk1/pb1n1pbp/1p1p2p1/7n/3BP3/3B1P2/PP1QN1PP/R3RNK1 w - - 0 1",
       prompt: {
-        en: "Black's bishop on g7 is the main guard of the dark squares near the king. Which trade removes it?",
-        es: "El alfil negro de g7 es el principal defensor de las casillas oscuras junto al rey. ¿Qué cambio lo elimina?",
+        en: "One black piece is the main guard of the dark squares near the king. Which trade removes it?",
+        es: "Una pieza negra es la principal defensora de las casillas oscuras junto al rey. ¿Qué cambio lo elimina?",
       },
       idea: {
         en: "Your dark-squared bishop already looks along the same diagonal.",
@@ -173,8 +173,8 @@ const exchangeDecisions: Lesson = {
       stage: "independent",
       fen: "r2q1rk1/pp2bppp/2np1n2/4p1B1/4P3/2N2N2/PPP2PPP/R2Q1RK1 w - - 0 1",
       prompt: {
-        en: "White wants a knight on d5 that cannot be traded by the knight on f6. Which trade prepares it?",
-        es: "Las blancas quieren un caballo en d5 que el caballo de f6 no pueda cambiar. ¿Qué cambio lo prepara?",
+        en: "White wants a knight on d5 that no black knight can trade. Which trade prepares it?",
+        es: "Las blancas quieren un caballo en d5 que ningún caballo negro pueda cambiar. ¿Qué cambio lo prepara?",
       },
       idea: {
         en: "Remove the piece that guards the hole, even if it costs a bishop.",

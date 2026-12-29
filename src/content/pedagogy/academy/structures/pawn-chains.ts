@@ -131,8 +131,8 @@ const pawnChains: Lesson = {
         es: "Otro atacante sobre e4.",
       },
       {
-        en: "White makes f3 the new base.",
-        es: "Las blancas convierten f3 en la nueva base.",
+        en: "The pawn on f3 supports e4 and becomes the new target.",
+        es: "El peón de f3 refuerza e4 y será el nuevo objetivo.",
       },
       {
         en: "Black gains space and will aim at the new base with …g5 and …g4.",
@@ -275,7 +275,7 @@ const pawnChains: Lesson = {
         es: "Esta Benoni cerrada tiene el centro bloqueado. ¿Qué ruptura negra ataca el peón de e4 que sostiene d5?",
       },
       idea: {
-        en: "Which black pawn can reach a square beside e4 on the next rank?",
+        en: "Which black pawn can reach a square from which it attacks e4?",
         es: "¿Qué peón negro puede llegar a una casilla desde la que ataque e4?",
       },
       explanation: {

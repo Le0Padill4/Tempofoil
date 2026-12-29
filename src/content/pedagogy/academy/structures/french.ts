@@ -106,8 +106,8 @@ const french: Lesson = {
           es: "Las blancas se desarrollan.",
         },
         {
-          en: "Black supports c5 and d4.",
-          es: "Las negras apoyan c5 y d4.",
+          en: "Black develops and attacks d4.",
+          es: "Las negras se desarrollan y atacan d4.",
         },
         {
           en: "White prepares to castle.",
