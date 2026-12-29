@@ -299,8 +299,8 @@ export default function Insights({
                   <small className="muted">
                     {fraction(prep.prepared, prep.total)}{" "}
                     {t(
-                      "decisions had a prepared reply in your first ten moves.",
-                      "decisiones con respuesta preparada en tus diez primeras jugadas.",
+                      "decisions prepared, counting the first ten moves and later repertoire positions.",
+                      "decisiones preparadas entre tus diez primeras jugadas y las posiciones posteriores de tu repertorio.",
                     )}
                   </small>
                 </div>

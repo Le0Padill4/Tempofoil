@@ -83,7 +83,9 @@ export const pipelineSchema = z.object({
 const reportSchema = z
   .object({
     engine: z.literal(ENGINE_VERSION),
-    classifier: z.enum(["tempofoil-wdl/2", "tempofoil-wdl/3", CLASSIFIER_VERSION]).optional(),
+    classifier: z
+      .enum(["tempofoil-wdl/2", "tempofoil-wdl/3", "tempofoil-wdl/4", CLASSIFIER_VERSION])
+      .optional(),
     pipeline: pipelineSchema.optional(),
     settings: settingsSchema,
     positions: z.array(evaluationSchema).max(2049),
@@ -221,7 +223,9 @@ export function phaseOf(fen: string, ply: number, known = false): Assessment["ph
 
 export function reportStage(a?: Analysis) {
   if (!a) return "pending" as const;
-  if (a.pipeline && a.classifier === CLASSIFIER_VERSION) return a.pipeline.stage;
+  // Finished legacy pipelines are historical evidence, not a request to re-run
+  // the entire library whenever the educational rubric changes.
+  if (a.pipeline) return a.pipeline.stage;
   if (a.moves.every((m) => m.depth >= 18 && m.grade !== "uncertain") && a.settings.multiPV >= 2)
     return "verified" as const;
   if (a.settings.depth >= 14 && a.settings.multiPV >= 2 && a.moves.every((m) => m.depth >= 14))
@@ -229,33 +233,47 @@ export function reportStage(a?: Analysis) {
   return "preliminary" as const;
 }
 
-// Compare achieved evidence, not a requested search preset. A selected-ply
-// refinement may retain all other rows from the previous report verbatim.
+// A comparison always travels with its own root and alternatives. Replacing
+// a single line would compare scores from different MultiPV searches.
+export function improvesDecision(old: Assessment, before: Evaluation, next: Assessment, after: Evaluation) {
+  if (next.depth !== after.depth || next.depth < old.depth) return false;
+  if (old.grade !== "uncertain" && next.grade === "uncertain" && old.checked) return false;
+  if (next.depth > old.depth) return true;
+  if ((old.grade === "uncertain") !== (next.grade === "uncertain")) return next.grade !== "uncertain";
+  if (!!old.checked !== !!next.checked) return !!next.checked;
+  if ((old.stability === "consistent") !== (next.stability === "consistent"))
+    return next.stability === "consistent";
+  if (after.lines.length !== before.lines.length) return after.lines.length > before.lines.length;
+  if (old.best !== next.best) return false;
+  if (!!before.wdl !== !!after.wdl) return !!after.wdl;
+  const recorded = old.playedPV?.length ?? 0;
+  const proposed = next.playedPV?.length ?? 0;
+  const previousPV = before.lines[0]?.pv.length ?? 0;
+  const nextPV = after.lines[0]?.pv.length ?? 0;
+  return proposed >= recorded && nextPV >= previousPV && (proposed > recorded || nextPV > previousPV);
+}
+
+// True means that at least one pair can improve. Always publish through
+// mergeAnalysis so a gain at another index never demotes this one.
 export function strongerReport(previous: Analysis | undefined, next: Analysis) {
   if (!previous) return true;
-  if (next.moves.length !== previous.moves.length) return false;
+  if (next.engine !== previous.engine || next.moves.length !== previous.moves.length) return false;
   let gain = false;
   for (const [i, old] of previous.moves.entries()) {
     const m = next.moves[i];
-    const before = previous.positions[i].lines.length;
-    const after = next.positions[i].lines.length;
-    if (
-      m.fen !== old.fen ||
-      m.san !== old.san ||
-      m.depth < old.depth ||
-      (m.depth === old.depth && after < before)
-    )
-      return false;
-    if (m.depth > old.depth || after > before || (m.checked && !old.checked)) gain = true;
+    if (m.fen !== old.fen || m.san !== old.san || m.uci !== old.uci || m.color !== old.color) return false;
+    if (improvesDecision(old, previous.positions[i], m, next.positions[i])) gain = true;
   }
-  if (gain || (previous.classifier !== next.classifier && next.classifier === CLASSIFIER_VERSION))
-    return true;
-  // An exhausted, inconclusive pass may retain every old position and only add
-  // the fact that the automatic budget has been used. Never rerun on reload.
   const prior = reportStage(previous);
+  const stage = next.pipeline?.stage;
   return (
-    (prior === "standard" || prior === "preliminary") &&
-    (next.pipeline?.stage === "verified" || next.pipeline?.stage === "insufficient")
+    gain ||
+    next.positions[next.moves.length]?.depth > previous.positions[next.moves.length]?.depth ||
+    (previous.classifier !== next.classifier &&
+      next.classifier === CLASSIFIER_VERSION &&
+      next.moves.every((m, i) => m.depth >= previous.moves[i].depth)) ||
+    (prior === "preliminary" && stage === "standard") ||
+    ((prior === "standard" || prior === "preliminary") && (stage === "verified" || stage === "insufficient"))
   );
 }
 

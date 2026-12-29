@@ -1,8 +1,11 @@
 import "./provider-status.css";
-import { useRef } from "react";
+import { useMemo, useRef, useSyncExternalStore } from "react";
 import { RefreshCw, CloudOff, CheckCircle2, Clock3, ClipboardPaste } from "lucide-react";
 import type { Game } from "../domain/game";
-import { hasPerspective } from "../domain/game";
+import { identifyColor, perspective } from "../domain/game";
+import { latestFinished } from "../application/post-game";
+import type { ProgressSource } from "./GameStatus";
+import { reportStage, type Analysis } from "../domain/analysis";
 import type { ProviderLink } from "../application/provider-sync";
 import type { ProviderController } from "./useProviderSync";
 import type { Lang } from "../domain/courses";
@@ -31,6 +34,8 @@ export function ProviderStatus({
   sync,
   lang,
   games,
+  progress,
+  analyses,
   provider,
   auto,
   paste,
@@ -39,6 +44,8 @@ export function ProviderStatus({
   sync: ProviderLink;
   lang: Lang;
   games: Game[];
+  progress: ProgressSource;
+  analyses?: Record<string, Analysis>;
   provider: ProviderController;
   auto: (value: boolean) => void;
   paste: () => void;
@@ -48,8 +55,13 @@ export function ProviderStatus({
   const chooser = useRef<HTMLInputElement>(null);
   const date = (n?: number) =>
     n ? new Date(n).toLocaleString(lang, { dateStyle: "short", timeStyle: "short" }) : "—";
-  const latest = games.find((g) => hasPerspective(g, sync));
-  const { state, error, count } = provider.status;
+  const latest = useMemo(() => latestFinished(games, sync), [games, sync]);
+  const side = latest && identifyColor(latest.white, latest.black, sync.username);
+  const opponent = latest && side && (side === "w" ? latest.black : latest.white);
+  const finish = latest && perspective(latest, sync)?.completedAt;
+  const active = useSyncExternalStore(progress.subscribe, () => progress.get()?.id);
+  const stage = reportStage(latest && analyses?.[latest.id]);
+  const { state, error, count, expecting, nextCheckAt } = provider.status;
   const busy = state === "checking";
   const problem = state === "error";
   const waiting = state === "waiting";
@@ -59,22 +71,26 @@ export function ProviderStatus({
       ? t("Offline", "Sin conexión")
       : problem
         ? error === "rate"
-          ? t("Provider rate limit. Retry later.", "Límite de consultas. Reintenta más tarde.")
+          ? t("Temporary rate limit", "Límite temporal de consultas")
           : t(
-              "Check interrupted. Your saved games are safe.",
-              "Consulta interrumpida. Tus partidas siguen guardadas.",
+              "Sync error. Your saved games are safe.",
+              "Error de sincronización. Tus partidas siguen guardadas.",
             )
         : busy
-          ? t("Checking new games…", "Consultando partidas…")
-          : waiting
-            ? t("Waiting for Chess.com", "Esperando a Chess.com")
-            : state === "new"
-              ? count === 1
-                ? t("New game found", "Nueva partida encontrada")
-                : t(count + " new games", count + " partidas nuevas")
-              : state === "updated"
-                ? t("Game data refreshed", "Datos actualizados")
-                : "Chess.com";
+          ? expecting
+            ? t("Looking for your latest game…", "Buscando tu última partida…")
+            : t("Checking new games…", "Consultando partidas…")
+          : expecting
+            ? t("Waiting for the archive to refresh", "Esperando actualización del proveedor")
+            : waiting
+              ? t("No new games", "Sin partidas nuevas")
+              : state === "new"
+                ? count === 1
+                  ? t("New game found", "Nueva partida encontrada")
+                  : t(count + " new games", count + " partidas nuevas")
+                : state === "updated"
+                  ? t("Game data refreshed", "Datos actualizados")
+                  : "Chess.com";
   return (
     <section className="refresh-card" aria-label={t("Game sync", "Sincronización de partidas")}>
       <div className="refresh-line">
@@ -83,8 +99,9 @@ export function ProviderStatus({
             <Icon size={17} /> {status}
           </strong>
           <small>
-            @{sync.username} · {t("Latest game", "Última partida disponible")}{" "}
-            {date(latest?.completedAt ?? latest?.date)}
+            @{sync.username}
+            {opponent && <> · vs. {opponent}</>}
+            {finish && <> · {date(finish)}</>}
           </small>
         </div>
         <button
@@ -100,15 +117,41 @@ export function ProviderStatus({
               : t("Refresh now", "Actualizar ahora")}
         </button>
       </div>
-      <AutomaticSwitch lang={lang} value={!!sync.auto} onChange={auto} />
-      {waiting && (
+      {latest && (active === latest.id || stage === "verified" || stage === "insufficient") && (
+        <small className="refresh-analysis">
+          {active === latest.id
+            ? t("Analyzing your game", "Analizando tu partida")
+            : stage === "verified"
+              ? t("Analysis available", "Análisis disponible")
+              : t("Partial analysis available", "Análisis disponible con evidencia limitada")}
+        </small>
+      )}
+      {problem && error === "rate" && sync.retryAt && (
         <p>
-          {t(
-            "Chess.com hasn't published your latest game yet. Import a PGN to analyze it now.",
-            "Chess.com todavía no ha publicado tu última partida. Puedes importar el PGN para analizarla ahora.",
-          )}
+          {t("Rate limit. Retry after", "Límite de consultas. Reintenta después de")} {date(sync.retryAt)}
         </p>
       )}
+      {expecting && !busy && !problem && state !== "offline" && nextCheckAt && (
+        <p>
+          {t(
+            "No newer game in the archive. Next check with the app open",
+            "El archivo aún no muestra otra partida. Próxima consulta con la app abierta",
+          )}{" "}
+          · {new Date(nextCheckAt).toLocaleTimeString(lang)}.{" "}
+          {t("You can import the PGN now.", "Puedes importar el PGN ahora.")}
+        </p>
+      )}
+      <button
+        type="button"
+        className="refresh-latest"
+        disabled={busy || (!expecting && state === "offline")}
+        onClick={expecting ? provider.stopWaiting : provider.expectGame}
+      >
+        {expecting
+          ? t("Stop checking", "Dejar de buscar")
+          : t("I just played a game", "Acabo de jugar una partida")}
+      </button>
+      <AutomaticSwitch lang={lang} value={!!sync.auto} onChange={auto} />
       <div className="refresh-line">
         <small>
           {t("Last check", "Última consulta")} · {date(sync.checkedAt ?? sync.at)}

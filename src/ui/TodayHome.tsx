@@ -1,4 +1,5 @@
 import { LearningSignals } from "./LearningSignals";
+import { latestReport } from "../application/latest-review";
 import { LatestGame, latestPosition } from "./LatestGame";
 import { useItinerary } from "./learning/useItinerary";
 import { snapshotValue } from "../application/snapshot-value";
@@ -39,6 +40,7 @@ const AcademyDiagram = lazy(() => import("./Workshop").then((m) => ({ default: m
 
 type HomeProps = Base & {
   progress?: import("./GameStatus").ProgressSource;
+  retryGame: (row: Report) => void;
   openGame: (g: Profile["games"][number]) => void;
   now: number;
   catalog?: typeof import("../infrastructure/eco");
@@ -60,16 +62,10 @@ export function TodayHome({
   planned,
   progress: source,
   openGame,
+  retryGame,
 }: HomeProps) {
   const t = tr(p.lang);
-  const newest = useMemo(
-    () =>
-      rows.reduce<Report | undefined>(
-        (last, r) => (!last || r.game.date > last.game.date ? r : last),
-        undefined,
-      ),
-    [rows],
-  );
+  const newest = useMemo(() => latestReport(rows), [rows]);
   const local = useMemo(
     () =>
       guide(
@@ -146,7 +142,21 @@ export function TodayHome({
   };
   return (
     <div className="home14">
-      {newest && <LatestGame p={p} source={source} row={newest} open={() => openGame(newest.game)} />}
+      {!newest && p.sync?.provider === "chess.com" && (
+        <button onClick={() => go("games/just-played")}>
+          {t("I just played a game", "Acabo de jugar una partida")}
+        </button>
+      )}
+      {newest && (
+        <LatestGame
+          go={go}
+          retry={() => retryGame(newest)}
+          p={p}
+          source={source}
+          row={newest}
+          open={() => openGame(newest.game)}
+        />
+      )}
       <header>
         <span>
           {greeting}

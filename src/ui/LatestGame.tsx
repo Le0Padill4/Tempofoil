@@ -1,4 +1,6 @@
-import { ArrowRight } from "lucide-react";
+import { lessonsFrom } from "../application/latest-review";
+import { useMemo } from "react";
+import { ArrowRight, RefreshCw, FileText, BookOpen, Repeat2 } from "lucide-react";
 import type { Profile } from "../application/profile";
 import { keyMoments, strongestLoss } from "../application/game-review";
 import type { Report } from "../domain/learning";
@@ -17,16 +19,25 @@ export function LatestGame({
   row,
   source,
   open,
+  go,
+  retry,
 }: {
   p: Profile;
   row: Report;
   source?: ProgressSource;
   open: () => void;
+  go: (path: string) => void;
+  retry: () => void;
 }) {
   const { game: g, opening } = row;
   const t = tr(p.lang);
   const a = p.analyses[g.id];
   const position = latestPosition(row, p);
+  const lesson = useMemo(() => (a ? lessonsFrom(a, g.color) : undefined), [a, g.color]);
+  const focus = lesson?.focus;
+  const pace = clockName(g.timeControl);
+  const course = opening && "id" in opening && typeof opening.id === "string" ? opening.id : undefined;
+  const resume = p.lastReview?.id === g.id ? p.lastReview : undefined;
   const own = g.color === "w";
   const rival = own ? g.black : g.white;
   const rating = own ? g.blackRating : g.whiteRating;
@@ -57,7 +68,8 @@ export function LatestGame({
         </div>
         <div className="latest-copy">
           <span>
-            {result} · {clock ?? g.timeControl} · {own ? t("White", "Blancas") : t("Black", "Negras")}
+            {result} · {(clock ?? pace) ? (clock ?? pace) + " · " : ""}{" "}
+            {own ? t("White", "Blancas") : t("Black", "Negras")}
           </span>
           <strong>
             vs. {rival} {rating && <small>{rating}</small>}
@@ -81,11 +93,54 @@ export function LatestGame({
             </div>
           )}
           <Performance game={g} analysis={a} history={p} lang={p.lang} compact />
+          {focus && (
+            <div className="latest-focus">
+              {t("Focus", "Para practicar")} · <strong>{focus[p.lang === "es" ? 1 : 0]}</strong>
+            </div>
+          )}
           <button type="button" className="primary" onClick={open}>
             {t("Review my latest game", "Revisar mi última partida")} <ArrowRight size={19} />
           </button>
         </div>
       </div>
+      <div className="latest-links">
+        {p.sync?.provider === "chess.com" && (
+          <button onClick={() => go("games/just-played")}>
+            <RefreshCw />
+            {t("I just played", "Acabo de jugar")}
+          </button>
+        )}
+        <button onClick={() => go("games/pgn")}>
+          <FileText />
+          {t("Open PGN", "Abrir PGN")}
+        </button>
+        {resume && resume.ply < g.moves.length && (
+          <button onClick={() => go("analysis/" + g.id + "/" + resume.ply)}>
+            <ArrowRight />
+            {t("Resume review", "Continuar revisión")}
+          </button>
+        )}
+        {!!lesson?.missed.length && (
+          <button onClick={retry}>
+            <Repeat2 />
+            {t("Retry my mistakes", "Reintentar mis errores")}
+          </button>
+        )}
+        {course && (
+          <button onClick={() => go("study/" + course + "/" + g.color)}>
+            <BookOpen />
+            {t("Learn this opening", "Aprender esta apertura")}
+          </button>
+        )}
+      </div>
     </section>
   );
+}
+function clockName(value: string) {
+  if (!value || value === "?" || value === "-") return;
+  const parts = value.match(/^(\d+)(?:\+(\d+))?$/);
+  if (!parts) return value;
+  return Number(parts[1]) % 60 === 0
+    ? Number(parts[1]) / 60 + " min" + (parts[2] ? " + " + parts[2] + " s" : "")
+    : value;
 }

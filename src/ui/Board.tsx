@@ -68,6 +68,8 @@ type Props = {
   onMove?: (san: string) => void;
   last?: string;
   arrows?: string[];
+  relations?: { from: string; to: string; kind: string; label: string }[];
+  demonstration?: boolean;
   marks?: string[];
   lang: Lang;
   onAnnotation?: (uci: string) => void;
@@ -206,6 +208,8 @@ export function Board({
   onMove,
   last,
   arrows = [],
+  relations,
+  demonstration,
   marks,
   lang,
   onArrow,
@@ -283,6 +287,7 @@ export function Board({
       select: dragSelect,
       drop,
     },
+    demonstration,
   );
   useLayoutEffect(() => {
     if (previous.current === key) return;
@@ -510,6 +515,11 @@ export function Board({
         </span>
       )}
       {arrows.length > 0 && <Arrows arrows={arrows} color={color} />}
+      {relations?.slice(0, 3).map((a) => (
+        <span key={a.from + a.to + a.kind} className="guide-ray" data-role={a.kind}>
+          <Arrows arrows={[a.from + a.to]} color={color} />
+        </span>
+      ))}
       {promote && <Promotion options={promote} lang={lang} choose={commit} />}
       <span className="board-message" aria-live="polite" aria-atomic="true">
         {message}

@@ -1,3 +1,6 @@
+import { gradeExercise, type DecisionSearch } from "../application/grade-exercise";
+import { acceptedMove, immediateVerdict, type Finding } from "../domain/exercise-verdict";
+import type { Game } from "../domain/game";
 import { retryLesson } from "../domain/retry-teacher";
 import { retreat } from "../domain/review-learning";
 import { useLearning } from "./learning/contract";
@@ -105,9 +108,13 @@ type Props = {
   restart: (session: Session) => void;
   describeAlternative: (q: Exercise, answer: string) => string | undefined;
   report?: Analysis;
+  sourceGame?: Game;
+  engine?: DecisionSearch;
+  cue?: (fen: string, solutions: string[]) => void;
+  onSearching?: (v: boolean) => void;
+  recentlySeen?: (fen: string, solutions: string[]) => boolean;
   notationLang?: Lang;
-  opening?: AtlasLine;
-  trainOpening?: (line: AtlasLine) => void;
+  trainOpening?: () => void;
   retry?: (items: Exercise[]) => void;
   loss?: { san: string; depth: number };
   lang: Lang;
@@ -283,7 +290,7 @@ export function Practice(props: Props) {
   );
   const interact = started ? undefined : () => begin(true);
   const timer = useStudyClock(
-    started && !!q && !(seed.answer && q.solutions.includes(seed.answer)),
+    started && !!q && !(seed.answer && (acceptedMove(seed.verdict) || q.solutions.includes(seed.answer))),
     session.elapsed ?? 0,
     !!session.paused,
     props.onTime,
@@ -478,8 +485,12 @@ function Task({
   update,
   line,
   report,
+  engine,
+  sourceGame,
+  cue,
+  recentlySeen,
+  onSearching,
   notationLang,
-  opening: sourceLine,
   automatic,
   replyText,
   courseStep,
@@ -514,7 +525,10 @@ function Task({
   const expired = timed && remaining === 0;
   const show = hint >= solutionLevel || expired;
   const explain = model || show;
-  const frame = useMemo(() => lessonFrame(q, answer, show, explain), [q, answer, show, explain]);
+  const frame = useMemo(
+    () => lessonFrame(q, answer, show, explain, attempt.verdict),
+    [q, answer, show, explain, attempt.verdict],
+  );
   const { success, side } = frame;
   const ply = q.ply ?? 0;
   const exam = !guidance && (session.masteryTest || q.line?.startsWith("deep-"));
@@ -596,20 +610,66 @@ function Task({
     onAttempt?.(changed, session.elapsed ?? 0);
   }
   const tick = useEffectEvent((turn: number) => {
-    if (turn === i && !document.hidden && !success && remaining > 0) change({ remaining: remaining - 1 });
+    if (turn === i && !document.hidden && !success && !search.current && remaining > 0)
+      change({ remaining: remaining - 1 });
   });
   useEffect(() => {
     if (!timed || success || expired) return;
     const timer = setInterval(() => tick(i), 1000);
     return () => clearInterval(timer);
   }, [success, timed, expired, i]);
-  function move(san: string) {
-    if (success) return;
-    const result = submitMove(q, session.mode, attempt, san);
+  const search = useRef<{ controller: AbortController; index: number; fen: string } | null>(null);
+  const [checking, status] = useState<{ index: number; finished: boolean }>();
+  const pendingCheck = checking?.index === i && !checking.finished;
+  useEffect(() => {
+    if (!pendingCheck || !onSearching) return;
+    onSearching(true);
+    return () => onSearching(false);
+  }, [onSearching, pendingCheck]);
+  useLayoutEffect(() => {
+    const cancel = () => {
+      if (search.current?.index === i && search.current.fen === q.fen) {
+        search.current.controller.abort();
+        search.current = null;
+      }
+    };
+    const suspend = () => {
+      if (document.hidden && search.current) {
+        cancel();
+        status({ index: i, finished: true });
+      }
+    };
+    document.addEventListener("visibilitychange", suspend);
+    return () => {
+      cancel();
+      document.removeEventListener("visibilitychange", suspend);
+    };
+  }, [i, q.fen]);
+  function apply(san: string, verdict: Finding) {
+    if (verdict === "unknown" || verdict === "illegal") {
+      status({ index: i, finished: true });
+      return;
+    }
+    status(undefined);
+    const assisted = attempt.assisted || recentlySeen?.(q.fen, q.solutions);
+    const result = submitMove(q, session.mode, { ...attempt, assisted }, san, verdict);
     arm(result.correct);
     update(result.attempt);
     if (result.record) onRecord(q, result.correct, result.assisted, result.attempt, session.elapsed ?? 0);
     else onAttempt?.(result.attempt, session.elapsed ?? 0);
+  }
+  async function move(san: string) {
+    if (success || search.current) return;
+    const verdict = immediateVerdict(q, san);
+    if (verdict !== "unknown" || !engine) return apply(san, verdict);
+    const controller = new AbortController();
+    search.current = { controller, index: i, fen: q.fen };
+    status({ index: i, finished: false });
+    const found = await gradeExercise(q, san, engine, controller.signal, sourceGame);
+    if (!controller.signal.aborted && search.current?.controller === controller) {
+      search.current = null;
+      apply(san, found);
+    }
   }
   const context = {
     lang,
@@ -648,6 +708,29 @@ function Task({
     opening && wrong
       ? (chapter && londonDetour(ply, answer, q.solutions[0], lang)) || describeAlternative(q, answer)
       : undefined;
+  const verdictLabel =
+    attempt.verdict &&
+    {
+      lessPrecise: t(
+        "A playable idea, but less precise in the engine comparison.",
+        "La idea es jugable, aunque la comparación del motor muestra una opción más precisa.",
+      ),
+      missedMate: t(
+        "That move does not give immediate mate. Look at checks and escape squares.",
+        "No es mate inmediato. Comprueba los jaques y las escapatorias.",
+      ),
+      inaccuracy: t("The engine confirms an inaccuracy.", "El motor confirma una imprecisión."),
+      mistake: t("The engine confirms a mistake.", "El motor confirma un error."),
+      blunder: t("The engine confirms a major error.", "El motor confirma un error grave."),
+      good: t(
+        "Good alternative after comparing both moves.",
+        "Buena alternativa tras comparar ambas jugadas.",
+      ),
+      equivalent: t("Equivalent line verified by Stockfish.", "Stockfish verificó que es equivalente."),
+      solution: "",
+      outside: "",
+      mate: "",
+    }[attempt.verdict];
   const feedback = spanish
     ? t(
         "That’s the Spanish Opening (Ruy López). It targets the knight on c6. Here, try to put pressure on f7 with the bishop.",
@@ -763,7 +846,7 @@ function Task({
                   : (finalReply?.marks ?? visual?.marks ?? marks)
             }
             color={orientation}
-            onMove={success ? undefined : move}
+            onMove={success || pendingCheck ? undefined : move}
             last={finalReply?.uci ?? frame.last}
             arrows={
               finalReply
@@ -898,6 +981,25 @@ function Task({
               )}
             </div>
           </div>
+          {checking?.index === i && (
+            <p role="status">
+              {checking.finished
+                ? t(
+                    "Not enough evidence to grade this move. It does not count as a miss.",
+                    "Faltan pruebas para calificar esta jugada. No cuenta como fallo.",
+                  )
+                : t("Checking your alternative with Stockfish…", "Comprobando tu alternativa con Stockfish…")}
+            </p>
+          )}
+          {answer && verdictLabel && <small role="status">{verdictLabel}</small>}
+          {success && attempt.assisted && (
+            <small>
+              {t(
+                "Assisted practice · try later without help",
+                "Práctica con ayuda · repítela más tarde sin pistas",
+              )}
+            </small>
+          )}
           <div className="taskActions">
             {success ? (
               <button className="primary" onClick={() => (waiting ? showLast(true) : next(i + 1, wins))}>
@@ -908,8 +1010,11 @@ function Task({
               <>
                 <button
                   className="hint"
-                  disabled={show}
-                  onClick={() => change({ hint: model ? solutionLevel : hint + 1 })}
+                  disabled={show || pendingCheck}
+                  onClick={() => {
+                    cue?.(q.fen, q.solutions);
+                    change({ hint: model ? solutionLevel : hint + 1, assisted: true });
+                  }}
                 >
                   <Lightbulb />
                   {model
@@ -1133,8 +1238,8 @@ function Task({
                 {t("Recommended line", "Línea recomendada")} ·{" "}
                 {best.pv.slice(0, 6).map(displayMove).join(" ")}
               </strong>
-              {trainOpening && sourceLine && (
-                <button onClick={() => trainOpening(sourceLine)}>
+              {trainOpening && (
+                <button onClick={trainOpening}>
                   {t("Practice this entire opening", "Practicar la apertura completa")}
                 </button>
               )}

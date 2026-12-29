@@ -1,0 +1,143 @@
+.v2-coach[open] {
+  padding: 0 0.9rem;
+  background: var(--panel);
+  border: 0;
+  border-radius: 14px;
+}
+.v2-coach .coach-body {
+  gap: 12px;
+}
+.v2-coach .coach-answer {
+  padding-inline-start: 12px;
+  line-height: 1.5;
+}
+.v2-coach .coach-answer small {
+  line-height: 1.45;
+  color: var(--muted);
+}
+.v2-coach .coach-pv {
+  width: 100%;
+  justify-content: stretch;
+  overflow-wrap: anywhere;
+}
+.v2-coach .coach-questions,
+.v2-questions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr));
+  gap: 6px;
+}
+.v2-coach .coach-questions button,
+.v2-coach .v2-questions button {
+  text-align: start;
+  justify-content: start;
+  line-height: 1.35;
+}
+.v2-coach .coach-questions button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.lesson-level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.lesson-level select {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 1rem;
+  padding-inline: 9px;
+}
+.v2-quick,
+.v2-compare {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.rv .v2-quick button,
+.rv .v2-compare button {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1 1 110px;
+  padding: 8px;
+  white-space: normal;
+  font-size: 0.9rem;
+}
+.rv .v2-compare button {
+  display: grid;
+  gap: 4px;
+  flex-basis: 86px;
+}
+.rv .coach-edge {
+  font-size: 0.93rem;
+  display: block;
+  line-height: 1.35;
+  border-inline-start: 4px solid var(--cue);
+  padding-left: 0.55em;
+}
+.rv [data-role="threat"] {
+  --cue: #f85f4c;
+}
+.rv [data-role="defense"] {
+  --cue: #18cce3;
+}
+.rv [data-role="played"] {
+  --cue: #618ffc;
+}
+.rv [data-role="best"] {
+  --cue: #58c848;
+}
+.rv [data-role="strategy"] {
+  --cue: #ae87fa;
+}
+.rv [data-role="alternative"] {
+  --cue: #13c6a0;
+}
+.rv .chess .guide-ray {
+  display: contents;
+  pointer-events: none;
+}
+.rv .chess .guide-ray .arrows {
+  color: var(--cue);
+  --arrow-edge: #152839;
+}
+.rv .guide-ray[data-role="defense"] .arrows line {
+  stroke-dasharray: 0.22 0.14;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rv .guide-ray .arrows,
+  .v2-coach .coach-answer {
+    animation: v2-enter 180ms ease-out;
+  }
+  @keyframes v2-enter {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 759px) and (orientation: portrait) {
+  .rv .rv-study:has(.v2-coach[open]) .rv-coach {
+    order: 1;
+  }
+  .rv:has(.v2-coach[open]) .rv-board {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--bg);
+    padding-top: env(safe-area-inset-top);
+  }
+  .rv:has(.v2-coach[open]) .rv-board > .rated-board {
+    max-width: min(100%, 51dvh);
+    margin-inline: auto;
+  }
+  .rv:has(.v2-coach[open]) .v2-coach {
+    scroll-margin-top: calc(52dvh + 48px);
+  }
+}

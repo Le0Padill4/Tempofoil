@@ -1,3 +1,4 @@
+import { betterDecision, insufficientIndices, summarizeAnalysis } from "../domain/review-merge";
 import { Chess, type Color, type Move } from "chess.js";
 import {
   criticalIndices,
@@ -72,7 +73,13 @@ function evaluation(fen: string, search: Search, depth: number): Evaluation {
   if (!raw?.length) throw Error("No complete principal variation");
   const lines: Line[] = raw.map(({ moves, ...score }) => {
     const board = new Chess(fen);
-    const pv = moves.map((uci) => board.move(uci).san);
+    const pv: string[] = [];
+    for (const uci of moves) {
+      // The record may continue after a claimable draw. A hypothetical
+      // demonstration, however, must stop when it reaches a terminal node.
+      if (pv.length && board.isGameOver()) break;
+      pv.push(board.move(uci).san);
+    }
     return { ...score, uci: moves[0], san: pv[0], pv };
   });
   const { cp, mate, wdl } = lines[0];
@@ -420,7 +427,18 @@ export class Engine {
         previous.root.depth < compared.root.depth &&
         previous.assessment.san === move.san &&
         previous.assessment.fen === move.before;
-      const extra = verifying ? settings : verificationBudget(settings, compared.root.depth);
+      const budget = verifying ? settings : verificationBudget(settings, compared.root.depth);
+      // A forced mate on the very next turn deserves a second horizon even
+      // on a busy device. Always report completed iterations, never the limit.
+      const immediate = Math.abs(compared.played.mate ?? 0) === 1 || Math.abs(compared.root.mate ?? 0) === 1;
+      const extra =
+        !verifying && immediate && settings.depth >= 10
+          ? {
+              ...budget,
+              depth: Math.max(budget.depth, Math.min(22, settings.depth + 1)),
+              timeMs: Math.max(budget.timeMs, 3000),
+            }
+          : budget;
       // A manual search may already have reached the ceiling. Cross-check
       // it at a different horizon instead of treating a cache hit as evidence.
       const ceiling = compared.root.depth === 22;
@@ -438,7 +456,25 @@ export class Engine {
           fallback ? { ...extra, depth: Math.max(1, compared.root.depth - 2) } : extra,
           token,
         );
-        return fallback ? { first: recheck, second: compared } : { first: compared, second: recheck };
+        // A time-limited second search may complete fewer iterations than the
+        // first. Keep the stronger root and cross-check two distinct horizons.
+        if (
+          recheck.root.depth === compared.root.depth &&
+          compared.root.depth >= 8 &&
+          expectedLoss(compared.root, compared.played, move.color) >= 0.05
+        ) {
+          const shorter = await this.compare(
+            position,
+            move,
+            after,
+            { ...extra, depth: compared.root.depth - 2 },
+            token,
+          );
+          return { first: shorter, second: compared };
+        }
+        return recheck.root.depth < compared.root.depth
+          ? { first: recheck, second: compared }
+          : { first: compared, second: recheck };
       };
       const { first, second } = await secondLook();
       if (
@@ -503,6 +539,13 @@ export class Engine {
       token.throwIfAborted();
       const { jobs, final, last } = prepareReview(board, moves);
       const previous = plan.preview;
+      if (
+        previous &&
+        (previous.engine !== ENGINE_VERSION ||
+          previous.moves.length !== moves.length ||
+          previous.moves.some((m, i) => m.san !== moves[i] || m.fen !== jobs[i].move.before))
+      )
+        throw Error("Game changed");
       const order = new Set([...(plan.first ?? []).filter((i) => !!jobs[i]), ...jobs.keys()]);
       let done = 0;
       onProgress(done, moves.length + 1);
@@ -519,7 +562,8 @@ export class Engine {
             ? restored
             : old &&
                 old.root.depth >= settings.depth &&
-                old.root.lines.length >= settings.multiPV &&
+                (old.root.lines.length >= settings.multiPV || job.forced) &&
+                old.assessment.grade !== "uncertain" &&
                 previous?.classifier === CLASSIFIER_VERSION
               ? old
               : await this.evaluateDecision(
@@ -529,7 +573,8 @@ export class Engine {
                   isBookMove(job.move.before, job.move.san),
                   old,
                 );
-        const strongest = betterDecision(old, decision);
+        const strongest =
+          previous?.classifier === CLASSIFIER_VERSION ? betterDecision(old, decision) : decision;
         positions[i] = strongest.root;
         assessments[i] = strongest.assessment;
         plan.completed?.set(i, strongest);
@@ -612,12 +657,34 @@ export class Engine {
       return { ...a, pipeline: { version: 1, stage: "standard", critical, verified: [] } };
     }
     if (stage !== "standard") return previous;
+    return this.refine(fen, moves, previous, progress, signal, completed, false);
+  }
+
+  /** Retry only decisions lacking evidence. A quiet D14 decision with two
+   * candidates is not automatically a reason to start another long search. */
+  async refine(
+    fen: string,
+    moves: readonly string[],
+    previous: Analysis,
+    progress: Progress,
+    signal: AbortSignal,
+    completed: Map<number, EvaluatedDecision>,
+    limited = true,
+  ): Promise<Analysis> {
+    if (
+      previous.engine !== ENGINE_VERSION ||
+      previous.moves.length !== moves.length ||
+      previous.moves[0]?.fen !== fen ||
+      previous.moves.some((m, i) => m.san !== moves[i])
+    )
+      throw Error("Game changed");
     return this.session(async (token) => {
       const positions = previous.positions.slice(),
         assessments = previous.moves.slice();
-      const critical = previous.pipeline?.critical ?? criticalIndices(assessments, positions);
+      const critical = limited
+        ? insufficientIndices(previous)
+        : (previous.pipeline?.critical ?? criticalIndices(assessments, positions));
       const { jobs } = prepareReview(checkedBoard(fen), moves);
-      const verified: number[] = [];
       let done = 0;
       progress(done, critical.length);
       for (const i of critical) {
@@ -630,7 +697,9 @@ export class Engine {
             ? restored
             : await this.evaluateDecision(
                 job,
-                criticalSettings(old.assessment, old.root),
+                limited
+                  ? { ...criticalSettings(old.assessment, old.root), timeMs: 7500 }
+                  : criticalSettings(old.assessment, old.root),
                 token,
                 !!old.assessment.book,
                 old,
@@ -641,36 +710,9 @@ export class Engine {
         positions[i] = strongest.root;
         assessments[i] = { ...m, phase: old.assessment.phase };
         completed.set(i, strongest);
-        if (m.depth >= 18 && m.checked && m.grade !== "uncertain") verified.push(i);
         progress(++done, critical.length, strongest.root, i);
       }
-      const full =
-        verified.length === critical.length &&
-        assessments.every(
-          (m, i) =>
-            m.depth >= 14 &&
-            m.grade !== "uncertain" &&
-            (m.grade === "forced" || positions[i].lines.length >= 2),
-        );
-      return {
-        ...previous,
-        positions,
-        moves: assessments,
-        pipeline: { version: 1, stage: full ? "verified" : "insufficient", critical, verified },
-        accuracy: { w: accuracy(assessments, "w"), b: accuracy(assessments, "b") },
-      };
+      return summarizeAnalysis({ ...previous, positions, moves: assessments }, "finished");
     }, signal);
   }
-}
-
-function betterDecision(old: EvaluatedDecision | undefined, candidate: EvaluatedDecision) {
-  if (!old) return candidate;
-  if (
-    old.root.depth > candidate.root.depth ||
-    (old.root.depth === candidate.root.depth &&
-      (old.root.lines.length > candidate.root.lines.length ||
-        (old.assessment.checked && !candidate.assessment.checked)))
-  )
-    return old;
-  return candidate;
 }

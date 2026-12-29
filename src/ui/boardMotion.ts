@@ -55,6 +55,7 @@ export function useBoardMotion(
   color: Color,
   last: string | undefined,
   { select, drop }: Handlers,
+  demonstration = false,
 ) {
   const [capture, showCapture] = useState<Flight & { type: PieceSymbol }>();
   const [pawn, showPawn] = useState<Flight & { x: number; y: number }>();
@@ -119,7 +120,7 @@ export function useBoardMotion(
     // also keeps both paths of a castle on the same pixel grid in WebKit.
     const unit = (root.getBoundingClientRect().width / 8) * (color === "w" ? 1 : -1);
     const cancelFlights: (() => void)[] = [];
-    const duration = ownMove ? 195 : 230;
+    const duration = demonstration ? 410 : ownMove ? 195 : 230;
     const retireAfterLanding = (retire: () => void) => {
       const end = window.setTimeout(retire, duration);
       cancelFlights.push(() => {
@@ -185,7 +186,7 @@ export function useBoardMotion(
       reduced.removeEventListener("change", stopAll);
       stopAll();
     };
-  }, [fen, color, last]);
+  }, [fen, color, last, demonstration]);
 
   function down(e: ReactPointerEvent<HTMLButtonElement>, square: Square, movable: boolean, drawing: boolean) {
     if (!e.isPrimary) {

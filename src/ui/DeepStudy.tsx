@@ -40,6 +40,8 @@ import { nextBranch, replayTrack, trainingQuestion, type Pack } from "../domain/
 import { plans } from "../domain/middlegame";
 import { notationText } from "../domain/notation";
 import { review } from "../domain/learning";
+import { recordCue, sawAnswer } from "../application/grade-exercise";
+import { immediateVerdict } from "../domain/exercise-verdict";
 import { formatLesson, explainMove } from "../domain/understanding";
 import { retryFocus, contrastMoves } from "../domain/openingFeedback";
 import { lessonCoach } from "../domain/lesson-coach";
@@ -161,7 +163,10 @@ function Lesson({
   const step = steps[ply];
   const note = notes[ply];
   const question = current && trainingQuestion(id, ply, moves, step, note, applied);
-  const correct = question?.solutions.includes(answer);
+  const accepts = (san: string) =>
+    question?.solutions.includes(san) ||
+    (applied && san.endsWith("#") && immediateVerdict(question, san) === "mate");
+  const correct = !!answer && accepts(answer);
   const alternative = !!correct && answer !== current.san;
   const trial = !!answer && !correct;
   const visible = historical || guided || correct || hint === 4 || end;
@@ -231,8 +236,11 @@ function Lesson({
   function save(changes: Partial<Cursor>, grade?: boolean) {
     if (action && location.hash.endsWith("/" + action))
       history.replaceState(history.state, "", courseUrl(id, side));
-    const nextState = { ...state, ...changes, at: Math.max(state.at + 1, Date.now()) };
+    const now = Date.now();
+    const nextState = { ...state, ...changes, at: Math.max(state.at + 1, now) };
     const track = nextState.rescue === rescue ? moves : replayTrack(raw, nextState.rescue).moves;
+    const shown = track[nextState.ply];
+    const prompted = nextState.mode === "learn" || nextState.mode === "compare" || nextState.hint > 0;
     const viewed = new Set(state.viewed);
     if ((nextState.mode === "learn" || nextState.mode === "compare") && track[nextState.ply])
       viewed.add(nextState.ply);
@@ -247,7 +255,13 @@ function Lesson({
       : question;
     const record =
       grade !== undefined && exercise
-        ? review(p.study, exercise, grade, state.assisted || !!hint, Date.now())
+        ? review(
+            p.study,
+            exercise,
+            grade,
+            state.assisted || !!hint || sawAnswer(p.cues, exercise.fen, now, exercise.solutions),
+            now,
+          )
         : undefined;
     if (record && (hint || changes.hint)) record.history[record.history.length - 1].hinted = true;
     try {
@@ -255,7 +269,11 @@ function Lesson({
     } catch {
       // Safari can throttle replaceState. The durable save must still proceed.
     }
-    change({ ...rememberCourse(p, nextState), ...(record ? { study: record } : {}) });
+    change({
+      ...rememberCourse(p, nextState),
+      ...(record ? { study: record } : {}),
+      ...(shown && prompted ? { cues: recordCue(p.cues, shown.before, now, [shown.san]) } : {}),
+    });
   }
   function jump(index: number, stop = false) {
     const wait = stop || (guided && paused);
@@ -301,7 +319,7 @@ function Lesson({
       done: false,
       ...freshDecision,
       assisted: here && guided && own,
-      returnTo: here || m === "compare" ? (returnHere ?? state) : undefined,
+      returnTo: returnHere ?? (here || m === "compare" ? state : undefined),
     });
   }
   function goBack() {
@@ -372,13 +390,27 @@ function Lesson({
   }
   function play(san: string) {
     if (!own || correct || compare) return;
-    const right = question.solutions.includes(san);
+    const right = accepts(san);
+    // Outside the supplied MultiPV we cannot assert the move is weak.
+    // Exact recall remains a test of remembering the requested sequence.
+    const uncertain =
+      applied &&
+      !right &&
+      !step[3].some(([candidate]) => candidate === san) &&
+      immediateVerdict(question, san) === "unknown";
     pause(!right || guided);
     save(
       { answer: san, tries: state.tries + Number(!right), paused: !right || guided },
-      guided || state.tries > 0 ? undefined : right,
+      guided || uncertain || state.tries > 0 ? undefined : right,
     );
   }
+  // Record only frames the learner actually watched, including after a pause.
+  const rememberFrame = useEffectEvent((before: string, move: string) => {
+    change({ cues: recordCue(p.cues, before, Date.now(), [move]) });
+  });
+  useEffect(() => {
+    if (frame) rememberFrame(frame.move.before, frame.move.san);
+  }, [frame]);
   const rememberVisit = useEffectEvent(() => save({}, visit.grade && own ? !!correct : undefined));
   useEffect(() => {
     window.scrollTo(0, 0);

@@ -32,11 +32,13 @@ interface Props {
   played?: Evaluation;
   after?: Evaluation;
   recorded: string[];
+  prefix?: readonly import("chess.js").Move[];
   visit: (count: number, variation?: string[]) => void;
   stage: ReviewStage;
   choose: (stage: ReviewStage) => void;
   verified: boolean;
   retry: () => void;
+  demonstrate?: () => void;
   children: ReactNode;
   own: boolean;
   lang: Lang;
@@ -57,11 +59,13 @@ export function ReviewDecision({
   played,
   after,
   recorded,
+  prefix,
   visit,
   stage,
   choose,
   verified,
   retry,
+  demonstrate,
   children,
   own,
   lang,
@@ -264,14 +268,21 @@ export function ReviewDecision({
         )}
       </div>
       <div className="rv-follow-up">
-        <button type="button" aria-expanded={why} onClick={() => explain(!why)}>
+        <button
+          type="button"
+          aria-expanded={why}
+          onClick={() => {
+            if (!why) demonstrate?.();
+            explain(!why);
+          }}
+        >
           {t("Why?", "¿Por qué?")}
         </button>
         {verified && (
           <button
             type="button"
             onClick={() => {
-              const tracks = replayTracks(move, root, recorded);
+              const tracks = replayTracks(move, root, recorded, prefix);
               const choice = tracks.findIndex((item) => item.kind === "best");
               if (choice >= 0) walk({ tracks, choice, at: 0 });
             }}
@@ -279,7 +290,14 @@ export function ReviewDecision({
             {t("Compare variations", "Comparar variantes")}
           </button>
         )}
-        <button type="button" disabled={running} onClick={analyze}>
+        <button
+          type="button"
+          disabled={running}
+          onClick={() => {
+            demonstrate?.();
+            analyze();
+          }}
+        >
           {calculating ? t("Calculating…", "Calculando…") : t("Deepen analysis", "Profundizar análisis")}
         </button>
       </div>

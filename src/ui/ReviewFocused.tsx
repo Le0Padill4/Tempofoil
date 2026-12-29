@@ -14,6 +14,7 @@ export function ReviewFocused({
   result,
   previousDepth,
   recorded,
+  prefix,
   lang,
   notationLang,
   walk,
@@ -23,6 +24,7 @@ export function ReviewFocused({
   result: EvaluatedDecision;
   previousDepth: number;
   recorded: string[];
+  prefix?: readonly import("chess.js").Move[];
   lang: Lang;
   notationLang: Lang;
   walk: (step: Replay) => void;
@@ -33,7 +35,7 @@ export function ReviewFocused({
   const t = tr(lang),
     san = (m: string) => notation(m, notationLang);
   const choices = useMemo(() => candidates(move.fen, root), [move.fen, root]);
-  const tracks = replayTracks(move, root, recorded);
+  const tracks = replayTracks(move, root, recorded, prefix);
   const quality = qualityOf(move, root);
   return (
     <section

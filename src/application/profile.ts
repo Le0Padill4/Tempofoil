@@ -1,3 +1,4 @@
+import { verdicts } from "../domain/exercise-verdict";
 import { academySchema } from "./academy";
 import { z } from "zod";
 import { Chess } from "chess.js";
@@ -61,6 +62,8 @@ const memorySchema = z.object({
 const mode = z.enum(["daily", "guided", "recall", "timed", "mixed"]);
 export type Mode = z.infer<typeof mode>;
 const attempt = z.object({
+  verdict: z.enum(verdicts).optional(),
+  assisted: z.boolean().optional(),
   answer: z.string().max(12),
   hint: z.int().min(0).max(4),
   flip: z.boolean(),
@@ -189,8 +192,9 @@ const data = z.object({
     .optional(),
   batch: z
     .object({
-      protected: z.array(z.string().max(128)).max(100).optional(),
-      ids: z.array(z.string().max(128)).max(100),
+      // The automatic window and explicit local PGNs each have a bounded lane.
+      protected: z.array(z.string().max(128)).max(200).optional(),
+      ids: z.array(z.string().max(128)).max(200),
       state: z.enum(["working", "paused", "failed", "cancelled"]),
     })
     .optional(),
@@ -200,6 +204,17 @@ const data = z.object({
   sessionSeconds: z.int().min(1).max(86400).optional(),
   minutes: z.number().refine((n) => [5, 10, 15, 30].includes(n)),
   settings: settingsSchema,
+  cues: z
+    .array(
+      z.object({
+        fen: z.string().max(128),
+        at: z.int().nonnegative(),
+        solutions: exerciseSchema.shape.solutions.optional(),
+      }),
+    )
+    .max(100)
+    .optional(),
+  lastReview: z.object({ id: z.string().max(128), ply: z.int().min(0).max(1000) }).optional(),
   games: z.array(gameSchema),
   sync: linked.optional(),
   linkedProfiles: z.array(linked).optional(),
@@ -238,6 +253,7 @@ const data = z.object({
           .optional(),
         masteryTest: z.boolean().optional(),
         hinted: z.boolean().optional(),
+        retrieval: z.enum(["guided", "assisted", "independent", "delayed"]).optional(),
         activeSeconds: z.int().nonnegative().optional(),
         xp: z.int().min(0).max(10),
       }),

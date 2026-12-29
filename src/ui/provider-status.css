@@ -61,3 +61,15 @@
   accent-color: var(--accent);
   margin: 0;
 }
+.refresh-card .refresh-latest {
+  color: var(--accent);
+  min-height: 44px;
+  border-color: var(--line);
+  width: 100%;
+  white-space: normal;
+}
+.refresh-card .refresh-analysis {
+  display: block;
+  color: var(--muted);
+  font-size: 0.88rem;
+}

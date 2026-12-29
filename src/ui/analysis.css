@@ -897,3 +897,34 @@
   min-height: 44px;
   padding: 0.3rem 0.6rem;
 }
+.v2-balance p {
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+.review-page .rv .v2-balance b {
+  color: var(--ink);
+}
+.rv .v2-quick {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.review-page .rv .rv-study .v2-quick button {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1 1 110px;
+  padding: 8px;
+  white-space: normal;
+  font-size: 0.9rem;
+}
+.review-page .rv .rv-study .v2-quick.rv-play button {
+  flex: 0 0 auto;
+  min-width: 44px;
+  padding-inline: 12px;
+}
+.review-page .rv .rv-study .v2-quick.rv-play .primary {
+  flex: 1 1 8.5em;
+}
+.rv .rv-play [aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}

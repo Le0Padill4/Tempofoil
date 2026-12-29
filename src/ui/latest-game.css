@@ -101,3 +101,41 @@
     font-size: 0.98rem;
   }
 }
+.latest-links {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 134px), 1fr));
+  gap: 6px;
+}
+.latest-game .latest-links button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.87rem;
+  font-weight: 650;
+  line-height: 1.3;
+  padding: 7px;
+  min-height: 44px;
+  white-space: normal;
+}
+.latest-links svg {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+}
+.latest-focus {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.latest-focus strong {
+  color: var(--ink);
+}
+@media (max-width: 640px) {
+  .latest-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .latest-links button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

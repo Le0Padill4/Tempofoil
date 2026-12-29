@@ -281,8 +281,8 @@ export function OpeningStats({
               </div>
               <small>
                 {t(
-                  "Accuracy covers your first ten moves. Mean score in pawns after Black’s tenth move, from your side. Mate and missing evaluations are excluded.",
-                  "Precisión de tus primeras diez jugadas. La media en peones tras la décima jugada negra se expresa desde tu lado. Se excluyen mates y evaluaciones ausentes.",
+                  "Accuracy covers evaluated opening decisions. Mean score in pawns after Black’s tenth move, from your side. Mate and missing evaluations are excluded.",
+                  "Precisión de tus decisiones evaluadas en la apertura. La media en peones tras la décima jugada negra se expresa desde tu lado. Se excluyen mates y evaluaciones ausentes.",
                 )}
               </small>
             </>

@@ -1,3 +1,4 @@
+import { catalogPlies, coverageDepth, repertoireDecisions } from "./opening-coverage";
 import { extras } from "./extras";
 import { Chess } from "chess.js";
 import { DefaultScheduler, Rating, type DefaultSchedulerCard } from "ts-fsrs";
@@ -23,6 +24,7 @@ export type Attempt = {
   masteryTest?: boolean;
   activeSeconds?: number;
   hinted?: boolean;
+  retrieval?: "guided" | "assisted" | "independent" | "delayed";
   decision?: Pick<
     Exercise,
     "fen" | "solutions" | "objective" | "kind" | "source" | "ply" | "line" | "applied"
@@ -144,6 +146,7 @@ export type Report = {
   opening?: Opening;
   departure?: Exercise;
   covered: number;
+  prepared?: number;
   total: number;
   errors: Assessment[];
   suggestion?: Exercise;
@@ -166,10 +169,11 @@ function index(drills: Exercise[]) {
 }
 const defaults = index(book);
 const openingsByGame = new WeakMap<Game, ReturnType<typeof replay>>();
-export function openingHistory(game: Game) {
+export function openingHistory(game: Game, limit = catalogPlies) {
   const cached = openingsByGame.get(game);
-  if (cached) return cached;
-  const moves = replay(game.moves.slice(0, 52), game.fen);
+  const size = Math.min(game.moves.length, limit);
+  if (cached && cached.length >= size) return cached.length === size ? cached : cached.slice(0, size);
+  const moves = replay(game.moves.slice(0, size), game.fen);
   openingsByGame.set(game, moves);
   return moves;
 }
@@ -180,21 +184,22 @@ export function reports(
   identify: (fens: string[]) => Opening | undefined,
 ): Report[] {
   const personal = index(lines.flatMap(personalDrills));
+  const limit = coverageDepth(lines);
   const common = new Map<string, ReturnType<typeof replay>>();
   return games.map((game) => {
-    const prefix = JSON.stringify([game.fen, game.moves.slice(0, 52)]);
-    const moves = common.get(prefix) ?? openingHistory(game);
+    const prefix = JSON.stringify([game.fen, game.moves.slice(0, limit)]);
+    const moves = common.get(prefix) ?? openingHistory(game, limit);
     if (common.size < 128) common.set(prefix, moves);
     openingsByGame.set(game, moves);
     const opening = identify([game.fen, ...moves.map((m) => m.after)]);
     let departure: Exercise | undefined,
       suggestion: Exercise | undefined,
       covered = 0,
+      prepared = 0,
       total = 0;
-    for (const [i, m] of moves.entries()) {
-      if (i >= 20 || m.color !== game.color) continue;
+    for (const { ply: i, move: m, key } of repertoireDecisions(game, moves, personal)) {
       total++;
-      const key = positionKey(m.before);
+      if (personal.has(key)) prepared++;
       const options = personal.get(key) ?? defaults.get(key);
       if (!options) continue;
       const match = options.find((q) => q.solutions.includes(m.san));
@@ -218,7 +223,7 @@ export function reports(
           m.solutions.length > 0 &&
           !m.solutions.includes(m.san),
       ) ?? [];
-    return { game, opening, departure, covered, total, errors, suggestion };
+    return { game, opening, departure, covered, prepared, total, errors, suggestion };
   });
 }
 export function rank(rows: Report[], memory: Study["memory"], now: number): Recommendation[] {

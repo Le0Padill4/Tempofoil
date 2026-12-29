@@ -1,3 +1,5 @@
+import { acceptedMove } from "../domain/exercise-verdict";
+import { sawAnswer, recordCue, assistanceWindow } from "./grade-exercise";
 import type { Profile, Attempt, Mode } from "./profile";
 import { copy, exerciseKey, type Exercise } from "../domain/courses";
 import { day, review } from "../domain/learning";
@@ -57,14 +59,33 @@ export function checkpoint(
   progress.lastWorkout = session.mode === "daily" ? "daily" : "lesson";
   if (first) {
     if (slot?.items === session.items && (slot.index !== index || slot.attempt?.answer)) return {};
-    progress.study = review(profile.study, first.exercise, first.correct, first.assisted, at);
+    const guided = session.mode === "guided" || first.assisted || attempt.hint > 0;
+    if (guided) progress.cues = recordCue(profile.cues, first.exercise.fen, at, first.exercise.solutions);
+    const assisted = guided || sawAnswer(profile.cues, first.exercise.fen, at, first.exercise.solutions);
+    progress.study = review(profile.study, first.exercise, first.correct, assisted, at);
     const last = progress.study.history.at(-1);
-    if (last) last.hinted = attempt.hint > 0;
+    if (last) {
+      last.hinted = attempt.hint > 0;
+      const prior = profile.study.history.findLast((h) => h.key === last.key);
+      last.retrieval =
+        session.mode === "guided"
+          ? "guided"
+          : assisted
+            ? "assisted"
+            : prior && at - prior.at >= assistanceWindow
+              ? "delayed"
+              : "independent";
+    }
     if (last && session.masteryTest) last.masteryTest = true;
     if (last && session.elapsed !== undefined)
       last.activeSeconds = Math.max(0, session.elapsed - startedAtSecond);
   }
-  if (!first && attempt.tries && attempt.answer && session.items[index]?.solutions.includes(attempt.answer)) {
+  if (
+    !first &&
+    attempt.tries &&
+    attempt.answer &&
+    (acceptedMove(attempt.verdict) || session.items[index]?.solutions.includes(attempt.answer))
+  ) {
     // A resumed retry may follow attempts from another activity, even at
     // this same position. Bind it to this session’s recorded first attempt.
     const events = profile.study.history;
@@ -80,7 +101,7 @@ export function checkpoint(
       !entry.correct &&
       entry.at <= at &&
       entry.key === key &&
-      entry.decision.solutions.includes(attempt.answer)
+      (acceptedMove(attempt.verdict) || entry.decision.solutions.includes(attempt.answer))
     ) {
       const history = [
         ...events.slice(0, offset),

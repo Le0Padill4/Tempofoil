@@ -1,3 +1,4 @@
+import { coverageDepth, fundamentalPlies, repertoireDecisions } from "./opening-coverage";
 import type { Assessment } from "./analysis";
 import { book, type Exercise, type Color } from "./courses";
 import { positionKey } from "./eco";
@@ -11,7 +12,7 @@ export const evidencePolicy = {
   recencyDays: 90,
   retentionDays: 14,
   confidenceDepth: 12,
-  openingPlies: 20,
+  openingPlies: fundamentalPlies,
 };
 export type Policy = typeof evidencePolicy;
 
@@ -67,11 +68,10 @@ export function observedCoverage(
   const observed = new Set<string>(),
     unprepared = new Set<string>();
   const sample = uniqueReports(rows);
+  const limit = coverageDepth(lines);
   for (const { game } of sample) {
-    for (const [i, m] of openingHistory(game).slice(0, evidencePolicy.openingPlies).entries()) {
-      if (m.color !== game.color) continue;
+    for (const { ply: i, move: m, key } of repertoireDecisions(game, openingHistory(game, limit), personal)) {
       total++;
-      const key = positionKey(m.before);
       const options = personal.get(key);
       if (options) {
         prepared++;

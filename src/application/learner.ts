@@ -25,7 +25,9 @@ export function familyReview(
         a.pipeline?.stage === "standard"
       )
         return [];
-      return row.errors.filter((m) => supportedError(row, m)).map((m) => ({ game: row.game, move: m }));
+      return row.errors
+        .filter((m) => m.phase === "opening" && supportedError(row, m))
+        .map((m) => ({ game: row.game, move: m }));
     })
     .sort((x, y) => y.move.loss - x.move.loss || y.game.date - x.game.date);
 }
@@ -181,14 +183,32 @@ export function applyReview(
       memory[target] ??= newMemory(exercise, at);
     }
   }
+  // A recalculation must not discard a paused lesson, its attempt or its
+  // index. Replace only compatible entries and keep the original ordering.
+  function resume<T extends NonNullable<Profile["session"]>>(slot: T): T | undefined {
+    if (!slot.items.some(linked)) return slot;
+    const items: Exercise[] = [];
+    for (const q of slot.items) {
+      const next = refresh(q);
+      if (!next || !stillValid(q, next)) {
+        destructive = true;
+        return;
+      }
+      items.push(next);
+    }
+    return { ...slot, items };
+  }
+  const session = p.session && resume(p.session);
+  const drill = p.drill && resume(p.drill);
+  const pausedDrills = p.pausedDrills?.flatMap((entry) => resume(entry) ?? []);
   if (destructive && !confirmRemoval()) return {};
   scheduleReview(p, game, analysis, memory, at);
   return {
     study: { memory, history: p.study.history },
     analyses: { ...p.analyses, [game.id]: preserveReports(p.analyses[game.id], analysis) },
     saved,
-    session: p.session?.items.some(linked) ? undefined : p.session,
-    drill: p.drill?.items.some(linked) ? undefined : p.drill,
-    pausedDrills: p.pausedDrills?.filter((d) => !d.items.some(linked)),
+    session,
+    drill,
+    pausedDrills,
   };
 }

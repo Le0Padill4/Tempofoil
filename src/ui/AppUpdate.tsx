@@ -1,3 +1,4 @@
+import { version as versionNumber } from "../../package.json";
 import { CheckCircle2, RefreshCw } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Lang } from "../domain/courses";
@@ -146,7 +147,7 @@ export function AppUpdate({ lang, blocked, offline }: { lang: Lang; blocked: boo
     <section className="app-update panel" aria-labelledby="version-title">
       <div>
         <h2 id="version-title">
-          Tempofoil{" "}
+          Tempofoil {versionNumber}{" "}
           {version && (
             <small>
               {t("Version", "Versión")} {version.slice(10, 17)}

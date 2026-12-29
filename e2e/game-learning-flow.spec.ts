@@ -156,8 +156,8 @@ test("desde una nueva partida pública hasta el repaso personal sin duplicar el 
   await button("Volver a la decisión").tap();
   await expect(graph).toHaveValue("6");
   await persist();
-  // The assisted success must leave the original FSRS card due. A second,
-  // unassisted decision can grade it, without creating another card.
+  // Replaying a demonstrated answer still counts as assistance. Only a later
+  // independent decision should grade the original card.
   const guided = await evidence(page);
   expect(guided).toMatchObject({
     saved: 1,
@@ -170,11 +170,30 @@ test("desde una nueva partida pública hasta el repaso personal sin duplicar el 
   await square("f7").tap();
   await expect(page.locator(".task")).toContainText("Próximo repaso");
   await persist();
+  const copied = await evidence(page);
+  expect(copied).toMatchObject({
+    saved: 1,
+    cards: [{ reps: 0 }],
+    attempts: [
+      { assisted: true, correct: true },
+      { assisted: true, correct: true },
+    ],
+  });
+  expect(copied.cards[0].due).toBe(guided.cards[0].due);
+  await button("Partida de origen").tap();
+  await expect(graph).toHaveValue("6");
+  await page.clock.setFixedTime(new Date(Date.now() + 11 * 60 * 1000));
+  await button("Reintentar").tap();
+  await square("h5").tap();
+  await square("f7").tap();
+  await expect(page.locator(".task")).toContainText("Próximo repaso");
+  await persist();
   const progress = await evidence(page);
   expect(progress).toMatchObject({
     saved: 1,
     cards: [{ reps: 1 }],
     attempts: [
+      { assisted: true, correct: true },
       { assisted: true, correct: true },
       { assisted: false, correct: true },
     ],

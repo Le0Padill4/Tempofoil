@@ -58,12 +58,19 @@ export function openCourse(
     )
       return { ...saved, version };
   }
-  const index = action?.match(/^at-(\d{1,3})$/);
+  const index = action?.match(/^(?:at|review|review-fixed|practice)-(\d{1,3})$/);
+  const fromGame = !!index && !action?.startsWith("at-");
+  const practice = action?.startsWith("practice-");
+  const previous =
+    fromGame && saved && saved.id === id && saved.color === color
+      ? openCourse(id, color, version, raw, saved)
+      : undefined;
   let mode: Mode =
     action === "tactics" || action === "challenge" || action === "transition" || action === "recall"
       ? action
       : "learn";
-  const rescue = !!raw.rescue && mode !== "learn";
+  if (practice) mode = "recall";
+  const rescue = !!raw.rescue && (mode !== "learn" || !!action?.startsWith("review-fixed-"));
   const route = replayTrack(raw, rescue);
   const tactical = mode === "tactics" ? decisions(route, color, "tactics")[0]?.ply : undefined;
   if (mode === "tactics" && tactical === undefined) mode = "challenge";
@@ -73,7 +80,7 @@ export function openCourse(
       ? transitionAt(route, raw.steps.filter((s) => s[2] === "source" || s[2] === "example").length, color)
       : mode === "challenge" && color === "b"
         ? 1
-        : Math.min(index ? Number(index[1]) : 0, raw.steps.length - 1));
+        : Math.min(index ? Number(index[1]) : 0, route.steps.length - 1));
   return {
     id,
     color,
@@ -85,6 +92,7 @@ export function openCourse(
     done: false,
     at: Date.now(),
     ...freshDecision,
+    ...(previous && previous.at === saved?.at ? { returnTo: previous.returnTo ?? previous } : {}),
     ...(saved?.version === version && saved.viewed ? { viewed: saved.viewed } : {}),
   };
 }

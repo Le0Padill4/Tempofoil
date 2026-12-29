@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 import type { Profile } from "../application/profile";
 import { pullFinished, updateLink, type RequestProfile } from "../application/provider-sync";
+import { arrived, expectFinished, nextCheck } from "../application/post-game";
 import { handle } from "../application/public-profiles";
 import { mergeGames } from "../infrastructure/import";
 import type { localStore } from "../infrastructure/storage";
@@ -28,6 +29,20 @@ export function useProviderSync(
   const failures = useRef(0);
   const lastTrigger = useRef(0);
   const identity = p.sync && handle(p.sync);
+  type Window = ReturnType<typeof expectFinished>;
+  const intent = useRef<Window | undefined>(undefined);
+  const [waiting, schedule] = useState<Window>();
+  function watch(next?: Window) {
+    intent.current = next;
+    schedule(next);
+  }
+  function expectGame() {
+    const profile = current.current;
+    if (profile.sync?.provider !== "chess.com" || intent.current) return;
+    clearTimeout(retry.current);
+    if (navigator.onLine) set({ state: "checking" });
+    watch(expectFinished(profile.games, profile.sync, Date.now()));
+  }
   const follow = useEffectEvent(async () => {
     if (!idle()) return;
     try {
@@ -69,7 +84,7 @@ export function useProviderSync(
       set({ state: "offline" });
       throw Error("offline");
     }
-    if (!manual && Date.now() - lastTrigger.current < 1500) throw Error("busy");
+    if (!manual && (intent.current || Date.now() - lastTrigger.current < 1500)) throw Error("busy");
     clearTimeout(retry.current);
     const controller = new AbortController();
     const cancel = () => controller.abort();
@@ -80,9 +95,11 @@ export function useProviderSync(
     set({ state: "checking" });
     const { provider, username, limit } = desired;
     const linked = sync?.provider === provider && sync.username === username;
+    if (!linked && intent.current) watch();
+    let refreshAt = 0;
     const data = { provider, username, limit, auto: provider === "chess.com" && !!desired.auto };
     async function work() {
-      const { importGames, providerRetryAt } = await import("../infrastructure/providers");
+      const { importGames, providerRetryAt, archiveRefreshAt } = await import("../infrastructure/providers");
       if (Math.max(linked ? (sync.retryAt ?? 0) : 0, providerRetryAt(provider)) > Date.now())
         throw Error("rate");
       const result = await pullFinished(data, {
@@ -102,6 +119,10 @@ export function useProviderSync(
           }),
       });
       failures.current = 0;
+      if (intent.current && linked) {
+        if (arrived(intent.current, current.current.games, sync)) watch();
+        else refreshAt = archiveRefreshAt(username, Date.now());
+      }
       set(
         result.incomplete
           ? { state: "error", error: result.issues[0] }
@@ -141,16 +162,69 @@ export function useProviderSync(
           ...active,
           ...updateLink(active, { ...sync, checkedAt: Date.now(), retryAt }),
         });
-        if (sync.auto && failures.current < 5)
+        refreshAt = retryAt;
+        if (!intent.current && sync.auto && failures.current < 5)
           retry.current = setTimeout(attempt, Math.max(delay, Math.min(2147483000, retryAt - Date.now())));
       }
+      if (code === "cancelled" && navigator.onLine) watch();
       throw error;
     } finally {
       signal?.removeEventListener("abort", cancel);
       lastTrigger.current = Date.now();
       running.current = null;
+      const pending = intent.current;
+      if (pending && linked && pending.user === handle(sync))
+        watch(nextCheck(pending, Date.now(), Math.max(refreshAt, current.current.sync?.retryAt ?? 0)));
     }
   }
+  const recheck = useEffectEvent(async (pending: Window) => {
+    if (intent.current !== pending) return;
+    if (Date.now() >= pending.until) {
+      if (!running.current) set((s) => (s.state === "checking" ? { state: "idle" } : s));
+      watch();
+      return;
+    }
+    if (document.hidden || !navigator.onLine || running.current) return;
+    await follow();
+    const { sync, games } = current.current;
+    if (intent.current !== pending || document.hidden || running.current) return;
+    if (!sync || handle(sync) !== pending.user) {
+      watch();
+      return;
+    }
+    if (arrived(pending, games, sync)) {
+      watch();
+      set({ state: "new", count: 1 });
+      return;
+    }
+    await request(sync).catch(() => {});
+  });
+  useEffect(() => {
+    if (!waiting) return;
+    if (waiting.user !== identity) {
+      intent.current = undefined;
+      schedule(undefined);
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout>;
+    const wake = () => {
+      clearTimeout(timer);
+      if (!document.hidden) {
+        const at = navigator.onLine ? waiting.at : waiting.until;
+        timer = setTimeout(() => void recheck(waiting), Math.max(0, at - Date.now()));
+      }
+    };
+    wake();
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("online", wake);
+    window.addEventListener("pageshow", wake);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("online", wake);
+      window.removeEventListener("pageshow", wake);
+    };
+  }, [waiting, identity]);
   const active = enabled && p.sync?.provider === "chess.com" && p.sync.auto;
   useEffect(() => {
     if (!enabled) return;
@@ -209,9 +283,15 @@ export function useProviderSync(
   }, [active, identity]);
   return {
     request,
-    status,
+    status: { ...status, expecting: !!waiting, nextCheckAt: waiting?.at },
+    expectGame,
+    stopWaiting: () => watch(),
     announce: () => channel.current?.postMessage("saved"),
-    cancel: () => running.current?.abort(),
+    cancel: () => {
+      watch();
+      clearTimeout(retry.current);
+      running.current?.abort();
+    },
   };
 }
 export type ProviderController = ReturnType<typeof useProviderSync>;

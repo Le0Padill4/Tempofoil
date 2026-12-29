@@ -54,6 +54,9 @@ export const gameSchema = perspectiveSchema.extend({
   fen: z.string().min(1).max(128),
   moves: z.array(z.string().min(1).max(16)).min(1).max(1000),
   pgn: z.string().max(131072),
+  // Only manual PGN choices opt in. Earlier libraries follow the active
+  // public account, preserving their original profile-switch behaviour.
+  localSide: z.enum(["w", "b"]).optional(),
   // Additional views only. RC1's top-level fields remain the active view.
   perspectives: z.array(perspectiveSchema).max(5).optional(),
 });
@@ -88,16 +91,27 @@ export function validGameId(g: Game, legacyId: string) {
 }
 type Actor = { provider: Provider; username: string };
 const key = (v: View) => v.provider + "/" + v.color;
-export const player = (g: Game, side = g.color) => (side === "w" ? g.white : g.black).toLowerCase();
+export const normalizePlayer = (name: string) => name.trim().toLowerCase();
+export function identifyColor(white: string, black: string, username: string) {
+  const name = normalizePlayer(username);
+  if (!name || name === "?") return;
+  const w = normalizePlayer(white) === name;
+  const b = normalizePlayer(black) === name;
+  if (w !== b) return w ? ("w" as const) : ("b" as const);
+}
+export const player = (g: Game, side = g.color) => normalizePlayer(side === "w" ? g.white : g.black);
 function matches(g: Game, v: View, sync: Actor) {
-  return v.provider === sync.provider && player(g, v.color) === sync.username.toLowerCase();
+  return v.provider === sync.provider && player(g, v.color) === normalizePlayer(sync.username);
 }
 export function activeFor(g: Game, sync: Actor | undefined) {
   return g.provider === "pgn" || (g.provider !== "demo" && (!sync || matches(g, g, sync)));
 }
-export function hasPerspective(g: Game, sync?: Actor) {
+export function perspective(g: Game, sync?: Actor): View | undefined {
   const match = (v: View) => (sync ? matches(g, v, sync) : v.provider === "pgn");
-  return match(g) || !!g.perspectives?.some(match);
+  return match(g) ? g : g.perspectives?.find(match);
+}
+export function hasPerspective(g: Game, sync?: Actor) {
+  return !!perspective(g, sync);
 }
 function view(g: View): View {
   const {
@@ -155,7 +169,13 @@ function activate(g: Game, active: View, others: View[]) {
   return next;
 }
 export function forProfile(g: Game, sync?: Actor) {
-  if (!sync || !g.perspectives?.length || matches(g, g, sync)) return g;
+  if (!sync || !g.perspectives?.length) return g;
+  if (g.localSide && g.localSide !== identifyColor(g.white, g.black, sync.username)) {
+    if (g.provider === "pgn" && g.color === g.localSide) return g;
+    const local = g.perspectives.find((v) => v.provider === "pgn" && v.color === g.localSide);
+    if (local) return activate(g, local, [view(g), ...g.perspectives.filter((v) => v !== local)]);
+  }
+  if (matches(g, g, sync)) return g;
   const target =
     g.perspectives.find((v) => matches(g, v, sync)) ??
     (g.provider === "pgn" ? undefined : g.perspectives.find((v) => v.provider === "pgn"));
@@ -236,12 +256,17 @@ export function combineGame(stored: Game, incoming: Game, strict = false): Game 
         : prior.accuracies,
     });
   }
-  const active = views.get(key(incoming));
+  const localSide = incoming.localSide ?? stored.localSide;
+  const active =
+    localSide && incoming.color !== localSide
+      ? (views.get("pgn/" + localSide) ?? views.get(key(incoming)))
+      : views.get(key(incoming));
   if (!active) throw Error("missing perspective");
-  views.delete(key(incoming));
+  views.delete(key(active));
   return activate(
     {
       ...stored,
+      localSide,
       whiteRatingDiff: stored.whiteRatingDiff ?? incoming.whiteRatingDiff,
       blackRatingDiff: stored.blackRatingDiff ?? incoming.blackRatingDiff,
       whiteRating: stored.whiteRating ?? incoming.whiteRating,
@@ -254,6 +279,7 @@ export function combineGame(stored: Game, incoming: Game, strict = false): Game 
 export function validViews(g: Game) {
   const views = [g, ...(g.perspectives ?? [])];
   return (
+    (!g.localSide || views.some((v) => v.provider === "pgn" && v.color === g.localSide)) &&
     new Set(views.map(key)).size === views.length &&
     views.every(
       (v) =>

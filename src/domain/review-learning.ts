@@ -1,3 +1,4 @@
+import { decisionBoard, type DecisionInput } from "./review/review-lines";
 import { Chess } from "chess.js";
 import type { Assessment, Evaluation, Score } from "./analysis";
 import { equivalent, expectedLoss, ordinary, reviewKind } from "./classification";
@@ -15,18 +16,6 @@ export function qualityOf(move: Assessment, root: Evaluation) {
     : ordinary(expectedLoss(root, move.played, move.color), move.best === move.san);
 }
 
-function legal(fen: string, path: readonly string[]) {
-  const board = new Chess(fen);
-  try {
-    return path.every((san) => {
-      if (board.isCheckmate() || board.isStalemate() || board.isInsufficientMaterial()) return false;
-      const step = board.move(san, { strict: true });
-      return step.san === san && step.from !== step.to;
-    });
-  } catch {
-    return false;
-  }
-}
 export type Track = {
   kind: "record" | "punishment" | "best" | "other";
   moves: string[];
@@ -38,10 +27,27 @@ export type Replay = { tracks: Track[]; choice: number; at: number };
 /** A path is constructed at exactly one immutable pre-move position.
  * Neither an original opponent response nor an illegal remote tail can
  * silently be appended to a proposed improvement. */
-export function replayTracks(move: Assessment, root: Evaluation, recorded: string[]) {
+export function replayTracks(
+  move: Assessment,
+  root: Evaluation,
+  recorded: string[],
+  prefix?: DecisionInput["prefix"],
+) {
   const tracks: Track[] = [];
   const add = (t: Track) => {
-    if (t.moves.length && legal(move.fen, t.moves)) tracks.push(t);
+    if (!t.moves.length) return;
+    try {
+      const board = decisionBoard({ move, root, prefix });
+      for (const san of t.moves) {
+        if (board.isGameOver()) return;
+        const step = board.move(san, { strict: true });
+        if (step.san !== san || step.from === step.to) return;
+      }
+      tracks.push(t);
+    } catch {
+      // Discard a line from a stale or corrupted report.
+      return;
+    }
   };
   if (recorded[0] === move.san) add({ kind: "record", moves: recorded.slice(0, 12), score: move.played });
   if (move.grade === "uncertain" || root.depth !== move.depth || root.lines[0]?.san !== move.best)

@@ -2,7 +2,7 @@ import type { Game } from "../domain/game";
 import type { Profile } from "./profile";
 import { handle, links } from "./public-profiles";
 import { mergeLibrary } from "./learner";
-import { queueFor } from "./batch";
+import { mergeQueue } from "./batch";
 
 export type ProviderLink = NonNullable<Profile["sync"]>;
 export type RequestProfile = Pick<ProviderLink, "provider" | "username" | "limit" | "auto">;
@@ -81,8 +81,7 @@ export async function pullFinished(requested: RequestProfile, ports: Ports) {
     const library = result.games.length || switched ? mergeLibrary(p, games, sync) : {};
     const next = { ...p, ...library, ...updateLink(p, sync) };
     if (switched || !p.batch || increase > 0 || result.games.some((g) => !p.analyses[g.id])) {
-      const batch = queueFor(next.games, sync);
-      next.batch = batch && !switched && p.batch?.state === "paused" ? { ...batch, state: "paused" } : batch;
+      next.batch = mergeQueue(p, next.games, sync);
     }
     await write(p, next);
     expected = sync;

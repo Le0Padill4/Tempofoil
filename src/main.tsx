@@ -1,6 +1,6 @@
 import { PieceTheme } from "./ui/pieceSet";
 import { useProviderSync } from "./ui/useProviderSync";
-import { strongerReport } from "./domain/analysis";
+import { mergeAnalysis } from "./domain/review-merge";
 import { updateLink } from "./application/provider-sync";
 import { progressSource } from "./ui/GameStatus";
 import { useAutoSync } from "./ui/useAutoSync";
@@ -15,8 +15,10 @@ import "./ui/platform.css";
 import "./ui/polish.css";
 import "./ui/olive.css";
 import "./ui/first-steps.css";
+import "./ui/v2-polish.css";
 import { entry, journey } from "./application/journey";
 import { keepDrill } from "./application/activities";
+const OpeningTransfer = lazy(() => import("./ui/OpeningTransfer"));
 const LearningSignals = lazy(() =>
   import("./ui/LearningSignals").then((m) => ({ default: m.LearningSignals })),
 );
@@ -26,7 +28,7 @@ import { Batch } from "./ui/Batch";
 import { registerOffline } from "./infrastructure/appUpdate";
 import { corrections } from "./application/repertoireReview";
 import { blend } from "./application/plan";
-import { queueFor } from "./application/batch";
+import { mergeQueue } from "./application/batch";
 const Rating = lazy(() => import("./ui/Setup").then((m) => ({ default: m.Rating })));
 
 const TrainingPlan = lazy(() => import("./ui/TrainingPlan").then((m) => ({ default: m.TrainingPlan })));
@@ -59,6 +61,9 @@ import {
 import type { Visit } from "./ui/listVisit";
 import { alternative, applyLine, guidedFrom, recapLine } from "./application/lessonPath";
 import { freshAttempt } from "./application/practice";
+import { courseFromGame, studyTrace } from "./application/game-lesson";
+import { lessonsFrom } from "./application/latest-review";
+import { recordCue, sawAnswer } from "./application/grade-exercise";
 import { checkpoint, reviewReason, recordedLoss } from "./application/training";
 import { type Profile, initial, type Attempt } from "./application/profile";
 import { activeMemory, applyReview, familyReview, studyPool, mergeLibrary } from "./application/learner";
@@ -69,6 +74,7 @@ import {
   distinct,
   fromError,
   personalDrills,
+  openingHistory,
   progress,
   rank,
   review,
@@ -196,6 +202,11 @@ function App({ store }: { store: Local }) {
   const lang = p.lang,
     t = tr(lang);
   const go = (path: string) => {
+    // Consume this explicit action once. A reload or external link must not start polling.
+    if (path === "games/just-played") {
+      providerSync.expectGame();
+      path = "games";
+    }
     if (area === "connect" && (path === "today" || path === "training" || path === "home")) {
       history.replaceState(null, "", "#" + path);
     } else {
@@ -234,6 +245,11 @@ function App({ store }: { store: Local }) {
     store,
   );
   const change = (values: Partial<Profile>) => replace({ ...current.current, ...values });
+  function cue(fen: string, solutions?: string[]) {
+    const seen = current.current.cues;
+    if (seen?.[0]?.fen === fen && seen[0].solutions === solutions && Date.now() - seen[0].at < 1000) return;
+    void change({ cues: recordCue(seen, fen, Date.now(), solutions) });
+  }
   const hashChanged = useEffectEvent(() => {
     const now = current.current;
     let next = entry(now, !!store.fresh, location.hash.slice(1));
@@ -442,7 +458,8 @@ function App({ store }: { store: Local }) {
     reviewGame: (g: Game, ply: number) => go("analysis/" + g.id + "/" + ply),
     studyLine: async (line: AtlasLine, mode: "family" | "practice" | "save" | "explore") => {
       if (mode === "explore") return go("openings/eco/" + line.id);
-      const color = source.color === "b" && line.moves.length === 1 ? "w" : source.color;
+      const color = source.color;
+      if (mode === "practice") return go("study/" + line.id + "/" + color + "/practice-0");
       if (mode === "save") {
         if (p.lines.length >= 2000) return notify(t("Repertoire is full", "El repertorio está lleno"));
         const cut = line.warnings.findIndex((w, i) => !!w && (i % 2 ? "b" : "w") === color);
@@ -465,14 +482,11 @@ function App({ store }: { store: Local }) {
       const path = location.hash;
       const { lesson } = await import("./domain/education");
       if (path !== location.hash) return;
-      if (mode === "practice") start(lesson(line, color, "recall", p.elo), "recall");
-      else {
-        const relatives = (catalog?.atlas ?? [])
-          .filter((l) => l.family === line.family && l.id !== line.id)
-          .sort((a, b) => a.moves.length - b.moves.length);
-        const items = [line, ...relatives.slice(0, 6)].flatMap((l) => lesson(l, color, "puzzle", p.elo));
-        start(distinct(items).slice(0, p.decisions ?? 5), "mixed");
-      }
+      const relatives = (catalog?.atlas ?? [])
+        .filter((l) => l.family === line.family && l.id !== line.id)
+        .sort((a, b) => a.moves.length - b.moves.length);
+      const items = [line, ...relatives.slice(0, 6)].flatMap((l) => lesson(l, color, "puzzle", p.elo));
+      start(distinct(items).slice(0, p.decisions ?? 5), "mixed");
     },
   });
   const openGame = (g: Game, ply?: number, view?: "solution") => {
@@ -570,6 +584,13 @@ function App({ store }: { store: Local }) {
     window.scrollTo(0, 0);
   }
   const original = exercise?.source ? rows.find((row) => row.game.id === exercise.source) : undefined;
+  const courseLink = useMemo(() => {
+    if (!original || !catalog) return;
+    const { game, opening } = original;
+    const trace = studyTrace(game, openingHistory(game, 128), p, catalog.lessonLine);
+    const matched = opening && catalog.lookup(opening.fen);
+    return courseFromGame(trace, game.color, matched, true);
+  }, [original, catalog, p]);
   const [drillRun, runDrill] = useState(0);
   const saveAttempt = (attempt: Attempt, elapsed: number) =>
     change(checkpoint(current.current, { ...session, elapsed }, Date.now(), at, attempt));
@@ -630,10 +651,7 @@ function App({ store }: { store: Local }) {
     sparAt("");
     const latest = current.current;
     const switching = sync?.provider !== latest.sync?.provider || sync?.username !== latest.sync?.username;
-    const batch =
-      imported?.length || switching
-        ? queueFor(games, imported?.[0]?.provider === "pgn" ? undefined : sync)
-        : latest.batch;
+    const batch = imported?.length || switching ? mergeQueue(latest, games, sync, imported) : latest.batch;
     change({
       ...mergeLibrary(latest, games, sync),
       batch,
@@ -663,6 +681,13 @@ function App({ store }: { store: Local }) {
         if ((p.games.length && !catalog) || (p.trainingPlan && (!education || !catalog))) return preparing;
         return (
           <TodayHome
+            retryGame={({ game }) => {
+              const a = p.analyses[game.id];
+              if (a) {
+                const tasks = lessonsFrom(a, game.color).missed.flatMap((m) => fromError(game, m) ?? []);
+                if (tasks.length) start(tasks, "recall");
+              }
+            }}
             {...{ p, change, go, catalog, ranked, planned, progress: batchProgress, openGame }}
             now={time}
             rows={real}
@@ -788,7 +813,7 @@ function App({ store }: { store: Local }) {
           <div className={area === "connect" ? "link-games stack" : "stack"}>
             <Games
               key={area + "/" + (id ?? "")}
-              method={area === "connect" ? id : undefined}
+              method={area === "connect" || id === "pgn" ? id : undefined}
               connections={
                 <Suspense fallback={null}>
                   {!temporary && <Linked p={p} change={change} onImport={gamesChanged} />}
@@ -797,6 +822,7 @@ function App({ store }: { store: Local }) {
               analyses={p.analyses}
               setup={area === "connect" ? { p, go, change } : undefined}
               providerSync={providerSync}
+              progress={batchProgress}
               onConnected={() => {
                 if (area === "connect") {
                   change({ onboarded: true, onboarding: { version: 1, step: "diagnosis" } });
@@ -866,12 +892,19 @@ function App({ store }: { store: Local }) {
                 historyProfile={p}
                 batchProgress={batchProgress}
                 elo={p.elo}
+                remember={(ply) => {
+                  const last = current.current.lastReview;
+                  if (last?.id !== game.id || last.ply !== ply)
+                    void change({ lastReview: { id: game.id, ply } });
+                }}
+                onDemonstrate={cue}
                 initialSolution={requestedView === "solution"}
                 key={game.id}
                 notationLang={p.notationLang ?? "en"}
                 lines={p.lines}
                 actions={reviewActions(game)}
                 busy={setManual}
+                durable={!temporary && !tour}
                 game={game}
                 analysis={p.analyses[id]}
                 settings={p.settings}
@@ -879,11 +912,13 @@ function App({ store }: { store: Local }) {
                 lang={lang}
                 onAnalysis={(a) => {
                   const at = Date.now();
-                  if (!strongerReport(current.current.analyses[game.id], a)) {
+                  const owner = current.current.games.find((row) => row.id === game.id);
+                  const merged = owner && mergeAnalysis(current.current.analyses[game.id], a, owner);
+                  if (!merged || !owner) {
                     notify(t("Previous analysis kept.", "Se conservó el análisis anterior."));
                     return false;
                   }
-                  const update = applyReview(current.current, game, a, at, () =>
+                  const update = applyReview(current.current, owner, merged, at, () =>
                     window.confirm(
                       t(
                         "This search cannot confirm some earlier solutions. Replace the analysis and remove those linked exercises and review dates? Cancel to keep them.",
@@ -904,6 +939,10 @@ function App({ store }: { store: Local }) {
                 onSave={(m) => {
                   const q = fromError(game, m);
                   if (q) change({ saved: distinct([q, ...current.current.saved]) });
+                }}
+                onRetryAll={(moves) => {
+                  const tasks = moves.flatMap((m) => fromError(game, m) ?? []);
+                  if (tasks.length) start(tasks, "recall");
                 }}
                 onPractice={(m) => {
                   const q = fromError(game, m);
@@ -1037,6 +1076,7 @@ function App({ store }: { store: Local }) {
         return (
           <>
             <Progress {...hub} />
+            <OpeningTransfer p={p} rows={real} />
             <LearningSignals p={p} rows={real} />
           </>
         );
@@ -1150,6 +1190,11 @@ function App({ store }: { store: Local }) {
               saved={p.saved}
               notationLang={p.notationLang}
               key={area + String(p.decisions) + "-" + drillRun}
+              engine={engine}
+              sourceGame={original?.game}
+              cue={cue}
+              onSearching={setManual}
+              recentlySeen={(fen, solutions) => sawAnswer(current.current.cues, fen, Date.now(), solutions)}
               report={exercise?.source ? p.analyses[exercise.source] : undefined}
               line={studying}
               endLine={endLine}
@@ -1188,11 +1233,8 @@ function App({ store }: { store: Local }) {
                   ? education?.teach(studying, exercise.ply - 1, lang, p.elo)
                   : undefined
               }
-              opening={original?.opening && catalog?.lookup(original.opening.fen)}
               retry={(items) => start(items, "mixed")}
-              trainOpening={
-                original ? (line) => void reviewActions(original.game).studyLine(line, "practice") : undefined
-              }
+              trainOpening={courseLink ? () => go(courseLink.slice(1)) : undefined}
               due={due.length}
               dueReason={reviewReason(p, due[0])?.[lang]}
               loss={recordedLoss(p, session.items[at])}

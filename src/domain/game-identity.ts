@@ -21,6 +21,7 @@ function aliases(g: Game) {
 // after a profile has been serialized and re-parsed by its schema.
 function snapshot(g: Game) {
   return JSON.stringify([
+    g.localSide,
     g.whiteRatingDiff,
     g.blackRatingDiff,
     g.whiteRating,
@@ -86,6 +87,12 @@ export class GameIndex {
     return prior;
   }
   put(incoming: Game) {
+    // Older PGN keys ignored Site. Keep already-referenced IDs stable but
+    // disambiguate a new game with a different canonical provider URL.
+    const direct = this.records.get(incoming.id);
+    const canonical = providerIdentity(incoming.url);
+    if (direct && canonical && aliases(direct).size && !aliases(direct).has(canonical))
+      incoming = { ...incoming, id: canonical };
     const prior = this.find(incoming);
     const merged = prior ? combineGame(prior, { ...incoming, id: prior.id }) : incoming;
     if (prior && snapshot(prior) === snapshot(merged)) return { game: prior, changed: false };

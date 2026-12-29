@@ -33,7 +33,7 @@ function frequencies<T>(values: T[], key: (value: T) => string) {
 }
 const errorAt = (choice: Choice, from: number, reports: Reports) => {
   const moves = reports[choice.game.id]?.moves ?? [];
-  return moves.slice(from, evidencePolicy.openingPlies).filter((m) => supportedError(choice.row, m));
+  return moves.slice(from).filter((m) => m.phase === "opening" && supportedError(choice.row, m));
 };
 export function describeChoice({ sample, target }: Group, stats: PersonalStats, reports: Reports) {
   const exits = sample.flatMap(({ game, index }) => {

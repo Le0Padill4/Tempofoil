@@ -81,11 +81,14 @@ export function Batch({
     let tries = 0;
     const settings =
       stage === "standard" ? PRESETS.standard : stage === "preliminary" ? BATCH_SETTINGS : PRESETS.deep;
-    const checkpoint = temporary ? undefined : passCheckpoint(game, stage, settings);
+    const checkpoint =
+      temporary || synthetic || game.provider === "demo" ? undefined : passCheckpoint(game, stage, settings);
     const partial = checkpoint?.completed ?? new Map<number, EvaluatedDecision>();
     async function work() {
       if (signal.aborted) return;
       setWaiting(false);
+      await checkpoint?.recover();
+      if (signal.aborted) return;
       let last = 0;
       let checkpointAt = 0;
       const progress = (index: number, length: number, evaluation?: { depth: number }) => {
@@ -106,8 +109,8 @@ export function Batch({
         ? await engine.analyze(game.fen, game.moves, BATCH_SETTINGS, progress, signal, { completed: partial })
         : await engine.automatic(game.fen, game.moves, previous, progress, signal, partial);
       if (signal.aborted) return;
-      finished = true;
       await completed(game, previous, a);
+      finished = true;
       checkpoint?.remove();
     }
     async function run() {
@@ -167,7 +170,7 @@ export function Batch({
       : !first
         ? t("Analysis complete", "Análisis completo")
         : task.state === "failed"
-          ? t("Engine unavailable", "Motor no disponible")
+          ? t("Engine unavailable · retry", "Motor no disponible · reintenta")
           : task.state === "cancelled"
             ? t("Cancelled", "Cancelado")
             : running
@@ -176,7 +179,7 @@ export function Batch({
                 : stage === "verifying"
                   ? t("Verifying critical positions", "Verificando posiciones críticas")
                   : stage === "standard"
-                    ? t("Analyzing game", "Analizando partida")
+                    ? t("Analyzing game · standard", "Analizando partida · estándar")
                     : t("Preliminary analysis", "Análisis preliminar")
               : t("Paused", "En pausa");
   return (

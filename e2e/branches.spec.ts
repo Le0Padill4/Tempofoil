@@ -38,7 +38,7 @@ async function expectBoard(page: Page, chess: Chess) {
     .toEqual(expected);
 }
 
-async function complete(page: Page, sequence: string) {
+async function complete(page: Page, sequence: string, immediate = false) {
   const chess = new Chess();
   const moves = sequence.split(" ");
   const second = sequence === twoKnights;
@@ -91,28 +91,39 @@ async function complete(page: Page, sequence: string) {
     await button(page, ply === moves.length - 1 ? "Terminar" : "Continuar").tap();
   }
   await expect(page.getByRole("heading", { name: "Sesión completada" })).toBeVisible();
+  if (second && immediate) {
+    // The first three moves and the final transposition to Re1 were just shown.
+    await expect(page.locator("main")).toContainText("2 sin ayuda en esta sesión");
+    await expect(page.locator("main")).toContainText("Resueltas con ayuda · 4");
+    await expect(page.locator("main")).toContainText("Resueltas al reintentar · 1");
+    return;
+  }
   await expect(page.locator("main")).toContainText(second ? "6 sin ayuda en esta sesión" : "Práctica guiada");
 }
 
-test("guest completes two Italian variations and recovers from a legal deviation after a changed reply", async ({
-  page,
-}) => {
-  await page.goto("/#today");
-  await page.getByRole("link", { name: "Aperturas", exact: true }).tap();
-  await page.getByRole("link", { name: "Cursos guiados", exact: true }).tap();
-  await page
-    .locator(".library")
-    .getByRole("button", { name: /Apertura italiana/ })
-    .tap();
-  await button(page, "Lección guiada").tap();
-  await complete(page, piano);
-  await page.getByRole("link", { name: "Volver", exact: true }).tap();
-  await button(page, "Dos caballos").tap();
-  await expect(page.getByRole("heading", { name: "Dos caballos" })).toBeVisible();
-  await button(page, "De memoria").tap();
-  await complete(page, twoKnights);
-  await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
-});
+for (const immediate of [true, false])
+  test(
+    "guest completes two Italian variations and recovers from a legal deviation after a changed reply · " +
+      (immediate ? "immediate" : "delayed"),
+    async ({ page }) => {
+      await page.goto("/#today");
+      await page.getByRole("link", { name: "Aperturas", exact: true }).tap();
+      await page.getByRole("link", { name: "Cursos guiados", exact: true }).tap();
+      await page
+        .locator(".library")
+        .getByRole("button", { name: /Apertura italiana/ })
+        .tap();
+      await button(page, "Lección guiada").tap();
+      await complete(page, piano);
+      if (!immediate) await page.clock.setFixedTime(new Date(Date.now() + 11 * 60 * 1000));
+      await page.getByRole("link", { name: "Volver", exact: true }).tap();
+      await button(page, "Dos caballos").tap();
+      await expect(page.getByRole("heading", { name: "Dos caballos" })).toBeVisible();
+      await button(page, "De memoria").tap();
+      await complete(page, twoKnights, immediate);
+      await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+    },
+  );
 
 test("opening filters, exact branch and scroll survive browser navigation", async ({ page }) => {
   await page.goto("/#openings/courses");

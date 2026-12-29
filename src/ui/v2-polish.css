@@ -1,0 +1,16 @@
+/* Graph scrubbing and the expandable coach share the same touch budget. */
+.review-page .rv .rv-chart {
+  min-height: 44px;
+}
+
+.review-page .rv .rv-precision .panel > div.rv-pair {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+@media (max-width: 759px) and (orientation: portrait) {
+  .review-page .rv .v2-coach[open] :is(button, select, summary, .coach-answer) {
+    scroll-margin-block: calc(min(100vw - 4px, 51dvh + 48px) + env(safe-area-inset-top))
+      calc(72px + env(safe-area-inset-bottom));
+  }
+}

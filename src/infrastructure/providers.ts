@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type Game, gameSchema, normalizeGameUrl, providerIdentity } from "../domain/game";
+import { type Game, gameSchema, normalizePlayer, normalizeGameUrl, providerIdentity } from "../domain/game";
 import { GameIndex } from "../domain/game-identity";
 import { archiveCache } from "./archive-cache";
 import { type ImportResult, type parseOne, recordSkip } from "./import";
@@ -64,7 +64,7 @@ const lichessPlayer = z
   .object({
     rating: gameSchema.shape.whiteRating.catch(undefined),
     ratingDiff: gameSchema.shape.whiteRatingDiff.catch(undefined),
-    user: z.object({ title: z.string().optional() }).optional().catch(undefined),
+    user: z.object({ title: z.string().optional(), name: z.string().optional() }).optional().catch(undefined),
   })
   .optional()
   .catch(undefined);
@@ -87,7 +87,7 @@ function parseRemote(record: unknown, name: string, platform: Sync["provider"], 
     const g = read(r.pgn.trim(), "w", name);
     for (const side of ["white", "black"] as const) {
       const user = r[side]?.username;
-      if (user && user.toLowerCase() !== g[side].toLowerCase()) throw Error("malformed");
+      if (user && normalizePlayer(user) !== normalizePlayer(g[side])) throw Error("malformed");
     }
     const url = [normalizeGameUrl(r.url), g.url].find((x) => x?.startsWith("https://www.chess.com/"));
     const providerId = providerIdentity(url);
@@ -147,6 +147,10 @@ function parseRemote(record: unknown, name: string, platform: Sync["provider"], 
   )
     throw Error("unfinished");
   const g = read(r.pgn.trim(), "w", name);
+  for (const side of ["white", "black"] as const) {
+    const user = r.players?.[side]?.user?.name;
+    if (user && normalizePlayer(user) !== normalizePlayer(g[side])) throw Error("malformed");
+  }
   return gameSchema.parse({
     ...g,
     whiteRating: g.whiteRating ?? r.players?.white?.rating,
@@ -231,7 +235,7 @@ export function providerRetryAt(provider: Sync["provider"]) {
   return cooldown(provider === "chess.com" ? "api.chess.com" : "lichess.org");
 }
 
-async function request(url: string, signal: AbortSignal, onLine?: (s: string) => void) {
+function endpointFor(url: string) {
   const api = new URL(url);
   const host = api.host;
   const relay = typeof window !== "undefined" && import.meta.env.VITE_DIRECT_IMPORT !== "1";
@@ -240,6 +244,22 @@ async function request(url: string, signal: AbortSignal, onLine?: (s: string) =>
     : url;
   const hosted = relay && import.meta.env.VITE_DEVICE_DEMO === "1";
   const endpoint = hosted ? "/api/archive?path=" + encodeURIComponent(path) : path;
+  return { host, relay, hosted, endpoint };
+}
+
+// The archive list is only needed to discover a new month. Within the
+// current UTC month it is the monthly document's freshness that matters.
+export function archiveRefreshAt(username: string, now: number) {
+  const base = "https://api.chess.com/pub/player/" + normalizePlayer(username) + "/games/";
+  const month = new Date(now).toISOString().slice(0, 7).replace("-", "/");
+  const current = archiveCache(endpointFor(base + month).endpoint);
+  if (current.body !== undefined) return current.freshUntil;
+  const list = archiveCache(endpointFor(base + "archives").endpoint);
+  if (!list.fresh || list.fresh.toLowerCase().includes(base + month)) return 0;
+  return list.freshUntil;
+}
+async function request(url: string, signal: AbortSignal, onLine?: (s: string) => void) {
+  const { host, relay, hosted, endpoint } = endpointFor(url);
   // Avoid triggering CORS preflights when an optional direct browser import
   // relies on the user agent's built-in HTTP cache.
   const cache = !onLine && (relay || typeof window === "undefined") ? archiveCache(endpoint) : undefined;

@@ -1,4 +1,5 @@
 import { ArrowRight, CheckCheck, ExternalLink, SlidersHorizontal } from "lucide-react";
+import { gamePace } from "./GameFacts";
 import { useState } from "react";
 import type { Game } from "../domain/game";
 import type { Lang } from "../domain/courses";
@@ -230,7 +231,7 @@ export function GameHistory({
                   {g.date
                     ? new Date(g.date).toLocaleDateString(lang, { timeZone: "UTC" })
                     : t("No date", "Sin fecha")}{" "}
-                  · {g.timeControl}{" "}
+                  · {gamePace(g, lang)}{" "}
                   {g.rated === true
                     ? t("· Rated", "· Puntuada")
                     : g.rated === false

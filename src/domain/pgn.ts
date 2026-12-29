@@ -1,5 +1,5 @@
 import { Chess, DEFAULT_POSITION } from "chess.js";
-import { type Game, gameSchema, normalizeGameUrl, providerIdentity } from "./game";
+import { type Game, gameSchema, identifyColor, normalizeGameUrl, providerIdentity } from "./game";
 
 function timestamp(date: string, time: string) {
   if (!/^\d{4}\.\d\d\.\d\d$/.test(date)) return 0;
@@ -222,10 +222,9 @@ function parse(pgn: string, color: "w" | "b", username?: string, cache?: Map<str
   const white = tags.get("white")?.trim() || "?";
   const black = tags.get("black")?.trim() || "?";
   if (username) {
-    const name = username.toLowerCase();
-    if (black.toLowerCase() === name) color = "b";
-    else if (white.toLowerCase() === name) color = "w";
-    else throw Error("username");
+    const match = identifyColor(white, black, username);
+    if (!match) throw Error("username");
+    color = match;
   }
   const date = timestamp(
     tags.get("utcdate") || tags.get("date") || "",

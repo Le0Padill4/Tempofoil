@@ -1,3 +1,4 @@
+import { classificationReason } from "../domain/classification";
 import { mateClosure } from "../domain/retry-teacher";
 import { useMemo } from "react";
 import type { Assessment, Evaluation } from "../domain/analysis";
@@ -107,6 +108,7 @@ export function ReviewInsight({
   const best = facts?.better[0]?.[lang];
   const closure = facts?.best[0] && mateClosure(facts.best[0], lang);
   const originalReason = original[lang];
+  const reason = classificationReason(move, root)[lang];
   return (
     <div className="rv-insight stack">
       {issue && <strong>{t(...issueLabels[issue])}</strong>}
@@ -116,6 +118,7 @@ export function ReviewInsight({
         </b>
         <p>{immediate?.[lang] ?? lesson(originalReason.brief)}</p>
         {issue && event && <p>{render(event)}</p>}
+        {(!issue || reason !== event) && <small>{render(reason)}</small>}
       </div>
       {choice && facts && (
         <div>

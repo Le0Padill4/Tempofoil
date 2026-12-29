@@ -8,7 +8,12 @@ import { notation } from "../domain/notation";
 import { lessonLine } from "../infrastructure/eco";
 import { fullLesson } from "../application/opening-library";
 import type { theory } from "../application/theory";
-import { reviewPriorities, studyTrace, type HistoryProfile } from "../application/game-lesson";
+import {
+  courseFromGame,
+  reviewPriorities,
+  studyTrace,
+  type HistoryProfile,
+} from "../application/game-lesson";
 import { label } from "./ReviewPanels";
 import { tr } from "./Practice";
 
@@ -45,6 +50,7 @@ export function ReviewStudy({
   const difference = trace?.difference;
   const lastStudied = trace?.lastStudied;
   const { last, lastBook } = recognition;
+  const ending = analysis.moves.find((m) => m.phase === "endgame");
   const transition = analysis.moves.find((m) => m.phase === "middlegame");
   const name = (m: { fen: string; san: string }) => label(m.fen, notation(m.san, notationLang));
   const book = moves[lastBook - 1];
@@ -70,7 +76,7 @@ export function ReviewStudy({
           {name({ fen: moves[lastStudied].before, san: moves[lastStudied].san })}
         </button>
       )}
-      {recognition.transposed && (
+      {(recognition.transposed || trace?.transposed) && (
         <small>
           {t(
             "Same position via a different move order.",
@@ -81,6 +87,11 @@ export function ReviewStudy({
       {transition && (
         <button onClick={() => visit(transition.ply - 1, [])}>
           {t("Middlegame transition", "Transición al medio juego")} · {name(transition)}
+        </button>
+      )}
+      {ending && (
+        <button onClick={() => visit(ending.ply - 1, [])}>
+          {t("Start of the endgame", "Inicio del final")} · {name(ending)}
         </button>
       )}
       {difference && (
@@ -113,6 +124,18 @@ export function ReviewStudy({
           </a>
         </details>
       )}
+      {difference && (
+        <a className="tf-study-link" href={courseFromGame(trace, game.color)}>
+          <BookOpen aria-hidden="true" size={18} />
+          {t("Study from this position", "Estudiar desde esta posición")} ·{" "}
+          {Math.ceil((difference.index + 1) / 2)}
+        </a>
+      )}
+      {(last || difference || trace?.matched) && (
+        <a className="tf-study-link" href={courseFromGame(trace, game.color, last, true)}>
+          {t("Practice this entire opening", "Practicar la apertura completa")}
+        </a>
+      )}
       {first && (
         <button onClick={() => visit(first.ply - 1)}>
           {t("First significant loss", "Primera pérdida clara")} · {name(first)} · D{first.depth}
@@ -128,9 +151,7 @@ export function ReviewStudy({
           <strong>{t("Practice this game", "Practica esta partida")}</strong>
           {picks.map((m) => (
             <button key={m.ply} onClick={() => practice(m)}>
-              {m.solutions.includes(m.san)
-                ? t("Reinforce a resource", "Reforzar un recurso")
-                : t("Practice this position", "Practicar esta posición")}
+              {t("Practice this position", "Practicar esta posición")}
               <span>
                 {t("Move ", "Jugada ")}
                 {Math.ceil(m.ply / 2)}

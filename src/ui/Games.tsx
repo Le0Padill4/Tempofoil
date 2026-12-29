@@ -3,9 +3,12 @@ import { useState, useEffect, useRef } from "react";
 import { CloudDownload, FileText, RefreshCw } from "lucide-react";
 import { activeFor, type Game } from "../domain/game";
 import type { Sync } from "../infrastructure/providers";
+import type { ProgressSource } from "./GameStatus";
 import type { ProviderController } from "./useProviderSync";
 import { ProviderStatus, AutomaticSwitch } from "./ProviderStatus";
-import { type ImportResult, mergeGames } from "../infrastructure/import";
+import { chooseSeats, type Seats, type SeatMode } from "../application/pgn-seats";
+import { PgnSeats } from "./PgnSeats";
+import { type ImportResult, mergeImport } from "../infrastructure/import";
 import "./games.css";
 import { type Visit, useVisit } from "./listVisit";
 
@@ -58,12 +61,7 @@ function reason(code: string, lang: Lang) {
   return (messages[code] || messages.unavailable)[lang === "es" ? 1 : 0];
 }
 
-function readPgn(
-  pgn: string,
-  color: Game["color"],
-  username: string,
-  signal: AbortSignal,
-): Promise<ImportResult> {
+function readPgn(pgn: string, signal: AbortSignal): Promise<ImportResult> {
   signal.throwIfAborted();
   const worker = new Worker(new URL("../infrastructure/import.worker.ts", import.meta.url), {
     type: "module",
@@ -72,12 +70,13 @@ function readPgn(
     worker.onmessage = ({ data }) => (data.error ? reject(Error(data.error)) : resolve(data.report));
     worker.onerror = () => reject(Error("malformed"));
     signal.addEventListener("abort", () => reject(signal.reason), { once: true });
-    worker.postMessage({ pgn, color, username });
+    worker.postMessage({ pgn });
   }).finally(() => worker.terminate());
 }
 
 type Props = {
   providerSync: ProviderController;
+  progress: ProgressSource;
   setAutomatic: (value: boolean) => void;
   onConnected: () => void;
   visit: Visit;
@@ -98,6 +97,7 @@ type Props = {
 
 export default function Games({
   providerSync,
+  progress,
   setAutomatic,
   onConnected,
   visit,
@@ -124,7 +124,7 @@ export default function Games({
   const historyFirst = !setup && returning && games.length > 0;
   const choice = method === "chess.com" || method === "lichess" || method === "pgn";
   const pending = setup?.p.onboarding;
-  const [local, setLocal] = useState(setup ? method === "pgn" : (visit.pgn ?? false));
+  const [local, setLocal] = useState(method === "pgn" || (!setup && (visit.pgn ?? false)));
   const [provider, setProvider] = useState<Sync["provider"]>(
     setup ? (method === "lichess" ? "lichess" : "chess.com") : sync?.provider || "chess.com",
   );
@@ -133,8 +133,26 @@ export default function Games({
   const [automatic, toggle] = useState(false);
   const [empty, emptyResult] = useState(false);
   const [pgn, setPgn] = useState("");
-  const [pgnName, setPgnName] = useState("");
-  const [color, setColor] = useState<Game["color"]>("w");
+  const [pgnName, setPgnName] = useState(sync?.username ?? "");
+  const [color, setColor] = useState<SeatMode>("auto");
+  const [unmatched, ask] = useState<Game[]>([]);
+  const [choices, choose] = useState<Seats>({});
+  function resetSeats() {
+    ask([]);
+    choose({});
+  }
+  function replacePgn(text: string) {
+    setPgn(text);
+    resetSeats();
+  }
+  const quickChoice = local && color === "auto" && !pgnName.trim() && !sync && !unmatched.length;
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || setup) return;
+    opened.current = true;
+    if (method === "pgn")
+      requestAnimationFrame(() => importPanel.current?.querySelector("textarea")?.focus());
+  }, [method, setup]);
   const [busy, setBusy] = useState(false);
   const [count, setCount] = useState(0);
   const [message, setMessage] = useState("");
@@ -157,9 +175,16 @@ export default function Games({
   useEffect(() => {
     const changed = previousIdentity.current !== identity;
     if (changed && !fromSubmit.current) {
+      task.current?.abort();
       history.setFilters(initialFilters);
       setMessage("");
       setCount(0);
+    }
+    if (changed) {
+      setPgnName(sync?.username ?? "");
+      setColor("auto");
+      ask([]);
+      choose({});
     }
     previousIdentity.current = identity;
     fromSubmit.current = false;
@@ -173,9 +198,9 @@ export default function Games({
   }, [identity, history.setFilters, sync, setup]);
   const name = username.trim().toLowerCase();
   const linked = sync?.provider === provider && sync.username === name;
-  async function submit(content = pgn, fastName?: string) {
-    if (busy) return;
-    const isFile = local || !!fastName;
+  async function submit(content = pgn, action?: Game["color"] | "file" | "clipboard") {
+    if (task.current || busy) return;
+    const isFile = local || !!action;
     const controller = new AbortController();
     task.current = controller;
     const signal = controller.signal;
@@ -194,7 +219,7 @@ export default function Games({
     try {
       fromSubmit.current = !isFile && !linked;
       const report = isFile
-        ? await readPgn(content, color, fastName ?? pgnName, signal)
+        ? await readPgn(content, signal)
         : await providerSync.request(
             { provider, username: name, limit, auto: linked ? sync.auto : automatic },
             signal,
@@ -204,10 +229,30 @@ export default function Games({
       let added = 0,
         duplicate = 0;
       if ("games" in report) {
-        const all = mergeGames(current.current, report.games);
+        const mode = action === "file" ? "auto" : action === "clipboard" ? color : (action ?? color);
+        const { ready, missing } = chooseSeats(
+          report.games,
+          mode,
+          action === "file" ? (sync?.username ?? "") : pgnName,
+          action ? {} : choices,
+          sync?.username,
+        );
+        if (missing.length) {
+          ask(missing);
+          if (setup) setup.change({ onboarding: checkpoint });
+          requestAnimationFrame(() =>
+            importPanel.current?.querySelector<HTMLSelectElement>(".pgn-seats select")?.focus(),
+          );
+          return;
+        }
+        resetSeats();
+        const { games: all, imported } = mergeImport(current.current, ready);
         added = all.length - current.current.length;
-        duplicate = report.games.length - added;
-        if (report.games.length) onImport(all, undefined, report.games);
+        duplicate = ready.length - added;
+        if (imported.length) {
+          providerSync.stopWaiting();
+          onImport(all, undefined, imported);
+        }
       } else {
         added = report.added;
         duplicate = report.updated + report.unchanged;
@@ -218,7 +263,7 @@ export default function Games({
         setup.change({ onboarding: checkpoint });
       }
       if (added || (!isFile && !linked))
-        history.setFilters({ ...initialFilters, source: isFile ? "pgn" : provider });
+        history.setFilters({ ...initialFilters, source: isFile ? (sync ? "" : "pgn") : provider });
       setMessage(
         [
           report.incomplete ? t("Partial import.", "Importación parcial.") : "",
@@ -298,17 +343,20 @@ export default function Games({
           provider={providerSync}
           lang={lang}
           games={games}
+          analyses={analyses}
+          progress={progress}
           auto={setAutomatic}
           openFile={async (file) => {
             if (busy) return;
             setLocal(true);
             setPgnName(sync.username);
+            setColor("auto");
             try {
               if (file.size > 5 * 1024 * 1024) setMessage(reason("tooLarge", lang));
               else {
                 const content = await file.text();
-                setPgn(content);
-                await submit(content, sync.username);
+                replacePgn(content);
+                await submit(content, "file");
               }
             } catch {
               setMessage(reason("malformed", lang));
@@ -428,7 +476,7 @@ export default function Games({
                     spellCheck={false}
                     required
                     disabled={busy}
-                    onChange={(e) => setPgn(e.target.value)}
+                    onChange={(e) => replacePgn(e.target.value)}
                     placeholder="1. f3 e5 2. g4 Qh4# 0-1"
                   />
                 </label>
@@ -440,8 +488,8 @@ export default function Games({
                       try {
                         const text = await navigator.clipboard.readText();
                         if (!text.trim() || text.length > 5 * 1024 * 1024) throw Error();
-                        setPgn(text);
-                        await submit(text);
+                        replacePgn(text);
+                        await submit(text, "clipboard");
                       } catch {
                         setMessage(
                           t("Paste the PGN into the field above.", "Pega el PGN en el campo de arriba."),
@@ -469,7 +517,7 @@ export default function Games({
                         }
                         try {
                           const content = await file.text();
-                          setPgn(content);
+                          replacePgn(content);
                           setMessage("");
                         } catch {
                           setMessage(reason("malformed", lang));
@@ -481,9 +529,18 @@ export default function Games({
                     {t("Your color", "Tu color")}
                     <select
                       value={color}
-                      disabled={busy || !!pgnName.trim()}
-                      onChange={(e) => setColor(e.target.value as Game["color"])}
+                      disabled={busy}
+                      onChange={(e) => {
+                        setColor(e.target.value as SeatMode);
+                        resetSeats();
+                      }}
                     >
+                      <option value="auto">
+                        {pgnName.trim()
+                          ? t("Match player", "Por jugador")
+                          : t("Ask on import", "Al importar")}
+                      </option>
+                      <option value="choose">{t("Choose per game", "Elegir por partida")}</option>
                       <option value="w">{t("White", "Blancas")}</option>
                       <option value="b">{t("Black", "Negras")}</option>
                     </select>
@@ -494,10 +551,15 @@ export default function Games({
                       value={pgnName}
                       disabled={busy}
                       maxLength={128}
-                      onChange={(e) => setPgnName(e.target.value)}
+                      onChange={(e) => {
+                        setPgnName(e.target.value);
+                        setColor("auto");
+                        resetSeats();
+                      }}
                     />
                   </label>
                 </div>
+                <PgnSeats games={unmatched} choices={choices} choose={choose} lang={lang} />
                 <small className="muted">
                   {t(
                     "Completed standard games only. Up to 5 MiB or 500 games per file.",
@@ -590,6 +652,22 @@ export default function Games({
                 <button type="button" onClick={() => task.current?.abort()}>
                   {t("Cancel", "Cancelar")}
                 </button>
+              ) : quickChoice ? (
+                <div className="pgn-side-choice">
+                  <strong>{t("Which side did you play?", "¿Con qué color jugaste?")}</strong>
+                  <button
+                    type="button"
+                    aria-describedby="pgn-white"
+                    aria-label={t("Import PGN", "Importar PGN")}
+                    onClick={() => void submit(pgn, "w")}
+                  >
+                    {t("Import PGN", "Importar PGN")}
+                    <span id="pgn-white">{t("As White", "Con blancas")}</span>
+                  </button>
+                  <button type="button" onClick={() => void submit(pgn, "b")}>
+                    {t("Import as Black", "Importar con negras")}
+                  </button>
+                </div>
               ) : (
                 <button className="primary" type="submit">
                   {!local && linked ? (

@@ -5,6 +5,7 @@ import { positionKey, type AtlasLine } from "../domain/eco";
 import { activeFor } from "../domain/game";
 import { recurringErrorKey, supportedError } from "../domain/evidence";
 import type { Analysis, Assessment } from "../domain/analysis";
+import { fullLesson } from "./opening-library";
 import { trainable } from "./game-review";
 
 export type HistoryProfile = Pick<
@@ -13,9 +14,32 @@ export type HistoryProfile = Pick<
 > &
   Partial<Pick<Profile, "elo" | "ratingKnown" | "batch">>;
 
-type Witness = { line: AtlasLine; at: number; san: string; ply: number };
-// Only compare decisions actually reached in this seat. Never infer that an
-// entire course has been studied because the learner opened its first page.
+type Witness = { line: AtlasLine; at: number; san: string; ply: number; repaired?: boolean };
+type Cursor = NonNullable<HistoryProfile["deepStudy"]>;
+const signatures = new WeakMap<Cursor, Move[]>();
+
+// Signatures are immutable snapshots, not necessarily in the same move order
+// as the game. Never play the theoretical LAN on the PGN's different board.
+function signatureMoves(c: Cursor) {
+  const cached = signatures.get(c);
+  if (cached) return cached;
+  const board = new Chess();
+  const result: Move[] = [];
+  for (const lan of c.signature?.split(" ") ?? []) {
+    if (!/^[a-h][1-8][a-h][1-8][nbrq]?$/.test(lan)) break;
+    try {
+      result.push(board.move({ from: lan.slice(0, 2), to: lan.slice(2, 4), promotion: lan[4] }));
+    } catch {
+      // A stale or damaged suffix provides no evidence for later moves.
+      break;
+    }
+  }
+  signatures.set(c, result);
+  return result;
+}
+
+// Only decisions reached in the same seat provide evidence. Merely opening a
+// course, jumping to a later ply or starting a challenge does not imply study.
 export function studyTrace(
   game: Game,
   moves: Move[],
@@ -46,42 +70,80 @@ export function studyTrace(
     const id = q.line.match(/^(?:deep|eco)-([a-z0-9-]+)$/)?.[1];
     const line = id && lookup(id);
     if (!line) continue;
-    for (const san of q.solutions) record(q.fen, { line, at, san, ply: q.ply });
+    for (const san of q.solutions)
+      record(q.fen, { line, at, san, ply: q.ply, repaired: q.line.startsWith("deep-") });
   }
-  // The saved course signature also includes the opponent's moves. The
-  // current unanswered ply and any skipped setup before start are excluded.
-  for (const c of [p.deepStudy, ...(p.pausedCourses ?? [])]) {
-    if (!c?.signature || c.color !== game.color || c.rescue || (!c.ply && !c.answer)) continue;
-    const line = lookup(c.id);
-    if (!line || game.fen !== DEFAULT_POSITION) continue;
-    const order = c.signature.split(" ");
-    for (let i = 0; i < Math.min(order.length, c.ply + Number(!!c.answer), moves.length); i++) {
-      const actual = moves[i];
-      const same = actual.lan === order[i];
-      if (i >= c.start) {
-        const candidate = same
-          ? actual
-          : new Chess(actual.before).moves({ verbose: true }).find((m) => m.lan === order[i]);
-        if (candidate && !line.warnings[i] && (i < c.ply || c.answer === candidate.san))
-          record(actual.before, { line, at: c.at, san: candidate.san, ply: i });
+  for (const active of [p.deepStudy, ...(p.pausedCourses ?? [])]) {
+    for (const c of [active, active?.returnTo]) {
+      if (
+        !c?.signature ||
+        c.color !== game.color ||
+        game.fen !== DEFAULT_POSITION ||
+        (!c.ply && !c.answer) ||
+        !["learn", "compare", "recall", "random"].includes(c.mode)
+      )
+        continue;
+      const line = lookup(c.id);
+      if (!line) continue;
+      const viewed = c.mode === "learn" || c.mode === "compare" ? c.viewed : undefined;
+      const path = signatureMoves(c);
+      for (let i = c.start; i < Math.min(path.length, c.ply + Number(!!c.answer)); i++) {
+        const candidate = path[i];
+        if (
+          (viewed && !viewed.includes(i)) ||
+          (!c.rescue && line.warnings[i]) ||
+          (i === c.ply && c.answer !== candidate.san)
+        )
+          continue;
+        record(candidate.before, { line, at: c.at, san: candidate.san, ply: i, repaired: c.rescue });
       }
-      if (!same) break;
     }
   }
-  let lastStudied: number | undefined;
+  let lastStudied: number | undefined, matched: Witness | undefined;
+  let difference: { index: number; move: Move; expected: Witness } | undefined;
+  let transposed = false;
   for (const [index, move] of moves.entries()) {
-    const choices = witnesses.get(positionKey(move.before));
+    const key = positionKey(move.before);
+    const choices = witnesses.get(key);
     if (!choices) continue;
-    // Returning to the same board later in the game is not another first departure.
-    witnesses.delete(positionKey(move.before));
-    if (choices.has(move.san)) {
+    witnesses.delete(key);
+    const hit = choices.get(move.san);
+    // If both orders reach the same later board in this very course, treat
+    // that prefix as a transposition. Keep the first unresolved difference.
+    if (difference) {
+      const prior = difference.expected;
+      if (![...choices.values()].some((w) => w.line.id === prior.line.id && w.ply > prior.ply)) continue;
+      transposed = true;
+      difference = undefined;
+    }
+    if (hit) {
+      matched = hit;
       lastStudied = index;
       continue;
     }
     const expected = [...choices.values()].sort((a, b) => b.at - a.at)[0];
-    if (expected) return { lastStudied, difference: { index, move, expected } };
+    if (expected) difference = { index, move, expected };
   }
-  return { lastStudied };
+  return { lastStudied, difference, matched, transposed };
+}
+
+export type StudyTrace = ReturnType<typeof studyTrace>;
+
+// A lesson ply is not necessarily the PGN ply. Preserve the course's own
+// position and color even if the game transposed or has a different ECO label.
+export function courseFromGame(
+  trace: StudyTrace,
+  color: Game["color"],
+  fallback?: AtlasLine,
+  practice = false,
+) {
+  // Knowing a common first move does not replace a more specific course.
+  const relevant = !fallback || (trace?.lastStudied ?? -1) + 1 >= fallback.moves.length;
+  const target = trace?.difference?.expected ?? (relevant ? trace?.matched : undefined);
+  const line = target?.line ?? fallback;
+  if (!line) return;
+  const mode = practice ? "practice" : target?.repaired ? "review-fixed" : "review";
+  return fullLesson(line.id, color) + "/" + mode + "-" + (target?.ply ?? 0);
 }
 
 export function studiedDeparture(...args: Parameters<typeof studyTrace>) {

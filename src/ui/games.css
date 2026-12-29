@@ -442,3 +442,41 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.tf-games .pgn-seats {
+  min-width: 0;
+  padding: 12px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.pgn-seats legend {
+  font-weight: 700;
+}
+.tf-games .tf-import .pgn-seats label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+.pgn-seats select {
+  min-height: 44px;
+  max-width: 100%;
+}
+.tf-games .pgn-side-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+.tf-games .tf-import .pgn-side-choice strong {
+  grid-column: 1 / -1;
+}
+.tf-games .tf-import .pgn-side-choice button {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.2;
+}

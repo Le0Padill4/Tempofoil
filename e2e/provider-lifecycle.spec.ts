@@ -146,9 +146,10 @@ for (const browserType of [chromium, webkit]) {
         await expect(page.locator(".batch strong")).toContainText("1/1", { timeout: 35000 });
         expect(provider.queries).toBe(1);
         await page.reload();
-        await expect(status(page)).toContainText(
-          "Chess.com todavía no ha publicado tu última partida. Puedes importar el PGN para analizarla ahora.",
-        );
+        await expect(status(page)).toContainText("Sin partidas nuevas");
+        await expect(status(page)).not.toContainText("todavía no ha publicado");
+        await expect(button(page, "Abrir y analizar PGN")).toBeVisible();
+        await expect(button(page, "Acabo de jugar una partida")).toBeEnabled();
         await expect(status(page).getByLabel(automatic)).toBeChecked();
         await expect(page.getByLabel("Usuario público")).toHaveValue("nube");
         expect(provider.queries).toBe(2);
@@ -196,7 +197,7 @@ for (const browserType of [chromium, webkit]) {
         await page.waitForTimeout(600);
         expect(provider.queries).toBe(4);
         await button(page, "Actualizar ahora").click();
-        await expect(status(page)).toContainText("Esperando a Chess.com");
+        await expect(status(page)).toContainText("Sin partidas nuevas");
         expect(provider.queries).toBe(5);
         expect((await library(page)).ids).toHaveLength(3);
         expect(errors).toEqual([]);
@@ -233,7 +234,7 @@ test("105 partidas pendientes, fechas empatadas y recarga sin repetir historias"
   await page.reload();
   await expect(status(page).getByLabel(automatic)).not.toBeChecked();
   await button(page, "Actualizar ahora").click();
-  await expect(status(page)).toContainText("Esperando a Chess.com", { timeout: 30000 });
+  await expect(status(page)).toContainText("Sin partidas nuevas", { timeout: 30000 });
   expect((await library(page)).ids).toEqual(imported.ids);
   await expect(page.locator(".batch strong")).toContainText("En pausa");
 });
@@ -313,7 +314,7 @@ test("cambiar de cuenta no traspasa el permiso ni borra el nombre en edición", 
   await expect(permission).not.toBeChecked();
   await page.waitForTimeout(1650);
   await foreground(page);
-  await expect(status(page)).toContainText("Esperando a Chess.com");
+  await expect(status(page)).toContainText("Sin partidas nuevas");
   await expect(username).toHaveValue("Lago");
   provider.items.push(entry(10, "Lago"));
   await button(page, "Importar partidas").click();
@@ -335,7 +336,7 @@ test("un 304 reutiliza los datos locales y el límite 429 sobrevive al reinicio"
   await open(page, false);
   await expect(page.locator(".batch strong")).toContainText("1/1", { timeout: 35000 });
   await button(page, "Actualizar ahora").click();
-  await expect(status(page)).toContainText("Esperando a Chess.com");
+  await expect(status(page)).toContainText("Sin partidas nuevas");
   expect(provider.revalidated).toBe(2);
   const saved = await library(page);
   provider.rate = true;
@@ -390,7 +391,7 @@ test("el archivo rápido identifica al jugador con negras y conserva solo cambio
   await page.goto("/#games");
   await page.getByLabel("Usuario público").fill("Nube");
   await button(page, "Importar partidas").click();
-  await expect(status(page)).toContainText("Esperando a Chess.com");
+  await expect(status(page)).toContainText("Sin partidas nuevas");
   const text =
     '[White "Cielo"]\n[Black "Nube"]\n[WhiteElo "1180"]\n[BlackElo "1200"]\n[WhiteRatingDiff "+1"]\n[BlackRatingDiff "-1"]\n[TimeControl "180+2"]\n[Result "1/2-1/2"]\n\n1.e4 c6 2.d4 d5 3.e5 Bf5 1/2-1/2';
   const pick = page.waitForEvent("filechooser");

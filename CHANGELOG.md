@@ -1,5 +1,20 @@
 # Cambios de Tempofoil
 
+## 2.1.0 · Análisis personal y entrenador interactivo
+
+Entrega conjunta de dos hitos en una sola actualización. [Guía de uso](docs/v2/README.md) · [Compatibilidad](docs/v2/migration.md) · [Capturas](docs/v2/visual.md)
+
+### 2.0 · Fiabilidad de la revisión
+
+- Color de cada PGN, referencias canónicas, incorporación de metadatos y conservación de la cola al importar.
+- Fusión de evaluaciones por posición, recuperación en IndexedDB, clasificador local de quinta versión y reintentos de posiciones insuficientes.
+- Ejercicios con soluciones alternativas, reconocimiento de la ayuda reciente y comparación con el curso estudiado más allá de la jugada diez.
+
+### 2.1 · Entrenador
+
+- Explicaciones graduadas, relaciones en el tablero y alternativas jugables sin cambiar la partida registrada.
+- Accesos directos desde Hoy, navegación del informe a la lección en el color correcto y demostración con pausa y velocidad reducida.
+
 ## 1.8.0-rc.1 · Revisión local acumulada
 
 - 1.4 recupera el alta y las actividades interrumpidas, conserva la ayuda, distingue los saltos y evita que el reloj corra mientras se lee. Se revisó la interfaz móvil con texto ampliado, teclado y entrada táctil.

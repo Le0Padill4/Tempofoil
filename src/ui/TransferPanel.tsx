@@ -66,7 +66,8 @@ export default function TransferPanel({
   const previous = e?.original;
   const originalIndex = e?.origin ?? 0;
   const opportunity = e?.decision.line?.startsWith("eco-") ? e.decision.line.slice(4) : undefined;
-  const displayDate = (g: Game) => new Date(completion(g) ?? g.date).toLocaleDateString(p.lang);
+  const displayDate = (g: Game) =>
+    new Date(completion(g) ?? g.date).toLocaleDateString(p.lang, { timeZone: "UTC" });
   const position = (x?: { name: string; side: string; games: number; quality: number }) =>
     x
       ? x.name +

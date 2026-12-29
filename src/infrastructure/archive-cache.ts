@@ -16,6 +16,7 @@ export function archiveCache(endpoint: string) {
   if (entry?.modified) headers["If-Modified-Since"] = entry.modified;
   return {
     headers,
+    freshUntil: entry?.freshUntil ?? 0,
     fresh: entry && entry.freshUntil > Date.now() ? entry.body : undefined,
     body: entry?.body,
     store(response: Response, body: string) {

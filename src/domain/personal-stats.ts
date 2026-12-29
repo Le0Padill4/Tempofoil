@@ -46,7 +46,8 @@ function metrics(rows: Report[], reports: Reports) {
     const report = reports[game.id];
     if (!report) continue;
     analyzed++;
-    for (const m of report.moves.slice(0, 20)) {
+    for (const m of report.moves) {
+      if (m.phase !== "opening") continue;
       if (m.color === game.color && m.grade !== "forced" && m.grade !== "uncertain") grades.push(m);
     }
     // Compare the same horizon, always from the player’s point of view. Missing boards

@@ -1,0 +1,37 @@
+.learning-signals.opening-transfer {
+  margin-block: 1rem;
+}
+.opening-transfer > p {
+  margin: 0;
+  padding-block: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+.opening-transfer > p strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.opening-transfer > p:last-child {
+  padding-bottom: 0;
+}
+.opening-transfer > a {
+  font-weight: 650;
+  text-decoration: none;
+}
+.opening-transfer > a:hover,
+.opening-transfer > a:focus-visible {
+  text-decoration: underline;
+}
+.opening-transfer > a small {
+  margin-top: 0.2rem;
+  font-weight: 400;
+}
+.opening-transfer > a.opening-resume {
+  background: var(--accent);
+  border-radius: 0.7rem;
+  color: var(--on-accent);
+  padding-inline: 0.8rem;
+  margin-bottom: 0.75rem;
+}
+.opening-transfer .opening-resume svg {
+  color: inherit;
+}

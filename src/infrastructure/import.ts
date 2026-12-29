@@ -47,7 +47,14 @@ export function parsePgn(text: string, color: "w" | "b" = "w", username?: string
 }
 
 export function mergeGames(existing: Game[], incoming: Game[]): Game[] {
+  return mergeImport(existing, incoming).games;
+}
+
+// Queue the canonical records actually stored, including prior IDs found by
+// a normalized URL. Re-importing an annotated PGN must not schedule a ghost ID.
+export function mergeImport(existing: Game[], incoming: Game[]) {
   const index = new GameIndex(existing);
-  for (const game of incoming) index.put(game);
-  return index.sorted();
+  const ids = new Set(incoming.map((game) => index.put(game).game.id));
+  const games = index.sorted();
+  return { games, imported: games.filter((g) => ids.has(g.id)) };
 }

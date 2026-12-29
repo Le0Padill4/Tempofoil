@@ -370,8 +370,8 @@ function Gaps({ data, ...props }: Lab & { data: Data }) {
       <p>
         {data.games}{" "}
         {t(
-          "games, first ten decisions. These figures describe your sample only.",
-          "partidas, primeras diez decisiones. Las cifras describen solo tu muestra.",
+          "games. Counts your first ten moves and later positions in your repertoire.",
+          "partidas. Se cuentan tus diez primeras jugadas y las posiciones posteriores de tu repertorio.",
         )}{" "}
         {data.games < 10 &&
           t(

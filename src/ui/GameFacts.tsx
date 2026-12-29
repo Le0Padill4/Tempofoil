@@ -53,7 +53,7 @@ export function GameFacts({ game, analysis, lang }: { game: Game; analysis?: Ana
     <>
       <small className="game-facts">
         {[
-          when ? new Date(when).toLocaleDateString(lang) : null,
+          when ? new Date(when).toLocaleDateString(lang, { timeZone: "UTC" }) + " UTC" : null,
           game.moves.length + " " + t("half-moves", "medias jugadas"),
           seconds != null ? Math.floor(seconds / 60) + " min " + (seconds % 60) + " s" : null,
           finish,

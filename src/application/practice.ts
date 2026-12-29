@@ -1,3 +1,4 @@
+import { acceptedMove, immediateVerdict, type Finding, type Verdict } from "../domain/exercise-verdict";
 import { Chess, type Move, type Square } from "chess.js";
 import { courses, copy, type Exercise } from "../domain/courses";
 import type { Settings, Evaluation } from "../domain/analysis";
@@ -9,20 +10,32 @@ export function freshAttempt(wins = 0): Attempt {
 
 // The first legal move is graded once. Subsequent attempts only update the
 // displayed position, even after a reload or a trip to another route.
-export function submitMove(q: Exercise, mode: Mode, prior: Attempt, san: string) {
-  const correct = q.solutions.includes(san);
-  const assisted = !!prior.hint || mode === "guided" || (mode === "timed" && prior.remaining === 0);
-  const record = !prior.tries && !prior.answer;
+export function submitMove(
+  q: Exercise,
+  mode: Mode,
+  prior: Attempt,
+  san: string,
+  verdict: Finding = immediateVerdict(q, san),
+) {
+  const correct = acceptedMove(verdict);
+  const assisted =
+    !!prior.assisted || !!prior.hint || mode === "guided" || (mode === "timed" && prior.remaining === 0);
+  const evaluated = verdict !== "unknown" && verdict !== "illegal";
+  const record = evaluated && !prior.tries && !prior.answer;
   return {
     correct,
     assisted,
     record,
-    attempt: {
-      ...prior,
-      answer: san,
-      tries: prior.tries + (correct ? 0 : 1),
-      wins: prior.wins + (correct && record && !assisted ? 1 : 0),
-    },
+    attempt: !evaluated
+      ? prior
+      : {
+          ...prior,
+          verdict,
+          assisted,
+          answer: san,
+          tries: prior.tries + (correct ? 0 : 1),
+          wins: prior.wins + (correct && record && !assisted ? 1 : 0),
+        },
   };
 }
 
@@ -106,10 +119,16 @@ function openingIdea(move: Move) {
     : copy(`Which squares does your ${piece.en} cover now?`, `¿Qué casillas controla ahora ${piece.es}?`);
 }
 
-export function lessonFrame(q: Exercise, answer: string, reveal: boolean, explain = false) {
+export function lessonFrame(
+  q: Exercise,
+  answer: string,
+  reveal: boolean,
+  explain = false,
+  verdict?: Verdict,
+) {
   const board = new Chess(q.fen);
   const side = board.turn();
-  const success = q.solutions.includes(answer);
+  const success = !!answer && (acceptedMove(verdict) || acceptedMove(immediateVerdict(q, answer)));
   const solved = success ? board.move(answer) : undefined;
   const idea =
     success || explain || reveal

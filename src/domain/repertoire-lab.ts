@@ -1,7 +1,8 @@
 import { replay as replayGame } from "./courses";
 import { DEFAULT_POSITION, type Color } from "chess.js";
 import { positionKey, type AtlasLine } from "./eco";
-import { evidencePolicy, supportedError, uniqueReports } from "./evidence";
+import { coverageDepth, repertoireDecisions } from "./opening-coverage";
+import { supportedError, uniqueReports } from "./evidence";
 import { openingHistory, type Report, type Study } from "./learning";
 import type { Game } from "./game";
 import { makeLine, maxBranches, maxPlies, replay, type PersonalLine } from "./repertoire";
@@ -102,14 +103,13 @@ export function preparation(rows: Report[], lines: PersonalLine[], study?: Study
   let total = 0,
     prepared = 0,
     adherent = 0;
+  const limit = coverageDepth(lines);
   for (const row of sample) {
     const { game } = row;
     let found = false;
-    const moves = openingHistory(game).slice(0, evidencePolicy.openingPlies);
-    for (const [ply, m] of moves.entries()) {
-      if (m.color !== game.color) continue;
-      const fen = m.before,
-        key = positionKey(fen);
+    const moves = openingHistory(game, limit);
+    for (const { ply, move: m, key } of repertoireDecisions(game, moves, saved)) {
+      const fen = m.before;
       total++;
       observed.add(key);
       const options = saved.get(key);

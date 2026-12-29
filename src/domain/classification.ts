@@ -1,7 +1,7 @@
 import { Chess, type Color, type Move, type PieceSymbol } from "chess.js";
 import type { Assessment, Evaluation, Line, Score } from "./analysis";
 
-export const CLASSIFIER_VERSION = "tempofoil-wdl/4";
+export const CLASSIFIER_VERSION = "tempofoil-wdl/5";
 export const CLASSIFICATIONS = [
   "brilliant",
   "great",
@@ -57,7 +57,10 @@ export function expectedLoss(best: Score, played: Score, color: Color) {
   // Keep exact WDL half-points on classification boundaries despite binary rounding.
   return Math.max(0, Math.round((expectedScore(best, color) - expectedScore(played, color)) * 1e12) / 1e12);
 }
-export function ordinary(loss: number, equivalent: boolean): Classification {
+export function ordinary(
+  loss: number,
+  equivalent: boolean,
+): "best" | "excellent" | "good" | "inaccuracy" | "mistake" | "blunder" {
   if (equivalent) return "best";
   if (loss < 0.02) return "excellent";
   if (loss < 0.05) return "good";
@@ -87,9 +90,16 @@ function balance(moves: Move[], mover: Color) {
   return moves.reduce((sum, m) => sum + (m.color === mover ? 1 : -1) * gain(m), 0);
 }
 export function verifiedLine(fen: string, pv: readonly string[]) {
-  const board = new Chess(fen);
   try {
-    return pv.slice(0, 6).map((san) => board.move(san, { strict: true }));
+    const board = new Chess(fen);
+    const line: Move[] = [];
+    for (const san of pv.slice(0, 6)) {
+      if (board.isGameOver()) break;
+      const move = board.move(san, { strict: true });
+      if (move.san !== san || move.from === move.to) return [];
+      line.push(move);
+    }
+    return line;
   } catch {
     // Older data may contain a valid first move but a stale continuation.
     return [];
@@ -202,10 +212,14 @@ export function decision(
     pv.every((m, i) => best.pv[i] === m.san) &&
     pv.length >= 3 &&
     (best.mate !== undefined || (pv.length >= 5 && (materialSwing ?? 0) <= -2));
+  // Compare alternatives using a common scale when one WDL is missing.
+  const separation = peers ? expectedLoss(best, runner, mover) : undefined;
   const second = peers ? expectedScore(runner, mover) : undefined;
   if (
     top &&
     second !== undefined &&
+    separation !== undefined &&
+    separation >= 0.02 &&
     value >= 0.48 &&
     second < 0.85 &&
     price[move.piece] >= 3 &&
@@ -228,17 +242,17 @@ export function decision(
   }
   if (
     top &&
-    second !== undefined &&
+    separation !== undefined &&
     value >= 0.4 &&
-    value - second >= 0.15 &&
+    separation >= 0.15 &&
     !equivalent(best, runner, mover)
   ) {
     return {
       classification: "great",
       materialSwing,
       tactical: {
-        en: `${best.san} scores ${Math.round((value - second) * 100)} expected points out of 100 more than the next line, ${runner.san}.`,
-        es: `${best.san} supera en ${Math.round((value - second) * 100)} puntos esperados de 100 a la segunda opción, ${runner.san}.`,
+        en: `${best.san} scores ${Math.round(separation * 100)} expected points out of 100 more than the next line, ${runner.san}.`,
+        es: `${best.san} supera en ${Math.round(separation * 100)} puntos esperados de 100 a la segunda opción, ${runner.san}.`,
       },
     };
   }
@@ -287,4 +301,57 @@ export function decision(
     }
   }
   return fallback;
+}
+
+// Explain the public rubric from the actual paired scores, never a later
+// evaluation on the graph. Special labels carry their own verified line.
+export function classificationReason(m: Assessment, root: Evaluation): Copy {
+  if (m.grade === "forced")
+    return {
+      en: "Only one legal choice. It does not count toward accuracy.",
+      es: "Solo había una jugada legal. Se excluye del cálculo de precisión.",
+    };
+  if (m.grade === "uncertain" || !m.played || root.depth !== m.depth || root.lines[0]?.san !== m.best)
+    return {
+      en: "The paired scores are inconclusive. Try a deeper search.",
+      es: "La comparación no es concluyente. Prueba un análisis más profundo.",
+    };
+  if (m.tactical && m.classification && ["great", "brilliant", "tricky", "miss"].includes(m.classification))
+    return m.tactical;
+  const tied = equivalent(root, m.played, m.color);
+  const loss = expectedLoss(root, m.played, m.color);
+  const category = ordinary(loss, tied || m.san === m.best);
+  const gap = {
+    excellent: "< 2",
+    good: "2 ≤ Δ < 5",
+    inaccuracy: "5 ≤ Δ < 10",
+    mistake: "10 ≤ Δ < 20",
+    blunder: "≥ 20",
+  } as const;
+  const theory = m.book ? { en: "Catalog move. ", es: "Jugada del catálogo. " } : { en: "", es: "" };
+  if (category === "best") {
+    return m.san === m.best
+      ? {
+          en: theory.en + "It was Stockfish’s first choice at D" + m.depth + ".",
+          es: theory.es + "Fue la primera opción de Stockfish a D" + m.depth + ".",
+        }
+      : {
+          en: theory.en + "At D" + m.depth + " this alternative was equivalent to the first choice.",
+          es: theory.es + "A D" + m.depth + " esta alternativa fue equivalente a la primera opción.",
+        };
+  }
+  const pp = Number((loss * 100).toFixed(3));
+  return {
+    en:
+      theory.en + "Expected points lost out of 100 at D" + m.depth + " · " + pp + " (" + gap[category] + ").",
+    es:
+      theory.es +
+      "Pérdida de puntos esperados sobre 100 a D" +
+      m.depth +
+      " · " +
+      String(pp).replace(".", ",") +
+      " (" +
+      gap[category] +
+      ").",
+  };
 }

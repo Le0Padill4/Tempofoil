@@ -1,7 +1,12 @@
+import { lessonsFrom } from "../application/latest-review";
+import type { TeachingScene } from "./DecisionCoach";
+import type { CoachLevel } from "../application/position-coach";
+import { lazy, Suspense } from "react";
 import type { ReviewGame } from "../application/simulation";
 import type { Replay } from "../domain/review-learning";
 import type { EvaluatedDecision } from "../domain/review-search";
-import { pausedReview, saveReview, removeReview } from "../infrastructure/review-checkpoint";
+import { recoverReview, pausedReview, saveReview, removeReview } from "../infrastructure/review-checkpoint";
+import { insufficientIndices, summarizeAnalysis, mergeAnalysis } from "../domain/review-merge";
 import { ReviewReplay } from "./ReviewReplay";
 import { ReviewOrigin } from "./ReviewOrigin";
 import { ReviewFocused } from "./ReviewFocused";
@@ -28,7 +33,6 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   PRESETS,
-  accuracy,
   strongerReport,
   type Analysis,
   type Assessment,
@@ -56,7 +60,9 @@ import { Performance } from "./Performance";
 import { GameStatus, type ProgressSource } from "./GameStatus";
 import { GameFacts, gamePace } from "./GameFacts";
 import { ReviewStudy } from "./ReviewStudy";
+const DecisionCoach = lazy(() => import("./DecisionCoach"));
 interface Props {
+  durable?: boolean;
   batchProgress?: ProgressSource;
   historyProfile?: HistoryProfile;
   elo?: number;
@@ -72,11 +78,14 @@ interface Props {
   saved: (number | undefined)[];
   onSave?: (m: Assessment) => void;
   onPractice: (m: Assessment) => void;
+  onRetryAll?: (m: Assessment[]) => void;
   onSpar?: (fen: string) => void;
   bookmarks: number[];
   onBookmark: (ply: number) => void;
+  remember?: (ply: number) => void;
   initialPly?: number;
   initialSolution?: boolean;
+  onDemonstrate?: (fen: string, solutions?: string[]) => void;
   notationLang?: Lang;
 }
 type Translate = (en: string, es: string) => string;
@@ -84,6 +93,7 @@ export default function AnalysisView(props: Props) {
   return <Review key={props.game.id} {...props} />;
 }
 function Review({
+  durable = false,
   batchProgress,
   historyProfile,
   lines = [],
@@ -97,12 +107,15 @@ function Review({
   lang,
   onAnalysis,
   onPractice,
+  onRetryAll,
   onSave,
   saved,
   bookmarks,
   onBookmark,
   initialPly,
+  remember,
   initialSolution,
+  onDemonstrate,
   notationLang = "en",
 }: Props) {
   const t: Translate = (en, es) => (lang === "en" ? en : es);
@@ -129,7 +142,12 @@ function Review({
   const [drawing, draw] = useState(false);
   const arrow = (uci: string) =>
     annotate((old) => (old.includes(uci) ? old.filter((x) => x !== uci) : [...old.slice(-7), uci]));
-  const [resume] = useState(() => (game.provider === "simulation" ? undefined : pausedReview(game)));
+  const personal = durable && game.provider !== "simulation" && game.provider !== "demo";
+  const [resume] = useState(() => (personal ? pausedReview(game) : undefined));
+  const limited = useMemo(() => (analysis ? insufficientIndices(analysis) : []), [analysis]);
+  const retryLimited = useRef(resume?.retryLimited ?? false);
+  const touched = useRef(false);
+  const persist = useRef<(() => void) | undefined>(undefined);
   const completed = useRef(resume?.completed ?? new Map<number, EvaluatedDecision>());
   const [params, setParams] = useState(resume?.settings ?? settings);
   const [walkthrough, walk] = useState<Replay>();
@@ -143,6 +161,7 @@ function Review({
   const [variations, setVariations] = useState<Branch[]>([]);
   const [line, setLine] = useState<string[]>([]);
   const [lineScore, setLineScore] = useState<{ fen: string; score: Evaluation }>();
+  const [comparing, markComparing] = useState(false);
   const running = status === "review" || status === "branch" || status === "deep";
   const revision = useRef(0);
   const branchTask = useRef<AbortController | null>(null);
@@ -152,6 +171,17 @@ function Review({
   const prefix = useMemo(() => main.slice(0, ply), [main, ply]);
   const historySan = useMemo(() => prefix.map((m) => m.san), [prefix]);
   const branch = !!line.length || !!walkthrough;
+  const demo =
+    game.provider !== "simulation" &&
+    (revealing || !!walkthrough || (section === "analysis" && !!analysis?.moves[ply]?.solutions.length));
+  const demonstrated = analysis?.moves[ply]?.solutions;
+  const cueRef = useRef(onDemonstrate);
+  useEffect(() => {
+    cueRef.current = onDemonstrate;
+  }, [onDemonstrate]);
+  useEffect(() => {
+    if (demo) cueRef.current?.(root, demonstrated?.length ? demonstrated : undefined);
+  }, [demo, root, demonstrated]);
   const move = branch ? undefined : analysis?.moves[ply];
   const loaded = branch ? undefined : (analysis?.positions[ply] ?? partial[ply]);
   const decision = move && section === "review" ? move : undefined;
@@ -232,6 +262,47 @@ function Review({
     [historyMoves, game.fen],
   );
   const opening = recognition.last;
+  const [complexity, setComplexity] = useState<CoachLevel>();
+  const [scene, showScene] = useState<TeachingScene>();
+  const departure = recognition.departure;
+  const left = departure ? label(departure.move.before, san(departure.move.san)) : undefined;
+  const identify = lang === "es" ? (opening?.nameEs ?? opening?.name) : opening?.name;
+  const coachInput = useMemo(
+    () =>
+      move && loaded && fen === move.fen
+        ? {
+            move,
+            root: loaded,
+            recorded: game.moves.slice(ply, ply + 12),
+            history: historySan,
+            prefix,
+            startFen: game.fen,
+            lang,
+            notationLang,
+            elo,
+            opening: identify,
+            deviation: left,
+          }
+        : undefined,
+    [
+      move,
+      loaded,
+      fen,
+      game.moves,
+      game.fen,
+      ply,
+      historySan,
+      prefix,
+      lang,
+      notationLang,
+      elo,
+      identify,
+      left,
+    ],
+  );
+  const diagram =
+    scene?.root === fen && coachInput && section !== "overview" && !walkthrough && !auto ? scene : undefined;
+  const diagramFen = diagram?.fen ?? fen;
   const overview = useMemo(
     () => (section === "overview" ? theory(main, game.fen, { lookup, continuations, exact }) : undefined),
     [game.fen, main, section],
@@ -248,6 +319,19 @@ function Review({
     [move, root, game, ply, loaded],
   );
   const isSaved = saved.includes(ply);
+  const summary = useMemo(
+    () => (section === "overview" && analysis ? lessonsFrom(analysis, game.color) : undefined),
+    [section, analysis, game.color],
+  );
+  const rememberRef = useRef(remember);
+  useEffect(() => {
+    rememberRef.current = remember;
+  }, [remember]);
+  useEffect(() => {
+    if (section !== "review" || auto || branch || game.provider === "simulation" || !analysis) return;
+    const timer = setTimeout(() => rememberRef.current?.(ply), 450);
+    return () => clearTimeout(timer);
+  }, [section, auto, branch, game.provider, analysis, ply]);
   const comparison = lineScore?.fen === fen ? lineScore.score : visibleScore;
   const first = comparison?.lines[0];
   const recommendation =
@@ -311,9 +395,9 @@ function Review({
     return () => clearTimeout(timer);
   }, [auto, branch, ply, main.length, go, steps, decision]);
   useEffect(() => {
-    busy?.(running);
+    busy?.(running || comparing);
     return () => busy?.(false);
-  }, [running, busy]);
+  }, [running, comparing, busy]);
   const jump = (index: number, path?: string[]) => {
     go(index, path);
     if (window.scrollY > 80) window.scrollTo(0, 0);
@@ -323,7 +407,30 @@ function Review({
     if (location.hash.split("/")[1] === game.id)
       history.replaceState(history.state, "", "#analysis/" + game.id + "/" + ply);
   }, [ply, game.id]);
-  useEffect(() => () => task.current?.abort(), []);
+  useEffect(() => {
+    if (!personal || touched.current) return;
+    let current = true;
+    void recoverReview(game).then((saved) => {
+      if (!current || touched.current || !saved || (resume && resume.at >= saved.at)) return;
+      completed.current = saved.completed;
+      retryLimited.current = saved.retryLimited;
+      setParams(saved.settings);
+      setProgress(saved.completed.size);
+      setStatus("paused");
+    });
+    return () => {
+      current = false;
+    };
+  }, [game, personal, resume]);
+  useEffect(() => {
+    const flush = () => persist.current?.();
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      task.current?.abort();
+      flush();
+    };
+  }, []);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -354,16 +461,18 @@ function Review({
       task.current = null;
       current?.abort();
       setStatus(pause ? "paused" : "idle");
-      if (pause && game.provider !== "simulation") saveReview(game, params, completed.current);
+      touched.current = true;
+      if (pause) persist.current?.();
+      persist.current = undefined;
       if (!pause) {
         completed.current.clear();
-        removeReview(game);
+        if (personal) void removeReview(game);
         setProgress(0);
         preview([]);
         branchTask.current = null;
       }
     },
-    [game, params],
+    [game, personal],
   );
   useEffect(() => {
     if (!running) return;
@@ -402,15 +511,17 @@ function Review({
       if (branchTask.current === controller) branchTask.current = null;
     }
   }
-  async function run(single: boolean, deep = false) {
+  async function run(single: boolean, deep = false, retry = false) {
+    touched.current = true;
     const controller = new AbortController();
     const anchor = revision.current;
     task.current?.abort();
     task.current = controller;
     if (single) branchTask.current = controller;
     else if (status !== "paused") {
+      retryLimited.current = retry;
       completed.current.clear();
-      removeReview(game);
+      if (personal) void removeReview(game);
       preview([]);
     }
     focus(undefined);
@@ -433,41 +544,59 @@ function Review({
         if (controller.signal.aborted) return;
         setLineScore({ fen, score });
       } else {
-        const result = await engine.analyze(
-          game.fen,
-          game.moves,
-          params,
-          (n, _total, result, index) => {
-            if (controller.signal.aborted) return;
-            setProgress(n);
-            if (result && !analysis)
-              preview((prev) => {
-                const next = prev.slice();
-                next[index ?? n - 1] = result;
-                return next;
+        const restricted = retryLimited.current && analysis && limited.length > 0;
+        const target = restricted ? PRESETS.deep : params;
+        let lastSave = 0,
+          lastSize = completed.current.size;
+        if (personal)
+          persist.current = () => {
+            if (completed.current.size === lastSize) return;
+            lastSize = completed.current.size;
+            lastSave = performance.now();
+            void saveReview(game, target, completed.current, undefined, !!restricted);
+          };
+        const progress = (n: number, _total: number, result?: Evaluation, index?: number) => {
+          if (controller.signal.aborted) return;
+          setProgress(n);
+          if (n && (n === 1 || performance.now() - lastSave > 1200)) persist.current?.();
+          if (result && !analysis)
+            preview((prev) => {
+              const next = prev.slice();
+              next[index ?? n - 1] = result;
+              return next;
+            });
+        };
+        const result =
+          restricted && analysis
+            ? await engine.refine(
+                game.fen,
+                game.moves,
+                analysis,
+                progress,
+                controller.signal,
+                completed.current,
+              )
+            : await engine.analyze(game.fen, game.moves, params, progress, controller.signal, {
+                completed: completed.current,
+                preview: analysis,
+                first:
+                  params.depth >= 18 && analysis
+                    ? analysis.moves
+                        .filter((m) => m.grade === "uncertain" || m.loss >= 4 || m.classification === "miss")
+                        .sort((a, b) => b.loss - a.loss)
+                        .map((m) => m.ply - 1)
+                    : undefined,
               });
-          },
-          controller.signal,
-          {
-            completed: completed.current,
-            first:
-              params.depth >= 18 && analysis
-                ? analysis.moves
-                    .filter((m) => m.grade === "uncertain" || m.loss >= 4 || m.classification === "miss")
-                    .sort((a, b) => b.loss - a.loss)
-                    .map((m) => m.ply - 1)
-                : undefined,
-          },
-        );
         if (controller.signal.aborted) return;
-        removeReview(game);
+        persist.current = undefined;
+        if (personal) void removeReview(game);
         completed.current.clear();
         // A quick manual search can finish below an automatic report's depth.
         // Open the retained report from the summary, without navigating away
         // from a decision if the user declined to replace saved exercises.
         const accepted = onAnalysis(result);
         const report = accepted
-          ? result
+          ? (mergeAnalysis(analysis, result, game) ?? result)
           : section === "overview" && analysis && !strongerReport(analysis, result)
             ? analysis
             : undefined;
@@ -481,7 +610,10 @@ function Review({
       }
       setStatus("idle");
     } catch {
-      if (!controller.signal.aborted) setStatus("failed");
+      if (!controller.signal.aborted) {
+        persist.current?.();
+        setStatus(!single && completed.current.size ? "paused" : "failed");
+      }
     } finally {
       if (task.current === controller) task.current = null;
       if (branchTask.current === controller) branchTask.current = null;
@@ -527,6 +659,7 @@ function Review({
       </button>
     </div>
   );
+  const total = retryLimited.current && limited.length ? limited.length : main.length + 1;
   const engineControls = (
     <div className="stack rv-run">
       {!analysis && (
@@ -542,20 +675,16 @@ function Review({
       )}
       {(status === "review" || status === "paused") && (
         <>
-          <progress
-            aria-label={t("Game analysis", "Análisis de partida")}
-            value={progress}
-            max={main.length + 1}
-          />
+          <progress aria-label={t("Game analysis", "Análisis de partida")} value={progress} max={total} />
           <span>
-            {progress} / {main.length + 1} {t("positions", "posiciones")} · {t("Target", "Objetivo")} D
-            {params.depth}
+            {progress} / {total} {t("positions", "posiciones")} · {t("Target", "Objetivo")} D
+            {retryLimited.current ? "18–22" : params.depth}
           </span>
           {status === "paused" && (
             <small>
               {t(
-                "Resume continues from completed positions in this tab.",
-                "Reanudar conserva las posiciones ya analizadas en esta pestaña.",
+                "Resume continues from recovered positions.",
+                "Reanudar conserva las posiciones ya recuperadas.",
               )}
             </small>
           )}
@@ -597,6 +726,15 @@ function Review({
                 ? t("Analyze again", "Volver a analizar")
                 : t("Analyze game", "Analizar partida")}
           </button>
+          {analysis &&
+            status !== "paused" &&
+            limited.length > 0 &&
+            analysis.pipeline?.stage === "insufficient" && (
+              <button type="button" onClick={() => void run(false, false, true)}>
+                {t("Retry only incomplete positions", "Reintentar solo posiciones pendientes")} ·{" "}
+                {limited.length}
+              </button>
+            )}
           {status === "paused" ? (
             <button type="button" onClick={() => stop(false)}>
               {t("Cancel", "Cancelar")}
@@ -612,41 +750,59 @@ function Review({
     <div className="split rv">
       <div className="stack rv-board" data-recommendation={recommendation}>
         <Player game={game} color={color === "w" ? "b" : "w"} />
-        <RatedBoard fen={fen} score={visibleScore} lang={lang} color={color} active={false}>
+        <RatedBoard
+          fen={diagramFen}
+          score={diagramFen === fen ? visibleScore : undefined}
+          lang={lang}
+          color={color}
+          active={false}
+        >
           <Board
             lang={lang}
-            fen={fen}
+            fen={diagramFen}
+            demonstration={!!walkthrough || diagramFen !== fen || previewing}
             color={color}
-            onMove={!finished && line.length < 100 && !walkthrough ? (sketch?.choose ?? explore) : undefined}
-            last={last}
-            classification={mark}
+            relations={diagram?.question?.arrows}
+            onMove={
+              diagram
+                ? diagram.choose
+                : !finished && line.length < 100 && !walkthrough
+                  ? (sketch?.choose ?? explore)
+                  : undefined
+            }
+            last={diagramFen === fen ? last : undefined}
+            classification={diagram ? undefined : mark}
             onAnnotation={arrow}
             onArrow={drawing && !sketch?.choose && section === "analysis" ? arrow : undefined}
             marks={
-              walkthrough && last && walkthrough.at
-                ? [last.slice(2, 4)]
-                : recommendation && revealing
-                  ? [recommendation.slice(0, 2)]
-                  : sketch?.marks
+              diagram
+                ? diagram.question?.squares
+                : walkthrough && last && walkthrough.at
+                  ? [last.slice(2, 4)]
+                  : recommendation && revealing
+                    ? [recommendation.slice(0, 2)]
+                    : sketch?.marks
             }
             arrows={
-              walkthrough
-                ? walkthrough.at && last && arrows
-                  ? [last]
-                  : []
-                : recommendation
-                  ? [recommendation]
-                  : [
-                      ...ink,
-                      ...(sketch?.arrows ?? []),
-                      ...(!sketch &&
-                      arrows &&
-                      first &&
-                      section !== "overview" &&
-                      (!decision || compared === ply)
-                        ? [first.uci]
-                        : []),
-                    ]
+              diagram
+                ? []
+                : walkthrough
+                  ? walkthrough.at && last && arrows
+                    ? [last]
+                    : []
+                  : recommendation
+                    ? [recommendation]
+                    : [
+                        ...ink,
+                        ...(sketch?.arrows ?? []),
+                        ...(!sketch &&
+                        arrows &&
+                        first &&
+                        section !== "overview" &&
+                        (!decision || compared === ply)
+                          ? [first.uci]
+                          : []),
+                      ]
             }
           />
         </RatedBoard>
@@ -688,6 +844,7 @@ function Review({
               analyze={() => void deepen()}
               running={running || status === "paused"}
               calculating={status === "deep"}
+              prefix={prefix}
               recorded={game.moves.slice(ply, ply + 12)}
               visit={(count, path) => {
                 play(false);
@@ -706,6 +863,7 @@ function Review({
               choose={toggleStage}
               lang={lang}
               notationLang={notationLang}
+              demonstrate={() => onDemonstrate?.(move.fen, demonstrated?.length ? demonstrated : undefined)}
               retry={() => onPractice(move)}
             >
               {canTrain && onSave && game.provider !== "simulation" && (
@@ -737,6 +895,7 @@ function Review({
               <ReviewFocused
                 result={focusResult}
                 previousDepth={move.depth}
+                prefix={prefix}
                 recorded={game.moves.slice(ply, ply + 12)}
                 lang={lang}
                 notationLang={notationLang}
@@ -746,12 +905,14 @@ function Review({
                   const moves = analysis.moves.with(ply, focusResult.assessment);
                   const positions = analysis.positions.with(ply, focusResult.root);
                   if (
-                    onAnalysis({
-                      ...analysis,
-                      moves,
-                      positions,
-                      accuracy: { w: accuracy(moves, "w"), b: accuracy(moves, "b") },
-                    })
+                    onAnalysis(
+                      summarizeAnalysis(
+                        { ...analysis, moves, positions },
+                        analysis.pipeline?.stage === "insufficient" || analysis.pipeline?.stage === "verified"
+                          ? "finished"
+                          : undefined,
+                      ),
+                    )
                   )
                     go(ply);
                 }}
@@ -787,28 +948,47 @@ function Review({
             )}
           </div>
         )}
-        {section !== "overview" && !auto && !revealing && !walkthrough && (
-          <CoachPanel
-            key={section + ply + fen}
-            lang={lang}
-            fen={fen}
-            startFen={game.fen}
-            history={historyMoves.map((m) => m.san)}
-            notationLang={notationLang}
-            elo={elo}
-            openingId={opening?.id}
-            move={move?.fen === fen ? move.san : undefined}
-            classification={move?.fen === fen ? reviewKind(move) : undefined}
-            color={game.color}
-            evaluation={comparison}
-            overlay={overlay}
-            busy={running}
-            explore={(san) => {
-              explore(san);
-              window.scrollTo(0, 0);
-            }}
-          />
-        )}
+        {section !== "overview" &&
+          !auto &&
+          !revealing &&
+          !walkthrough &&
+          (coachInput ? (
+            <Suspense fallback={<progress aria-label={t("Loading coach", "Cargando entrenador")} />}>
+              <DecisionCoach
+                key={section + ply + fen}
+                input={coachInput}
+                search={engine}
+                onSearching={markComparing}
+                overlay={showScene}
+                level={complexity}
+                setLevel={setComplexity}
+                walk={navigateLine}
+                busy={running}
+                demonstrate={(fen) => onDemonstrate?.(fen, demonstrated?.length ? demonstrated : undefined)}
+              />
+            </Suspense>
+          ) : (
+            <CoachPanel
+              key={section + ply + fen}
+              lang={lang}
+              fen={fen}
+              startFen={game.fen}
+              history={historyMoves.map((m) => m.san)}
+              notationLang={notationLang}
+              elo={elo}
+              openingId={opening?.id}
+              move={move?.fen === fen ? move.san : undefined}
+              classification={move?.fen === fen ? reviewKind(move) : undefined}
+              color={game.color}
+              evaluation={comparison}
+              overlay={overlay}
+              busy={running}
+              explore={(san) => {
+                explore(san);
+                window.scrollTo(0, 0);
+              }}
+            />
+          ))}
         {!analysis && engineControls}
         <div className="rv-tabs">
           <button
@@ -879,7 +1059,6 @@ function Review({
             </div>
             {analysis && (
               <>
-                {scope}
                 <button
                   className="primary"
                   disabled={!steps.length}
@@ -891,6 +1070,65 @@ function Review({
                 >
                   {t("Start review", "Comenzar revisión")}
                 </button>
+                {summary && (
+                  <div className="v2-balance">
+                    <div className="v2-quick">
+                      {summary.worst && (
+                        <button
+                          onClick={() => {
+                            tab("review");
+                            jump((summary.worst?.ply ?? 1) - 1);
+                          }}
+                        >
+                          {t("Largest loss", "Mayor pérdida")} · {Math.ceil(summary.worst.ply / 2)}
+                        </button>
+                      )}
+                      {summary.resource && (
+                        <button
+                          onClick={() => {
+                            tab("review");
+                            jump((summary.resource?.ply ?? 1) - 1);
+                          }}
+                        >
+                          {t("Best decision", "Mejor decisión")} · {Math.ceil(summary.resource.ply / 2)}
+                        </button>
+                      )}
+                      {summary.opportunities.length > 0 && (
+                        <button
+                          onClick={() => {
+                            tab("review");
+                            jump(summary.opportunities[0].ply - 1);
+                          }}
+                        >
+                          {t("Missed chances", "Omisiones")} · {summary.opportunities.length}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {scope}
+                <div className="v2-quick">
+                  {game.provider !== "simulation" && !!summary?.missed.length && (
+                    <button
+                      onClick={() => {
+                        const missed = summary.missed;
+                        if (onRetryAll) onRetryAll(missed);
+                        else onPractice(missed[0]);
+                      }}
+                    >
+                      {t("Retry my mistakes", "Reintentar mis errores")}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => {
+                      go(0);
+                      tab("analysis");
+                      window.scrollTo(0, 0);
+                    }}
+                  >
+                    {t("View full game", "Ver partida completa")}
+                  </button>
+                </div>
               </>
             )}
           </>

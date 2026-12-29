@@ -51,6 +51,9 @@ function ray(board: Chess, move: Move, first: Square) {
 /** Examine the first move and its concrete legal continuation. Never infer intent. */
 export function moveFacts(fen: string, pv: readonly string[]) {
   const trail = verifiedLine(fen, pv);
+  // An engine may stop at a terminal position. Reject a supplied, impossible
+  // tail before using the line as evidence for a lesson.
+  if (trail.length !== Math.min(6, pv.length)) return [];
   const [m, reply, answer] = trail;
   const facts: Fact[] = [];
   if (!m) return facts;

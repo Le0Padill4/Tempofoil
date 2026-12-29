@@ -2,9 +2,11 @@
 
 [Abrir Tempofoil](https://tempofoil.vercel.app/) · [Mis partidas](https://tempofoil.vercel.app/#games) · [Actualizar la app instalada](https://tempofoil.vercel.app/#settings)
 
+[Novedades de Tempofoil 2.1.0](docs/v2/README.md) · [Pruebas](docs/v2/validation.md) · [Cómo actualizar](docs/v2/migration.md) · [Antes y después](docs/v2/visual.md)
+
 Aprende una apertura desde la primera jugada, practica contra distintas respuestas y revisa tus partidas terminadas. Puedes hacerlo como invitado en español e inglés. El análisis y las explicaciones se ejecutan en el dispositivo sin servicios de IA de pago.
 
-[Revisión de partidas y sincronización](docs/review/README.md) · [Cómo interpretar el rendimiento](docs/review/performance.md) · [Pruebas de esta versión](docs/review/verification.md)
+[Revisión de partidas y sincronización](docs/review/README.md) · [Cómo interpretar el rendimiento](docs/review/performance.md) · [Pruebas anteriores](docs/review/verification.md)
 
 [Academia interactiva · resultados y capturas](docs/interactive/README.md) · [Entrega anterior](docs/PERSONAL-DELIVERY.md) · [Cobertura consultable](docs/personal/coverage.html) · [Datos por secuencia](docs/personal/coverage.json) · [Antes y después](docs/personal/VISUAL.md) · [Verificación](docs/PERSONAL-STATUS.md)
 
@@ -12,10 +14,11 @@ Aprende una apertura desde la primera jugada, practica contra distintas respuest
 
 - **Hoy** abre la última partida disponible y propone un plan de 5, 10, 15 o 30 minutos. Puedes recuperar una lección pausada.
 - **Aperturas** abre el curso completo para el color elegido. En **Aprender**, lee la explicación de cada bando y pulsa **Siguiente** a tu ritmo. **Ver el plan** anima la continuación y **Practicar aquí** te pregunta por la posición actual. En **Practicar** la respuesta rival es automática. Puedes comparar variantes, afrontar retos, resolver táctica, estudiar un ejemplo o pasar al medio juego. La lección breve sigue en la ficha.
-- **Mis partidas** importa un PGN o las partidas públicas terminadas de Chess.com y Lichess. Reintenta el error desde la posición anterior y compara tu jugada con la del motor. Puedes guardar la posición para el repaso. Al vincular el usuario público puedes activar **Actualizar mis partidas automáticamente al volver**. Si el archivo aún no incluye la partida, **Abrir y analizar PGN** toma tu color del usuario vinculado.
+- **Mis partidas** importa un PGN o las partidas públicas terminadas de Chess.com y Lichess. Reintenta el error desde la posición anterior y compara tu jugada con la del motor. Puedes guardar la posición para el repaso. Al vincular el usuario público puedes activar **Actualizar mis partidas automáticamente al volver**. Si acabas de terminar, pulsa **Acabo de jugar**. Mientras esperas, puedes pegar o abrir un PGN. La app reconoce tu color si coincide tu nombre vinculado. Si la partida es ambigua, elige tu lado antes de importarla.
+- En **Revisión**, primero intenta encontrar la jugada. Abre **Preguntar al entrenador** para ver relaciones en el tablero o probar otra respuesta. Una jugada de mate válida también cuenta si faltaba entre las primeras alternativas del motor.
 - **Progreso** recoge la actividad, las decisiones recordadas y la aplicación en partidas posteriores cuando hay datos. La Academia complementa el repertorio y los errores con diez materias.
 
-La base histórica es 1.8.0-rc.1. La edición personal integra su propio motor educativo. El contenido social queda fuera de la compilación normal. El servidor Node permite copias y sincronización privada opcionales. La variante estática conserva los datos en el dispositivo.
+Esta edición reúne 2.0 y 2.1 sobre la base 1.8.0-rc.1. La edición personal integra su propio motor educativo. El contenido social queda fuera de la compilación normal. El servidor Node permite copias y sincronización privada opcionales. La variante estática conserva los datos en el dispositivo.
 
 ## Ejecutar desde el código fuente
 
@@ -108,7 +111,7 @@ Para comprobar las cinco tablas con un segundo motor de reglas, instala `chess==
 
 Para instalarla, abre un origen HTTPS autorizado en Safari, toca Compartir y selecciona Añadir a pantalla de inicio. Abre el icono con red, consulta los recursos en Ajustes y comprueba su disponibilidad antes de desconectarte. Para actualizar conserva el mismo icono y origen y elige **Ajustes → Actualizar a la última versión**. La copia de seguridad JSON es recomendable antes de cambiar de dispositivo.
 
-La dirección 127.0.0.1 del ejemplo sirve en el equipo que ejecuta Node. La edición personal se entrega localmente. El icono instalado desde el sitio público seguirá recibiendo las versiones de ese sitio.
+La dirección 127.0.0.1 del ejemplo sirve en el equipo que ejecuta Node. Para usar tu perfil de producción, abre el icono que ya instalaste desde [tempofoil.vercel.app](https://tempofoil.vercel.app/). Los perfiles de una vista previa, del servidor local y de producción quedan separados por origen.
 
 ## Datos, motor y límites
 
@@ -117,7 +120,7 @@ La dirección 127.0.0.1 del ejemplo sirve en el equipo que ejecuta Node. La edic
 - Se importa el historial público con la [API publicada de Chess.com](https://www.chess.com/news/view/published-data-api). También se admite Lichess. El nombre público no autentica la identidad. No se piden contraseñas de esos servicios. No hay credenciales OAuth preconfiguradas.
 - Stockfish 19 Lite analiza ambos colores de hasta 100 partidas recientes por lote. Se puede volver a analizar con mayor profundidad. El informe pasa de preliminar a estándar y profundiza en los momentos críticos. Consulta la profundidad conseguida y la confianza de la muestra. La precisión de Tempofoil y sus clasificaciones son propias. La precisión de Chess.com se muestra por separado cuando viene en el archivo. El rendimiento se compara con tu historial del mismo ritmo cuando hay evidencia suficiente. Usa la aplicación únicamente para estudio y partidas terminadas.
 - El perfil se guarda en IndexedDB. La cuenta local opcional de Tempofoil permite transferir una copia explícita al servidor. [Copias, conflictos y borrado](docs/backend.md). Antes de cambiar de navegador o borrar datos, exporta tu perfil desde Ajustes. Los perfiles y las partidas personales quedan fuera del repositorio.
-- En el iPhone abre **Ajustes → Actualizar a la última versión**. Tempofoil comprueba la versión publicada, descarga los recursos y recarga la ventana en cuanto la actualización está lista. La versión visible es el inicio del identificador de la compilación. Si ya estás al día, la ventana permanece abierta. Si la descarga falla, puedes reintentarla con internet. Las versiones anteriores a este botón requieren abrir la app con internet, cerrarla por completo y volverla a abrir tras la primera publicación.
+- En el iPhone abre **Ajustes → Actualizar a la última versión**. Tempofoil comprueba la versión publicada, descarga los recursos y recarga la ventana en cuanto la actualización está lista. El título de Ajustes indica la versión de la aplicación y los primeros caracteres del identificador de compilación. Si ya estás al día, la ventana permanece abierta. Si la descarga falla, puedes reintentarla con internet. Las versiones anteriores a este botón requieren abrir la app con internet, cerrarla por completo y volverla a abrir tras la primera publicación.
 - Para entrenar sin conexión, abre la compilación una vez con red y deja que se instale la caché. Haz un análisis para guardar el motor. La disponibilidad de instalación como PWA y la retención de datos dependen del navegador.
 
 ## Desarrollo y pruebas
@@ -145,7 +148,7 @@ node scripts/v14-visual.mjs
 npm audit --audit-level=high
 ```
 
-En Linux, Playwright puede necesitar `npx playwright install --with-deps chromium webkit`. La [integración continua](.github/workflows/verify.yml) ejecuta estas verificaciones en ramas y solicitudes de cambio. Las pruebas de servicios externos son voluntarias. La [guía de verificación](docs/platform/README.md) detalla las ejecuciones reales y las simuladas.
+En Linux, Playwright puede necesitar `npx playwright install --with-deps chromium webkit`. La [integración continua](.github/workflows/verify.yml) ejecuta el subconjunto definido en ese archivo en ramas y solicitudes de cambio. Las pruebas de servicios externos son voluntarias. La [guía de verificación](docs/platform/README.md) detalla las ejecuciones reales y las simuladas.
 
 ## Documentación y atribución
 
