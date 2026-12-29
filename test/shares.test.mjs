@@ -32,7 +32,13 @@ async function app(directory = ":memory:") {
   async function call(method, path, body, cookie = "") {
     const r = await fetch(origin + "/api/" + path, {
       method,
-      headers: { "content-type": "application/json", "X-Tempofoil": "1", origin, cookie },
+      headers: {
+        "content-type": "application/json",
+        "X-Tempofoil": "1",
+        ...(path === "logout" ? { "X-Tempofoil-Account": owner.username } : {}),
+        origin,
+        cookie,
+      },
       body: body ? JSON.stringify(body) : undefined,
     });
     expect(r.headers.get("cache-control")).toBe("no-store");

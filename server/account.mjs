@@ -1,3 +1,4 @@
+import { social, atomic } from "./social.mjs";
 import { sharing } from "./shares.mjs";
 import { applyPatch } from "./snapshot.mjs";
 import { AccountError } from "./http-error.mjs";
@@ -83,13 +84,14 @@ function limiter() {
   };
 }
 
-export function accounts(file, secure) {
+export function accounts(file, secure, policy) {
   const db = new DatabaseSync(file);
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000; PRAGMA secure_delete=ON;");
   const version = db.prepare("PRAGMA user_version").get().user_version;
   if (version === 0) db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
-  else if (version !== 1) throw Error("Unknown account database version");
+  else if (version !== 1 && version !== 2) throw Error("Unknown account database version");
   const share = sharing(db, readJson);
+  const network = social(db, readJson, policy);
   const actor = db.prepare(
     "SELECT users.id, users.username, users.revision FROM users JOIN sessions ON users.id=sessions.user_id WHERE digest=? AND expires>?",
   );
@@ -136,8 +138,76 @@ export function accounts(file, secure) {
       ?.slice(name.length + 1);
     const digest = tokenDigest(token || "");
     const action = `${req.method} ${path}`;
+    if (path.startsWith("/api/social/")) return network(req, path, () => actor.get(digest, Date.now()));
     if (path === "/api/shares" || path.startsWith("/api/shares/"))
       return share(req, action, () => actor.get(digest, Date.now()));
+    if (action === "GET /api/account/export") {
+      limit(`archive:${addr}`, 6);
+      const user = session.get(digest, Date.now());
+      if (!user || req.headers["x-tempofoil-account"] !== user.username) reject(401, "expired");
+      const owned = (sql) => db.prepare(sql).all(user.id);
+      const studies = (sql) =>
+        owned(sql).map(({ payload, ...row }) => ({ ...row, study: JSON.parse(payload) }));
+      return {
+        format: "tempofoil-account-v2",
+        ...snapshot(user),
+        profile: owned(
+          "SELECT display,avatar,discoverable,share_progress,revision FROM social_profiles WHERE user_id=?",
+        ),
+        contacts: db
+          .prepare("SELECT low,high,requester,accepted FROM social_friends WHERE low=? OR high=?")
+          .all(user.id, user.id),
+        blocked: owned("SELECT target FROM social_blocks WHERE owner=?"),
+        reports: owned("SELECT target,reason,created_at FROM social_reports WHERE reporter=?"),
+        unlisted: studies("SELECT id,version,updated_at,payload FROM repertoire_shares WHERE owner=?"),
+        publications: studies(
+          "SELECT id,created,hidden,payload FROM community_posts WHERE owner=? AND payload IS NOT NULL",
+        ),
+        favorites: owned("SELECT post FROM community_favorites WHERE user_id=?"),
+        communityReports: owned("SELECT post,reason,created FROM community_reports WHERE reporter=?"),
+        visibility: owned("SELECT audience FROM contest_opt_in WHERE member=?"),
+        results: owned(
+          "SELECT event,offering,ends,registered,started,submitted,answer,valid,score FROM contest_entries JOIN contest_events ON id=event WHERE member=?",
+        ),
+      };
+    }
+    if (action === "POST /api/account/code") {
+      limit(`auth:${addr}`, 12);
+      const { username, password } = credentials(await readJson(req, maxAuthBody));
+      const user = session.get(digest, Date.now());
+      if (!user || user.username !== username) reject(401, "expired");
+      if (!timingSafeEqual(await derive(password, user.salt), user.verifier)) reject(401, "credentials");
+      const code = randomBytes(24).toString("base64url");
+      return atomic(db, () => {
+        if (actor.get(digest, Date.now())?.id !== user.id) reject(401, "expired");
+        db.prepare("INSERT OR REPLACE INTO recovery(user_id,digest) VALUES(?,?)").run(
+          user.id,
+          tokenDigest(code),
+        );
+        return { code };
+      });
+    }
+    if (action === "POST /api/recover") {
+      limit(`auth:${addr}`, 12);
+      const body = await readJson(req, maxAuthBody);
+      const { username, password } = credentials(body);
+      if (typeof body.code !== "string" || !/^[a-zA-Z0-9_-]{32}$/.test(body.code)) reject(401, "credentials");
+      const salt = randomBytes(16);
+      const verifier = await derive(password, salt);
+      return atomic(db, () => {
+        const user = lookup.get(username);
+        if (
+          !user ||
+          !db
+            .prepare("DELETE FROM recovery WHERE user_id=? AND digest=?")
+            .run(user.id, tokenDigest(body.code)).changes
+        )
+          reject(401, "credentials");
+        db.prepare("UPDATE users SET salt=?,verifier=? WHERE id=?").run(salt, verifier, user.id);
+        db.prepare("DELETE FROM sessions WHERE user_id=?").run(user.id);
+        return { ok: true };
+      });
+    }
     if (action === "POST /api/register" || action === "POST /api/login") {
       limit(`auth:${addr}`, 12);
       const { username, password } = credentials(await readJson(req, maxAuthBody));
@@ -149,7 +219,8 @@ export function accounts(file, secure) {
         if (!create.run(username, salt, verifier).changes) reject(409, "taken");
       } else if (!row || !timingSafeEqual(row.verifier, verifier)) reject(401, "credentials");
       const user = lookup.get(username);
-      if (!user || (!register && row.id !== user.id)) reject(401, "credentials");
+      if (!user || (!register && (row.id !== user.id || !timingSafeEqual(row.verifier, user.verifier))))
+        reject(401, "credentials");
       const fresh = randomBytes(32).toString("base64url");
       prune.run(Date.now());
       revoke.run(digest);
@@ -158,6 +229,8 @@ export function accounts(file, secure) {
       return snapshot(user);
     }
     if (action === "POST /api/logout") {
+      const user = actor.get(digest, Date.now());
+      if (!user || user.username !== req.headers["x-tempofoil-account"]) reject(401, "expired");
       revoke.run(digest);
       cookie(res, "");
       return { ok: true };

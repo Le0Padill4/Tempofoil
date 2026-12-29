@@ -77,7 +77,11 @@ it("stores an isolated snapshot, prevents stale writes, supports login on anothe
   expect((await api("GET", "account", null, second.cookie)).code).toBe(401);
   expect((await api("POST", "login", alice)).code).toBe(401);
   expect((await api("GET", "account", null, b.cookie)).code).toBe(200);
-  await api("POST", "logout", {}, b.cookie);
+  expect((await api("POST", "logout", {}, b.cookie, { "X-Tempofoil-Account": alice.username })).code).toBe(
+    401,
+  );
+  expect((await api("GET", "account", null, b.cookie)).code).toBe(200);
+  await api("POST", "logout", {}, b.cookie, { "X-Tempofoil-Account": bob.username });
   expect((await api("GET", "account", null, b.cookie)).code).toBe(401);
 });
 it("persists through restart and initializes schema idempotently", async () => {

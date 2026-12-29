@@ -74,6 +74,7 @@ export function createApp({
   dist = resolve(root, "dist"),
   origin,
   archiveFetch,
+  competitionPolicy,
   providerFetch,
   lichessClient = process.env.LICHESS_CLIENT_ID,
 } = {}) {
@@ -87,7 +88,7 @@ export function createApp({
   const relay = archives(archiveFetch);
   const provider = lichessConnection(origin, lichessClient, providerFetch);
   const aggregate = explorer(providerFetch);
-  const account = accounts(file, Boolean(origin));
+  const account = accounts(file, Boolean(origin), competitionPolicy);
   const server = createServer({ requestTimeout: 30000, headersTimeout: 10000 }, async (req, res) => {
     res.setHeader("Content-Security-Policy", csp);
     res.setHeader("X-Frame-Options", "DENY");

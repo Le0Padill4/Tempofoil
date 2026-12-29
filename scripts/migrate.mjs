@@ -8,4 +8,4 @@ if (directory === ":memory:") throw Error("Choose a persistent DATA_DIR to migra
 mkdirSync(directory, { recursive: true, mode: 0o700 });
 const db = accounts(resolve(directory, "tempofoil.sqlite"), false);
 db.close();
-console.log("Account schema v1 ready.");
+console.log("Account schema v2 ready.");
