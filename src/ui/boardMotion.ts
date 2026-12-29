@@ -4,6 +4,13 @@ import type { Square, PieceSymbol } from "chess.js";
 import { displacement, readMove } from "../domain/board";
 import type { Color } from "../domain/courses";
 
+type Flight = {
+  square: Square;
+  color: Color;
+  duration: number;
+  after: string;
+};
+
 type Drag = {
   id: number;
   square: Square;
@@ -49,12 +56,8 @@ export function useBoardMotion(
   last: string | undefined,
   { select, drop }: Handlers,
 ) {
-  const [capture, showCapture] = useState<{
-    square: Square;
-    type: PieceSymbol;
-    color: Color;
-    after: string;
-  }>();
+  const [capture, showCapture] = useState<Flight & { type: PieceSymbol }>();
+  const [pawn, showPawn] = useState<Flight & { x: number; y: number }>();
   const boardRef = useRef<HTMLFieldSetElement>(null);
   const drag = useRef<Drag | undefined>(undefined);
   const suppressClick = useRef(false);
@@ -93,14 +96,20 @@ export function useBoardMotion(
     submitted.current = undefined;
     const dropped = landed.current;
     landed.current = undefined;
-    if (
-      !root ||
-      document.hidden ||
-      old.fen === fen ||
-      old.color !== color ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!root || document.hidden || reduced.matches) return;
+    if (old.color !== color) {
+      // Never rotate touch targets under the user’s hand. The new orientation
+      // is authoritative immediately, with a single, interruptible crossfade.
+      const flip = root.animate?.([{ opacity: 0.72 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+      const stop = () => flip?.cancel();
+      reduced.addEventListener("change", stop);
+      return () => {
+        reduced.removeEventListener("change", stop);
+        stop();
+      };
+    }
+    if (old.fen === fen) return;
     // Backward navigation and unrelated analysis branches snap to the authoritative FEN.
     const paths = displacement(old.fen, fen, last);
     if (!paths.length) return;
@@ -110,30 +119,52 @@ export function useBoardMotion(
     // also keeps both paths of a castle on the same pixel grid in WebKit.
     const unit = (root.getBoundingClientRect().width / 8) * (color === "w" ? 1 : -1);
     const cancelFlights: (() => void)[] = [];
+    const duration = ownMove ? 195 : 230;
+    const retireAfterLanding = (retire: () => void) => {
+      const end = window.setTimeout(retire, duration);
+      cancelFlights.push(() => {
+        clearTimeout(end);
+        retire();
+      });
+    };
     // Fade the captured piece on the square it occupied. An en passant victim
     // is on the attacker's original rank. Keep this overlay outside all cells.
     const move = last ? readMove(old.fen, last) : undefined;
     if (move?.captured) {
       const square = move.isEnPassant() ? ((move.to[0] + move.from[1]) as Square) : move.to;
-      showCapture({ square, type: move.captured, color: move.color === "w" ? "b" : "w", after: fen });
-      const retire = () => showCapture(undefined);
-      const end = window.setTimeout(retire, 165);
-      cancelFlights.push(() => {
-        clearTimeout(end);
-        retire();
+      showCapture({
+        square,
+        type: move.captured,
+        color: move.color === "w" ? "b" : "w",
+        after: fen,
+        duration,
       });
+      retireAfterLanding(() => showCapture(undefined));
     }
     for (const { from, to } of paths) {
-      if (dropped === from + to) continue;
+      const placed = dropped === from + to;
+      if (placed && !move?.promotion) continue;
       const piece = root.querySelector<SVGSVGElement>(`[data-square="${to}"] .piece`);
       if (!piece?.animate) continue;
-      const x = (from.charCodeAt(0) - to.charCodeAt(0)) * unit;
-      const y = (Number(to[1]) - Number(from[1])) * unit;
-      piece.style.zIndex = "4";
-      const flight = piece.animate(
-        [{ transform: `translate3d(${x}px, ${y}px, 0)` }, { transform: "translate3d(0, 0, 0)" }],
-        { duration: ownMove ? 160 : 230, easing: "cubic-bezier(.22,.68,.28,1)" },
-      );
+      const x = placed ? 0 : (from.charCodeAt(0) - to.charCodeAt(0)) * unit;
+      const y = placed ? 0 : (Number(to[1]) - Number(from[1])) * unit;
+      piece.style.zIndex = move?.piece === "k" && move.to === to ? "5" : "4";
+      // Keep the promoted piece at the landing square, invisible until the
+      // pawn arrives. Both overlays are visual only and vanish on interruption.
+      if (move?.promotion) {
+        showPawn({ square: to, color: move.color, duration, after: fen, x, y });
+        retireAfterLanding(() => showPawn(undefined));
+      }
+      const travel = [{ transform: `translate3d(${x}px, ${y}px, 0)` }, { transform: "translate3d(0, 0, 0)" }];
+      const crown = [
+        { transform: "scale(.85)", opacity: 0 },
+        { transform: "scale(.85)", opacity: 0, offset: 0.5 },
+        { transform: "scale(1)", opacity: 1 },
+      ];
+      const flight = piece.animate(move?.promotion ? crown : travel, {
+        duration,
+        easing: move?.promotion ? "linear" : "cubic-bezier(.22,.68,.28,1)",
+      });
       const restore = () => piece.style.removeProperty("z-index");
       flight.onfinish = restore;
       cancelFlights.push(() => {
@@ -142,7 +173,6 @@ export function useBoardMotion(
         restore();
       });
     }
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const stopAll = () => {
       for (const stop of cancelFlights.splice(0)) stop();
     };
@@ -218,6 +248,7 @@ export function useBoardMotion(
   return {
     boardRef,
     capture: capture?.after === fen ? capture : undefined,
+    pawn: pawn?.after === fen ? pawn : undefined,
     submitted,
     down,
     cancel,

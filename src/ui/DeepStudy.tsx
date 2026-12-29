@@ -1,6 +1,20 @@
 import { Chess } from "chess.js";
-import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, RotateCcw, Lightbulb } from "lucide-react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  Lightbulb,
+  Play,
+  FastForward,
+  CornerUpLeft,
+  CheckCircle2,
+  Compass,
+  AlertTriangle,
+  Target,
+  Pause,
+  BookOpen,
+} from "lucide-react";
 import type { Base } from "./Setup";
 import { tr } from "./Practice";
 import { Board } from "./Board";
@@ -13,7 +27,8 @@ import {
   type Mode,
   freshDecision,
   openCourse,
-  findCourse,
+  interruptedStep,
+  navigationBookmark,
   rememberCourse,
   studyMistakes,
   progressFor,
@@ -22,14 +37,19 @@ import {
 import type { Color, Exercise } from "../domain/courses";
 import { type AtlasLine, positionKey } from "../domain/eco";
 import { nextBranch, replayTrack, trainingQuestion, type Pack } from "../domain/deep-study";
+import { plans } from "../domain/middlegame";
+import { notationText } from "../domain/notation";
 import { review } from "../domain/learning";
 import { formatLesson, explainMove } from "../domain/understanding";
 import { retryFocus, contrastMoves } from "../domain/openingFeedback";
-import { hintFor } from "../domain/teaching";
-import { pieceHint } from "../domain/coach";
+import { lessonCoach } from "../domain/lesson-coach";
+import { demonstration, decisions, lessonGrade, motifName } from "../domain/lesson-activities";
+import { type Playback, PlanPlayer, PersonalExamples, LessonBlocks } from "./LessonPanels";
+import { EngineReply } from "./OpeningCorrection";
+import { classNameFor } from "./MoveClassificationBadge";
 import { notation } from "../domain/notation";
 import { loadPack, edition, offlinePacks } from "../infrastructure/study-packs";
-import { exact, lessonLine } from "../infrastructure/eco";
+import { exact, lessonLine, lookup } from "../infrastructure/eco";
 import { bookFor } from "../infrastructure/whiteBook";
 import "./deep-study.css";
 
@@ -99,8 +119,17 @@ function Lesson({
   const nl = p.notationLang ?? lang;
   const t = tr(lang);
   const raw = data.lines[id];
-  const [state, set] = useState(() => openCourse(id, side, edition, raw, findCourse(p, id, side), action));
-  const [paused, pause] = useState(state.paused ?? !!action);
+  const [visit] = useState(() =>
+    interruptedStep(p, id, side, edition, raw, action, history.state?.studyStep),
+  );
+  const [state, set] = useState(visit.state);
+  const [paused, pause] = useState(state.mode === "learn" || state.mode === "compare" || !!state.paused);
+  const [plan, show] = useState<Playback>();
+  const [layer, read] = useState<0 | 1 | 2>(0);
+  const [holding, hold] = useState(false);
+  const [notice, warn] = useState(false);
+  const returnHere = state.returnTo;
+  const path = "#path/" + id + "/" + side;
   const { mode, ply, hint, answer, rescue } = state;
   const route = useMemo(() => replayTrack(raw, rescue), [raw, rescue]);
   const { moves, notes, steps } = route;
@@ -116,6 +145,10 @@ function Lesson({
       ),
     [p, moves, id, side],
   );
+  const activity = mode === "challenge" || mode === "tactics" || mode === "model" ? mode : undefined;
+  const tasks = useMemo(() => (activity ? decisions(route, side, activity) : []), [route, side, activity]);
+  const taskIndex = tasks.findIndex((q) => q.ply === ply);
+  const task = tasks[taskIndex];
   const end = ply >= moves.length;
   const current = moves[ply],
     previous = moves[ply - 1];
@@ -123,7 +156,7 @@ function Lesson({
   const historical = !!steps[ply]?.[4];
   const own = current?.color === side && !historical;
   const compare = mode === "compare",
-    applied = mode === "transition";
+    applied = mode === "transition" || mode === "tactics" || mode === "model";
   const guided = mode === "learn" || compare;
   const step = steps[ply];
   const note = notes[ply];
@@ -133,14 +166,19 @@ function Lesson({
   const trial = !!answer && !correct;
   const visible = historical || guided || correct || hint === 4 || end;
   const num = (m: string, i: number) => numbered(m, i, nl);
-  const next = question?.solutions.includes(current?.san) ? current.san : question?.solutions[0];
+  const next =
+    task && question.solutions.includes(task.best)
+      ? task.best
+      : question?.solutions.includes(current?.san)
+        ? current.san
+        : question?.solutions[0];
+  const focus = correct ? answer : next;
   const expected = next ? new Chess(fen).move(next) : undefined;
-  const cue =
-    !visible && own && hint && expected
-      ? hint === 2
-        ? pieceHint(expected.piece, lang)
-        : hintFor(fen, expected.san, hint === 3 ? 2 : 1, lang, p.elo)?.text
-      : undefined;
+  const coach = useMemo(
+    () => (current ? lessonCoach(route, ply, line.name, lang, focus) : undefined),
+    [current, route, ply, line.name, lang, focus],
+  );
+  const cue = own && hint && coach ? coach.hints[hint - 1] : undefined;
   const correction =
     applied && expected && expected.san !== current.san
       ? explainMove({
@@ -154,17 +192,28 @@ function Lesson({
   const perspective = state.flipped ? (side === "w" ? "b" : "w") : side;
   const advice = trial && visible && explainMove({ fen, san: answer, elo: p.elo });
   const other = trial
-    ? exact([...moves.slice(0, ply).map((m) => m.san), answer]).find((l) => l.moves.length === ply + 1)
+    ? (exact([...moves.slice(0, ply).map((m) => m.san), answer]).find((l) => l.moves.length === ply + 1) ??
+      lookup(new Chess(fen).move(answer).after))
     : undefined;
+  const grade = answer && step ? lessonGrade(step, answer) : undefined;
+  const risky = grade === "blunder" || grade === "miss" || grade === "mistake" || grade === "inaccuracy";
+  const frame = plan?.frames[plan.index];
   const display = (text: string) => formatLesson(text, lang, nl);
-  const position = correct ? new Chess(fen).move(answer).after : fen;
   const historicalAttempt = trial && rescue && raw.rescue?.at === ply && raw.steps[ply][0] === answer;
+  const tip =
+    trial && !visible
+      ? display(
+          other && !historicalAttempt
+            ? explainMove({ fen, san: answer, elo: p.elo })[lang].brief
+            : retryFocus(fen, answer, next, lang),
+        )
+      : "";
+  const safeTip =
+    expected && (tip.includes(expected.to) || tip.includes(notation(expected.san, nl))) ? "" : tip;
+  const position = frame?.move.after ?? (correct ? new Chess(fen).move(answer).after : fen);
   const candidate = (historicalAttempt ? raw.steps[ply] : step)?.[3].find(([m]) => m === answer);
-  const divergent =
-    correct &&
-    alternative &&
-    explainMove({ fen, san: answer, elo: p.elo, continuation: candidate?.slice(2) as string[] });
-  const automatic = !end && !historical && !own && !compare && !paused;
+  const automatic = !end && !historical && !compare && !paused && (guided ? !trial : !own);
+  const fast = (mode === "recall" && !returnHere) || mode === "random" || mode === "transition";
   const critical = !!raw.rescue && !rescue && raw.rescue.at === ply;
   const sourceEnd = line.moves.length;
   const paths = course.lines;
@@ -174,13 +223,20 @@ function Lesson({
     { id: "learn", label: t("Learn", "Aprender") },
     { id: "recall", label: t("Practice", "Practicar") },
     { id: "compare", label: t("Variations", "Variantes") },
+    { id: "challenge", label: t("Challenges", "Retos guiados") },
+    { id: "tactics", label: t("Thematic tactics", "Táctica temática") },
+    { id: "model", label: t("Model game", "Partida modelo") },
     { id: "transition", label: t("Middlegame", "Medio juego") },
   ];
   function save(changes: Partial<Cursor>, grade?: boolean) {
     if (action && location.hash.endsWith("/" + action))
       history.replaceState(history.state, "", courseUrl(id, side));
-    const nextState = { ...state, ...changes, at: Date.now() };
+    const nextState = { ...state, ...changes, at: Math.max(state.at + 1, Date.now()) };
     const track = nextState.rescue === rescue ? moves : replayTrack(raw, nextState.rescue).moves;
+    const viewed = new Set(state.viewed);
+    if ((nextState.mode === "learn" || nextState.mode === "compare") && track[nextState.ply])
+      viewed.add(nextState.ply);
+    nextState.viewed = [...viewed];
     nextState.signature = track
       .slice(0, nextState.ply + 1)
       .map((m) => m.lan)
@@ -191,26 +247,88 @@ function Lesson({
       : question;
     const record =
       grade !== undefined && exercise
-        ? review(p.study, exercise, grade, state.assisted || !!state.tries || !!hint, Date.now())
+        ? review(p.study, exercise, grade, state.assisted || !!hint, Date.now())
         : undefined;
     if (record && (hint || changes.hint)) record.history[record.history.length - 1].hinted = true;
+    try {
+      history.replaceState({ ...history.state, studyStep: navigationBookmark(p, nextState, !!record) }, "");
+    } catch {
+      // Safari can throttle replaceState. The durable save must still proceed.
+    }
     change({ ...rememberCourse(p, nextState), ...(record ? { study: record } : {}) });
   }
   function jump(index: number, stop = false) {
-    pause(stop);
-    save({ paused: stop, ply: index, done: index >= moves.length, ...freshDecision });
+    const wait = stop || (guided && paused);
+    pause(wait);
+    hold(false);
+    read(0);
+    save({ paused: wait, ply: index, done: index >= moves.length, ...freshDecision });
   }
-  function switchMode(m: Mode) {
+  function continueLesson() {
+    if (activity && taskIndex >= 0) jump(tasks[taskIndex + 1]?.ply ?? moves.length);
+    else jump(ply + 1);
+  }
+  function switchMode(m: Mode, here = false) {
     const fix = !!raw.rescue && m !== "learn" && m !== "compare";
     const trail = replayTrack(raw, fix);
-    const index =
-      m === "transition"
-        ? transitionAt(trail, sourceEnd, side)
-        : m === "compare"
-          ? Math.min(ply, raw.steps.length)
-          : 0;
-    pause(false);
-    save({ paused: false, mode: m, rescue: fix, start: index, ply: index, done: false, ...freshDecision });
+    const offset = fix && !rescue && raw.rescue ? Math.min(ply, raw.rescue.at) : ply;
+    const list =
+      m === "challenge" || m === "tactics" || m === "model" ? decisions(trail, side, m) : undefined;
+    const index = list
+      ? list[0]?.ply
+      : here
+        ? offset
+        : m === "transition"
+          ? transitionAt(trail, sourceEnd, side)
+          : m === "compare"
+            ? Math.min(ply, raw.steps.length - 1)
+            : 0;
+    if (index === undefined) {
+      warn(true);
+      return;
+    }
+    warn(false);
+    read(0);
+    hold(false);
+    const stop = m === "learn" || m === "compare";
+    pause(stop);
+    save({
+      paused: stop,
+      mode: m,
+      rescue: fix,
+      start: index,
+      ply: index,
+      done: false,
+      ...freshDecision,
+      assisted: here && guided && own,
+      returnTo: here || m === "compare" ? (returnHere ?? state) : undefined,
+    });
+  }
+  function goBack() {
+    if (!returnHere) return;
+    pause(true);
+    read(0);
+    hold(false);
+    save({ ...returnHere, paused: true, flipped: returnHere.flipped, returnTo: undefined });
+  }
+  async function explore() {
+    if (!other) return;
+    const href = location.href;
+    try {
+      const target = (await loadPack(other.id)).lines[other.id];
+      if (href !== location.href) return;
+      const trail = replayTrack(target, false);
+      const i = trail.moves.findIndex((m) => positionKey(m.before) === positionKey(fen) && m.san === answer);
+      const start = i === -1 ? other.moves.length - 1 : i;
+      show({
+        frames: demonstration(trail, start),
+        index: 0,
+        paused: true,
+        branch: { route: trail, line: other },
+      });
+    } catch {
+      report(true);
+    }
   }
   const [loading, wait] = useState(false);
   const [unavailable, report] = useState(false);
@@ -255,27 +373,34 @@ function Lesson({
   function play(san: string) {
     if (!own || correct || compare) return;
     const right = question.solutions.includes(san);
-    if (guided && right) {
-      jump(ply + 1);
-      return;
-    }
+    pause(!right || guided);
     save(
-      { answer: san, tries: state.tries + Number(!right) },
-      guided || (state.tries > 0 && !right) ? undefined : right,
+      { answer: san, tries: state.tries + Number(!right), paused: !right || guided },
+      guided || state.tries > 0 ? undefined : right,
     );
   }
+  const rememberVisit = useEffectEvent(() => save({}, visit.grade && own ? !!correct : undefined));
   useEffect(() => {
     window.scrollTo(0, 0);
+    rememberVisit();
   }, []);
-  useAutoReply(ply, automatic || (!!correct && !alternative), correct ? 1800 : guided ? 3200 : 800, () =>
-    jump(ply + 1),
+  useAutoReply(
+    ply,
+    !plan && !holding && (automatic || (!!correct && fast && !alternative)),
+    correct && fast ? 1050 : guided ? 3200 : 750,
+    continueLesson,
   );
+  useAutoReply(plan?.index ?? 0, !!plan && !plan.paused && plan.index + 1 < plan.frames.length, 1900, () => {
+    if (plan) show({ ...plan, index: plan.index + 1 });
+  });
   const known = step?.[3][0][1];
-  const estimate = correct
-    ? candidate && candidate[1] * (ply % 2 ? -1 : 1)
-    : known === undefined
-      ? undefined
-      : known * (ply % 2 ? -1 : 1);
+  const estimate = frame
+    ? undefined
+    : correct
+      ? candidate && candidate[1] * (ply % 2 ? -1 : 1)
+      : known === undefined
+        ? undefined
+        : known * (ply % 2 ? -1 : 1);
   const turn = historical
     ? t("Historical move", "Jugada histórica")
     : own
@@ -297,15 +422,19 @@ function Lesson({
       );
     if (visible || !own)
       return (
-        <button className="primary" onClick={() => jump(ply + 1)}>
-          {correct || !own || solution
-            ? t("Continue", "Continuar")
-            : t("Show ", "Mostrar ") + num(current.san, ply)}
+        <button className="primary" onClick={continueLesson}>
+          {activity && (taskIndex + 1) % 10 === 0 && taskIndex + 1 < tasks.length
+            ? t("Next block", "Siguiente bloque")
+            : correct || guided || hint === 4
+              ? t("Next", "Siguiente")
+              : !own
+                ? t("Continue", "Continuar")
+                : t("Show ", "Mostrar ") + num(current.san, ply)}
           <ChevronRight size={18} />
         </button>
       );
     return (
-      <button onClick={() => save({ hint: Math.min(4, hint + 1), assisted: true })}>
+      <button className="primary" onClick={() => save({ hint: Math.min(4, hint + 1), assisted: true })}>
         <Lightbulb size={18} />
         {hint < 3 ? t("Hint", "Pista") : t("Solution", "Solución")}
       </button>
@@ -324,188 +453,362 @@ function Lesson({
       opening: line.name,
     });
   const fullTitle = lang === "es" ? line.nameEs : line.name;
+  const label = course.main.id === id ? course[lang] : fullTitle;
   const canShuffle = !!nextBranch(paths, family, side, [], () => 0);
   const board = (
     <Board
       fen={position}
       color={perspective}
       lang={lang}
-      last={correct ? new Chess(fen).move(answer).lan : previous?.lan}
-      marks={correct ? [] : guided ? note?.highlight : hint >= 3 && expected ? [expected.from] : []}
-      arrows={
-        current && !correct && (guided || hint === 4)
-          ? [guided ? current.lan : (expected?.lan ?? current.lan)]
-          : []
+      last={frame?.move.lan ?? (correct ? new Chess(fen).move(answer).lan : previous?.lan)}
+      feedback={!plan && correct ? { move: answer, kind: "correct" } : undefined}
+      marks={
+        frame
+          ? frame.targets
+          : correct
+            ? alternative
+              ? []
+              : coach?.highlight
+            : guided
+              ? (coach?.highlight ?? note?.highlight)
+              : hint >= 3 && expected
+                ? [expected.from]
+                : []
       }
-      onMove={own && !correct && !compare ? play : undefined}
+      arrows={
+        frame
+          ? frame.targets.map((s) => frame.move.to + s)
+          : current && !correct && (guided || hint === 4)
+            ? [guided ? current.lan : (expected?.lan ?? current.lan)]
+            : []
+      }
+      onMove={!plan && own && !correct && !compare ? play : undefined}
     />
   );
   return (
-    <section className="ds" data-ply={ply}>
+    <section className="ds" data-ply={ply} data-mode={mode}>
       <header>
         <a href="#openings" aria-label={t("Openings", "Aperturas")}>
           <ChevronLeft />
         </a>
-        <h1 title={!visible ? undefined : fullTitle}>{!visible ? course[lang] : fullTitle}</h1>
+        <h1 title={!visible ? undefined : fullTitle}>
+          {!visible
+            ? mode === "random"
+              ? t("Random practice", "Práctica al azar")
+              : t("Your challenge", "Tu desafío")
+            : plan?.branch
+              ? lang === "es"
+                ? plan.branch.line.nameEs
+                : plan.branch.line.name
+              : label}
+        </h1>
         <a href={courseUrl(id, side === "w" ? "b" : "w")}>
           {side === "w" ? t("White", "Blancas") : t("Black", "Negras")}
         </a>
       </header>
       <div className="ds-board">
-        {visible ? (
-          <RatedBoard fen={position} color={perspective} lang={lang} estimate={estimate} active={false}>
-            {board}
-          </RatedBoard>
-        ) : (
-          board
-        )}
+        <RatedBoard
+          blind={!visible || !!plan}
+          fen={position}
+          color={perspective}
+          lang={lang}
+          estimate={estimate}
+          active={false}
+        >
+          {board}
+        </RatedBoard>
       </div>
       <div className="ds-lead">
-        <div className="ds-status">
-          <strong>
-            {end ? t("Line complete", "Línea terminada") : correct ? t("Correct", "Correcto") : turn}
-          </strong>
-          <span>
-            {correct
-              ? num(answer, ply)
-              : current && visible
-                ? num(solution && expected ? expected.san : current.san, ply)
-                : previous
-                  ? num(previous.san, ply - 1)
-                  : t("Start", "Inicio")}
-          </span>
-          <span>
-            {ply} / {moves.length}
-          </span>
-        </div>
-        <progress value={ply} max={moves.length} />
-        <div className="ds-actions">
-          <button
-            aria-label={t("Previous position", "Posición anterior")}
-            disabled={!ply}
-            onClick={() => jump(ply - 1, true)}
-          >
-            <ChevronLeft />
-          </button>
-          {primary()}
-          {automatic ? (
-            <button
-              onClick={() => {
-                pause(true);
-                save({ paused: true });
-              }}
-            >
-              {t("Pause", "Pausa")}
-            </button>
-          ) : (
-            <button aria-label={t("Restart", "Reiniciar")} onClick={() => jump(state.start)}>
-              <RotateCcw size={18} />
-            </button>
-          )}
-        </div>
-        <div className="ds-why" aria-live="polite">
-          {trial && (
-            <p>
-              <b>
-                {notation(answer, nl)} ·{" "}
-                {other ? (lang === "es" ? other.nameEs : other.name) : t("Legal move", "Jugada legal")}
-              </b>
-              .{" "}
-              {historicalAttempt || other?.warnings[ply]
-                ? t(
-                    "A historical risk. Try a safer move.",
-                    "Esa línea histórica tiene riesgos. Busca una opción más segura.",
+        {plan ? (
+          <PlanPlayer
+            plan={plan}
+            set={show}
+            route={plan.branch?.route ?? route}
+            line={plan.branch?.line ?? line}
+            p={p}
+          />
+        ) : (
+          <>
+            <div className="ds-status">
+              <strong>
+                {correct ? <CheckCircle2 size={18} /> : <Target size={18} />}
+                {end ? t("Line complete", "Línea terminada") : correct ? t("Correct", "Correcto") : turn}
+              </strong>
+              <span>
+                {correct
+                  ? num(answer, ply)
+                  : current && visible
+                    ? num(solution && expected ? expected.san : current.san, ply)
+                    : previous
+                      ? num(previous.san, ply - 1)
+                      : t("Start", "Inicio")}
+              </span>
+              <span>
+                {activity && taskIndex >= 0
+                  ? taskIndex + 1 + " / " + tasks.length
+                  : ply + " / " + moves.length}
+              </span>
+            </div>
+            <progress
+              value={activity && taskIndex >= 0 ? taskIndex + Number(correct) : ply + Number(correct)}
+              max={activity && taskIndex >= 0 ? tasks.length : moves.length}
+            />
+            <div className="ds-actions">
+              <button
+                aria-label={t("Previous position", "Posición anterior")}
+                disabled={activity ? !taskIndex && !end : !ply}
+                onClick={() =>
+                  jump(
+                    activity ? ((end ? tasks.at(-1)?.ply : tasks[taskIndex - 1]?.ply) ?? 0) : ply - 1,
+                    true,
                   )
-                : other
-                  ? t(
-                      "A valid alternative. Try the selected line.",
-                      "Es una alternativa válida. Intenta recordar la línea elegida.",
-                    )
-                  : applied
-                    ? t(
-                        "Outside the verified choices. Try again.",
-                        "Queda fuera de las opciones verificadas. Intenta otra vez.",
-                      )
-                    : t("Outside this line. Try again.", "Se aparta de esta línea. Inténtalo de nuevo.")}
-            </p>
-          )}
-          {advice && visible && (
-            <p>
-              {display(advice[lang].brief)} {contrastMoves(fen, answer, next, lang, nl)}
-            </p>
-          )}
-          {trial && !visible && (!other || historicalAttempt) && <p>{retryFocus(fen, answer, next, lang)}</p>}
-          {trial && !visible && candidate?.[2] && (
-            <p>
-              {t("Check the reply ", "Calcula la respuesta ")}
-              {num(candidate[2], ply + 1)}.
-            </p>
-          )}
-          {end ? (
-            <p>
-              {route.stop === "mate"
-                ? t("Checkmate.", "Jaque mate.")
-                : route.stop
-                  ? t("Draw.", "Tablas.")
-                  : t(
-                      "Replay the transition or try another move order.",
-                      "Repite la transición o prueba otro orden de jugadas.",
-                    )}{" "}
-              {display(notes.at(-1)?.[lang].brief ?? "")}
-            </p>
-          ) : visible ? (
-            <>
-              <small>
-                {origin(solution || alternative ? "engine" : step[2], lang)}
-                {ply >= sourceEnd && " · " + t("Educational continuation", "Continuación educativa")}
-              </small>
-              {historical && step[4] && (
-                <p>
-                  {t("For context only. Stockfish prefers ", "Solo como referencia. Stockfish prefiere ")}
-                  {num(step[4][0], ply)} · {t("depth", "profundidad")} {step[1]}
-                </p>
-              )}
-              {critical && (
-                <p>
-                  <b>
-                    {t(
-                      "Historical risk. Compare the correction before memorizing.",
-                      "Riesgo en esta línea histórica. Compara la corrección antes de memorizar.",
-                    )}
-                  </b>
-                </p>
-              )}
-              <p>{display((solution || divergent || annotated || note)[lang].brief)}</p>
-              {(alternative || solution) && (
-                <small>
-                  {t(
-                    "Supported alternative. Continue on the reference line.",
-                    "Alternativa respaldada. Al continuar se retoma la línea de referencia.",
-                  )}
-                </small>
-              )}
-              {critical && (
-                <button onClick={() => save({ rescue: true, ...freshDecision })}>
-                  {t("See the correction", "Ver la corrección")}
+                }
+              >
+                <ChevronLeft />
+              </button>
+              {primary()}
+              {automatic ? (
+                <button
+                  onClick={() => {
+                    pause(true);
+                    save({ paused: true });
+                  }}
+                >
+                  {t("Pause", "Pausa")}
+                </button>
+              ) : (
+                <button aria-label={t("Restart", "Reiniciar")} onClick={() => jump(state.start)}>
+                  <RotateCcw size={18} />
                 </button>
               )}
-            </>
-          ) : own ? (
-            <p>
-              {cue ??
-                (applied
-                  ? t(
-                      "How would you continue? Check threats and pawn breaks.",
-                      "¿Cómo continuarías? Comprueba las amenazas y posibles rupturas.",
-                    )
-                  : t("Play the next move from memory.", "Juega de memoria la siguiente jugada."))}
-            </p>
-          ) : (
-            <p>{t("Watch the reply.", "Observa la respuesta.")}</p>
-          )}
-        </div>
+            </div>
+            <div className="ds-why" aria-live="polite">
+              {guided && ply === 0 && !correct && coach?.plan && (
+                <details className="ds-intro">
+                  <summary>{t("Understand the opening", "Entender la apertura")}</summary>
+                  <p>{display(coach.plan)}</p>
+                  <StudyGuide {...{ p, line, color: side }} />
+                </details>
+              )}
+              {task && (
+                <small>
+                  {t("Block", "Bloque")} {1 + Math.floor(taskIndex / 10)} ·{" "}
+                  {task.motif && (!correct || answer === task.best)
+                    ? motifName(task.motif, lang)
+                    : mode === "model"
+                      ? t("Teaching example", "Ejemplo educativo")
+                      : t("Recall the plan", "Reconstruye el plan")}
+                </small>
+              )}
+              {trial && (
+                <div className="ds-feedback" data-tone={risky || historicalAttempt ? "risk" : "other"}>
+                  <p>
+                    {risky || historicalAttempt ? <AlertTriangle size={16} /> : <Compass size={16} />}
+                    <b>
+                      {notation(answer, nl)} ·{" "}
+                      {other ? (lang === "es" ? other.nameEs : other.name) : t("Legal move", "Jugada legal")}
+                    </b>
+                    .{" "}
+                    {historicalAttempt || other?.warnings[ply]
+                      ? t(
+                          "A historical risk. Try a safer move.",
+                          "Esa línea histórica tiene riesgos. Busca una opción más segura.",
+                        )
+                      : risky && grade
+                        ? classNameFor(grade, lang) + " · " + t("Try again.", "Vuelve a intentarlo.")
+                        : other
+                          ? t(
+                              "A valid alternative. Try the selected line.",
+                              "Es una alternativa válida. Intenta recordar la línea elegida.",
+                            )
+                          : applied
+                            ? t(
+                                "Outside the verified choices. Try again.",
+                                "Queda fuera de las opciones verificadas. Intenta otra vez.",
+                              )
+                            : t(
+                                "Outside this line. Try again.",
+                                "Se aparta de esta línea. Inténtalo de nuevo.",
+                              )}
+                  </p>
+                  {other && !historicalAttempt && (
+                    <button onClick={explore}>{t("Explore alternative", "Explorar alternativa")}</button>
+                  )}
+                  <button onClick={() => save({ answer: "" })}>{t("Retry", "Reintentar")}</button>
+                </div>
+              )}
+              {trial && visible && next && (
+                <EngineReply
+                  key={fen + answer}
+                  fen={fen}
+                  played={answer}
+                  expected={next}
+                  lang={lang}
+                  notationLang={nl}
+                  ply={ply}
+                />
+              )}
+              {advice && visible && (
+                <p>
+                  {display(advice[lang].brief)} {contrastMoves(fen, answer, next, lang, nl)}
+                </p>
+              )}
+              {safeTip && <p>{safeTip}</p>}
+              {trial && !visible && historicalAttempt && candidate?.[2] && (
+                <p>
+                  {t("Check the reply ", "Calcula la respuesta ")}
+                  {num(candidate[2], ply + 1)}.
+                </p>
+              )}
+              {end ? (
+                <p>
+                  {route.stop === "mate"
+                    ? t("Checkmate.", "Jaque mate.")
+                    : route.stop
+                      ? t("Draw.", "Tablas.")
+                      : t(
+                          "Replay the transition or try another move order.",
+                          "Repite la transición o prueba otro orden de jugadas.",
+                        )}{" "}
+                  {display(notes.at(-1)?.[lang].brief ?? "")}
+                </p>
+              ) : visible ? (
+                <>
+                  <small className="ds-origin">
+                    {origin(solution || alternative ? "engine" : step[2], lang)}
+                    {ply >= sourceEnd && " · " + t("Educational continuation", "Continuación educativa")}
+                  </small>
+                  {historical && step[4] && (
+                    <p>
+                      {t("For context only. Stockfish prefers ", "Solo como referencia. Stockfish prefiere ")}
+                      {num(step[4][0], ply)} · {t("depth", "profundidad")} {step[1]}
+                    </p>
+                  )}
+                  {critical && (
+                    <p>
+                      <b>
+                        {t(
+                          "Historical risk. Compare the correction before memorizing.",
+                          "Riesgo en esta línea histórica. Compara la corrección antes de memorizar.",
+                        )}
+                      </b>
+                    </p>
+                  )}
+                  {coach && (
+                    <>
+                      <p className="ds-copy">{display([coach.brief, coach.why, coach.deep][layer])}</p>
+                      {correct && grade === "best" && (
+                        <small>
+                          {t("Stockfish top choice", "Primera opción de Stockfish")} ·{" "}
+                          {t("depth", "profundidad")} {step[1]}
+                        </small>
+                      )}
+                      <div className="ds-layers">
+                        {[
+                          t("Brief explanation", "Explicación breve"),
+                          t("Why?", "¿Por qué?"),
+                          t("Deep analysis", "Análisis profundo"),
+                        ].map((text, i) => (
+                          <button
+                            key={text}
+                            aria-pressed={layer === i}
+                            onClick={() => {
+                              read(i as 0 | 1 | 2);
+                              hold(true);
+                            }}
+                          >
+                            {text}
+                          </button>
+                        ))}
+                      </div>
+                      {layer === 2 && <p>{display(coach.plan)}</p>}
+                    </>
+                  )}
+                  {(alternative || solution) && (
+                    <small>
+                      {t(
+                        "Supported alternative. Continue on the reference line.",
+                        "Alternativa respaldada. Al continuar se retoma la línea de referencia.",
+                      )}
+                    </small>
+                  )}
+                  {critical && (
+                    <button onClick={() => save({ rescue: true, ...freshDecision })}>
+                      {t("See the correction", "Ver la corrección")}
+                    </button>
+                  )}
+                </>
+              ) : own ? (
+                <p>{display(cue || coach?.question || "")}</p>
+              ) : (
+                <p>{t("Watch the reply.", "Observa la respuesta.")}</p>
+              )}
+            </div>
+            <div className="ds-quick">
+              {visible && current && (
+                <button
+                  onClick={() => {
+                    hold(true);
+                    show({
+                      frames: demonstration(route, ply, 5, focus),
+                      index: 0,
+                      paused: false,
+                      engine: focus !== current.san,
+                    });
+                  }}
+                >
+                  <Play size={16} />
+                  {t("See the plan", "Ver el plan")}
+                </button>
+              )}
+              {guided && current && (
+                <button onClick={() => switchMode("recall", true)}>
+                  <Target size={16} />
+                  {t("Practice here", "Practicar aquí")}
+                </button>
+              )}
+              {guided && !compare && !end && (
+                <button
+                  aria-label={
+                    paused
+                      ? t("Autoplay", "Reproducción automática")
+                      : t("Stop autoplay", "Detener reproducción")
+                  }
+                  onClick={() => {
+                    pause(!paused);
+                    hold(false);
+                    save({ paused: !paused });
+                  }}
+                >
+                  {paused ? <FastForward size={18} /> : <Pause size={18} />}
+                </button>
+              )}
+              {returnHere && (
+                <button onClick={goBack}>
+                  <CornerUpLeft size={16} />
+                  {t("Return to my position", "Volver a mi posición")}
+                </button>
+              )}
+            </div>
+          </>
+        )}
       </div>
-      <div className="ds-tools">
+      <div className="ds-tools" hidden={!!plan}>
+        {state.parent && lessonLine(state.parent) && (
+          <a href={courseUrl(state.parent, side)}>
+            <CornerUpLeft size={18} />
+            {t("Return to my lesson", "Volver a mi lección")}
+          </a>
+        )}
+        {((mode === "transition" && visible) || end) && (
+          <details open>
+            <summary>{t("Your next objective", "Tu siguiente objetivo")}</summary>
+            {plans(position, lang).map((s) => (
+              <p key={s}>{notationText(s, nl)}</p>
+            ))}
+            <p>{display(coach?.plan ?? notes.at(-1)?.[lang].remember ?? "")}</p>
+          </details>
+        )}
         <div className="ds-modes">
           {modes.map((m) => (
             <button key={m.id} aria-pressed={mode === m.id} onClick={() => switchMode(m.id)}>
@@ -525,6 +828,16 @@ function Lesson({
             <a href="#insights">{t("My mistakes", "Mis errores")}</a>
           )}
         </div>
+        {notice && (
+          <p role="status">
+            {t(
+              "No verified tactic in this line for your color. Try another variation.",
+              "No hay una táctica verificada para tu color en esta línea. Prueba otra variante.",
+            )}
+          </p>
+        )}
+        {activity && <LessonBlocks items={tasks} ply={ply} jump={jump} lang={lang} />}
+        {mode === "model" && <PersonalExamples {...{ p, line, side, start }} />}
         {unavailable && (
           <p role="alert">
             {t(
@@ -571,6 +884,27 @@ function Lesson({
           {progress.passed} {t("decisions recalled", "decisiones recordadas")} · {progress.due}{" "}
           {t("due", "por repasar")}
         </small>
+        <details>
+          <summary>
+            <BookOpen size={16} /> {t("My learning", "Mi aprendizaje")}
+          </summary>
+          <p>
+            {t("Viewed", "Visto")} · {state.viewed?.length ?? 0} / {moves.length}
+          </p>
+          <p>
+            {t("Practiced", "Practicadas")} · {progress.practiced} · {t("With help", "Con ayuda")} ·{" "}
+            {progress.assisted}
+          </p>
+          <p>
+            {t("Unaided", "Sin ayuda")} · {progress.passed} · {t("Mastered", "Dominadas")} ·{" "}
+            {progress.mastered}
+          </p>
+        </details>
+        <div className="ds-quick">
+          <a href={path + "/review"}>{t("Review", "Repasar")}</a>
+          <a href={path + "/test"}>{t("Mastery test", "Prueba de dominio")}</a>
+          <button onClick={() => switchMode("learn")}>{t("From the start", "Desde el inicio")}</button>
+        </div>
         <button aria-pressed={!!state.flipped} onClick={() => save({ flipped: !state.flipped })}>
           {t("Flip board", "Girar tablero")}
         </button>

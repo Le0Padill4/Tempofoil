@@ -51,7 +51,10 @@ import { theory } from "../application/theory";
 
 import type { PersonalLine } from "../domain/repertoire";
 import { firstUnprepared } from "../domain/repertoire-lab";
+import type { HistoryProfile } from "../application/game-lesson";
+import { ReviewStudy } from "./ReviewStudy";
 interface Props {
+  historyProfile?: HistoryProfile;
   elo?: number;
   lines?: PersonalLine[];
   actions: TheoryActions;
@@ -77,6 +80,7 @@ export default function AnalysisView(props: Props) {
   return <Review key={props.game.id} {...props} />;
 }
 function Review({
+  historyProfile,
   lines = [],
   elo,
   actions,
@@ -223,11 +227,11 @@ function Review({
     [historyMoves, game.fen],
   );
   const opening = recognition.last;
-  const summaryOpening = useMemo(
-    () =>
-      section === "overview" ? theory(main, game.fen, { lookup, continuations, exact }).last : undefined,
+  const overview = useMemo(
+    () => (section === "overview" ? theory(main, game.fen, { lookup, continuations, exact }) : undefined),
     [game.fen, main, section],
   );
+  const summaryOpening = overview?.last;
   const mark = branch ? undefined : frame ? frame.mark : reviewKind(analysis?.moves[ply - 1]);
   const moment = analysis && !branch ? nextMoment(analysis, focusSide, ply) : undefined;
   const canTrain = useMemo(
@@ -896,9 +900,25 @@ function Review({
         )}
         {section === "overview" && analysis && (
           <>
+            {overview && game.provider !== "simulation" && (
+              <ReviewStudy
+                game={game}
+                moves={main}
+                analysis={analysis}
+                profile={historyProfile}
+                recognition={overview}
+                lang={lang}
+                notationLang={notationLang}
+                visit={(index, variation) => {
+                  play(false);
+                  tab(variation ? "analysis" : "review");
+                  jump(index, variation);
+                }}
+              />
+            )}
             {summaryOpening && (
               <button type="button" onClick={() => actions.studyLine(summaryOpening, "family")}>
-                {t("Recommended lesson", "Lección recomendada")} ·{" "}
+                {t("Quick family practice", "Práctica breve de la familia")} ·{" "}
                 {lang === "es" ? summaryOpening.nameEs : summaryOpening.name}
               </button>
             )}

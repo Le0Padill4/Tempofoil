@@ -1,5 +1,13 @@
 import { useLayoutEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, GraduationCap, Search, SlidersHorizontal, Star } from "lucide-react";
+import {
+  ScanSearch,
+  ChevronLeft,
+  ChevronRight,
+  GraduationCap,
+  Search,
+  SlidersHorizontal,
+  Star,
+} from "lucide-react";
 import {
   browse,
   catalogIndex,
@@ -15,6 +23,8 @@ import type { Profile } from "../application/profile";
 import type { Exercise, Lang } from "../domain/courses";
 import type { AtlasLine } from "../domain/eco";
 import { atlas, searchCatalog } from "../infrastructure/eco";
+import { OpeningShelf, LibraryStart } from "./OpeningShelf";
+import type { Shelf } from "../application/opening-library";
 import { CourseEntry } from "./WhiteEntry";
 
 import { Diagram } from "./Board";
@@ -66,7 +76,16 @@ function Directory({ book, update }: { book: Sheet; update: (v: Partial<Filters>
   const { p, filters: f, training, records, collection } = book;
   const t = text(p.lang);
   const matches = useMemo(
-    () => browse(searchCatalog(f.query), f, p.lang, p.elo, records, training, collection),
+    () =>
+      browse(
+        searchCatalog(f.query.replace(/berlinesa/gi, "Berlín")),
+        f,
+        p.lang,
+        p.elo,
+        records,
+        training,
+        collection,
+      ),
     [f, p.lang, p.elo, records, training, collection],
   );
   const families = useMemo(
@@ -78,7 +97,15 @@ function Directory({ book, update }: { book: Sheet; update: (v: Partial<Filters>
   );
   const filtered =
     Number(!!f.difficulty) + Number(!!f.progress) + Number(!!f.family) + Number(f.color !== "both");
-  const [more, setMore] = useState(!!filtered);
+  const [shelf, setShelf] = useState<Shelf>(() => history.state?.lessonShelf ?? "all");
+  function filter(value: Shelf) {
+    setShelf(value);
+    history.replaceState({ ...history.state, lessonShelf: value }, "");
+  }
+  const side = f.color === "both" ? (p.deepStudy?.color ?? "w") : f.color;
+  const narrowed =
+    f.query.trim() || f.family || f.difficulty || f.progress || f.group !== "all" || f.order !== "suggested";
+  const [more, setMore] = useState(!!(f.difficulty || f.progress || f.family));
   const max = Math.max(0, Math.ceil(matches.length / perPage) - 1);
   const page = Math.min(max, f.page);
   const from = page * perPage;
@@ -104,29 +131,13 @@ function Directory({ book, update }: { book: Sheet; update: (v: Partial<Filters>
   };
   function turn(n: number) {
     update({ page: n });
-    document.querySelector<HTMLDivElement>(".atl-directory")?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    const heading = document.querySelector<HTMLElement>(".atl-heading");
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start" });
   }
   return (
     <div className="atl-directory" tabIndex={-1}>
-      <div className="atl-heading">
-        <div>
-          <h1>{t("Opening library", "Biblioteca de aperturas")}</h1>
-          <small>
-            {families.length.toLocaleString(p.lang)} {t("families", "familias")} ·{" "}
-            {atlas.length.toLocaleString(p.lang)} {t("lines", "líneas")}
-          </small>
-        </div>
-        <a className="atl-link" href="#openings/courses">
-          <GraduationCap aria-hidden="true" />
-          {t("Guided courses", "Cursos guiados")}
-        </a>
-      </div>
-      <div className="atl-extras">
-        <a href="#academy">{t("Academy", "Academia")}</a>
-        <a href="#learn">{t("Study tools", "Más herramientas")}</a>
-        <a href="#packages">{t("Offline", "Sin conexión")}</a>
-      </div>
+      <LibraryStart book={book} side={side} />
       <div className="atl-search">
         <label>
           <Search aria-hidden="true" />
@@ -138,7 +149,8 @@ function Directory({ book, update }: { book: Sheet; update: (v: Partial<Filters>
             value={f.query}
             maxLength={600}
             aria-label={t("Search openings", "Buscar aperturas")}
-            placeholder={t("Sicilian, B90, e4 c5", "Siciliana, B90, e4 c5")}
+            placeholder={t("Search", "Buscar")}
+            title={t("Name, ECO or moves", "Nombre, ECO o jugadas")}
             onChange={(e) => update({ query: e.currentTarget.value })}
           />
         </label>
@@ -147,6 +159,14 @@ function Directory({ book, update }: { book: Sheet; update: (v: Partial<Filters>
           {t("Filters", "Filtros")}
           {filtered > 0 ? " · " + filtered : ""}
         </button>
+        <a
+          href="#explore"
+          className="shelf-position"
+          aria-label={t("Search a position", "Buscar por posición")}
+          title={t("Search a position", "Buscar por posición")}
+        >
+          <ScanSearch aria-hidden="true" />
+        </a>
       </div>
       <div className="atl-filters" id="atl-filters" hidden={!more}>
         <label>
@@ -198,6 +218,32 @@ function Directory({ book, update }: { book: Sheet; update: (v: Partial<Filters>
         <button className="plain" onClick={() => update(initialFilters)}>
           {t("Reset", "Limpiar")}
         </button>
+      </div>
+      <OpeningShelf
+        book={book}
+        color={side}
+        select={(color) => update({ color })}
+        results={narrowed ? matches.map((m) => m.line) : undefined}
+        shelf={shelf}
+        filter={filter}
+      />
+      <div className="atl-heading" tabIndex={-1}>
+        <div>
+          <h2>{t("Opening library", "Biblioteca de aperturas")}</h2>
+          <small>
+            {families.length.toLocaleString(p.lang)} {t("families", "familias")} ·{" "}
+            {atlas.length.toLocaleString(p.lang)} {t("lines", "líneas")}
+          </small>
+        </div>
+        <a className="atl-link" href="#openings/courses">
+          <GraduationCap aria-hidden="true" />
+          {t("Guided courses", "Cursos guiados")}
+        </a>
+      </div>
+      <div className="atl-extras">
+        <a href="#academy">{t("Academy", "Academia")}</a>
+        <a href="#learn">{t("Study tools", "Más herramientas")}</a>
+        <a href="#packages">{t("Offline", "Sin conexión")}</a>
       </div>
       <div className="atl-tools">
         <select
@@ -383,11 +429,6 @@ export default function Explorer(props: ExplorerProps) {
       favorite={(chosen) => <Toggle book={book} line={chosen} />}
     />
   ) : (
-    <>
-      <a className="tf-trend-link" href="#explore">
-        {text(p.lang)("Search a position", "Buscar por posición")}
-      </a>
-      <Directory book={book} update={update} />
-    </>
+    <Directory book={book} update={update} />
   );
 }

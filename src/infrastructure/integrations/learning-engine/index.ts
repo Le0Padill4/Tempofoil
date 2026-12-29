@@ -13,6 +13,8 @@ export const localTeacher: LearningEngine = {
   version: 1,
   methods: {
     listLessons: async (ctx) => (await courses()).listLessons(ctx),
+    recommendNextLesson: async (ctx) =>
+      (await import("../../../application/lesson-suggestion")).recommendNextLesson(ctx),
     generateLesson: async (ctx) => (await courses()).generateLesson(ctx),
     evaluateStudentMove: async (ctx) => (await courses()).evaluateStudentMove(ctx),
     generateHint: async (ctx) => (await courses()).generateHint(ctx),

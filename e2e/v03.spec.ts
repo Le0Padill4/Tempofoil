@@ -13,7 +13,7 @@ test("board theme preview, clock placement and existing preferences survive navi
   for (const [name, pale, dark] of [
     ["linen", "rgb(240, 231, 207)", "rgb(121, 150, 96)"],
     ["classic", "rgb(243, 239, 214)", "rgb(119, 155, 85)"],
-    ["blue", "rgb(243, 235, 221)", "rgb(139, 169, 192)"],
+    ["blue", "rgb(234, 243, 249)", "rgb(167, 203, 230)"],
     ["jade", "rgb(241, 234, 216)", "rgb(135, 167, 152)"],
     ["sage", "rgb(239, 228, 202)", "rgb(138, 171, 142)"],
     ["walnut", "rgb(247, 232, 207)", "rgb(185, 138, 110)"],

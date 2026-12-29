@@ -22,7 +22,8 @@ test("Italian course from the first move, blind recall, plan check and a new Whi
   await page.getByLabel("Buscar curso").fill("Italiana");
   const card = page.locator(".ws-shelf a").filter({ hasText: "Apertura italiana" });
   await expect(card).toHaveCount(1);
-  await card.tap();
+  await expect(card).toHaveAttribute("href", /^#study\/[^/]+\/w$/);
+  await page.locator(".ws-shelf .ws-long").first().tap();
   await expect(page.locator(".ws-plan")).toContainText("f7");
   await expect(page.locator(".ws-moment")).toContainText("alfil de f1");
   const white = ["e2e4", "g1f3", "f1c4", "c2c3", "d2d4", "c3d4"];

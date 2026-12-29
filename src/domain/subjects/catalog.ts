@@ -27,7 +27,7 @@ export type Subject = {
   common: Text;
   prerequisite?: string;
   concepts: string[];
-  practice: [Example, Example, Example];
+  practice: [Example, ...Example[]];
 };
 const t = (es: string, en: string) => copy(en, es);
 const e = (setup: string, line: string, goal: Text, why: Text, alternatives?: string[]): Example => ({
@@ -81,6 +81,18 @@ export const subjects: Subject[] = [
         t(
           "El caballo negro amenaza el peón de e4. El peón de c3 estorba al caballo blanco que podría defenderlo desde esa casilla.",
           "The black knight attacks e4. The c3 pawn blocks the white knight that could otherwise defend it from there.",
+        ),
+      ),
+      e(
+        "e4 c5 Nf3 d6 d4 cxd4 Qxd4",
+        "Nc6",
+        t(
+          "En la Siciliana, ¿cómo desarrollas una pieza atacando la dama blanca?",
+          "In the Sicilian, how can you develop a piece while attacking White’s queen?",
+        ),
+        t(
+          "Desde c6 el caballo ataca d4 y controla e5. Si la dama se retira, tendrás tiempo para sacar el otro caballo. Si el alfil blanco te clava desde b5, revisa la defensa del caballo antes de insistir.",
+          "From c6 the knight attacks d4 and controls e5. If the queen retreats, you have time to develop the other knight. If White pins you from b5, check how the knight is defended before chasing the queen.",
         ),
       ),
     ],

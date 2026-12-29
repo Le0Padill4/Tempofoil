@@ -11,7 +11,7 @@ import { notation, notationText } from "../domain/notation";
 import type { Lang } from "../domain/courses";
 import "./opening-correction.css";
 
-function EngineReply({
+export function EngineReply({
   fen,
   played,
   expected,

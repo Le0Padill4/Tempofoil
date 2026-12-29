@@ -2,12 +2,12 @@
 
 Aprende una apertura desde la primera jugada, practica contra distintas respuestas y revisa tus partidas terminadas. Puedes hacerlo como invitado en español e inglés. El análisis y las explicaciones se ejecutan en el dispositivo sin servicios de IA de pago.
 
-[Entrega y resultados](docs/PERSONAL-DELIVERY.md) · [Cobertura consultable](docs/personal/coverage.html) · [Datos por secuencia](docs/personal/coverage.json) · [Antes y después](docs/personal/VISUAL.md) · [Verificación](docs/PERSONAL-STATUS.md)
+[Academia interactiva · resultados y capturas](docs/interactive/README.md) · [Entrega anterior](docs/PERSONAL-DELIVERY.md) · [Cobertura consultable](docs/personal/coverage.html) · [Datos por secuencia](docs/personal/coverage.json) · [Antes y después](docs/personal/VISUAL.md) · [Verificación](docs/PERSONAL-STATUS.md)
 
-![Lección de la Italiana](docs/personal/images/italiana-1440.png)
+![Lección de la Italiana](docs/interactive/images/escritorio.png)
 
 - **Hoy** propone un plan de 5, 10, 15 o 30 minutos. Puedes recuperar una lección pausada.
-- **Aperturas** permite elegir el color. Abre **Lección completa hasta el medio juego** en la ficha de una variante. En **Aprender** puedes mover o pedir una demostración. La respuesta rival es automática y admite pausa. **Practicar** oculta la solución. **Variantes** compara el primer desvío, **Respuestas aleatorias** alterna ramas del rival y **Medio juego** acepta continuaciones respaldadas por el motor. Puedes girar el tablero sin cambiar el bando que entrenas.
+- **Aperturas** abre el curso completo para el color elegido. En **Aprender**, lee la explicación de cada bando y pulsa **Siguiente** a tu ritmo. **Ver el plan** anima la continuación y **Practicar aquí** te pregunta por la posición actual. En **Practicar** la respuesta rival es automática. Puedes comparar variantes, afrontar retos, resolver táctica, estudiar un ejemplo o pasar al medio juego. La lección breve sigue en la ficha.
 - **Mis partidas** importa un PGN o las partidas públicas terminadas de Chess.com y Lichess. Reintenta el error desde la posición anterior y compara tu jugada con la del motor. Puedes guardar la posición para el repaso.
 - **Progreso** recoge la actividad, las decisiones recordadas y la aplicación en partidas posteriores cuando hay datos. La Academia complementa el repertorio y los errores con diez materias.
 
@@ -18,7 +18,7 @@ La base histórica es 1.8.0-rc.1. La edición personal integra su propio motor e
 Instala Node.js 24 con npm y Git. El entorno de referencia usa Node 24.14.0.
 
 ```sh
-# Desde la raíz de la copia local de la rama feature/personal-academy
+# Desde la raíz de la copia local de la rama feature/interactive-opening-coach
 git branch --show-current
 npm ci
 npm run demo:v1
@@ -127,6 +127,9 @@ npx playwright install chromium webkit
 npm run check
 npm run catalog:check
 npm run study:check
+npm run study:interactive
+node scripts/coach-spoilers.mjs
+node scripts/interactive-visual.mjs
 npm run study:performance
 npm run coach:check
 node scripts/independent-catalog.mjs

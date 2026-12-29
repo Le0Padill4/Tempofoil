@@ -15,6 +15,10 @@ async function reviewed(page: Page) {
   await expect(page.locator(".batch strong")).toContainText("1/1", { timeout: 30000 });
   await page.goto("/#games");
   await page.locator(".tf-game").filter({ hasText: "Brisa" }).getByRole("button").first().tap();
+  const lesson = page.locator(".rv-study-lesson");
+  await expect(lesson).toContainText("Última jugada del catálogo");
+  await expect(lesson).toContainText("Primera pérdida clara");
+  await expect(lesson.locator("a").first()).toHaveAttribute("href", /^#study\/[a-z0-9-]+\/w$/);
   await button("Comenzar revisión").tap();
   await expect(page.locator(".rv-chart input")).toHaveValue("6");
   return button;

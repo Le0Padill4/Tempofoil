@@ -11,6 +11,7 @@ import { MoveClassificationBadge, classNameFor } from "./MoveClassificationBadge
 import { type theory, gamesAt } from "../application/theory";
 import type { AtlasLine } from "../domain/eco";
 import { tr } from "./Practice";
+import { fullLesson } from "../application/opening-library";
 
 export function Classes({
   notationLang,
@@ -224,6 +225,10 @@ export function TheoryPanel({
       )}
       {last && (
         <>
+          <a className="tf-study-link" href={fullLesson(last.id, game.color)}>
+            {t("Open the full course", "Abrir el curso completo")} ·{" "}
+            {game.color === "w" ? t("White", "Blancas") : t("Black", "Negras")}
+          </a>
           <div className="row">
             <button onClick={() => actions.studyLine(last, "family")}>
               {t("Practice this opening", "Practicar esta apertura")}

@@ -33,7 +33,7 @@ try {
       await expect(p.locator('[href^="#social"],[href^="#share"]')).toHaveCount(0);
       await p.goto("/#study/f21db3f039822f3d/w");
       await expect(p.locator(".ds .chess [data-square]")).toHaveCount(64);
-      await btn("Mostrar 1.e4").tap();
+      await btn("Siguiente").tap();
       await expect(p.locator(".ds")).toHaveAttribute("data-ply", "1");
       await p.context().setOffline(true);
       await p.reload();

@@ -231,6 +231,30 @@
   display: grid;
   gap: 6px;
 }
+.rv-study-lesson {
+  border-block: 1px solid var(--line);
+  padding-block: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rv-study-lesson :is(button, summary, a) {
+  min-height: 44px;
+  text-align: start;
+  line-height: 1.35;
+}
+.rv-study-lesson summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.rv-study-lesson .row > button {
+  flex: 1 1 auto;
+}
+.rv :is(.rv-study-lesson, .rv-theory) .tf-study-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
 .rv :is(.rv-steps, .rv-actions, .rv-scope, .rv-stage, .rv-comparison-scores) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);

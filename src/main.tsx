@@ -260,7 +260,7 @@ function App({ store }: { store: Local }) {
           light
             ? "#f7f5f0"
             : p.palette === "olive"
-              ? "#1d201f"
+              ? "#212320"
               : p.palette === "ocean"
                 ? "#101b2c"
                 : "#242320",
@@ -808,6 +808,7 @@ function App({ store }: { store: Local }) {
                 </button>
               </div>
               <AnalysisView
+                historyProfile={p}
                 elo={p.elo}
                 initialSolution={requestedView === "solution"}
                 key={game.id}
@@ -903,7 +904,18 @@ function App({ store }: { store: Local }) {
           </>
         );
       case "path":
-        return <LearningPath p={p} rows={relevant} start={start} update={change} />;
+        return (
+          <LearningPath
+            key={hash}
+            id={id}
+            side={n === "b" ? "b" : "w"}
+            action={requestedView}
+            p={p}
+            rows={relevant}
+            start={start}
+            update={change}
+          />
+        );
       case "tactics":
         return <PersonalTactics p={p} rows={relevant} change={change} open={openGame} engine={engine} />;
       case "share":

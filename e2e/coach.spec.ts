@@ -26,7 +26,7 @@ test("Daily lesson, a recall detour, incremental hints, question and one new dec
   const requests: string[] = [];
   page.on("request", (req) => requests.push(req.url()));
   await page.goto("/#today");
-  await expect(page.locator("html")).toHaveAttribute("data-board", "linen");
+  await expect(page.locator("html")).toHaveAttribute("data-board", "blue");
   const bar = page.locator(".score-meter");
   await expect(bar).toHaveAccessibleName(/Evaluación · Ventaja de las blancas/);
   await shape(page);

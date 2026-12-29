@@ -26,6 +26,8 @@ test("a blocked vibration cannot swallow a legal move, profile piece and contras
 });
 
 test("linen communicates every target and last move beyond color", async ({ page }) => {
+  await page.goto("/#settings");
+  await page.getByLabel("Colores del tablero").selectOption("linen");
   await page.goto("/#repertoire");
   const from = page.locator('[data-square="e2"]'),
     to = page.locator('[data-square="e4"]');

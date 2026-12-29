@@ -242,3 +242,213 @@
     font-size: 0.91rem;
   }
 }
+
+/* Keep the board and the next decision in reading order at phone widths. */
+.ds .chess .arrows {
+  color: #f59d28;
+}
+.ds .ds-tools[hidden] {
+  display: none;
+}
+.ds-board {
+  align-self: start;
+}
+.ds-status strong,
+.ds-quick,
+.ds-layers,
+.ds .ds-quick button,
+.ds-quick a,
+.ds-feedback p svg,
+.ds summary svg {
+  align-items: center;
+  vertical-align: middle;
+}
+.ds-status strong,
+.ds-quick,
+.ds-layers {
+  display: flex;
+  gap: 6px;
+}
+.ds-status span:nth-child(2) {
+  font-weight: 800;
+  color: var(--ink);
+  font-family: var(--title);
+}
+.ds-lead {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  padding: clamp(12px, 1.5vw, 20px);
+  border-radius: 18px;
+}
+.ds-why {
+  margin: 4px 0 10px;
+  font-size: 1.03rem;
+  line-height: 1.48;
+  order: 2;
+}
+.ds-why .ds-copy {
+  margin-block: 6px;
+  font-weight: 540;
+}
+.ds-actions {
+  order: 3;
+}
+.ds-plan .ds-actions {
+  margin-block: 6px 10px;
+}
+.ds-quick {
+  order: 4;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.ds .ds-quick button,
+.ds .ds-quick a,
+.ds .ds-feedback button,
+.ds .ds-layers button,
+.ds-back {
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  display: inline-flex;
+  justify-content: center;
+  gap: 5px;
+  flex: 1 0 auto;
+  padding: 4px 6px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.ds-layers {
+  gap: 0;
+  flex-wrap: wrap;
+}
+.ds .ds-layers button {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.ds .ds-layers button[aria-pressed="true"] {
+  color: var(--ink);
+  box-shadow: none;
+  background: var(--soft);
+}
+.ds-back {
+  width: 100%;
+  margin-top: 5px;
+}
+.ds-feedback {
+  color: var(--secondary);
+  font-weight: 550;
+}
+.ds .ds-feedback p svg {
+  margin-right: 5px;
+}
+.ds-feedback[data-tone="risk"] {
+  color: var(--bad);
+}
+.ds-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ds .ds-modes > * {
+  justify-content: center;
+  text-align: center;
+  line-height: 1.15;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ds .ds-modes button {
+  border: 0;
+  background: var(--panel);
+}
+.ds .ds-modes button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+}
+.ds .ds-intro {
+  border: 0;
+  padding: 0;
+}
+.ds .ds-intro summary {
+  font-size: 0.92rem;
+  color: var(--accent);
+  padding: 10px 0;
+}
+.ds .ds-origin {
+  font-size: 0.81rem;
+}
+@media (max-width: 820px) {
+  .ds .ds-quick button {
+    padding: 4px;
+    font-size: 0.83rem;
+  }
+  .ds-why {
+    font-size: 0.96rem;
+    margin: 1px 0 6px;
+  }
+  .ds h1 {
+    font-size: 1.12rem;
+  }
+  .ds .ds-layers button {
+    font-size: 0.765rem;
+    padding: 4px;
+  }
+  .ds-lead {
+    padding: 10px 12px 4px;
+  }
+  .ds .ds-modes button {
+    padding: 6px;
+    font-size: 0.83rem;
+  }
+  .ds .ds-quick {
+    margin-top: 2px;
+  }
+}
+@media (max-width: 355px), (max-height: 620px) {
+  .ds-lead {
+    padding: 8px;
+  }
+  .ds-why {
+    font-size: 0.87rem;
+  }
+  .ds .ds-layers button {
+    font-size: 0.73rem;
+  }
+  .ds .ds-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 660px) and (orientation: portrait) {
+  #root:has(main[data-area="study"]) .top,
+  #root:has(main[data-area="study"]) .top .shell {
+    height: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+  #root:has(main[data-area="study"]) .top .shell > :not(nav) {
+    display: none;
+  }
+  .ds-lead > .ds-why {
+    display: contents;
+  }
+  .ds-lead > .ds-why > * {
+    order: 2;
+  }
+  .ds-lead > .ds-why > :is(.ds-intro, .ds-origin, .ds-layers) {
+    order: 5;
+  }
+  .ds-lead .ds-why .ds-copy {
+    margin-block: 2px 6px;
+  }
+  .ds-lead .ds-actions {
+    margin-top: 2px;
+  }
+  .ds-lead .ds-status {
+    font-size: 0.86rem;
+  }
+  .ds .ds-quick {
+    margin-block: 2px;
+  }
+}

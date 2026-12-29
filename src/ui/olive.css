@@ -13,15 +13,15 @@
   font-weight: 720;
 }
 :root[data-palette="olive"][data-theme="dark"] {
-  --bg: #1d201f;
-  --panel: #292d2b;
+  --bg: #212320;
+  --panel: #30342e;
   --soft: #353a37;
   --line: #444b45;
   --field: #89968c;
-  --ink: #f5f5ee;
-  --muted: #b8c0b9;
-  --accent: #a6d66d;
-  --on-accent: #172411;
+  --ink: #fcfcf6;
+  --muted: #c4c9bf;
+  --accent: #a8db68;
+  --on-accent: #192215;
   --secondary: #9dcaff;
   --bad: #ffa398;
   --gold: #e8bd45;

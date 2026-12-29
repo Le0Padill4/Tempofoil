@@ -1,6 +1,8 @@
 import { ArrowLeft, ChevronRight, Search } from "lucide-react";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { historical, courseProgress } from "../application/whiteCurriculum";
+import { fullLesson } from "../application/opening-library";
+import { lessonSizes } from "../infrastructure/library";
 import { notation, studyUrl, shuffleUrl } from "../application/whiteCourse";
 import type { Color, Lang } from "../domain/courses";
 import type { Study } from "../domain/learning";
@@ -158,7 +160,7 @@ export default function CourseLibrary({
           return (
             <li key={group.key}>
               <a
-                href={shuffle ? shuffleUrl(line.id, color) : studyUrl(line.id, color)}
+                href={shuffle ? shuffleUrl(line.id, color) : fullLesson(line.id, color)}
                 className="ws-spotlight"
                 onClick={remember}
               >
@@ -175,15 +177,18 @@ export default function CourseLibrary({
                     <>
                       <small>
                         {line.eco} · 1.{notation(line.moves[0], lang)}
-                        {black ? " " + notation(line.moves[1], lang) : ""} · {total}{" "}
-                        {total === 1 ? t("move", "jugada") : t("moves", "jugadas")}
+                        {black ? " " + notation(line.moves[1], lang) : ""} ·{" "}
+                        {t("Through move", "Hasta la jugada")} {Math.ceil(lessonSizes[line.id][0] / 2)}
                       </small>
                       <small className="ws-count">
                         {historical(line, color)
                           ? t("Study the risk", "Estudia el riesgo")
                           : count
-                            ? count + "/" + total + t(" from memory", " de memoria")
-                            : t("Main line", "Línea principal")}
+                            ? count +
+                              "/" +
+                              total +
+                              t(" from memory · short lesson", " de memoria · lección breve")
+                            : t("Full lesson", "Lección completa")}
                       </small>
                     </>
                   )}
@@ -191,8 +196,9 @@ export default function CourseLibrary({
                 <ChevronRight aria-hidden="true" />
               </a>
               {!shuffle && (
-                <a className="ws-long" href={"#study/" + line.id + "/" + color} onClick={remember}>
-                  {t("Full lesson", "Lección completa")} · {t("Middlegame", "Medio juego")}
+                <a className="ws-long" href={studyUrl(line.id, color)} onClick={remember}>
+                  {t("Short lesson", "Lección breve")} · {total}{" "}
+                  {total === 1 ? t("move", "jugada") : t("moves", "jugadas")}
                 </a>
               )}
             </li>

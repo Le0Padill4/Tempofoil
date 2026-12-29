@@ -1,6 +1,7 @@
 import { Chess } from "chess.js";
 import { useState, useEffect } from "react";
 import type { Profile } from "../application/profile";
+import { fullLesson, variationPool } from "../application/opening-library";
 import { numbered, exploreUrl } from "../application/whiteCourse";
 import type { AtlasLine } from "../domain/eco";
 import type { Lang, Color } from "../domain/courses";
@@ -10,13 +11,13 @@ import { notation, notationText } from "../domain/notation";
 import { explainMove, formatLesson, planFor } from "../domain/understanding";
 import { difference, total, type Step, type Note, type People, type Source } from "../domain/deep-study";
 import { studyVersion } from "../infrastructure/study-packs";
-import { matchesLine, through } from "../infrastructure/eco";
+import { atlas, matchesLine, through } from "../infrastructure/eco";
 import { bookFor } from "../infrastructure/whiteBook";
 import { tr } from "./Practice";
 import { contrastMoves } from "../domain/openingFeedback";
 import { Diagram } from "./Board";
 
-export const courseUrl = (id: string, color: Color) => "#study/" + id + "/" + color;
+export const courseUrl = fullLesson;
 export const origin = (from: Source, lang: Lang) => {
   const names: Record<Source, [string, string]> = {
     source: ["Lichess catalog", "Catálogo Lichess"],
@@ -216,7 +217,12 @@ export function StudyBranches({
   const t = tr(p.lang);
   const lang = p.lang;
   const nl = p.notationLang ?? lang;
-  const { main, lines } = bookFor(color).family(line);
+  const family = bookFor(color).family(line);
+  const { main } = family;
+  const [wider, expand] = useState(false);
+  const pool = variationPool(family, line, atlas);
+  const showFamily = line.id !== main.id && (!pool.length || wider || !!query.trim());
+  const lines = showFamily ? family.lines : pool;
   const [reference, set] = useState(main.moves);
   useEffect(() => {
     let active = true;
@@ -249,6 +255,7 @@ export function StudyBranches({
       return i > 1 && difference(l.moves, line.moves) < i && l.id !== line.id;
     })
     .slice(0, 6);
+  const link = (target: string) => courseUrl(target, color) + (target === line.id ? "" : "/from-" + line.id);
   const name = (l: AtlasLine) => (lang === "es" ? l.nameEs : l.name);
   const delta = (l: AtlasLine) => {
     const i = difference(l.moves, reference);
@@ -267,6 +274,9 @@ export function StudyBranches({
       (reference[i] ? t(" instead of ", " en lugar de ") + notation(reference[i], nl) : "") +
       " · " +
       formatLesson(why[lang].brief, lang, nl) +
+      (reference[i] && reference[i] !== move
+        ? " " + contrastMoves(l.fens[i], move, reference[i], lang, nl)
+        : "") +
       (planFor(l.name)?.id !== planFor(main.name)?.id && planFor(l.name)
         ? " " + formatLesson(planFor(l.name)?.[lang] ?? "", lang, nl)
         : "")
@@ -274,7 +284,7 @@ export function StudyBranches({
   };
   return (
     <div className="study-branches">
-      <a href={courseUrl(main.id, color)}>
+      <a href={link(main.id)}>
         {t("Main line", "Línea principal")} · {name(main)}
       </a>
       {line.id !== main.id && <p>{delta(line)}</p>}
@@ -282,14 +292,15 @@ export function StudyBranches({
         <details>
           <summary>{t("Same position, different order", "Misma posición, otro orden")}</summary>
           {transpose.map((l) => (
-            <a key={l.id} href={courseUrl(l.id, color)}>
+            <a key={l.id} href={link(l.id)}>
               {name(l)} · {l.moves.map((m) => notation(m, nl)).join(" ")}
             </a>
           ))}
         </details>
       )}
       <label>
-        {t("Variations", "Variantes")} · {visible.length}
+        {showFamily ? t("Family lines", "Líneas de la familia") : t("Variations", "Variantes")} ·{" "}
+        {visible.length}
         <input
           type="search"
           value={query}
@@ -299,8 +310,19 @@ export function StudyBranches({
           }}
         />
       </label>
+      {line.id !== main.id && !!pool.length && !query.trim() && (
+        <button
+          aria-pressed={wider}
+          onClick={() => {
+            expand(!wider);
+            more(12);
+          }}
+        >
+          {wider ? t("Only this branch", "Solo esta variante") : t("All family lines", "Toda la familia")}
+        </button>
+      )}
       {visible.slice(0, limit).map((l) => (
-        <a href={courseUrl(l.id, color)} key={l.id}>
+        <a href={link(l.id)} key={l.id}>
           {l.eco} · {name(l)}
           <small>{delta(l)}</small>
         </a>

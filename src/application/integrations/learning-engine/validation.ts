@@ -73,6 +73,7 @@ const exercise = z
 const lesson = z.strictObject({
   id,
   version: id,
+  count: z.int().min(1).max(256).optional(),
   title: phrase,
   objective: phrase,
   difficulty,
@@ -208,7 +209,9 @@ export function verified<K extends BrowserCapability>(
   }
   if (
     "exercises" in result &&
-    ((input.lessonId && input.lessonId !== result.id) || (input.version && input.version !== result.version))
+    ((input.lessonId && input.lessonId !== result.id) ||
+      (input.version && input.version !== result.version) ||
+      (result.count !== undefined && result.count !== result.exercises.length))
   )
     throw new Error("lesson mismatch");
   if (

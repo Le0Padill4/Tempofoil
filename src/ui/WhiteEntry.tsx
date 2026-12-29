@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react";
+import { fullLesson } from "../application/opening-library";
 import { studyUrl } from "../application/whiteCourse";
 import type { CourseFamily } from "../application/whiteCurriculum";
 import type { Color, Lang } from "../domain/courses";
@@ -80,16 +81,22 @@ export function CourseEntry({
 function Example({ group, lang, color }: { group: CourseFamily; lang: Lang; color: Color }) {
   const es = lang === "es";
   return (
-    <a href={studyUrl(group.main.id, color)} className="ws-spotlight">
-      <Diagram fen={group.main.fen} color={color} />
-      <span>
-        <strong>
-          {group[lang]}
-          {color === "b" ? (es ? " con negras" : " as Black") : es ? " con blancas" : " as White"}
-        </strong>
-        <small>{es ? "Empezar por la línea principal" : "Start with the main line"}</small>
-      </span>
-      <ChevronRight aria-hidden="true" />
-    </a>
+    <div>
+      <a href={fullLesson(group.main.id, color)} className="ws-spotlight">
+        <Diagram fen={group.main.fen} color={color} />
+        <span>
+          <strong>
+            {group[lang]}
+            {color === "b" ? (es ? " con negras" : " as Black") : es ? " con blancas" : " as White"}
+          </strong>
+          <small>{es ? "Empezar por la línea principal" : "Start with the main line"}</small>
+        </span>
+        <ChevronRight aria-hidden="true" />
+      </a>
+      <a className="ws-long" href={studyUrl(group.main.id, color)}>
+        {es ? "Lección breve" : "Short lesson"} · {group[lang]} ·{" "}
+        {color === "w" ? (es ? "Blancas" : "White") : es ? "Negras" : "Black"}
+      </a>
+    </div>
   );
 }

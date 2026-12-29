@@ -110,10 +110,10 @@ const linked = z.object({
   incomplete: z.boolean(),
   limit: z.int().positive().max(500),
 });
-const courseCursor = z.object({
+const courseSpot = z.object({
   id: z.string().regex(/^[a-z0-9-]{1,32}$/),
   color: z.enum(["w", "b"]),
-  mode: z.enum(["learn", "recall", "transition", "random", "compare"]),
+  mode: z.enum(["learn", "recall", "transition", "random", "compare", "challenge", "tactics", "model"]),
   ply: z.int().min(0).max(128),
   start: z.int().min(0).max(128),
   hint: z.int().min(0).max(4),
@@ -125,11 +125,17 @@ const courseCursor = z.object({
   at: z.int().nonnegative(),
   version: z.string().max(64),
   signature: z.string().max(1100).optional(),
+  parent: z
+    .string()
+    .regex(/^[a-z0-9-]{1,32}$/)
+    .optional(),
+  viewed: z.array(z.int().min(0).max(127)).max(128).optional(),
   flipped: z.boolean().optional(),
   paused: z.boolean().optional(),
   visited: z.array(z.string().max(32)).max(4000).optional(),
   family: z.string().max(64).optional(),
 });
+export const courseCursor = courseSpot.extend({ returnTo: courseSpot.optional() });
 const data = z.object({
   version: z.literal(2),
   lang: z.enum(["en", "es"]),
@@ -247,7 +253,7 @@ export function initial(lang: Lang): Profile {
     lang,
     light: false,
     palette: "olive",
-    board: "linen",
+    board: "blue",
     contrast: false,
     elo: 1200,
     minutes: 5,

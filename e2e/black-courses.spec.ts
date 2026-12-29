@@ -24,7 +24,9 @@ test("Caro-Kann teaches both sides, plays White, checks recall and offers furthe
   await p.getByRole("link", { name: /Aprende con negras/ }).tap();
   await p.getByLabel("Primera jugada de blancas").selectOption("e4");
   await p.getByLabel("Buscar curso").fill("Caro-Kann");
-  await p.locator(".ws-shelf a").filter({ hasText: "Defensa Caro-Kann" }).first().tap();
+  const course = p.locator(".ws-shelf li").filter({ hasText: "Defensa Caro-Kann" }).first();
+  await expect(course.locator(".ws-spotlight")).toHaveAttribute("href", /^#study\/[^/]+\/b$/);
+  await course.locator(".ws-long").tap();
   await black(p);
   await white(p, "e4");
   await expect(p.locator(".ws-plan")).toContainText("d5");

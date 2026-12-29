@@ -1,0 +1,461 @@
+{
+  "cases": [
+    {
+      "label": "chromium-320",
+      "name": "library",
+      "overflow": 0,
+      "limit": 508
+    },
+    {
+      "label": "chromium-320",
+      "name": "coach",
+      "overflow": 0,
+      "board": 225.59375,
+      "action": 452.375,
+      "limit": 508
+    },
+    {
+      "label": "chromium-320",
+      "name": "ask",
+      "overflow": 0,
+      "board": 255.59375,
+      "action": 482.375,
+      "limit": 508
+    },
+    {
+      "label": "chromium-320",
+      "name": "plan",
+      "overflow": 0,
+      "board": 255.59375,
+      "action": 408.484375,
+      "limit": 508
+    },
+    {
+      "label": "chromium-320",
+      "name": "black",
+      "overflow": 0,
+      "board": 225.59375,
+      "action": 452.375,
+      "limit": 508
+    },
+    {
+      "label": "chromium-390",
+      "name": "library",
+      "overflow": 0,
+      "limit": 784
+    },
+    {
+      "label": "chromium-390",
+      "name": "coach",
+      "overflow": 0,
+      "board": 335.4375,
+      "action": 704.9375,
+      "limit": 784
+    },
+    {
+      "label": "chromium-390",
+      "name": "ask",
+      "overflow": 0,
+      "board": 366,
+      "action": 668.34375,
+      "limit": 784
+    },
+    {
+      "label": "chromium-390",
+      "name": "plan",
+      "overflow": 0,
+      "board": 366,
+      "action": 585.1875,
+      "limit": 784
+    },
+    {
+      "label": "chromium-390",
+      "name": "black",
+      "overflow": 0,
+      "board": 335.4375,
+      "action": 704.9375,
+      "limit": 784
+    },
+    {
+      "label": "chromium-430",
+      "name": "library",
+      "overflow": 0,
+      "limit": 872
+    },
+    {
+      "label": "chromium-430",
+      "name": "coach",
+      "overflow": 0,
+      "board": 373.34375,
+      "action": 742.84375,
+      "limit": 872
+    },
+    {
+      "label": "chromium-430",
+      "name": "ask",
+      "overflow": 0,
+      "board": 406,
+      "action": 685.625,
+      "limit": 872
+    },
+    {
+      "label": "chromium-430",
+      "name": "plan",
+      "overflow": 0,
+      "board": 406,
+      "action": 625.1875,
+      "limit": 872
+    },
+    {
+      "label": "chromium-430",
+      "name": "black",
+      "overflow": 0,
+      "board": 373.34375,
+      "action": 742.84375,
+      "limit": 872
+    },
+    {
+      "label": "chromium-844",
+      "name": "library",
+      "overflow": 0,
+      "limit": 390
+    },
+    {
+      "label": "chromium-844",
+      "name": "coach",
+      "overflow": 0,
+      "board": 274,
+      "action": 287.53125,
+      "limit": 390
+    },
+    {
+      "label": "chromium-844",
+      "name": "ask",
+      "overflow": 0,
+      "board": 304,
+      "action": 220.375,
+      "limit": 390
+    },
+    {
+      "label": "chromium-844",
+      "name": "plan",
+      "overflow": 0,
+      "board": 304,
+      "action": 157.1875,
+      "limit": 390
+    },
+    {
+      "label": "chromium-844",
+      "name": "black",
+      "overflow": 0,
+      "board": 274,
+      "action": 287.53125,
+      "limit": 390
+    },
+    {
+      "label": "chromium-768",
+      "name": "library",
+      "overflow": 0,
+      "limit": 964
+    },
+    {
+      "label": "chromium-768",
+      "name": "coach",
+      "overflow": 0,
+      "board": 513.125,
+      "action": 859.90625,
+      "limit": 964
+    },
+    {
+      "label": "chromium-768",
+      "name": "ask",
+      "overflow": 0,
+      "board": 550,
+      "action": 829.625,
+      "limit": 964
+    },
+    {
+      "label": "chromium-768",
+      "name": "plan",
+      "overflow": 0,
+      "board": 550,
+      "action": 769.1875,
+      "limit": 964
+    },
+    {
+      "label": "chromium-768",
+      "name": "black",
+      "overflow": 0,
+      "board": 513.125,
+      "action": 859.90625,
+      "limit": 964
+    },
+    {
+      "label": "chromium-1440",
+      "name": "library",
+      "overflow": 0,
+      "limit": 900
+    },
+    {
+      "label": "chromium-1440",
+      "name": "coach",
+      "overflow": 0,
+      "board": 612.59375,
+      "action": 351.515625,
+      "limit": 900
+    },
+    {
+      "label": "chromium-1440",
+      "name": "ask",
+      "overflow": 0,
+      "board": 649.59375,
+      "action": 284.359375,
+      "limit": 900
+    },
+    {
+      "label": "chromium-1440",
+      "name": "plan",
+      "overflow": 0,
+      "board": 649.59375,
+      "action": 189.1875,
+      "limit": 900
+    },
+    {
+      "label": "chromium-1440",
+      "name": "black",
+      "overflow": 0,
+      "board": 612.59375,
+      "action": 351.515625,
+      "limit": 900
+    },
+    {
+      "label": "webkit-320",
+      "name": "library",
+      "overflow": 0,
+      "limit": 508
+    },
+    {
+      "label": "webkit-320",
+      "name": "coach",
+      "overflow": 0,
+      "board": 225.59375,
+      "action": 452.328125,
+      "limit": 508
+    },
+    {
+      "label": "webkit-320",
+      "name": "ask",
+      "overflow": 0,
+      "board": 255.59375,
+      "action": 482.328125,
+      "limit": 508
+    },
+    {
+      "label": "webkit-320",
+      "name": "plan",
+      "overflow": 0,
+      "board": 255.59375,
+      "action": 408.484375,
+      "limit": 508
+    },
+    {
+      "label": "webkit-320",
+      "name": "black",
+      "overflow": 0,
+      "board": 225.59375,
+      "action": 452.328125,
+      "limit": 508
+    },
+    {
+      "label": "webkit-390",
+      "name": "library",
+      "overflow": 0,
+      "limit": 784
+    },
+    {
+      "label": "webkit-390",
+      "name": "coach",
+      "overflow": 0,
+      "board": 335.4375,
+      "action": 704.9375,
+      "limit": 784
+    },
+    {
+      "label": "webkit-390",
+      "name": "ask",
+      "overflow": 0,
+      "board": 366,
+      "action": 668.34375,
+      "limit": 784
+    },
+    {
+      "label": "webkit-390",
+      "name": "plan",
+      "overflow": 0,
+      "board": 366,
+      "action": 585.1875,
+      "limit": 784
+    },
+    {
+      "label": "webkit-390",
+      "name": "black",
+      "overflow": 0,
+      "board": 335.4375,
+      "action": 704.9375,
+      "limit": 784
+    },
+    {
+      "label": "webkit-430",
+      "name": "library",
+      "overflow": 0,
+      "limit": 872
+    },
+    {
+      "label": "webkit-430",
+      "name": "coach",
+      "overflow": 0,
+      "board": 373.34375,
+      "action": 742.84375,
+      "limit": 872
+    },
+    {
+      "label": "webkit-430",
+      "name": "ask",
+      "overflow": 0,
+      "board": 406,
+      "action": 685.625,
+      "limit": 872
+    },
+    {
+      "label": "webkit-430",
+      "name": "plan",
+      "overflow": 0,
+      "board": 406,
+      "action": 625.1875,
+      "limit": 872
+    },
+    {
+      "label": "webkit-430",
+      "name": "black",
+      "overflow": 0,
+      "board": 373.34375,
+      "action": 742.84375,
+      "limit": 872
+    },
+    {
+      "label": "webkit-844",
+      "name": "library",
+      "overflow": 0,
+      "limit": 390
+    },
+    {
+      "label": "webkit-844",
+      "name": "coach",
+      "overflow": 0,
+      "board": 274,
+      "action": 287.5,
+      "limit": 390
+    },
+    {
+      "label": "webkit-844",
+      "name": "ask",
+      "overflow": 0,
+      "board": 304,
+      "action": 220.34375,
+      "limit": 390
+    },
+    {
+      "label": "webkit-844",
+      "name": "plan",
+      "overflow": 0,
+      "board": 304,
+      "action": 157.1875,
+      "limit": 390
+    },
+    {
+      "label": "webkit-844",
+      "name": "black",
+      "overflow": 0,
+      "board": 274,
+      "action": 287.5,
+      "limit": 390
+    },
+    {
+      "label": "webkit-768",
+      "name": "library",
+      "overflow": 0,
+      "limit": 964
+    },
+    {
+      "label": "webkit-768",
+      "name": "coach",
+      "overflow": 0,
+      "board": 513.125,
+      "action": 859.90625,
+      "limit": 964
+    },
+    {
+      "label": "webkit-768",
+      "name": "ask",
+      "overflow": 0,
+      "board": 550,
+      "action": 829.625,
+      "limit": 964
+    },
+    {
+      "label": "webkit-768",
+      "name": "plan",
+      "overflow": 0,
+      "board": 550,
+      "action": 769.1875,
+      "limit": 964
+    },
+    {
+      "label": "webkit-768",
+      "name": "black",
+      "overflow": 0,
+      "board": 513.125,
+      "action": 859.90625,
+      "limit": 964
+    },
+    {
+      "label": "webkit-1440",
+      "name": "library",
+      "overflow": 0,
+      "limit": 900
+    },
+    {
+      "label": "webkit-1440",
+      "name": "coach",
+      "overflow": 0,
+      "board": 612.59375,
+      "action": 351.421875,
+      "limit": 900
+    },
+    {
+      "label": "webkit-1440",
+      "name": "ask",
+      "overflow": 0,
+      "board": 649.59375,
+      "action": 284.265625,
+      "limit": 900
+    },
+    {
+      "label": "webkit-1440",
+      "name": "plan",
+      "overflow": 0,
+      "board": 649.59375,
+      "action": 189.1875,
+      "limit": 900
+    },
+    {
+      "label": "webkit-1440",
+      "name": "black",
+      "overflow": 0,
+      "board": 612.59375,
+      "action": 351.421875,
+      "limit": 900
+    }
+  ],
+  "errors": []
+}

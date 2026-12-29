@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vitest/config";
 import { courses, replay } from "./src/domain/courses.ts";
 import { positionKey } from "./src/domain/eco.ts";
@@ -21,8 +22,43 @@ function courseScores() {
   return result;
 }
 
+// Read the existing validation report once during the build. Opening cards
+// need three counts, not a download of the lessons, moves or engine.
+function lessonSizes() {
+  const file = new URL("./docs/personal/coverage.json", import.meta.url);
+  const coverage = JSON.parse(readFileSync(file, "utf8")) as {
+    rows: { id: string; plies: number; practiceWhite: number; practiceBlack: number }[];
+  };
+  return Object.fromEntries(coverage.rows.map((r) => [r.id, [r.plies, r.practiceWhite, r.practiceBlack]]));
+}
+
 export default defineConfig({
-  define: { __COURSE_SCORES__: JSON.stringify(courseScores()) },
+  plugins: [
+    {
+      name: "study-byte-transport",
+      configureServer({ middlewares }) {
+        // A study pack is a digest-verified binary asset. Dev middleware otherwise
+        // advertises Content-Encoding: gzip and browsers inflate before verification.
+        middlewares.use((req, res, next) => {
+          const path = req.url?.match(/^\/study\/(\d{1,5})\.gz(?:\?|$)/);
+          if (!path || (req.method !== "GET" && req.method !== "HEAD")) return next();
+          try {
+            const pack = readFileSync(new URL("./public/study/" + path[1] + ".gz", import.meta.url));
+            res.setHeader("Content-Type", "application/gzip");
+            res.setHeader("Content-Length", pack.length);
+            res.end(req.method === "HEAD" ? undefined : pack);
+          } catch {
+            res.statusCode = 404;
+            res.end();
+          }
+        });
+      },
+    },
+  ],
+  define: {
+    __LESSON_SIZES__: JSON.stringify(lessonSizes()),
+    __COURSE_SCORES__: JSON.stringify(courseScores()),
+  },
   server: {
     fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/data/**", "**/*.sqlite*"] },
     proxy: { "/api": "http://127.0.0.1:4173" },

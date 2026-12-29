@@ -16,7 +16,7 @@ import { subjectVersion } from "../../application/personal-academy";
 import type { Exercise } from "../../domain/courses";
 import type { Report } from "../../domain/learning";
 import type { Base } from "../Setup";
-import { learningFacts } from "../../application/integrations/learning-engine/facts";
+import { lessonOptions } from "../../application/lesson-suggestion";
 import "./academy.css";
 
 const Player = lazy(() => import("./ExercisePlayer"));
@@ -155,6 +155,7 @@ function Course({ p, change, go, id, local, start, rows }: CourseProps) {
     });
   const saved = playable?.exercises.flatMap((q, i) => (state.saved?.includes(q.id) ? [i] : [])) ?? [];
   if (state.done || state.index >= total) {
+    const available = playable?.exercises.findIndex((q) => !state.completed.includes(q.id)) ?? -1;
     const subject = lesson.version === subjectVersion;
     const cards = subject ? subjectCards(id, p.study) : [];
     const dueAt = cards.length ? +cards[0].card.dueAt : state.dueAt;
@@ -189,6 +190,11 @@ function Course({ p, change, go, id, local, start, rows }: CourseProps) {
         <button className="primary" onClick={exit}>
           {t("All topics", "Ver todos los temas")}
         </button>
+        {available >= 0 && subject && (
+          <button onClick={() => jump(available)}>
+            {t("Practice new exercises", "Practicar los ejercicios nuevos")}
+          </button>
+        )}
         {saved.map((i) => (
           <button key={i} onClick={() => jump(i)}>
             {t("Saved exercise", "Ejercicio guardado")} · {i + 1}
@@ -264,23 +270,26 @@ function Browser({ p, rows, change, go, start, items }: Props & { items: Entry[]
   const canGenerate = useLearning("generateLesson").available;
   const canAssess = useLearning("evaluateStudentMove").available;
   const canPlay = canGenerate && canAssess;
-  const list: Entry[] = [
-    ...(canPlay
-      ? (provider.data?.lessons
-          .filter((l) => !l.id.startsWith("local-"))
-          .map((l) => (l.version === subjectVersion ? { ...l, count: 3 } : l)) ?? [])
-      : []),
-    ...items,
-  ];
-  const byId = new Map(list.map((l) => [l.id, l]));
+  const list = useMemo<Entry[]>(
+    () => [
+      ...(canPlay ? (provider.data?.lessons.filter((l) => !l.id.startsWith("local-")) ?? []) : []),
+      ...items,
+    ],
+    [canPlay, provider.data, items],
+  );
+  const byId = useMemo(() => new Map(list.map((l) => [l.id, l])), [list]);
   const progress = new Map([...sessions].reverse().map((s) => [s.id, s]));
+  const options = useMemo(() => lessonOptions(p, rows, Date.now(), new Set(byId.keys())), [p, rows, byId]);
   const next = useLearning(
     "recommendNextLesson",
-    provider.data && canPlay ? { lang: p.lang, elo: p.elo, facts: learningFacts(p, rows) } : undefined,
+    provider.data && canPlay ? { lang: p.lang, elo: p.elo, facts: options.facts } : undefined,
   );
-  const suggestion = next.data?.lessonId && byId.has(next.data.lessonId) ? next.data : undefined;
-  const previous = sessions.find((s) => !s.done && (byId.has(s.id) || !!s.personal));
-  const target = previous?.id ?? suggestion?.lessonId;
+  const suggestion = next.data;
+  const topic = suggestion?.lessonId && byId.get(suggestion.lessonId);
+  const target =
+    (suggestion && options.targets.get(suggestion.id)) ??
+    (topic ? { lesson: topic.id, title: topic.title } : undefined);
+  const previous = options.facts.opportunities.find((o) => o.id === suggestion?.id)?.kind === "resume";
   const fold = (s: string) =>
     s
       .toLowerCase()
@@ -308,26 +317,29 @@ function Browser({ p, rows, change, go, start, items }: Props & { items: Entry[]
           <span>
             {previous ? t("Continue learning", "Continuar aprendiendo") : t("Next lesson", "Próxima lección")}
           </span>
-          <h2>{byId.get(target)?.title ?? previous?.title}</h2>
-          {!previous && <p>{suggestion?.reason}</p>}
-          <button className="primary" onClick={() => go(link(target))}>
-            {t("Continue", "Continuar")} <ChevronRight />
+          <h2>{target.title}</h2>
+          <p>{suggestion?.reason}</p>
+          <button
+            className="primary"
+            onClick={() => {
+              if ("exercise" in target) return start([target.exercise], "recall");
+              if ("opening" in target) return go("study/" + target.opening + "/" + target.side);
+              go(link(target.lesson));
+            }}
+          >
+            {previous ? t("Continue", "Continuar") : t("Start", "Empezar")} <ChevronRight />
           </button>
         </section>
-      ) : (
-        <a className="jump14" href="#path">
-          <span>
-            {t("Your learning path", "Tu ruta de aprendizaje")}
-            <small>
-              {t(
-                "Study openings and review previous decisions.",
-                "Estudia aperturas y repasa tus decisiones.",
-              )}
-            </small>
-          </span>
-          <ChevronRight />
-        </a>
-      )}
+      ) : null}
+      <a className="jump14" href="#path">
+        <span>
+          {t("Your learning path", "Tu ruta de aprendizaje")}
+          <small>
+            {t("Study openings and review previous decisions.", "Estudia aperturas y repasa tus decisiones.")}
+          </small>
+        </span>
+        <ChevronRight />
+      </a>
       <div className="academy-filters">
         <label className="academy-query">
           <Search size={18} />
@@ -423,7 +435,7 @@ function Browser({ p, rows, change, go, start, items }: Props & { items: Entry[]
                   {l.difficulty && " · " + t("Level ", "Nivel ") + l.difficulty}
                 </small>
                 <strong>
-                  {l.title} {s?.done && <Check size={16} />}
+                  {l.title} {s?.done && (!l.count || s.completed.length >= l.count) && <Check size={16} />}
                 </strong>
                 {l.objective && <span>{l.objective}</span>}
                 {l.items ? (

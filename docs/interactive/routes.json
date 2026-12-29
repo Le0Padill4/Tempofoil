@@ -1,0 +1,803 @@
+{
+  "metrics": [
+    {
+      "name": "chromium-390",
+      "dest": "",
+      "ms": 491,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 135.59999999403954,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-390",
+      "dest": "openings",
+      "ms": 329,
+      "title": "Aprende aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 135.59999999403954,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-390",
+      "dest": "openings/london",
+      "ms": 1107,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 135.59999999403954,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-390",
+      "dest": "academy",
+      "ms": 1106,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 135.59999999403954,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-390",
+      "dest": "games",
+      "ms": 309,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 135.59999999403954,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-390",
+      "dest": "progress",
+      "ms": 307,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 135.59999999403954,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-390",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1093,
+      "title": "Apertura italiana",
+      "overflow": 0,
+      "squares": 64,
+      "load": 135.59999999403954,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "",
+      "ms": 395,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62.20000001788139,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "openings",
+      "ms": 319,
+      "title": "Aprende aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62.20000001788139,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "openings/london",
+      "ms": 1099,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 62.20000001788139,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "academy",
+      "ms": 1094,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62.20000001788139,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "games",
+      "ms": 309,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62.20000001788139,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "progress",
+      "ms": 310,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62.20000001788139,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1090,
+      "title": "Apertura italiana",
+      "overflow": 0,
+      "squares": 64,
+      "load": 62.20000001788139,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "",
+      "ms": 397,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62.5,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "openings",
+      "ms": 313,
+      "title": "Aprende aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62.5,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "openings/london",
+      "ms": 1100,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 62.5,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "academy",
+      "ms": 1104,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62.5,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "games",
+      "ms": 308,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62.5,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "progress",
+      "ms": 310,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62.5,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1094,
+      "title": "Apertura italiana",
+      "overflow": 0,
+      "squares": 64,
+      "load": 62.5,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "",
+      "ms": 410,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 72.7000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "openings",
+      "ms": 315,
+      "title": "Aprende aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 72.7000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "openings/london",
+      "ms": 1120,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 72.7000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "academy",
+      "ms": 1114,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 72.7000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "games",
+      "ms": 310,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 72.7000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "progress",
+      "ms": 308,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 72.7000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1087,
+      "title": "Apertura italiana",
+      "overflow": 0,
+      "squares": 64,
+      "load": 72.7000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "",
+      "ms": 459,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 117.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "openings",
+      "ms": 320,
+      "title": "Aprende aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 117.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "openings/london",
+      "ms": 1104,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 117.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "academy",
+      "ms": 1109,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 117.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "games",
+      "ms": 309,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 117.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "progress",
+      "ms": 309,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 117.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1092,
+      "title": "Apertura italiana",
+      "overflow": 0,
+      "squares": 64,
+      "load": 117.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "",
+      "ms": 427,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 87.2999999821186,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "openings",
+      "ms": 320,
+      "title": "Aprende aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 87.2999999821186,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "openings/london",
+      "ms": 635,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 87.2999999821186,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "academy",
+      "ms": 674,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 87.2999999821186,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "games",
+      "ms": 310,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 87.2999999821186,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "progress",
+      "ms": 313,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 87.2999999821186,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1096,
+      "title": "Apertura italiana",
+      "overflow": 0,
+      "squares": 64,
+      "load": 87.2999999821186,
+      "heap": 10000000
+    },
+    {
+      "name": "webkit-390",
+      "dest": "",
+      "ms": 654,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 263
+    },
+    {
+      "name": "webkit-390",
+      "dest": "openings",
+      "ms": 397,
+      "title": "Aprende aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 263
+    },
+    {
+      "name": "webkit-390",
+      "dest": "openings/london",
+      "ms": 638,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 263
+    },
+    {
+      "name": "webkit-390",
+      "dest": "academy",
+      "ms": 1101,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 263
+    },
+    {
+      "name": "webkit-390",
+      "dest": "games",
+      "ms": 313,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 263
+    },
+    {
+      "name": "webkit-390",
+      "dest": "progress",
+      "ms": 310,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 263
+    },
+    {
+      "name": "webkit-390",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1091,
+      "title": "Apertura italiana",
+      "overflow": 0,
+      "squares": 64,
+      "load": 263
+    },
+    {
+      "name": "webkit-320",
+      "dest": "",
+      "ms": 433,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 86
+    },
+    {
+      "name": "webkit-320",
+      "dest": "openings",
+      "ms": 326,
+      "title": "Aprende aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 86
+    },
+    {
+      "name": "webkit-320",
+      "dest": "openings/london",
+      "ms": 633,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 86
+    },
+    {
+      "name": "webkit-320",
+      "dest": "academy",
+      "ms": 1112,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 86
+    },
+    {
+      "name": "webkit-320",
+      "dest": "games",
+      "ms": 311,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 86
+    },
+    {
+      "name": "webkit-320",
+      "dest": "progress",
+      "ms": 313,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 86
+    },
+    {
+      "name": "webkit-320",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1099,
+      "title": "Apertura italiana",
+      "overflow": 0,
+      "squares": 64,
+      "load": 86
+    },
+    {
+      "name": "webkit-430",
+      "dest": "",
+      "ms": 472,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 107
+    },
+    {
+      "name": "webkit-430",
+      "dest": "openings",
+      "ms": 323,
+      "title": "Aprende aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 107
+    },
+    {
+      "name": "webkit-430",
+      "dest": "openings/london",
+      "ms": 642,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 107
+    },
+    {
+      "name": "webkit-430",
+      "dest": "academy",
+      "ms": 1103,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 107
+    },
+    {
+      "name": "webkit-430",
+      "dest": "games",
+      "ms": 312,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 107
+    },
+    {
+      "name": "webkit-430",
+      "dest": "progress",
+      "ms": 310,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 107
+    },
+    {
+      "name": "webkit-430",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1096,
+      "title": "Apertura italiana",
+      "overflow": 0,
+      "squares": 64,
+      "load": 107
+    },
+    {
+      "name": "webkit-844",
+      "dest": "",
+      "ms": 424,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 78
+    },
+    {
+      "name": "webkit-844",
+      "dest": "openings",
+      "ms": 324,
+      "title": "Aprende aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 78
+    },
+    {
+      "name": "webkit-844",
+      "dest": "openings/london",
+      "ms": 624,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 78
+    },
+    {
+      "name": "webkit-844",
+      "dest": "academy",
+      "ms": 1100,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 78
+    },
+    {
+      "name": "webkit-844",
+      "dest": "games",
+      "ms": 312,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 78
+    },
+    {
+      "name": "webkit-844",
+      "dest": "progress",
+      "ms": 313,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 78
+    },
+    {
+      "name": "webkit-844",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1094,
+      "title": "Apertura italiana",
+      "overflow": 0,
+      "squares": 64,
+      "load": 78
+    },
+    {
+      "name": "webkit-768",
+      "dest": "",
+      "ms": 407,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 67
+    },
+    {
+      "name": "webkit-768",
+      "dest": "openings",
+      "ms": 320,
+      "title": "Aprende aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 67
+    },
+    {
+      "name": "webkit-768",
+      "dest": "openings/london",
+      "ms": 1111,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 67
+    },
+    {
+      "name": "webkit-768",
+      "dest": "academy",
+      "ms": 1099,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 67
+    },
+    {
+      "name": "webkit-768",
+      "dest": "games",
+      "ms": 313,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 67
+    },
+    {
+      "name": "webkit-768",
+      "dest": "progress",
+      "ms": 312,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 67
+    },
+    {
+      "name": "webkit-768",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1103,
+      "title": "Apertura italiana",
+      "overflow": 0,
+      "squares": 64,
+      "load": 67
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "",
+      "ms": 443,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 97
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "openings",
+      "ms": 316,
+      "title": "Aprende aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 97
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "openings/london",
+      "ms": 1122,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 97
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "academy",
+      "ms": 1119,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 97
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "games",
+      "ms": 323,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 97
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "progress",
+      "ms": 311,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 97
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1096,
+      "title": "Apertura italiana",
+      "overflow": 0,
+      "squares": 64,
+      "load": 97
+    }
+  ],
+  "errors": []
+}

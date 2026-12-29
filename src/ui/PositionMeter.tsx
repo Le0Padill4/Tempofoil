@@ -23,6 +23,7 @@ interface Props {
   score?: Evaluation;
   /** Allow a local search when neither source has a score. */
   active?: boolean;
+  blind?: boolean;
 }
 
 function usePositionSearch(fen: string, enabled: boolean) {
@@ -63,9 +64,18 @@ function usePositionSearch(fen: string, enabled: boolean) {
   return enabled && result?.fen === fen ? result : undefined;
 }
 
-export function RatedBoard({ fen, color, lang, children, estimate, score, active = true }: Props) {
+export function RatedBoard({
+  fen,
+  color,
+  lang,
+  children,
+  estimate,
+  score,
+  blind = false,
+  active = true,
+}: Props) {
   const known = useMemo(() => score ?? positionScore(fen, estimate), [fen, score, estimate]);
-  const search = usePositionSearch(fen, active && !known);
+  const search = usePositionSearch(fen, !blind && active && !known);
   const current = known ?? search?.score;
   const reading = current && meterReading(current, color, lang);
   const pending = active && !known && !search;
@@ -83,29 +93,31 @@ export function RatedBoard({ fen, color, lang, children, estimate, score, active
         : "Unavailable";
   const description = reading?.description ?? (es ? "Evaluación · " : "Evaluation · ") + status;
   return (
-    <div className="rated-board">
-      <div
-        className="score-meter"
-        role="img"
-        aria-label={description}
-        title={description}
-        data-orientation={color}
-        data-leader={reading?.leader}
-        data-edge={reading && (reading.bottom ? "bottom" : "top")}
-      >
-        {reading && (
-          <span className="meter-white" style={{ transform: "scaleY(" + reading.white / 100 + ")" }} />
-        )}
-        <span className="meter-caption" aria-hidden="true">
-          <span
-            className="meter-value"
-            data-long={reading && reading.value.length > (current?.mate === undefined ? 4 : 3)}
-          >
-            {reading?.value ?? (pending ? "…" : "—")}
+    <div className={blind ? "blind-board" : "rated-board"}>
+      {!blind && (
+        <div
+          className="score-meter"
+          role="img"
+          aria-label={description}
+          title={description}
+          data-orientation={color}
+          data-leader={reading?.leader}
+          data-edge={reading && (reading.bottom ? "bottom" : "top")}
+        >
+          {reading && (
+            <span className="meter-white" style={{ transform: "scaleY(" + reading.white / 100 + ")" }} />
+          )}
+          <span className="meter-caption" aria-hidden="true">
+            <span
+              className="meter-value"
+              data-long={reading && reading.value.length > (current?.mate === undefined ? 4 : 3)}
+            >
+              {reading?.value ?? (pending ? "…" : "—")}
+            </span>
+            <span className="meter-label">{reading?.label ?? status}</span>
           </span>
-          <span className="meter-label">{reading?.label ?? status}</span>
-        </span>
-      </div>
+        </div>
+      )}
       {children}
     </div>
   );

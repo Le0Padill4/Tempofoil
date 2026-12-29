@@ -1,0 +1,803 @@
+{
+  "metrics": [
+    {
+      "name": "chromium-390",
+      "dest": "",
+      "ms": 463,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 96.2000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-390",
+      "dest": "openings",
+      "ms": 321,
+      "title": "Biblioteca de aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 96.2000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-390",
+      "dest": "openings/london",
+      "ms": 1137,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 96.2000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-390",
+      "dest": "academy",
+      "ms": 1111,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 96.2000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-390",
+      "dest": "games",
+      "ms": 321,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 96.2000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-390",
+      "dest": "progress",
+      "ms": 315,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 96.2000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-390",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1094,
+      "title": "Apertura italiana: Variante clásica, Gambito Greco, Línea tradicional",
+      "overflow": 0,
+      "squares": 64,
+      "load": 96.2000000178814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "",
+      "ms": 391,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 55.599999994039536,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "openings",
+      "ms": 317,
+      "title": "Biblioteca de aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 55.599999994039536,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "openings/london",
+      "ms": 1113,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 55.599999994039536,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "academy",
+      "ms": 1111,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 55.599999994039536,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "games",
+      "ms": 319,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 55.599999994039536,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "progress",
+      "ms": 315,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 55.599999994039536,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-320",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1094,
+      "title": "Apertura italiana: Variante clásica, Gambito Greco, Línea tradicional",
+      "overflow": 0,
+      "squares": 64,
+      "load": 55.599999994039536,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "",
+      "ms": 403,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 70.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "openings",
+      "ms": 313,
+      "title": "Biblioteca de aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 70.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "openings/london",
+      "ms": 1097,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 70.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "academy",
+      "ms": 1100,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 70.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "games",
+      "ms": 312,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 70.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "progress",
+      "ms": 311,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 70.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-430",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1091,
+      "title": "Apertura italiana: Variante clásica, Gambito Greco, Línea tradicional",
+      "overflow": 0,
+      "squares": 64,
+      "load": 70.19999998807907,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "",
+      "ms": 389,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 56.89999997615814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "openings",
+      "ms": 313,
+      "title": "Biblioteca de aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 56.89999997615814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "openings/london",
+      "ms": 1096,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 56.89999997615814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "academy",
+      "ms": 1094,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 56.89999997615814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "games",
+      "ms": 309,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 56.89999997615814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "progress",
+      "ms": 308,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 56.89999997615814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-844",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1090,
+      "title": "Apertura italiana: Variante clásica, Gambito Greco, Línea tradicional",
+      "overflow": 0,
+      "squares": 64,
+      "load": 56.89999997615814,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "",
+      "ms": 400,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 65.90000000596046,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "openings",
+      "ms": 316,
+      "title": "Biblioteca de aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 65.90000000596046,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "openings/london",
+      "ms": 1111,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 65.90000000596046,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "academy",
+      "ms": 1106,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 65.90000000596046,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "games",
+      "ms": 311,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 65.90000000596046,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "progress",
+      "ms": 309,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 65.90000000596046,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-768",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1085,
+      "title": "Apertura italiana: Variante clásica, Gambito Greco, Línea tradicional",
+      "overflow": 0,
+      "squares": 64,
+      "load": 65.90000000596046,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "",
+      "ms": 408,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 73.30000001192093,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "openings",
+      "ms": 313,
+      "title": "Biblioteca de aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 73.30000001192093,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "openings/london",
+      "ms": 1095,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 73.30000001192093,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "academy",
+      "ms": 1104,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 73.30000001192093,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "games",
+      "ms": 309,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 73.30000001192093,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "progress",
+      "ms": 308,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 73.30000001192093,
+      "heap": 10000000
+    },
+    {
+      "name": "chromium-1440",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1088,
+      "title": "Apertura italiana: Variante clásica, Gambito Greco, Línea tradicional",
+      "overflow": 0,
+      "squares": 64,
+      "load": 73.30000001192093,
+      "heap": 10000000
+    },
+    {
+      "name": "webkit-390",
+      "dest": "",
+      "ms": 466,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 96
+    },
+    {
+      "name": "webkit-390",
+      "dest": "openings",
+      "ms": 318,
+      "title": "Biblioteca de aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 96
+    },
+    {
+      "name": "webkit-390",
+      "dest": "openings/london",
+      "ms": 1113,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 96
+    },
+    {
+      "name": "webkit-390",
+      "dest": "academy",
+      "ms": 1103,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 96
+    },
+    {
+      "name": "webkit-390",
+      "dest": "games",
+      "ms": 324,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 96
+    },
+    {
+      "name": "webkit-390",
+      "dest": "progress",
+      "ms": 311,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 96
+    },
+    {
+      "name": "webkit-390",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1097,
+      "title": "Apertura italiana: Variante clásica, Gambito Greco, Línea tradicional",
+      "overflow": 0,
+      "squares": 64,
+      "load": 96
+    },
+    {
+      "name": "webkit-320",
+      "dest": "",
+      "ms": 401,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 59
+    },
+    {
+      "name": "webkit-320",
+      "dest": "openings",
+      "ms": 318,
+      "title": "Biblioteca de aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 59
+    },
+    {
+      "name": "webkit-320",
+      "dest": "openings/london",
+      "ms": 1101,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 59
+    },
+    {
+      "name": "webkit-320",
+      "dest": "academy",
+      "ms": 1110,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 59
+    },
+    {
+      "name": "webkit-320",
+      "dest": "games",
+      "ms": 320,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 59
+    },
+    {
+      "name": "webkit-320",
+      "dest": "progress",
+      "ms": 324,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 59
+    },
+    {
+      "name": "webkit-320",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1100,
+      "title": "Apertura italiana: Variante clásica, Gambito Greco, Línea tradicional",
+      "overflow": 0,
+      "squares": 64,
+      "load": 59
+    },
+    {
+      "name": "webkit-430",
+      "dest": "",
+      "ms": 402,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 57
+    },
+    {
+      "name": "webkit-430",
+      "dest": "openings",
+      "ms": 319,
+      "title": "Biblioteca de aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 57
+    },
+    {
+      "name": "webkit-430",
+      "dest": "openings/london",
+      "ms": 1113,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 57
+    },
+    {
+      "name": "webkit-430",
+      "dest": "academy",
+      "ms": 1102,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 57
+    },
+    {
+      "name": "webkit-430",
+      "dest": "games",
+      "ms": 323,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 57
+    },
+    {
+      "name": "webkit-430",
+      "dest": "progress",
+      "ms": 320,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 57
+    },
+    {
+      "name": "webkit-430",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1102,
+      "title": "Apertura italiana: Variante clásica, Gambito Greco, Línea tradicional",
+      "overflow": 0,
+      "squares": 64,
+      "load": 57
+    },
+    {
+      "name": "webkit-844",
+      "dest": "",
+      "ms": 408,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62
+    },
+    {
+      "name": "webkit-844",
+      "dest": "openings",
+      "ms": 320,
+      "title": "Biblioteca de aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62
+    },
+    {
+      "name": "webkit-844",
+      "dest": "openings/london",
+      "ms": 1104,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 62
+    },
+    {
+      "name": "webkit-844",
+      "dest": "academy",
+      "ms": 1101,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62
+    },
+    {
+      "name": "webkit-844",
+      "dest": "games",
+      "ms": 310,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62
+    },
+    {
+      "name": "webkit-844",
+      "dest": "progress",
+      "ms": 312,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62
+    },
+    {
+      "name": "webkit-844",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1097,
+      "title": "Apertura italiana: Variante clásica, Gambito Greco, Línea tradicional",
+      "overflow": 0,
+      "squares": 64,
+      "load": 62
+    },
+    {
+      "name": "webkit-768",
+      "dest": "",
+      "ms": 402,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 57
+    },
+    {
+      "name": "webkit-768",
+      "dest": "openings",
+      "ms": 319,
+      "title": "Biblioteca de aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 57
+    },
+    {
+      "name": "webkit-768",
+      "dest": "openings/london",
+      "ms": 1106,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 57
+    },
+    {
+      "name": "webkit-768",
+      "dest": "academy",
+      "ms": 1115,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 57
+    },
+    {
+      "name": "webkit-768",
+      "dest": "games",
+      "ms": 323,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 57
+    },
+    {
+      "name": "webkit-768",
+      "dest": "progress",
+      "ms": 325,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 57
+    },
+    {
+      "name": "webkit-768",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1104,
+      "title": "Apertura italiana: Variante clásica, Gambito Greco, Línea tradicional",
+      "overflow": 0,
+      "squares": 64,
+      "load": 57
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "",
+      "ms": 411,
+      "title": "¿Cuál es tu Elo aproximado?",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "openings",
+      "ms": 317,
+      "title": "Biblioteca de aperturas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "openings/london",
+      "ms": 1108,
+      "title": "Londres clásico",
+      "overflow": 0,
+      "squares": 64,
+      "load": 62
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "academy",
+      "ms": 1102,
+      "title": "Academia de ajedrez",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "games",
+      "ms": 331,
+      "title": "Partidas",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "progress",
+      "ms": 321,
+      "title": "Progreso",
+      "overflow": 0,
+      "squares": 0,
+      "load": 62
+    },
+    {
+      "name": "webkit-1440",
+      "dest": "study/f21db3f039822f3d/w",
+      "ms": 1098,
+      "title": "Apertura italiana: Variante clásica, Gambito Greco, Línea tradicional",
+      "overflow": 0,
+      "squares": 64,
+      "load": 62
+    }
+  ],
+  "errors": []
+}

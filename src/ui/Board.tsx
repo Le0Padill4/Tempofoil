@@ -40,7 +40,9 @@ export const Diagram = memo(function Diagram({
   fen,
   color = "w",
   label,
+  last,
 }: {
+  last?: string;
   fen: string;
   color?: Color;
   label?: string;
@@ -51,7 +53,7 @@ export const Diagram = memo(function Diagram({
       {squares(color).map((sq, i) => {
         const p = pieces[color === "w" ? i : 63 - i];
         return (
-          <span key={sq} className={squareTone(i)}>
+          <span key={sq} className={squareTone(i)} data-trace={last?.includes(sq) || undefined}>
             {p && <Piece type={p.type} color={p.color} />}
           </span>
         );
@@ -162,12 +164,15 @@ function Arrows({ arrows, color }: { arrows: string[]; color: Color }) {
         const [x, y] = point(a),
           [u, v] = point(a.slice(2));
         if (x === u && y === v) return null;
-        const scale = 0.29 / Math.hypot(u - x, v - y);
+        const distance = Math.hypot(u - x, v - y);
+        // A one-square instruction needs room for a visible shaft between
+        // the original piece and the arrow head on a phone-sized board.
+        const scale = (distance === 1 ? 0.13 : 0.29) / distance;
         const dx = (u - x) * scale,
           dy = (v - y) * scale;
         const line = { x1: x + dx, y1: y + dy, x2: u - dx, y2: v - dy, strokeLinecap: "round" as const };
         return (
-          <g key={a}>
+          <g key={a} style={{ transformOrigin: `${x * 12.5}% ${y * 12.5}%` }}>
             <line {...line} stroke="var(--arrow-edge)" strokeWidth=".195" />
             <line {...line} stroke="currentColor" strokeWidth=".13" markerEnd={"url(#" + id + ")"} />
           </g>
@@ -270,7 +275,7 @@ export function Board({
     reject(undefined);
     select(square);
   }, []);
-  const { boardRef, capture, submitted, down, cancel, suppressClick, events } = useBoardMotion(
+  const { boardRef, capture, pawn, submitted, down, cancel, suppressClick, events } = useBoardMotion(
     fen,
     color,
     last,
@@ -481,11 +486,27 @@ export function Board({
           aria-hidden="true"
           data-captured={capture.square}
           style={{
+            animationDuration: capture.duration + "ms",
             left: (squares(color).indexOf(capture.square) % 8) * 12.5 + "%",
             top: Math.floor(squares(color).indexOf(capture.square) / 8) * 12.5 + "%",
           }}
         >
           <Piece type={capture.type} color={capture.color} />
+        </span>
+      )}
+      {pawn && (
+        <span
+          className="promoting-pawn"
+          aria-hidden="true"
+          data-promoting={pawn.square}
+          style={{
+            transform: `translate3d(${pawn.x}px,${pawn.y}px,0)`,
+            animationDuration: pawn.duration + "ms",
+            left: (squares(color).indexOf(pawn.square) % 8) * 12.5 + "%",
+            top: Math.floor(squares(color).indexOf(pawn.square) / 8) * 12.5 + "%",
+          }}
+        >
+          <Piece type="p" color={pawn.color} />
         </span>
       )}
       {arrows.length > 0 && <Arrows arrows={arrows} color={color} />}

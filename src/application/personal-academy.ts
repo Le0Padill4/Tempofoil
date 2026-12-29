@@ -12,14 +12,15 @@ import type {
 } from "./integrations/learning-engine";
 
 export const subjectVersion = "subjects-1";
-const stages = ["guided", "recall", "apply"];
+// Keep the original keys stable when a subject receives additional practice.
+const stageId = (index: number) => ["guided", "recall", "apply"][index] ?? "practice-" + (index + 1);
 const byId = new Map(subjects.map((s) => [s.id, s]));
 const positions = new Map(
   subjects.flatMap((subject) =>
     subject.practice.map(
       (example, index) =>
         [
-          subject.id + "-" + stages[index],
+          subject.id + "-" + stageId(index),
           { subject, example, index, line: example.line.split(" ") },
         ] as const,
     ),
@@ -33,6 +34,7 @@ function descriptor(s: Subject, lang: Lang): LessonInfo {
     id: s.id,
     title: s.title[lang],
     version: subjectVersion,
+    count: s.practice.length,
     difficulty: s.level,
     category: s.category,
     objective: s.aim[lang],
@@ -60,7 +62,7 @@ function exercise(s: Subject, index: number, lang: Lang, elo?: number): Learning
   // Stable exercise identity and move order even if Elo changes between sessions.
   const guidance = index === 0 && elo !== undefined && elo < 1000 ? " " + s.aim[lang] : "";
   return {
-    id: s.id + "-" + stages[index],
+    id: s.id + "-" + stageId(index),
     kind,
     fen: start.fen(),
     color: start.turn(),
@@ -71,7 +73,8 @@ function exercise(s: Subject, index: number, lang: Lang, elo?: number): Learning
 export function transferExercise(lessonId: string, lang: Lang): LearningExercise {
   const subject = byId.get(lessonId);
   if (!subject) throw Error("Unknown subject");
-  return { ...exercise(subject, 2, lang), version: subjectVersion, difficulty: subject.level };
+  const applied = Math.min(subject.practice.length - 1, 2);
+  return { ...exercise(subject, applied, lang), version: subjectVersion, difficulty: subject.level };
 }
 export function demonstrationStep(id: string, step: number, lang: Lang, notationLang: Lang, elo: number) {
   const position = subjectExample(id);

@@ -52,8 +52,8 @@
   --line: var(--field);
 }
 :root[data-board="blue"] {
-  --board-pale: #f3ebdd;
-  --board-deep: #8ba9c0;
+  --board-pale: #eaf3f9;
+  --board-deep: #a7cbe6;
 }
 :root[data-board="jade"] {
   --board-pale: #f1ead8;

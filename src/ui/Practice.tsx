@@ -515,7 +515,8 @@ function Task({
   const frame = useMemo(() => lessonFrame(q, answer, show, explain), [q, answer, show, explain]);
   const { success, side } = frame;
   const ply = q.ply ?? 0;
-  const blind = q.kind === "game" && !success && !show;
+  const exam = !guidance && (session.masteryTest || q.line?.startsWith("deep-"));
+  const blind = (q.kind === "game" || exam) && !success && !show;
   const played = report?.moves[ply];
   const best = report?.positions[ply]?.lines[0];
   // An opponent's final move belongs to the same board, not an extra decision.
@@ -543,7 +544,7 @@ function Task({
     success || show || model
       ? text
       : q.solutions.reduce<string | undefined>((value, san) => safeContext(value, san), text);
-  const detail = safe(q.detail[lang]) ?? "";
+  const detail = exam && blind ? "" : (safe(q.detail[lang]) ?? "");
   const prompt = !blind
     ? (safe(q.title[lang]) ?? t("Find your move", "Busca tu jugada"))
     : loss
@@ -659,13 +660,22 @@ function Task({
       ? safe(openingPrompt(q.fen, q.solutions[0], lang, band.min))
       : undefined;
   const question =
-    q.kind === "game"
-      ? gamePrompt(!!loss, lang)
-      : opening
-        ? (concept ??
-          safe(coaching?.goal) ??
-          t("Which move fits your plan?", "¿Qué jugada encaja en tu plan?"))
-        : detail || t("Find your move", "Busca tu jugada");
+    exam && blind
+      ? q.applied
+        ? t(
+            "Which continuation works after your opponent’s last move?",
+            "¿Qué continuación funciona tras la última jugada rival?",
+          )
+        : t("Recall your line at move ", "Recuerda tu línea en la jugada ") +
+          Math.floor(ply / 2 + 1) +
+          (side === "w" ? "." : "…")
+      : q.kind === "game"
+        ? gamePrompt(!!loss, lang)
+        : opening
+          ? (concept ??
+            safe(coaching?.goal) ??
+            t("Which move fits your plan?", "¿Qué jugada encaja en tu plan?"))
+          : detail || t("Find your move", "Busca tu jugada");
   const visual =
     success && guidance
       ? (courseStep?.after ?? (chapter ? londonEffect(answer, lang) : undefined))
@@ -688,7 +698,7 @@ function Task({
                 "How would you respond? More than one move works.",
                 "¿Cómo responderías? Hay varias jugadas válidas.",
               )
-            : (model || q.applied) && coaching
+            : (model || (q.applied && !exam)) && coaching
               ? (safe(courseStep?.before ?? chapter?.notes[ply]?.[lang]) ??
                 concept ??
                 safe(coaching.goal) ??
@@ -1167,6 +1177,9 @@ function Task({
             <h3>{t("Up next", "A continuación")}</h3>
             {queue.map((item, offset) => {
               const [a, b, Badge] = labels[item.kind];
+              // Descriptions belong to future boards. Checking them against
+              // the *current* solution cannot hide a future answer.
+              const numbered = sequence || !guidance;
               return (
                 <button
                   key={exerciseKey(item) + item.line + item.source}
@@ -1174,14 +1187,16 @@ function Task({
                 >
                   <Badge aria-hidden="true" />
                   <span>
-                    {sequence
+                    {numbered
                       ? t("Decision ", "Decisión ") + (i + offset + 2)
                       : (safe(item.title[lang]) ?? t(a, b))}
                     <small>
                       {sequence && guidance && !protectedMove
                         ? coach(item, lang).goal
-                        : sequence
-                          ? t("Move ", "Jugada ") + (Math.floor((item.ply ?? 0) / 2) + 1)
+                        : numbered
+                          ? item.ply === undefined
+                            ? t(a, b)
+                            : t("Move ", "Jugada ") + (Math.floor(item.ply / 2) + 1)
                           : t(a, b) + (safe(item.detail[lang]) ? " · " + item.detail[lang] : "")}
                     </small>
                   </span>

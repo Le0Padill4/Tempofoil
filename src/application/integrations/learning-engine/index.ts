@@ -8,6 +8,8 @@ import type { PersonalLine } from "../../../domain/repertoire";
 import type { responses } from "./validation";
 
 export type LearningFacts = {
+  opportunities?: { id: string; kind: "resume" | "due" | "repeat" | "game" | "new"; weight: number }[];
+  completedSubjects?: string[];
   choices?: { id: string; fen: string; gameId?: string; ply?: number; openingId?: string; kind: string }[];
   games?: (Pick<Game, "id" | "fen" | "moves" | "color" | "result" | "timeControl" | "completedAt"> & {
     openingId?: string;

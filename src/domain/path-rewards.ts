@@ -48,9 +48,9 @@ export function milestones(
     if (earned.size === 25) award("25", a.at);
     if (earned.size === 100) award("100", a.at);
     if (a.masteryTest) award("exam", a.at);
-    const line = a.decision?.line;
-    if (!line?.startsWith("eco-")) continue;
-    const group = family(line.slice(4));
+    const line = a.decision?.line?.match(/^(?:eco|deep)-(.+)$/)?.[1];
+    if (!line) continue;
+    const group = family(line);
     if (!group) continue;
     const keys = openings.get(group) ?? new Set<string>();
     keys.add(line + "@" + a.decision?.ply);

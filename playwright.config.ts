@@ -6,7 +6,7 @@ const archiveURL = "http://127.0.0.1:" + archivePort;
 export default defineConfig({
   testDir: "e2e",
   timeout: 60000,
-  workers: 1,
+  workers: Number(process.env.E2E_WORKERS || 1),
   reporter: "list",
   use: { baseURL, locale: "en-US", viewport: { width: 1440, height: 980 }, trace: "retain-on-failure" },
   projects: [

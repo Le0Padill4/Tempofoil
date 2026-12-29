@@ -1,0 +1,104 @@
+import { useMemo } from "react";
+import type { Move } from "chess.js";
+import { BookOpen, Repeat2 } from "lucide-react";
+import type { Lang } from "../domain/courses";
+import type { Game } from "../domain/game";
+import type { Analysis } from "../domain/analysis";
+import { notation } from "../domain/notation";
+import { lessonLine } from "../infrastructure/eco";
+import { fullLesson } from "../application/opening-library";
+import type { theory } from "../application/theory";
+import { reviewPriorities, studiedDeparture, type HistoryProfile } from "../application/game-lesson";
+import { label } from "./ReviewPanels";
+import { tr } from "./Practice";
+
+export function ReviewStudy({
+  game,
+  moves,
+  analysis,
+  profile,
+  recognition,
+  lang,
+  notationLang,
+  visit,
+}: {
+  game: Game;
+  moves: Move[];
+  analysis: Analysis;
+  profile?: HistoryProfile;
+  recognition: ReturnType<typeof theory>;
+  lang: Lang;
+  notationLang: Lang;
+  visit: (index: number, variation?: string[]) => void;
+}) {
+  const t = tr(lang);
+  const { first, repeated } = useMemo(
+    () => reviewPriorities(game, analysis, profile),
+    [game, analysis, profile],
+  );
+  const difference = useMemo(
+    () => profile && studiedDeparture(game, moves, profile, lessonLine),
+    [game, moves, profile],
+  );
+  const { last, lastBook } = recognition;
+  const name = (m: { fen: string; san: string }) => label(m.fen, notation(m.san, notationLang));
+  const book = moves[lastBook - 1];
+  if (!first && !difference && !last && !book) return null;
+  return (
+    <section className="rv-study-lesson stack">
+      <strong>{t("From game to practice", "De la partida al tablero")}</strong>
+      {last && (
+        <a className="tf-study-link" href={fullLesson(last.id, game.color)}>
+          <BookOpen aria-hidden="true" size={18} />
+          {t("Study the full variation", "Estudiar la variante completa")} · {last.eco}
+        </a>
+      )}
+      {book && (
+        <button onClick={() => visit(lastBook, [])}>
+          {t("Last catalog move", "Última jugada del catálogo")} · {name({ fen: book.before, san: book.san })}
+        </button>
+      )}
+      {difference && (
+        <details>
+          <summary>
+            {t("First difference from my studies", "Primera diferencia con lo estudiado")} ·{" "}
+            {name({ fen: difference.move.before, san: difference.move.san })}
+          </summary>
+          <p>
+            {lang === "es" ? difference.expected.line.nameEs : difference.expected.line.name} ·{" "}
+            {difference.move.color === game.color
+              ? t("Your move", "Tu jugada")
+              : t("Opponent’s move", "Jugada rival")}
+            .{" "}
+            {t(
+              "A different continuation can be just as good.",
+              "Otra continuación puede ser igual de buena.",
+            )}
+          </p>
+          <div className="row">
+            <button onClick={() => visit(difference.index + 1, [])}>
+              {t("Game", "Partida")} · {notation(difference.move.san, notationLang)}
+            </button>
+            <button onClick={() => visit(difference.index, [difference.expected.san])}>
+              {t("Lesson", "Lección")} · {notation(difference.expected.san, notationLang)}
+            </button>
+          </div>
+          <a className="tf-study-link" href={fullLesson(difference.expected.line.id, game.color)}>
+            {t("Return to this lesson", "Volver a esta lección")}
+          </a>
+        </details>
+      )}
+      {first && (
+        <button onClick={() => visit(first.ply - 1)}>
+          {t("First significant loss", "Primera pérdida clara")} · {name(first)} · D{first.depth}
+        </button>
+      )}
+      {repeated && (
+        <button onClick={() => visit(repeated.move.ply - 1)}>
+          <Repeat2 aria-hidden="true" size={18} /> {t("Same error in", "Mismo error en")} {repeated.games}{" "}
+          {t("games", "partidas")} · {name(repeated.move)}
+        </button>
+      )}
+    </section>
+  );
+}

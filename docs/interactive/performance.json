@@ -1,0 +1,863 @@
+{
+  "generatedAt": "2026-12-29T15:59:50.986Z",
+  "environment": {
+    "trials": 3,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "route": "study/f21db3f039822f3d/w",
+    "sample": [
+      [
+        "name",
+        "Caro-Kann",
+        "Caro-Kann"
+      ],
+      [
+        "spanish",
+        "Apertura italiana",
+        "italiana"
+      ],
+      [
+        "moves",
+        "1.e4 c5 2.Cf3 d6 3.d4 cxd4 4.Cxd4 Cf6 5.Cc3 a6",
+        "Najdorf"
+      ],
+      [
+        "eco",
+        "C54",
+        "C54"
+      ]
+    ],
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v24.14.0"
+  },
+  "assets": {
+    "release": "tempofoil-8c2856baeb584a",
+    "shellEntries": 229,
+    "shellBytes": 5800512,
+    "engineBytes": 1874331,
+    "packageBytes": {
+      "n": 162,
+      "min": 34669,
+      "median": 165712,
+      "max": 235292
+    },
+    "allPackagesBytes": 27639378
+  },
+  "browsers": {
+    "chromium": {
+      "version": "161.0.8219.4",
+      "summary": {
+        "durations": {
+          "firstUse": {
+            "n": 3,
+            "min": 381.6,
+            "median": 382.6,
+            "max": 386.8
+          },
+          "workerControl": {
+            "n": 3,
+            "min": 384.7,
+            "median": 386,
+            "max": 389.3
+          },
+          "explorer": {
+            "n": 3,
+            "min": 82.8,
+            "median": 85,
+            "max": 91.6
+          },
+          "search_name": {
+            "n": 3,
+            "min": 26.9,
+            "median": 27.6,
+            "max": 28.4
+          },
+          "search_spanish": {
+            "n": 3,
+            "min": 15,
+            "median": 19.8,
+            "max": 19.8
+          },
+          "search_moves": {
+            "n": 3,
+            "min": 14.5,
+            "median": 14.9,
+            "max": 14.9
+          },
+          "search_eco": {
+            "n": 3,
+            "min": 12.6,
+            "median": 14.9,
+            "max": 15.6
+          },
+          "firstLesson": {
+            "n": 3,
+            "min": 328.8,
+            "median": 331.6,
+            "max": 350.1
+          },
+          "reopenSamePage": {
+            "n": 3,
+            "min": 16.1,
+            "median": 17.1,
+            "max": 18
+          },
+          "reloadOnline": {
+            "n": 3,
+            "min": 371,
+            "median": 374.4,
+            "max": 382
+          },
+          "reloadOffline": {
+            "n": 3,
+            "min": 367.2,
+            "median": 374.9,
+            "max": 378
+          },
+          "allSearches": {
+            "n": 12,
+            "min": 12.6,
+            "median": 15.3,
+            "max": 28.4
+          }
+        },
+        "heapUsedBytes": {
+          "startup": {
+            "n": 3,
+            "min": 6373540,
+            "median": 6430120,
+            "max": 6472848
+          },
+          "explorer": {
+            "n": 3,
+            "min": 29050036,
+            "median": 29169136,
+            "max": 29194276
+          },
+          "lesson": {
+            "n": 3,
+            "min": 25654076,
+            "median": 25739676,
+            "max": 35635632
+          },
+          "offline": {
+            "n": 3,
+            "min": 57217784,
+            "median": 60276000,
+            "max": 60279196
+          }
+        },
+        "touch": {
+          "online": {
+            "firstFrame": {
+              "n": 3,
+              "min": 15.1,
+              "median": 15.8,
+              "max": 16.2
+            },
+            "replyReady": {
+              "n": 3,
+              "min": 1816.4,
+              "median": 1830.5,
+              "max": 1831.7
+            }
+          },
+          "offline": {
+            "firstFrame": {
+              "n": 3,
+              "min": 15.5,
+              "median": 15.7,
+              "max": 16.3
+            },
+            "replyReady": {
+              "n": 3,
+              "min": 1816.2,
+              "median": 1832.4,
+              "max": 1832.7
+            }
+          }
+        },
+        "packHits": 6,
+        "packLookups": 9,
+        "hitPercent": 66.67,
+        "offlinePasses": 3
+      },
+      "runs": [
+        {
+          "times": {
+            "firstUse": 382.6,
+            "workerControl": 386,
+            "explorer": 82.8,
+            "search_name": 26.9,
+            "search_spanish": 15,
+            "search_moves": 14.5,
+            "search_eco": 14.9,
+            "firstLesson": 350.1,
+            "reopenSamePage": 16.1,
+            "reloadOnline": 374.4,
+            "reloadOffline": 378
+          },
+          "initial": {
+            "version": "tempofoil-8c2856baeb584a",
+            "firstPaint": 88,
+            "domReady": 66.89999997615814,
+            "networkRequests": 311,
+            "packs": 0,
+            "engineRequests": 0
+          },
+          "heap": {
+            "startup": {
+              "usedSize": 6472848,
+              "totalSize": 10829824,
+              "backingStorageSize": 1225160
+            },
+            "explorer": {
+              "usedSize": 29194276,
+              "totalSize": 50642944,
+              "backingStorageSize": 4962575
+            },
+            "lesson": {
+              "usedSize": 25654076,
+              "totalSize": 55623680,
+              "backingStorageSize": 9169268
+            },
+            "offline": {
+              "usedSize": 60276000,
+              "totalSize": 105758720,
+              "backingStorageSize": 9169196
+            }
+          },
+          "layout": {
+            "boardWidth": 366,
+            "boardHeight": 366,
+            "screenWidth": 390,
+            "overflow": 0
+          },
+          "touch": {
+            "online": {
+              "firstFrame": 15.1,
+              "replyReady": 1831.7
+            },
+            "offline": {
+              "firstFrame": 16.3,
+              "replyReady": 1816.2
+            }
+          },
+          "storage": {
+            "cachesByName": [
+              {
+                "name": "tempofoil-8c2856baeb584a",
+                "entries": 229,
+                "bytes": 5800512
+              },
+              {
+                "name": "tempofoil-stockfish-19-lite-single",
+                "entries": 0,
+                "bytes": 0
+              },
+              {
+                "name": "tempofoil-study-v1",
+                "entries": 1,
+                "bytes": 184353
+              }
+            ],
+            "originBytes": 10633939,
+            "quotaBytes": 10748052179
+          },
+          "cache": {
+            "reads": [
+              {
+                "path": "/study/106.gz",
+                "hit": false
+              },
+              {
+                "path": "/study/106.gz",
+                "hit": true
+              },
+              {
+                "path": "/study/106.gz",
+                "hit": true
+              }
+            ],
+            "hits": 2,
+            "requests": 1,
+            "samePageExtraRead": false,
+            "offlineServerRequests": 0,
+            "offlinePly": 4
+          }
+        },
+        {
+          "times": {
+            "firstUse": 386.8,
+            "workerControl": 389.3,
+            "explorer": 91.6,
+            "search_name": 28.4,
+            "search_spanish": 19.8,
+            "search_moves": 14.9,
+            "search_eco": 15.6,
+            "firstLesson": 331.6,
+            "reopenSamePage": 17.1,
+            "reloadOnline": 382,
+            "reloadOffline": 367.2
+          },
+          "initial": {
+            "version": "tempofoil-8c2856baeb584a",
+            "firstPaint": 80,
+            "domReady": 58.5,
+            "networkRequests": 311,
+            "packs": 0,
+            "engineRequests": 0
+          },
+          "heap": {
+            "startup": {
+              "usedSize": 6373540,
+              "totalSize": 11354112,
+              "backingStorageSize": 1225160
+            },
+            "explorer": {
+              "usedSize": 29050036,
+              "totalSize": 50118656,
+              "backingStorageSize": 4962616
+            },
+            "lesson": {
+              "usedSize": 35635632,
+              "totalSize": 55361536,
+              "backingStorageSize": 9169309
+            },
+            "offline": {
+              "usedSize": 60279196,
+              "totalSize": 108904448,
+              "backingStorageSize": 9169285
+            }
+          },
+          "layout": {
+            "boardWidth": 366,
+            "boardHeight": 366,
+            "screenWidth": 390,
+            "overflow": 0
+          },
+          "touch": {
+            "online": {
+              "firstFrame": 15.8,
+              "replyReady": 1830.5
+            },
+            "offline": {
+              "firstFrame": 15.7,
+              "replyReady": 1832.4
+            }
+          },
+          "storage": {
+            "cachesByName": [
+              {
+                "name": "tempofoil-8c2856baeb584a",
+                "entries": 229,
+                "bytes": 5800512
+              },
+              {
+                "name": "tempofoil-stockfish-19-lite-single",
+                "entries": 0,
+                "bytes": 0
+              },
+              {
+                "name": "tempofoil-study-v1",
+                "entries": 1,
+                "bytes": 184353
+              }
+            ],
+            "originBytes": 10633939,
+            "quotaBytes": 10748052179
+          },
+          "cache": {
+            "reads": [
+              {
+                "path": "/study/106.gz",
+                "hit": false
+              },
+              {
+                "path": "/study/106.gz",
+                "hit": true
+              },
+              {
+                "path": "/study/106.gz",
+                "hit": true
+              }
+            ],
+            "hits": 2,
+            "requests": 1,
+            "samePageExtraRead": false,
+            "offlineServerRequests": 0,
+            "offlinePly": 4
+          }
+        },
+        {
+          "times": {
+            "firstUse": 381.6,
+            "workerControl": 384.7,
+            "explorer": 85,
+            "search_name": 27.6,
+            "search_spanish": 19.8,
+            "search_moves": 14.9,
+            "search_eco": 12.6,
+            "firstLesson": 328.8,
+            "reopenSamePage": 18,
+            "reloadOnline": 371,
+            "reloadOffline": 374.9
+          },
+          "initial": {
+            "version": "tempofoil-8c2856baeb584a",
+            "firstPaint": 76,
+            "domReady": 52.80000001192093,
+            "networkRequests": 311,
+            "packs": 0,
+            "engineRequests": 0
+          },
+          "heap": {
+            "startup": {
+              "usedSize": 6430120,
+              "totalSize": 11616256,
+              "backingStorageSize": 1225160
+            },
+            "explorer": {
+              "usedSize": 29169136,
+              "totalSize": 50380800,
+              "backingStorageSize": 4962616
+            },
+            "lesson": {
+              "usedSize": 25739676,
+              "totalSize": 55623680,
+              "backingStorageSize": 9169309
+            },
+            "offline": {
+              "usedSize": 57217784,
+              "totalSize": 114147328,
+              "backingStorageSize": 6772253
+            }
+          },
+          "layout": {
+            "boardWidth": 366,
+            "boardHeight": 366,
+            "screenWidth": 390,
+            "overflow": 0
+          },
+          "touch": {
+            "online": {
+              "firstFrame": 16.2,
+              "replyReady": 1816.4
+            },
+            "offline": {
+              "firstFrame": 15.5,
+              "replyReady": 1832.7
+            }
+          },
+          "storage": {
+            "cachesByName": [
+              {
+                "name": "tempofoil-8c2856baeb584a",
+                "entries": 229,
+                "bytes": 5800512
+              },
+              {
+                "name": "tempofoil-stockfish-19-lite-single",
+                "entries": 0,
+                "bytes": 0
+              },
+              {
+                "name": "tempofoil-study-v1",
+                "entries": 1,
+                "bytes": 184353
+              }
+            ],
+            "originBytes": 10633939,
+            "quotaBytes": 10748052179
+          },
+          "cache": {
+            "reads": [
+              {
+                "path": "/study/106.gz",
+                "hit": false
+              },
+              {
+                "path": "/study/106.gz",
+                "hit": true
+              },
+              {
+                "path": "/study/106.gz",
+                "hit": true
+              }
+            ],
+            "hits": 2,
+            "requests": 1,
+            "samePageExtraRead": false,
+            "offlineServerRequests": 0,
+            "offlinePly": 4
+          }
+        }
+      ]
+    },
+    "webkit": {
+      "version": "27.2",
+      "summary": {
+        "durations": {
+          "firstUse": {
+            "n": 3,
+            "min": 392,
+            "median": 393,
+            "max": 427
+          },
+          "workerControl": {
+            "n": 3,
+            "min": 397,
+            "median": 400,
+            "max": 431
+          },
+          "explorer": {
+            "n": 3,
+            "min": 422,
+            "median": 427,
+            "max": 447
+          },
+          "search_name": {
+            "n": 3,
+            "min": 48,
+            "median": 51,
+            "max": 51
+          },
+          "search_spanish": {
+            "n": 3,
+            "min": 40,
+            "median": 41,
+            "max": 46
+          },
+          "search_moves": {
+            "n": 3,
+            "min": 35,
+            "median": 41,
+            "max": 44
+          },
+          "search_eco": {
+            "n": 3,
+            "min": 37,
+            "median": 38,
+            "max": 40
+          },
+          "firstLesson": {
+            "n": 3,
+            "min": 341,
+            "median": 349,
+            "max": 354
+          },
+          "reopenSamePage": {
+            "n": 3,
+            "min": 21,
+            "median": 21,
+            "max": 23
+          },
+          "reloadOnline": {
+            "n": 3,
+            "min": 382,
+            "median": 395,
+            "max": 402
+          },
+          "reloadOffline": {
+            "n": 3,
+            "min": 367,
+            "median": 376,
+            "max": 396
+          },
+          "allSearches": {
+            "n": 12,
+            "min": 35,
+            "median": 41,
+            "max": 51
+          }
+        },
+        "heapUsedBytes": null,
+        "touch": {
+          "online": {
+            "firstFrame": {
+              "n": 3,
+              "min": 14,
+              "median": 14,
+              "max": 15
+            },
+            "replyReady": {
+              "n": 3,
+              "min": 1831,
+              "median": 1831,
+              "max": 1847
+            }
+          },
+          "offline": {
+            "firstFrame": {
+              "n": 3,
+              "min": 12,
+              "median": 14,
+              "max": 15
+            },
+            "replyReady": {
+              "n": 3,
+              "min": 1829,
+              "median": 1834,
+              "max": 1848
+            }
+          }
+        },
+        "packHits": 6,
+        "packLookups": 9,
+        "hitPercent": 66.67,
+        "offlinePasses": 3
+      },
+      "runs": [
+        {
+          "times": {
+            "firstUse": 427,
+            "workerControl": 431,
+            "explorer": 422,
+            "search_name": 48,
+            "search_spanish": 40,
+            "search_moves": 35,
+            "search_eco": 38,
+            "firstLesson": 354,
+            "reopenSamePage": 23,
+            "reloadOnline": 402,
+            "reloadOffline": 367
+          },
+          "initial": {
+            "version": "tempofoil-8c2856baeb584a",
+            "firstPaint": 122,
+            "domReady": 99,
+            "networkRequests": 313,
+            "packs": 0,
+            "engineRequests": 0
+          },
+          "heap": null,
+          "layout": {
+            "boardWidth": 366,
+            "boardHeight": 366,
+            "screenWidth": 390,
+            "overflow": 0
+          },
+          "touch": {
+            "online": {
+              "firstFrame": 15,
+              "replyReady": 1831
+            },
+            "offline": {
+              "firstFrame": 12,
+              "replyReady": 1829
+            }
+          },
+          "storage": {
+            "cachesByName": [
+              {
+                "name": "tempofoil-8c2856baeb584a",
+                "entries": 229,
+                "bytes": 5800512
+              },
+              {
+                "name": "tempofoil-stockfish-19-lite-single",
+                "entries": 0,
+                "bytes": 0
+              },
+              {
+                "name": "tempofoil-study-v1",
+                "entries": 1,
+                "bytes": 184353
+              }
+            ],
+            "originBytes": 6004740,
+            "quotaBytes": 1048576000
+          },
+          "cache": {
+            "reads": [
+              {
+                "path": "/study/106.gz",
+                "hit": false
+              },
+              {
+                "path": "/study/106.gz",
+                "hit": true
+              },
+              {
+                "path": "/study/106.gz",
+                "hit": true
+              }
+            ],
+            "hits": 2,
+            "requests": 1,
+            "samePageExtraRead": false,
+            "offlineServerRequests": 0,
+            "offlinePly": 4
+          }
+        },
+        {
+          "times": {
+            "firstUse": 393,
+            "workerControl": 400,
+            "explorer": 427,
+            "search_name": 51,
+            "search_spanish": 41,
+            "search_moves": 44,
+            "search_eco": 37,
+            "firstLesson": 341,
+            "reopenSamePage": 21,
+            "reloadOnline": 395,
+            "reloadOffline": 396
+          },
+          "initial": {
+            "version": "tempofoil-8c2856baeb584a",
+            "firstPaint": 91,
+            "domReady": 65,
+            "networkRequests": 313,
+            "packs": 0,
+            "engineRequests": 0
+          },
+          "heap": null,
+          "layout": {
+            "boardWidth": 366,
+            "boardHeight": 366,
+            "screenWidth": 390,
+            "overflow": 0
+          },
+          "touch": {
+            "online": {
+              "firstFrame": 14,
+              "replyReady": 1847
+            },
+            "offline": {
+              "firstFrame": 14,
+              "replyReady": 1848
+            }
+          },
+          "storage": {
+            "cachesByName": [
+              {
+                "name": "tempofoil-8c2856baeb584a",
+                "entries": 229,
+                "bytes": 5800512
+              },
+              {
+                "name": "tempofoil-stockfish-19-lite-single",
+                "entries": 0,
+                "bytes": 0
+              },
+              {
+                "name": "tempofoil-study-v1",
+                "entries": 1,
+                "bytes": 184353
+              }
+            ],
+            "originBytes": 6004740,
+            "quotaBytes": 1048576000
+          },
+          "cache": {
+            "reads": [
+              {
+                "path": "/study/106.gz",
+                "hit": false
+              },
+              {
+                "path": "/study/106.gz",
+                "hit": true
+              },
+              {
+                "path": "/study/106.gz",
+                "hit": true
+              }
+            ],
+            "hits": 2,
+            "requests": 1,
+            "samePageExtraRead": false,
+            "offlineServerRequests": 0,
+            "offlinePly": 4
+          }
+        },
+        {
+          "times": {
+            "firstUse": 392,
+            "workerControl": 397,
+            "explorer": 447,
+            "search_name": 51,
+            "search_spanish": 46,
+            "search_moves": 41,
+            "search_eco": 40,
+            "firstLesson": 349,
+            "reopenSamePage": 21,
+            "reloadOnline": 382,
+            "reloadOffline": 376
+          },
+          "initial": {
+            "version": "tempofoil-8c2856baeb584a",
+            "firstPaint": 89,
+            "domReady": 59,
+            "networkRequests": 313,
+            "packs": 0,
+            "engineRequests": 0
+          },
+          "heap": null,
+          "layout": {
+            "boardWidth": 366,
+            "boardHeight": 366,
+            "screenWidth": 390,
+            "overflow": 0
+          },
+          "touch": {
+            "online": {
+              "firstFrame": 14,
+              "replyReady": 1831
+            },
+            "offline": {
+              "firstFrame": 15,
+              "replyReady": 1834
+            }
+          },
+          "storage": {
+            "cachesByName": [
+              {
+                "name": "tempofoil-8c2856baeb584a",
+                "entries": 229,
+                "bytes": 5800512
+              },
+              {
+                "name": "tempofoil-stockfish-19-lite-single",
+                "entries": 0,
+                "bytes": 0
+              },
+              {
+                "name": "tempofoil-study-v1",
+                "entries": 1,
+                "bytes": 184353
+              }
+            ],
+            "originBytes": 6004740,
+            "quotaBytes": 1048576000
+          },
+          "cache": {
+            "reads": [
+              {
+                "path": "/study/106.gz",
+                "hit": false
+              },
+              {
+                "path": "/study/106.gz",
+                "hit": true
+              },
+              {
+                "path": "/study/106.gz",
+                "hit": true
+              }
+            ],
+            "hits": 2,
+            "requests": 1,
+            "samePageExtraRead": false,
+            "offlineServerRequests": 0,
+            "offlinePly": 4
+          }
+        }
+      ]
+    }
+  }
+}

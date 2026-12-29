@@ -129,7 +129,8 @@ export function mastery(study: Study, at: number, lookup: Index, lang: Lang, app
     };
     const groups = new Map<string, Bucket>();
     for (const { key, q, status } of pool) {
-      const l = q.line?.startsWith("eco-") ? lookup(q.line.slice(4)) : undefined;
+      const l = q.line?.match(/^(?:eco|deep)-(.+)$/);
+      const opening = l && lookup(l[1]);
       const side = q.fen.split(" ")[1];
       let id: string, label: string;
       switch (axis) {
@@ -147,18 +148,18 @@ export function mastery(study: Study, at: number, lookup: Index, lang: Lang, app
           break;
         case "variation":
           if (!q.line) continue;
-          id = q.line;
-          label = l ? (locale ? l.name : l.nameEs) : q.title[lang];
+          id = opening ? "eco-" + opening.id : q.line;
+          label = opening ? (locale ? opening.name : opening.nameEs) : q.title[lang];
           break;
         case "opening":
-          if (!l) continue;
-          id = l.eco + " " + l.family;
-          label = l.eco + " · " + (locale ? l.family : l.familyEs);
+          if (!opening) continue;
+          id = opening.eco + " " + opening.family;
+          label = opening.eco + " · " + (locale ? opening.family : opening.familyEs);
           break;
         case "family":
-          if (!l) continue;
-          id = l.family;
-          label = locale ? l.family : l.familyEs;
+          if (!opening) continue;
+          id = opening.family;
+          label = locale ? opening.family : opening.familyEs;
           break;
         case "theme":
         case "structure": {

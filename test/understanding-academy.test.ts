@@ -1,4 +1,5 @@
 import { Chess } from "chess.js";
+import { subjects } from "../src/domain/subjects/catalog";
 import { test, expect } from "vitest";
 import { newLesson, storeLesson, emptyAcademy } from "../src/application/academy";
 import {
@@ -50,12 +51,14 @@ test.each(["es", "en"] as const)(
       const result = await askLearning(engine, "generateLesson", req, signal, false);
       if (!result.data) throw Error(item.id + " " + result.status);
       const lesson = result.data;
-      expect(lesson.exercises).toHaveLength(3);
+      const count = subjects.find((s) => s.id === item.id)?.practice.length;
+      expect(item.count).toBe(count);
+      expect(lesson.exercises.length).toBe(count);
       const advanced = academyMethods.generateLesson(contextFor({ ...req, elo: 1800 }));
       expect(lesson.exercises[0].objective).not.toEqual(advanced.exercises[0].objective);
       expect(lesson.exercises[0].fen).toEqual(advanced.exercises[0].fen);
       expect(verified("generatePersonalExercise", transferExercise(item.id, lang), req).id).toEqual(
-        lesson.exercises[2].id,
+        lesson.exercises[Math.min(lesson.exercises.length - 1, 2)].id,
       );
       for (const [index, q] of lesson.exercises.entries()) {
         ids.add(q.id);
@@ -112,7 +115,8 @@ test.each(["es", "en"] as const)(
         expect(state.feedback).toEqual(example.example.why[lang]);
       }
     }
-    expect(ids.size).toBe(30);
+    expect(ids.size).toBe(subjects.reduce((sum, subject) => sum + subject.practice.length, 0));
+    expect(ids).toContain("subject-fundamentals-practice-4");
   },
 );
 
