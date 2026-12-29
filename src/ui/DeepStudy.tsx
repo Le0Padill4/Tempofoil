@@ -153,9 +153,9 @@ function Lesson({
   const solution = !correct && hint === 4 ? correction : undefined;
   const perspective = state.flipped ? (side === "w" ? "b" : "w") : side;
   const advice = trial && visible && explainMove({ fen, san: answer, elo: p.elo });
-  const other =
-    trial &&
-    exact([...moves.slice(0, ply).map((m) => m.san), answer]).find((l) => l.moves.length === ply + 1);
+  const other = trial
+    ? exact([...moves.slice(0, ply).map((m) => m.san), answer]).find((l) => l.moves.length === ply + 1)
+    : undefined;
   const display = (text: string) => formatLesson(text, lang, nl);
   const position = correct ? new Chess(fen).move(answer).after : fen;
   const historicalAttempt = trial && rescue && raw.rescue?.at === ply && raw.steps[ply][0] === answer;
@@ -411,7 +411,7 @@ function Lesson({
                 {other ? (lang === "es" ? other.nameEs : other.name) : t("Legal move", "Jugada legal")}
               </b>
               .{" "}
-              {historicalAttempt || (other && other.warnings[ply])
+              {historicalAttempt || other?.warnings[ply]
                 ? t(
                     "A historical risk. Try a safer move.",
                     "Esa línea histórica tiene riesgos. Busca una opción más segura.",
