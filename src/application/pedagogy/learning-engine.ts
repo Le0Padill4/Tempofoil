@@ -10,6 +10,8 @@ import {
   challengeRules,
   type ItemSubmission,
   scoreChallenge,
+  seeded,
+  shuffled,
   verifyAttempt,
 } from "../../domain/pedagogy/challenge.ts";
 import {
@@ -545,12 +547,12 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     });
   }
 
-  function openingPool(kind: ChallengeKind, family?: string): EducationalExercise[] {
+  function openingPool(kind: ChallengeKind, seed: string, family?: string): EducationalExercise[] {
     if (!catalog) return [];
     const at = catalog.at;
     const rows = catalog.lines().filter((l) => l.moves.length >= 4 && !l.warnings?.some(Boolean));
     const questions = rows.flatMap((l): OpeningQuestion[] => {
-      const fen = replayLine(DEFAULT_POSITION, [...l.moves])?.at(-1)?.after;
+      const fen = l.fens?.at(-1) ?? replayLine(DEFAULT_POSITION, [...l.moves])?.at(-1)?.after;
       if (!fen || at(fen)?.id !== l.id) return [];
       const [en] = l.name.split(":");
       const [es] = l.nameEs.split(":");
@@ -559,8 +561,13 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     const recognition = recognitionExercises(questions);
     if (kind === "opening-recognition") return recognition;
     const wanted = rows.filter((l) => !family || l.name.split(":")[0] === family);
+    // Finding every move that enters a line is slow. A seeded sample keeps the result reproducible.
+    const sample = shuffled(
+      wanted.toSorted((l, r) => (l.id < r.id ? -1 : 1)),
+      seeded(`weekly-opening|${seed}`),
+    ).slice(0, 30);
     return [
-      ...entryExercises(wanted, (fen) => at(fen)?.name.en),
+      ...entryExercises(sample, (fen) => at(fen)?.name.en),
       ...recognition.filter((e) => !family || wanted.some((l) => l.id === e.source.ref)),
     ];
   }
@@ -582,7 +589,7 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     let pool = input.pool;
     if (!pool) {
       if (input.kind === "opening-recognition" || input.kind === "weekly-opening")
-        pool = openingPool(input.kind, input.family);
+        pool = openingPool(input.kind, input.seed, input.family);
       else if (input.kind === "repertoire-recall") {
         const r = input.repertoire;
         pool = r

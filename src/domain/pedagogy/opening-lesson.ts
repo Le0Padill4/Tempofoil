@@ -1,6 +1,6 @@
 import { Chess, type Color, DEFAULT_POSITION, type Move, type PieceSymbol, type Square } from "chess.js";
 import { positionKey } from "../eco.ts";
-import { replayLine } from "./board.ts";
+import { legalMove, replayLine } from "./board.ts";
 import { type ChessEvidence, type DifficultyLevel, joinText, type Text, text, unique } from "./contracts.ts";
 import { type EducationalExercise, stableId } from "./exercise.ts";
 import { explainLegalMove, type MoveExplanation, movePoints, type Point } from "./explain.ts";
@@ -15,6 +15,8 @@ export type CatalogLine = {
   name: string;
   nameEs: string;
   moves: readonly string[];
+  /** Positions of the line, index zero is the start. Saves a replay when the catalog has them. */
+  fens?: readonly string[];
   /** Better move found by the stored catalog screening at that ply. */
   warnings?: readonly (readonly [string, number, number] | undefined)[];
 };
@@ -257,7 +259,10 @@ export function entryExercises(
   nameOf: (fen: string) => string | undefined,
 ): EducationalExercise[] {
   return lines.flatMap((line): EducationalExercise[] => {
-    const last = replayLine(DEFAULT_POSITION, [...line.moves])?.at(-1);
+    const before = line.fens?.at(-2);
+    const last = before
+      ? legalMove(before, line.moves[line.moves.length - 1])
+      : replayLine(DEFAULT_POSITION, [...line.moves])?.at(-1);
     if (!last || line.moves.length < 2 || line.warnings?.[line.moves.length - 1]) return [];
     if (nameOf(last.after) !== line.name) return [];
     const all = new Chess(last.before).moves({ verbose: true });
