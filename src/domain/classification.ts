@@ -27,6 +27,7 @@ type Copy = { en: string; es: string };
 export interface Evidence {
   book?: boolean;
   checked?: boolean;
+  stability?: Assessment["stability"];
   // Explicitly requested a second search, but no additional completed depth was reached.
   inconclusive?: boolean;
   playedPV?: string[];

@@ -1,5 +1,12 @@
 import { Chess, type Color, type Move } from "chess.js";
 import {
+  compareIterations,
+  prepareReview,
+  verificationBudget,
+  type DecisionSearch,
+  type ReviewJob,
+} from "../domain/review-search";
+import {
   asksForDefense,
   expectedLoss,
   needsVerification,
@@ -24,7 +31,7 @@ interface RawLine extends Score {
   moves: string[];
 }
 type Search = Map<number, RawLine[]>;
-type Progress = (done: number, total: number, evaluated?: Evaluation) => void;
+type Progress = (done: number, total: number, evaluated?: Evaluation, index?: number) => void;
 type Factory = () => Worker;
 
 const abortError = () => new DOMException("Analysis cancelled", "AbortError");
@@ -66,11 +73,10 @@ function evaluation(fen: string, search: Search, depth: number): Evaluation {
   return { depth, lines, cp, mate, wdl };
 }
 
-// Threefold repetition and 50 moves are claims. Some archived games continue past them.
-function end(board: Chess, final: boolean) {
-  const result = terminal(board);
-  if (!final && (result?.terminal === "repetition" || result?.terminal === "fifty")) return;
-  return result;
+// MultiPV is printed across several UCI messages. A time cut can leave the
+// last iteration incomplete, especially on mobile.
+function completedDepths(search: Search, count: number) {
+  return [...search.keys()].filter((d) => search.get(d)?.length === count);
 }
 
 function checkedBoard(fen: string) {
@@ -273,20 +279,23 @@ export class Engine {
     token: AbortSignal,
   ) {
     const roots = await this.search(position, move.color, settings, token);
-    let depth = Math.max(...roots.keys());
+    const count = Math.min(settings.multiPV, new Chess(move.before).moves().length);
+    const complete = completedDepths(roots, count);
+    let depth = Math.max(...complete);
+    if (!Number.isFinite(depth)) throw Error("No complete candidate search");
     const listed = roots.get(depth)?.some((line) => line.moves[0] === move.lan);
     let restricted: Search | undefined;
     if (!listed && !after) {
       restricted = await this.search(position, move.color, settings, token, move.lan);
       const scores = restricted;
-      depth = Math.max(...Array.from(roots.keys()).filter((d) => scores.has(d)));
+      depth = Math.max(...complete.filter((d) => scores.has(d)));
       if (restricted.get(depth)?.[0].moves[0] !== move.lan) throw Error("No comparable score");
     }
     const root = evaluation(move.before, roots, depth);
     if (after) return { root, played: after, playedPV: [move.san] };
-    const played = restricted
-      ? evaluation(move.before, restricted, depth).lines[0]
-      : root.lines.find((l) => l.uci === move.lan);
+    const played =
+      root.lines.find((l) => l.uci === move.lan) ??
+      (restricted && evaluation(move.before, restricted, depth).lines[0]);
     if (!played) throw Error("Missing played move");
     return { root, played, playedPV: played.pv };
   }
@@ -371,9 +380,79 @@ export class Engine {
       const position = `position fen ${origin}${history.length ? ` moves ${history.join(" ")}` : ""}`;
       const search = await this.search(position, board.turn(), settings, token);
       const target = Math.min(settings.multiPV, board.moves().length);
-      const complete = [...search.keys()].filter((depth) => search.get(depth)?.length === target);
-      const depth = Math.max(...complete);
-      return evaluation(board.fen(), search, depth >= 5 ? depth : Math.max(...search.keys()));
+      const complete = completedDepths(search, target);
+      return evaluation(board.fen(), search, Math.max(...complete));
+    }, signal);
+  }
+
+  private async evaluateDecision(job: DecisionSearch, settings: Settings, token: AbortSignal, book: boolean) {
+    const { position, move, after, forced, following, index } = job;
+    let compared = await this.compare(position, move, after, settings, token);
+    // A busy mobile worker can exhaust the time slice during startup.
+    if (settings.depth >= 5 && compared.root.depth < 5 && settings.timeMs < 500) {
+      const retry = await this.compare(position, move, after, { ...settings, timeMs: 500 }, token);
+      if (retry.root.depth > compared.root.depth) compared = retry;
+    }
+    const evidence: Evidence = { book, checked: false, stability: "limited" };
+    if (
+      !forced &&
+      settings.depth >= 5 &&
+      needsVerification(move, compared.root, compared.played, compared.playedPV)
+    ) {
+      const extra = verificationBudget(settings, compared.root.depth);
+      // A manual search may already have reached the ceiling. Cross-check
+      // it at a different horizon instead of treating a cache hit as evidence.
+      const ceiling = compared.root.depth === 22;
+      const recheck = await this.compare(
+        position,
+        move,
+        after,
+        ceiling ? { ...extra, depth: 20 } : extra,
+        token,
+      );
+      const [first, second] = ceiling ? [recheck, compared] : [compared, recheck];
+      if (
+        first.root.depth >= (ceiling ? 8 : 1) &&
+        second.root.depth >= 8 &&
+        second.root.depth > first.root.depth
+      ) {
+        const check = compareIterations(first, second, move.color);
+        evidence.stability = check.stability;
+        evidence.inconclusive = check.uncertain;
+        compared = second;
+        evidence.checked = !check.uncertain;
+      } else if (expectedLoss(compared.root, compared.played, move.color) >= 0.05) {
+        evidence.inconclusive = true;
+      }
+      if (
+        evidence.checked &&
+        !after &&
+        asksForDefense(move, compared.root.lines[0], expectedLoss(compared.root, compared.played, move.color))
+      ) {
+        const board = new Chess(move.after);
+        const answers = await this.search(following, board.turn(), extra, token);
+        const depths = completedDepths(answers, Math.min(extra.multiPV, board.moves().length));
+        if (depths.length) evidence.defense = evaluation(move.after, answers, Math.max(...depths));
+      }
+    }
+    const { root, played, playedPV } = compared;
+    return { root, assessment: assess(move, index + 1, root, played, forced, { ...evidence, playedPV }) };
+  }
+
+  /** Analyze the actual move from its exact game position, including repetition history. */
+  async decision(
+    startFen: string,
+    moves: readonly string[],
+    index: number,
+    options: Settings,
+    signal?: AbortSignal,
+  ) {
+    const settings = settingsSchema.parse(options);
+    return this.session(async (token) => {
+      const { isBookMove } = await import("./eco");
+      const job = prepareReview(checkedBoard(startFen), moves).jobs[index];
+      if (!job) throw Error("Missing decision");
+      return this.evaluateDecision(job, settings, token, isBookMove(job.move.before, job.move.san));
     }, signal);
   }
 
@@ -383,94 +462,40 @@ export class Engine {
     options: Settings,
     onProgress: Progress,
     signal?: AbortSignal,
+    plan: ReviewJob = {},
   ): Promise<Analysis> {
     const settings = settingsSchema.parse(options);
-    if (!moves.length || moves.length > 2048) throw Error("Game length out of bounds");
     const board = checkedBoard(startFen);
     return this.session(async (token) => {
       const positions: Evaluation[] = [];
       const assessments: Analysis["moves"] = [];
       const { isBookMove } = await import("./eco");
-      let origin = board.fen();
-      let history: string[] = [];
-      onProgress(0, moves.length + 1);
-      for (let i = 0; i <= moves.length; i++) {
+      token.throwIfAborted();
+      const { jobs, final, last } = prepareReview(board, moves);
+      const order = new Set([...(plan.first ?? []).filter((i) => !!jobs[i]), ...jobs.keys()]);
+      let done = 0;
+      onProgress(done, moves.length + 1);
+      for (const i of order) {
         token.throwIfAborted();
-        const final = i === moves.length;
-        const result = end(board, final);
-        if (result) {
-          if (!final) throw Error("Moves after game over");
-          positions.push(result);
-        } else {
-          const fen = board.fen();
-          const position = `position fen ${origin}${history.length ? ` moves ${history.join(" ")}` : ""}`;
-          if (final) {
-            const roots = await this.search(position, board.turn(), settings, token);
-            positions.push(evaluation(fen, roots, Math.max(...roots.keys())));
-          } else {
-            const forced = board.moves().length === 1;
-            const move = board.move(moves[i]);
-            const after = end(board, i + 1 === moves.length);
-            let compared = await this.compare(position, move, after, settings, token);
-            // A busy mobile worker can exhaust the time slice during startup.
-            // Retry a shallow pair once at the same depth and comparable settings.
-            if (settings.depth >= 5 && compared.root.depth < 5 && settings.timeMs < 500) {
-              const retry = await this.compare(position, move, after, { ...settings, timeMs: 500 }, token);
-              if (retry.root.depth > compared.root.depth) compared = retry;
-            }
-            const evidence: Evidence = { book: isBookMove(fen, move.san), checked: false };
-            if (
-              !forced &&
-              settings.depth >= 5 &&
-              needsVerification(move, compared.root, compared.played, compared.playedPV)
-            ) {
-              const extra = {
-                depth: Math.min(22, Math.max(8, compared.root.depth + 2)),
-                timeMs: Math.min(10000, Math.max(500, settings.timeMs * 2)),
-                multiPV: Math.max(2, settings.multiPV),
-              };
-              const second = await this.compare(position, move, after, extra, token);
-              // Never promote a shallow/incomplete line to a verified distinction.
-              if (
-                second.root.depth >= 8 &&
-                (second.root.depth > compared.root.depth || second.root.depth === 22)
-              ) {
-                compared = second;
-                evidence.checked = true;
-              } else if (expectedLoss(compared.root, compared.played, move.color) >= 0.05) {
-                // Keep the graph, but avoid grading or generating puzzles from an unverified loss.
-                evidence.inconclusive = true;
-              }
-              if (
-                evidence.checked &&
-                !after &&
-                asksForDefense(
-                  move,
-                  compared.root.lines[0],
-                  expectedLoss(compared.root, compared.played, move.color),
-                )
-              ) {
-                const answers = await this.search(
-                  `${position}${history.length ? "" : " moves"} ${move.lan}`,
-                  board.turn(),
-                  extra,
-                  token,
-                );
-                evidence.defense = evaluation(move.after, answers, Math.max(...answers.keys()));
-              }
-            }
-            const { root, played, playedPV } = compared;
-            positions.push(root);
-            assessments.push(assess(move, i + 1, root, played, forced, { ...evidence, playedPV }));
-            // Only the reversible suffix can repeat. Keep it in both the search and cache key.
-            if (board.fen().split(" ")[4] === "0") {
-              origin = board.fen();
-              history = [];
-            } else history.push(move.lan);
-          }
-        }
-        onProgress(i + 1, moves.length + 1, positions[i]);
+        const job = jobs[i];
+        const restored = plan.completed?.get(i);
+        const decision =
+          restored?.assessment.fen === job.move.before && restored.assessment.san === job.move.san
+            ? restored
+            : await this.evaluateDecision(job, settings, token, isBookMove(job.move.before, job.move.san));
+        positions[i] = decision.root;
+        assessments[i] = decision.assessment;
+        plan.completed?.set(i, decision);
+        onProgress(++done, moves.length + 1, decision.root, i);
       }
+      token.throwIfAborted();
+      if (final) positions.push(final);
+      else {
+        const roots = await this.search(last, board.turn(), settings, token);
+        const depths = completedDepths(roots, Math.min(settings.multiPV, board.moves().length));
+        positions.push(evaluation(board.fen(), roots, Math.max(...depths)));
+      }
+      onProgress(++done, moves.length + 1, positions[moves.length], moves.length);
       return {
         engine: ENGINE_VERSION,
         classifier: CLASSIFIER_VERSION,

@@ -26,9 +26,9 @@ export const settingsSchema = z.object({
 export type Settings = z.infer<typeof settingsSchema>;
 export const BATCH_SETTINGS = { depth: 6, multiPV: 1, timeMs: 100 } satisfies Settings;
 export const PRESETS = {
-  quick: { depth: 7, multiPV: 1, timeMs: 150 },
-  standard: { depth: 11, multiPV: 2, timeMs: 650 },
-  deep: { depth: 16, multiPV: 3, timeMs: 2400 },
+  quick: { depth: 12, multiPV: 1, timeMs: 350 },
+  standard: { depth: 14, multiPV: 2, timeMs: 850 },
+  deep: { depth: 18, multiPV: 3, timeMs: 2600 },
 } satisfies Record<string, Settings>;
 
 const depthSchema = z.int().min(0).max(22);
@@ -43,12 +43,12 @@ const score = z.object({
 });
 const percentage = z.number().min(0).max(100);
 const lineSchema = score.extend({ uci: uciSchema, san: sanSchema, pv: z.array(sanSchema).min(1).max(16) });
-const evaluationSchema = score.extend({
+export const evaluationSchema = score.extend({
   depth: depthSchema,
   lines: z.array(lineSchema).max(3),
   terminal: z.enum(["mate", "stalemate", "insufficient", "repetition", "fifty"]).optional(),
 });
-const assessmentSchema = z.object({
+export const assessmentSchema = z.object({
   ply: z.int().positive(),
   fen: z.string().max(120),
   san: sanSchema,
@@ -61,6 +61,7 @@ const assessmentSchema = z.object({
   classification: z.enum(CLASSIFICATIONS).optional(),
   book: z.boolean().optional(),
   checked: z.boolean().optional(),
+  stability: z.enum(["consistent", "changed", "limited"]).optional(),
   expectedLoss: z.number().min(0).max(1).optional(),
   cpLoss: z.int().min(0).max(20000).optional(),
   playedPV: z.array(sanSchema).max(16).optional(),
@@ -309,6 +310,7 @@ export function assess(
   const assessment = grade === "uncertain" ? {} : decision(move, root, played, evidence, forced);
   return {
     ...assessment,
+    stability: evidence.stability,
     expectedLoss: expectedLoss(best, played, color),
     cpLoss:
       best.mate === undefined && played.mate === undefined

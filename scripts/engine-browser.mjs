@@ -58,7 +58,7 @@ try {
       await activate(button("Bookmark position"));
       await expect(button("Bookmark position")).toHaveAttribute("aria-pressed", "true");
       await activate(button("Next move"));
-      await expect(page.getByText("White −M1 · D7")).toBeVisible();
+      await expect(page.getByText("White −M1 · D12")).toBeVisible();
       await page.keyboard.press("ArrowLeft");
       await expect(button("Bookmark position")).toHaveAttribute("aria-pressed", "true");
       await activate(button("Flip board"));

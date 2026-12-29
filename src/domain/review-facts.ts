@@ -75,10 +75,25 @@ export function moveFacts(fen: string, pv: readonly string[]) {
       const support = after.attackers(m.to, m.color)[0];
       const adjacent = after.attackers(m.to, after.turn()).includes(king);
       if (support && adjacent) {
+        const bishop = after.get(support)?.type === "b";
+        const diagonal = bishop
+          ? Array.from(
+              { length: Math.abs(support.charCodeAt(0) - m.to.charCodeAt(0)) + 1 },
+              (_, i) =>
+                String.fromCharCode(
+                  support.charCodeAt(0) + i * Math.sign(m.to.charCodeAt(0) - support.charCodeAt(0)),
+                ) +
+                (Number(support[1]) + i * Math.sign(Number(m.to[1]) - Number(support[1]))),
+            ).join("–")
+          : "";
         add(
           "mate",
-          `${m.san} is mate. The piece on ${support} protects ${m.to}, so the king cannot capture there.`,
-          `${m.san} es mate. La pieza de ${support} protege ${m.to} e impide que el rey capture allí.`,
+          bishop
+            ? `${m.san} is mate. The bishop protects ${m.to} along the open diagonal ${diagonal}. The king on ${king} cannot take ${m.piece === "q" ? "the queen" : "the piece"} there because it would move into check.`
+            : `${m.san} is mate. The piece on ${support} protects ${m.to}, so the king cannot capture there.`,
+          bishop
+            ? `${m.san} es mate. El alfil protege ${m.to} por la diagonal libre ${diagonal}. El rey de ${king} no puede capturar ${m.piece === "q" ? "la dama" : "la pieza"} allí porque quedaría en jaque.`
+            : `${m.san} es mate. La pieza de ${support} protege ${m.to} e impide que el rey capture allí.`,
         );
       } else {
         add(
