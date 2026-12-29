@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { Bookmark, ArrowRight, Lightbulb, RotateCcw, ArrowLeft } from "lucide-react";
 import type { Lang } from "../../domain/courses";
+import { demonstrationStep, subjectVersion } from "../../application/personal-academy";
+import { formatLesson } from "../../domain/understanding";
 import { notation } from "../../domain/notation";
 import type { LearningInput, LearningOutput } from "../../application/integrations/learning-engine";
 import type { LessonState } from "../../application/academy";
@@ -60,7 +62,15 @@ function Question({ lesson, q, state, save, lang, elo, notationLang = lang, exit
     ask(undefined);
     if (request.hint && hint.data) {
       show(hint.data);
-      save({ ...state, feedback: hint.data.summary, hints: state.hints + 1 });
+      const solution =
+        lesson.version === subjectVersion
+          ? hint.data.moves?.map((m) => notation(m, notationLang)).join(" ")
+          : undefined;
+      save({
+        ...state,
+        feedback: hint.data.summary + (solution ? " · " + solution : ""),
+        hints: state.hints + 1,
+      });
       return;
     }
     if (!request.hint && result.data) {
@@ -81,7 +91,7 @@ function Question({ lesson, q, state, save, lang, elo, notationLang = lang, exit
             "Sin respuesta verificada. Vuelve a intentarlo.",
           ),
     );
-  }, [promise.status, hint.data, result.data, request, save, state, q, lang]);
+  }, [promise.status, hint.data, result.data, request, save, state, q, lang, notationLang, lesson.version]);
 
   useAutoReply(remaining, remaining > 0, 420, () => animate(remaining - 1));
   const patch = (diff: Partial<LessonState>) => save({ ...state, ...diff, at: Date.now() });
@@ -146,6 +156,7 @@ function Question({ lesson, q, state, save, lang, elo, notationLang = lang, exit
       patch({
         index: state.index + 1,
         attempts: [],
+        assessed: [],
         feedback: undefined,
         hints: 0,
         moves: [],
@@ -153,6 +164,11 @@ function Question({ lesson, q, state, save, lang, elo, notationLang = lang, exit
         solved: false,
       });
   };
+  const subject = lesson.version === subjectVersion;
+  const demoMessage =
+    subject && demonstration !== undefined
+      ? demonstrationStep(q.id, demonstration, lang, notationLang, elo)
+      : undefined;
   const marks = demoing || remaining ? undefined : note?.squares;
   const arrows = demoing || remaining ? undefined : note?.arrows?.map((a) => a.from + a.to);
   return (
@@ -238,6 +254,24 @@ function Question({ lesson, q, state, save, lang, elo, notationLang = lang, exit
           )}
         </div>
         <div className="academy-instructions">
+          {subject && (
+            <small>
+              {q.kind === "guided"
+                ? t("Guided example", "Ejemplo guiado")
+                : q.id.endsWith("-recall")
+                  ? t("Independent practice", "Práctica independiente")
+                  : t("Apply the idea", "Aplica la idea")}
+              {!solved && !hidden && (
+                <>
+                  {" "}
+                  ·{" "}
+                  {color === "w"
+                    ? t("You play White", "Juegas con blancas")
+                    : t("You play Black", "Juegas con negras")}
+                </>
+              )}
+            </small>
+          )}
           <h2>{q.objective}</h2>
           <div role="status" aria-live="polite">
             {!result.available
@@ -247,12 +281,12 @@ function Question({ lesson, q, state, save, lang, elo, notationLang = lang, exit
                 )
               : request
                 ? t("Checking…", "Consultando…")
-                : message || state.feedback}
+                : demoMessage || message || state.feedback}
           </div>
-          {note?.detail && (
+          {!demoing && note?.detail && (
             <details>
               <summary>{t("Explanation", "Explicación")}</summary>
-              <p>{note.detail}</p>
+              <p>{subject ? formatLesson(note.detail, lang, notationLang) : note.detail}</p>
             </details>
           )}
           {request && (
@@ -331,7 +365,9 @@ function Question({ lesson, q, state, save, lang, elo, notationLang = lang, exit
                   }}
                 >
                   <Lightbulb size={17} />
-                  {t("Hint", "Ver pista")}
+                  {subject && state.hints >= 3
+                    ? t("Show solution", "Mostrar solución")
+                    : t("Hint", "Ver pista")}
                 </button>
               )}
               {(state.attempts.length > 0 || state.hints > 0 || state.draft) && (

@@ -11,7 +11,7 @@ import { transfer } from "./transfer";
 import { analyze } from "./understanding/facts";
 
 type Hit = { game: Game; move: Assessment; opening?: Opening };
-type Pattern = Concept | "isolated" | "doubled" | "shelter" | "trapped" | "calculation";
+export type Pattern = Concept | "isolated" | "doubled" | "shelter" | "trapped" | "calculation";
 type Clock = { before: number; low: boolean; spent?: number };
 type Catalog = {
   exact: (moves: string[]) => Opening[];
@@ -116,6 +116,14 @@ function extraTopics(m: Assessment, tags: Set<Pattern>) {
   }
 }
 
+export function decisionTopics(m: Assessment, data: Analysis, book?: Catalog["book"]) {
+  const root = data.positions[m.ply - 1];
+  if (!root || m.depth !== root.depth || root.lines[0]?.san !== m.best) return;
+  const tags = new Set<Pattern>(detectConcepts(m, root, data.moves[m.ply - 3], book));
+  extraTopics(m, tags);
+  return tags;
+}
+
 const strategy = new Set<Pattern>([
   "queen",
   "castle",
@@ -158,10 +166,8 @@ function weakSpots(
   for (const point of hits) {
     const { game, move: m } = point;
     const data = analyses[game.id];
-    const root = data.positions[m.ply - 1];
-    if (!root || m.depth !== root.depth || root.lines[0]?.san !== m.best) continue;
-    const tags = new Set<Pattern>(detectConcepts(m, root, data.moves[m.ply - 3], catalog.book));
-    extraTopics(m, tags);
+    const tags = decisionTopics(m, data, catalog.book);
+    if (!tags) continue;
     for (const tag of tags) if (tag !== "opening") record(point, tag);
     if (point.opening) record(point, undefined, point.opening);
   }

@@ -154,7 +154,7 @@ function Conversation({ overlay, explore, busy, notationLang, ...position }: Pro
   const loading = state === "loading" || qa.status === "loading";
   const board = new Chess(fen);
   const terminal = !!position.evaluation?.terminal || board.isGameOver();
-  const answer = qa.data?.summary ?? facts.summary;
+  const answer = facts.summary || qa.data?.summary;
   return (
     <div className="coach-body" ref={view}>
       <small>
@@ -244,6 +244,7 @@ function Conversation({ overlay, explore, busy, notationLang, ...position }: Pro
                         ))}
                       </details>
                     ) : null}
+                    {qa.data?.summary && qa.data.summary !== answer && <p>{qa.data.summary}</p>}
                     {qa.data?.detail && (
                       <details>
                         <summary>{t("More detail", "Más detalle")}</summary>

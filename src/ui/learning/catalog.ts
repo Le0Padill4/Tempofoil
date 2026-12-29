@@ -14,6 +14,8 @@ export const categories = {
   sacrifice: copy("Sacrifices", "Sacrificios"),
   calculation: copy("Calculation", "Cálculo"),
   visualization: copy("Visualization", "Visualización"),
+  defense: copy("Defense", "Defensa"),
+  middlegame: copy("Middlegame", "Medio juego"),
 };
 export type Entry = Omit<Listing, "difficulty" | "objective"> & {
   difficulty?: number;

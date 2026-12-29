@@ -11,6 +11,7 @@ const lesson = z.object({
   index: z.int().min(0).max(65535),
   moves: z.array(z.string().max(12)).max(1024),
   hints: z.int().nonnegative(),
+  assessed: z.array(z.int().min(0).max(1024)).max(1024).optional(),
   attempts: z
     .array(z.object({ answer: z.string().max(1200), hints: z.int().nonnegative(), at: instant }))
     .max(1024),

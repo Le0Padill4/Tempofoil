@@ -13,7 +13,7 @@ test("partial learning engine recognizes Bb5 without exposing the Italian answer
         transform(source, file) {
           if (!file.endsWith("src/infrastructure/integrations/learning-engine/index.ts")) return;
           return source.replace(
-            "= undefined;",
+            "= localTeacher;",
             `= {version:1,methods:{
              detectMistakePatterns:({facts})=>({concepts:facts.lessons?.[0]?.completed?.length?[{id:"sample",summary:"Patrón del guion"}]:[]}),
              calculateConceptMastery:({conceptId})=>({conceptId,mastery:27}),
@@ -57,8 +57,12 @@ test("partial learning engine recognizes Bb5 without exposing the Italian answer
     await home.goto(new URL("/#home", page.url()).href);
     await expect(home.locator(".home-copy h2")).toHaveText("Plan de prueba 5");
     await home.locator(".home-options summary").tap();
-    await home.getByRole("button", { name: "10 min", exact: true }).tap();
-    await expect(home.locator(".home-copy h2")).toHaveText("Plan de prueba 10");
+    for (const minutes of [15, 30, 10]) {
+      const duration = home.getByRole("button", { name: minutes + " min", exact: true });
+      await duration.tap();
+      await expect(duration).toHaveAttribute("aria-pressed", "true");
+      await expect(home.locator(".home-copy h2")).toHaveText("Plan de prueba " + minutes);
+    }
     await home.locator(".home-begin").tap();
     await expect(home.locator(".count")).toHaveText("1 / 2");
     await home.reload();

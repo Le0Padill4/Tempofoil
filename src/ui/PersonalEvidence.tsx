@@ -1,3 +1,4 @@
+import { errorTopics, subjectFor, topicFor } from "../domain/subjects/links";
 import { useMemo, useState } from "react";
 import type { Profile } from "../application/profile";
 import type { Analysis } from "../domain/analysis";
@@ -126,6 +127,16 @@ function Evidence({ p, rows, analyses, start, open }: Props) {
         </div>
       );
     });
+  const study = (game: Game, move: (typeof first)[number]["move"]) => {
+    const topic = errorTopics(move, analyses[game.id])[0];
+    const subject = topic && subjectFor(topic);
+    if (subject)
+      return (
+        <a className="train-report" href={"#academy/" + subject.id}>
+          {t("Study", "Estudiar")} · {subject.title[lang]}
+        </a>
+      );
+  };
   const list = (title: string, hits: typeof first) => (
     <details>
       <summary>
@@ -142,6 +153,7 @@ function Evidence({ p, rows, analyses, start, open }: Props) {
               vs {game.color === "w" ? game.black : game.white} · {t("Estimated loss", "Pérdida estimada")}{" "}
               {move.loss.toFixed(1)}/100 · {t("Depth", "Profundidad")} {move.depth}
             </small>
+            {study(game, move)}
           </div>
         ))}
         <div>{practice(hits, title)}</div>
@@ -255,19 +267,7 @@ function Evidence({ p, rows, analyses, start, open }: Props) {
                 </div>
                 <div className="row">
                   {practice(items, label)}
-                  {topic &&
-                    course(
-                      ["isolated", "doubled"].includes(topic)
-                        ? "pawns"
-                        : ["shelter", "threat", "safety", "castle"].includes(topic)
-                          ? "defense"
-                          : topic === "calculation"
-                            ? "calculation"
-                            : type === "strategy"
-                              ? "position"
-                              : "tactics",
-                      label,
-                    )}
+                  {topic && course(topicFor[topic], label)}
                 </div>
               </div>
             );

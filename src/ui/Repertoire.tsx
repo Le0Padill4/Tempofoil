@@ -1,4 +1,5 @@
 import BranchMap from "./BranchMap";
+import { repertoireTopics, subjectFor } from "../domain/subjects/links";
 import Collections from "./Collections";
 import {
   ArrowUpRight,
@@ -104,6 +105,10 @@ export default function Repertoire({ lang, lines, onChange, onTrain, onSpar }: P
   const dirty = saved
     ? JSON.stringify(saved) !== JSON.stringify(draft)
     : !!(draft.moves.length || draft.marks.length || draft.name);
+  const topics = useMemo(
+    () => (saved && !dirty ? [...repertoireTopics(saved).keys()].map(subjectFor) : []),
+    [saved, dirty],
+  );
   const mark = draft.marks.find((m) => m.ply === ply) ?? { ply, note: "", arrows: [] };
   const positions = useMemo(() => replay(draft.moves), [draft.moves]);
   const { fen, last } = positions[ply];
@@ -576,6 +581,20 @@ export default function Repertoire({ lang, lines, onChange, onTrain, onSpar }: P
               {dirty ? t("Unsaved changes", "Cambios sin guardar") : t("Ready", "Listo")} · {lines.length}/
               {maxBranches} {t("branches", "variantes")}
             </small>
+            {topics.length > 0 && (
+              <details className="rep-related">
+                <summary>{t("Lessons for this branch", "Lecciones de esta variante")}</summary>
+                {topics.map(
+                  (s) =>
+                    s && (
+                      <a className="jump14" key={s.id} href={"#academy/" + s.id}>
+                        {s.title[lang]}
+                        <ChevronRight />
+                      </a>
+                    ),
+                )}
+              </details>
+            )}
             {maxed && (
               <p role="alert">
                 {t(

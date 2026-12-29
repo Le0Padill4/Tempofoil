@@ -7,8 +7,23 @@ import {
 } from "../../../application/integrations/learning-engine";
 
 // Only reviewed local TypeScript exports may be bound here. No remote loaders or test switches.
-export const installedEngine: LearningEngine | undefined = undefined;
+const courses = async () => (await import("../../../application/personal-academy")).academyMethods;
+const teacher = async () => (await import("../../../application/teacher")).teacherMethods;
+export const localTeacher: LearningEngine = {
+  version: 1,
+  methods: {
+    listLessons: async (ctx) => (await courses()).listLessons(ctx),
+    generateLesson: async (ctx) => (await courses()).generateLesson(ctx),
+    evaluateStudentMove: async (ctx) => (await courses()).evaluateStudentMove(ctx),
+    generateHint: async (ctx) => (await courses()).generateHint(ctx),
+    explainMove: async (ctx) => (await teacher()).explainMove(ctx),
+    explainPosition: async (ctx) => (await teacher()).explainPosition(ctx),
+    compareMoves: async (ctx) => (await teacher()).compareMoves(ctx),
+    identifyConcepts: async (ctx) => (await teacher()).identifyConcepts(ctx),
+  },
+};
 
+export const installedEngine: LearningEngine = localTeacher;
 export async function askLearning<K extends BrowserCapability>(
   engine: LearningEngine | undefined,
   name: K,

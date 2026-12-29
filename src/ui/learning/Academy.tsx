@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Bookmark, ChevronRight, Search, Check, ArrowLeft } from "lucide-react";
 import { tr } from "../Practice";
 import PersonalTopics from "./PersonalTopics";
@@ -6,6 +6,13 @@ import { Challenge } from "../Workshop";
 import { useLearning } from "./contract";
 import { categories, decode, link, localCatalog, type Entry } from "./catalog";
 import { emptyAcademy, newLesson, storeLesson, type LessonState } from "../../application/academy";
+import {
+  recordSubject,
+  connections,
+  subjectCards,
+  type ConnectionList,
+} from "../../application/subject-review";
+import { subjectVersion } from "../../application/personal-academy";
 import type { Exercise } from "../../domain/courses";
 import type { Report } from "../../domain/learning";
 import type { Base } from "../Setup";
@@ -16,7 +23,66 @@ const Player = lazy(() => import("./ExercisePlayer"));
 type Props = Base & { slug?: string; rows: Report[]; start: (items: Exercise[], mode: "recall") => void };
 type CourseProps = Props & { id: string; local?: Entry };
 
-function Course({ p, change, go, id, local, start }: CourseProps) {
+type RelatedProps = Pick<Props, "p" | "rows" | "start"> & { id?: string };
+function Related({ p, rows, start, id }: RelatedProps) {
+  const t = tr(p.lang);
+  const data = useMemo(() => ({ rows, lines: p.lines, analyses: p.analyses }), [rows, p.lines, p.analyses]);
+  const [result, setResult] = useState<{ data: typeof data; items: ConnectionList }>();
+  useEffect(() => {
+    const iterator = connections(data.lines, data.analyses, data.rows);
+    let timer = 0;
+    const collect = () => {
+      const deadline = performance.now() + 8;
+      do {
+        const v = iterator.next();
+        if (v.done) {
+          setResult({ data, items: v.value });
+          return;
+        }
+      } while (performance.now() < deadline);
+      timer = window.setTimeout(collect, 8);
+    };
+    timer = window.setTimeout(collect, 0);
+    return () => clearTimeout(timer);
+  }, [data]);
+  if (result?.data !== data)
+    return <progress aria-label={t("Finding related positions", "Buscando posiciones relacionadas")} />;
+  const items = result.items.filter((x) => !id || x.subject.id === id);
+  if (!items.length)
+    return id ? null : (
+      <p>{t("No related decisions in this selection.", "Sin decisiones relacionadas en esta selección.")}</p>
+    );
+  return (
+    <div className="stack academy-related">
+      {items.map(({ subject, repertoire, mistake }) => (
+        <section className="stack" key={subject.id}>
+          {!id && (
+            <a className="jump14" href={"#" + link(subject.id)}>
+              <span>
+                {subject.title[p.lang]}
+                <small>{categories[subject.category][p.lang]}</small>
+              </span>
+              <ChevronRight />
+            </a>
+          )}
+          {mistake && (
+            <button onClick={() => start([mistake], "recall")}>
+              {t("Retry a decision from your games", "Reintentar una decisión de tus partidas")} ·{" "}
+              {mistake.detail[p.lang]}
+            </button>
+          )}
+          {repertoire && (
+            <button onClick={() => start([repertoire], "recall")}>
+              {t("Practice your repertoire", "Practicar tu repertorio")} · {repertoire.title[p.lang]}
+            </button>
+          )}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function Course({ p, change, go, id, local, start, rows }: CourseProps) {
   const t = tr(p.lang);
   const data = p.academy ?? emptyAcademy;
   const existing = data.sessions.find((s) => s.id === id);
@@ -63,14 +129,22 @@ function Course({ p, change, go, id, local, start }: CourseProps) {
       </div>
     );
   const state = existing?.version === lesson.version ? existing : newLesson(lesson, Date.now());
-  const save = (s: LessonState) =>
-    change({ lastWorkout: "academy", academy: storeLesson(data, s, Date.now()) });
+  const save = (s: LessonState) => {
+    const q = playable?.exercises[state.index];
+    const record = q ? recordSubject(p.study, q.id, state, s) : undefined;
+    change({
+      lastWorkout: "academy",
+      academy: storeLesson(data, record?.state ?? s, Date.now()),
+      ...(record ? { study: record.study } : {}),
+    });
+  };
   const total = local?.count ?? playable?.exercises.length ?? 0;
   const jump = (index: number) =>
     save({
       ...state,
       index,
       attempts: [],
+      assessed: [],
       hints: 0,
       moves: [],
       draft: undefined,
@@ -80,7 +154,11 @@ function Course({ p, change, go, id, local, start }: CourseProps) {
       done: false,
     });
   const saved = playable?.exercises.flatMap((q, i) => (state.saved?.includes(q.id) ? [i] : [])) ?? [];
-  if (state.done || state.index >= total)
+  if (state.done || state.index >= total) {
+    const subject = lesson.version === subjectVersion;
+    const cards = subject ? subjectCards(id, p.study) : [];
+    const dueAt = cards.length ? +cards[0].card.dueAt : state.dueAt;
+    const due = cards.filter((c) => +c.card.dueAt <= Date.now()).map((c) => c.exercise);
     return (
       <div className="academy stack">
         {back}
@@ -97,11 +175,17 @@ function Course({ p, change, go, id, local, start }: CourseProps) {
             {t("Mastery", "Dominio")} · {state.mastery}%
           </p>
         )}
-        {state.dueAt !== undefined && (
+        {dueAt !== undefined && (
           <p>
-            {t("Next review", "Próximo repaso")} · {new Date(state.dueAt).toLocaleString(p.lang)}
+            {t("Next review", "Próximo repaso")} · {new Date(dueAt).toLocaleString(p.lang)}
           </p>
         )}
+        {due.length > 0 && (
+          <button onClick={() => start(due, "recall")}>
+            {t("Review now", "Repasar ahora")} · {due.length}
+          </button>
+        )}
+        {subject && <Related p={p} rows={rows} id={id} start={start} />}
         <button className="primary" onClick={exit}>
           {t("All topics", "Ver todos los temas")}
         </button>
@@ -113,6 +197,7 @@ function Course({ p, change, go, id, local, start }: CourseProps) {
         <button onClick={() => jump(0)}>{t("Replay lesson", "Repetir lección")}</button>
       </div>
     );
+  }
   if (local?.mode)
     return (
       <div className="workshop stack academy">
@@ -167,6 +252,7 @@ function Browser({ p, rows, change, go, start, items }: Props & { items: Entry[]
   const t = tr(p.lang);
   const [query, search] = useState("");
   const [only, bookmarks] = useState(false);
+  const [related, expandRelated] = useState(false);
   const [limit, more] = useState(18);
   const data = p.academy ?? emptyAcademy;
   const { filter, difficulty, saved, sessions } = data;
@@ -179,8 +265,12 @@ function Browser({ p, rows, change, go, start, items }: Props & { items: Entry[]
   const canAssess = useLearning("evaluateStudentMove").available;
   const canPlay = canGenerate && canAssess;
   const list: Entry[] = [
+    ...(canPlay
+      ? (provider.data?.lessons
+          .filter((l) => !l.id.startsWith("local-"))
+          .map((l) => (l.version === subjectVersion ? { ...l, count: 3 } : l)) ?? [])
+      : []),
     ...items,
-    ...(canPlay ? (provider.data?.lessons.filter((l) => !l.id.startsWith("local-")) ?? []) : []),
   ];
   const byId = new Map(list.map((l) => [l.id, l]));
   const progress = new Map([...sessions].reverse().map((s) => [s.id, s]));
@@ -284,6 +374,13 @@ function Browser({ p, rows, change, go, start, items }: Props & { items: Entry[]
           <Bookmark size={19} fill={only ? "currentColor" : "none"} />
         </button>
       </div>
+      {provider.data?.lessons.some((l) => l.version === subjectVersion) &&
+        (!!p.lines.length || rows.some((row) => row.errors.length > 0)) && (
+          <details onToggle={(e) => expandRelated(e.currentTarget.open)}>
+            <summary>{t("Lessons linked to your play", "Lecciones vinculadas a tu juego")}</summary>
+            {related && <Related p={p} rows={rows} start={start} />}
+          </details>
+        )}
       <PersonalTopics p={p} rows={rows} go={go} change={change} />
       {sessions.some((s) => byId.has(s.id)) && (
         <details>
@@ -306,8 +403,8 @@ function Browser({ p, rows, change, go, start, items }: Props & { items: Entry[]
           {only
             ? t("No saved lessons here.", "No hay lecciones guardadas para este filtro.")
             : t(
-                "No available lessons match. Local exercises do not have a difficulty rating.",
-                "No hay lecciones disponibles para esta selección. Los ejercicios locales no tienen nivel asignado.",
+                "No lessons match these filters. Try a different topic or level.",
+                "No hay lecciones con estos filtros. Prueba otro tema o nivel.",
               )}
         </p>
       )}
