@@ -272,27 +272,58 @@ export type OpeningCoverage = {
   engineSupported: number;
 };
 /** Counts unique prefixes, so shared first moves are not counted once per line. */
-export function openingCoverage(
+export type PrefixCoverage = {
+  key: string;
+  provenance: Provenance;
+  uncertain: boolean;
+  engineSupported: boolean;
+};
+const rank: Record<Provenance, number> = {
+  "human-reviewed": 3,
+  "agent-authored": 2,
+  "rule-based": 1,
+  missing: 0,
+};
+/** One entry per move sequence, with its best provenance. Lists from separate runs can be merged. */
+export function mergeCoverage(notes: Iterable<PrefixCoverage>): PrefixCoverage[] {
+  const seen = new Map<string, PrefixCoverage>();
+  for (const n of notes) {
+    const old = seen.get(n.key);
+    seen.set(
+      n.key,
+      old
+        ? {
+            ...(rank[n.provenance] > rank[old.provenance] ? n : old),
+            uncertain: n.uncertain || old.uncertain,
+            engineSupported: n.engineSupported || old.engineSupported,
+          }
+        : n,
+    );
+  }
+  return [...seen.values()];
+}
+export function prefixCoverage(
   lines: readonly CatalogLine[],
   profiles: readonly OpeningProfile[],
   level: LevelProfile,
-): OpeningCoverage {
-  const seen = new Map<string, MoveNote>();
+): PrefixCoverage[] {
   const cache = new Map<string, MoveExplanation>();
-  const rank: Record<Provenance, number> = {
-    "human-reviewed": 3,
-    "agent-authored": 2,
-    "rule-based": 1,
-    missing: 0,
-  };
-  for (const line of lines)
-    for (const n of annotateLine(line, matchProfile(profiles, line.name), level, cache)) {
-      const key = line.moves.slice(0, n.ply + 1).join(" ");
-      const old = seen.get(key);
-      if (!old || rank[n.provenance] > rank[old.provenance])
-        seen.set(key, { ...n, uncertain: n.uncertain || !!old?.uncertain });
-    }
-  const notes = [...seen.values()];
+  return mergeCoverage(
+    lines.flatMap((line) =>
+      annotateLine(line, matchProfile(profiles, line.name), level, cache).map((n) => ({
+        key: line.moves.slice(0, n.ply + 1).join(" "),
+        provenance: n.provenance,
+        uncertain: !!n.uncertain,
+        engineSupported: !!n.engineSupported,
+      })),
+    ),
+  );
+}
+export function openingCoverage(
+  lines: readonly CatalogLine[],
+  profiles: readonly OpeningProfile[],
+  notes: readonly PrefixCoverage[],
+): OpeningCoverage {
   const families = unique(lines.map((l) => l.name.split(":")[0]));
   const count = (p: Provenance) => notes.filter((n) => n.provenance === p).length;
   return {

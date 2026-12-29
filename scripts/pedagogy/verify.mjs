@@ -82,14 +82,12 @@ async function evidenceFor(e) {
       hash,
       method: "engine",
       depth: r.depth,
-      lines: lines
-        .slice(0, 5)
-        .map(({ san, cp, mate, pv }) => ({
-          san,
-          cp,
-          ...(mate === undefined ? {} : { mate }),
-          pv: pv.slice(0, 6),
-        })),
+      lines: lines.slice(0, 5).map(({ san, cp, mate, pv }) => ({
+        san,
+        cp,
+        ...(mate === undefined ? {} : { mate }),
+        pv: pv.slice(0, 6),
+      })),
       equals: lines.filter((l) => !e.solutions.includes(l.san) && loss(l) < 0.05).map((l) => l.san),
     };
   }

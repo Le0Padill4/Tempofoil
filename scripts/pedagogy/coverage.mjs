@@ -2,16 +2,38 @@
 // node scripts/pedagogy/coverage.mjs [--write | --check]
 import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { Worker } from "node:worker_threads";
 import { atlas } from "../../src/infrastructure/eco.ts";
 import { positionKey } from "../../src/domain/eco.ts";
 import { levelProfile } from "../../src/domain/pedagogy/level.ts";
-import { openingCoverage } from "../../src/domain/pedagogy/opening-lesson.ts";
+import { mergeCoverage, openingCoverage } from "../../src/domain/pedagogy/opening-lesson.ts";
 import { allConceptIds } from "../../src/domain/pedagogy/concept.ts";
 import { loadContent } from "../../src/infrastructure/pedagogy/content.ts";
 
 const file = "docs/learning-engine/coverage.json";
 const content = await loadContent();
-const openings = openingCoverage(atlas, content.openings, levelProfile(1200));
+// Lines that share their first moves go to the same worker, so it can reuse their explanations.
+const WORKERS = 4;
+const groups = Object.values(Object.groupBy(atlas, (l) => l.moves.slice(0, 4).join(" ")));
+const shards = Array.from({ length: WORKERS }, () => ({ size: 0, lines: [] }));
+for (const g of groups.sort((a, b) => b.length - a.length)) {
+  const least = shards.reduce((a, b) => (b.size < a.size ? b : a));
+  least.size += g.reduce((n, l) => n + l.moves.length, 0);
+  least.lines.push(...g);
+}
+const parts = await Promise.all(
+  shards.map(
+    ({ lines }) =>
+      new Promise((resolve, reject) => {
+        const worker = new Worker(new URL("./coverage-worker.mjs", import.meta.url), {
+          workerData: { lines, profiles: content.openings, level: levelProfile(1200) },
+        });
+        worker.once("message", resolve);
+        worker.once("error", reject);
+      }),
+  ),
+);
+const openings = openingCoverage(atlas, content.openings, mergeCoverage(parts.flat()));
 const exercises = content.lessons.flatMap((l) => l.exercises);
 const count = (items) =>
   Object.fromEntries([...new Set(items)].sort().map((k) => [k, items.filter((x) => x === k).length]));
