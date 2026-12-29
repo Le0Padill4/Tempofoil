@@ -1,49 +1,40 @@
-# Tempofoil · 1.8.0-rc.1 · Revisión local
+# Tempofoil · Academia personal de ajedrez
 
-Aprende aperturas, revisa partidas terminadas y vuelve a jugar las posiciones que te costaron puntos. El tablero, la evaluación de Stockfish y los repasos funcionan en tu dispositivo. Puedes entrenar como invitado, en español o inglés, sin suscripción ni claves privadas.
+Aprende una apertura desde la primera jugada, practica contra distintas respuestas y revisa tus partidas terminadas. Puedes hacerlo como invitado en español e inglés. El análisis y las explicaciones se ejecutan en el dispositivo sin servicios de IA de pago.
 
-[Informe y pruebas](docs/V18-DELIVERY.md) · [Matriz de funciones](docs/V18-STATUS.md) · [Comparación visual](docs/v18/README.md) · [Contrato educativo](docs/LEARNING-ENGINE-CONSUMER-CONTRACT.md) · [Migración](docs/V18-MIGRATION.md)
+[Entrega y resultados](docs/PERSONAL-DELIVERY.md) · [Cobertura consultable](docs/personal/coverage.html) · [Datos por secuencia](docs/personal/coverage.json) · [Antes y después](docs/personal/VISUAL.md) · [Verificación](docs/PERSONAL-STATUS.md)
 
-![Inicio para escritorio](docs/v18/img/desktop.png)
+![Lección de la Italiana](docs/personal/images/italiana-1440.png)
 
-**Empieza en Hoy.** Si dejas una actividad pendiente, retómala con su posición y sus pistas. En Aprender → Academia puedes buscar temas y marcar lecciones. En Partidas, abre un error, inténtalo sin pistas o consulta la continuación del motor. En Progreso → Comunidad puedes descubrir repertorios públicos. Para añadir amigos, crea una cuenta local en Ajustes. La visibilidad y la publicación son voluntarias.
+- **Hoy** propone un plan de 5, 10, 15 o 30 minutos. Puedes recuperar una lección pausada.
+- **Aperturas** permite elegir el color. Abre **Lección completa hasta el medio juego** en la ficha de una variante. En **Aprender** puedes mover o pedir una demostración. La respuesta rival es automática y admite pausa. **Practicar** oculta la solución. **Variantes** compara el primer desvío, **Respuestas aleatorias** alterna ramas del rival y **Medio juego** acepta continuaciones respaldadas por el motor. Puedes girar el tablero sin cambiar el bando que entrenas.
+- **Mis partidas** importa un PGN o las partidas públicas terminadas de Chess.com y Lichess. Reintenta el error desde la posición anterior y compara tu jugada con la del motor. Puedes guardar la posición para el repaso.
+- **Progreso** recoge la actividad, las decisiones recordadas y la aplicación en partidas posteriores cuando hay datos. La Academia complementa el repertorio y los errores con diez materias.
 
-El catálogo y el taller incluidos funcionan sin el nuevo motor educativo. Los patrones, la ruta y los ejercicios adicionales requieren las funciones revisadas de Soaks. Los retos puntuados y las tablas permanecen desactivados en la aplicación entregada. [Estado de integración](docs/LEONARDO-INTEGRATION-STATUS.md).
-
-**Aprende, recuerda, aplica y continúa.** Aprende el motivo de cada movimiento, juega de memoria y responde a variantes del rival. Tras la apertura puedes seguir contra Stockfish, comparar planes y ver si usaste lo aprendido en partidas posteriores. La preparación se calcula por color. El repertorio muestra la primera posición que no habías preparado y permite guardar tu propia respuesta.
-
-| Guía | Revisión de una oportunidad de mate | Aplicación en otra partida |
-|---|---|---|
-|![Lección guiada](docs/v1/guided.png)|![Dama en f7](docs/v1/mate.png)|![Comparación](docs/v1/transfer.png)|
-
-Esta rama es un candidato de revisión. Para combinar el progreso de dos dispositivos se necesita el servidor Node con SQLite persistente. La versión estática trabaja en el dispositivo. La importación pública de Chess.com no autentica al titular. El acceso OAuth depende de aprobación externa. La práctica sin red requiere descargar los recursos en Ajustes. Consulta [cuentas](docs/V08-SYNC.md), [limitaciones](docs/V08.md) y [operación](docs/operations.md).
-
-[Entrenador de aperturas y capturas](docs/coach/README.md) · [Investigación](docs/coach/research.md) · [Galería y pruebas](docs/platform/README.md) · [Catálogo](docs/eco.md) · [Motor](docs/engine.md) · [Arquitectura](docs/architecture.md) · [Datos públicos y PGN](docs/providers.md)
-
-![La Italiana en Tempofoil con la barra de evaluación, las casillas que controla el alfil y el recorrido de práctica](docs/coach/chromium-1440-why.png)
+La base histórica es 1.8.0-rc.1. La edición personal integra su propio motor educativo. El contenido social queda fuera de la compilación normal. El servidor Node permite copias y sincronización privada opcionales. La variante estática conserva los datos en el dispositivo.
 
 ## Ejecutar desde el código fuente
 
 Instala Node.js 24 con npm y Git. El entorno de referencia usa Node 24.14.0.
 
 ```sh
-# Desde la raíz de la copia local de la rama feature/leonardo-app-v14-v18
+# Desde la raíz de la copia local de la rama feature/personal-academy
 git branch --show-current
 npm ci
 npm run demo:v1
 npm run build
-PORT=5499 DATA_DIR="$PWD/data/local18" npm start
+PORT=5511 DATA_DIR="$PWD/data/personal" npm start
 ```
 
-Abre [Tempofoil en tu navegador](http://127.0.0.1:5499/). Usa Ctrl+C para cerrar el servidor. El primer arranque crea la base SQLite en `data/local18/`. Node puede mostrar un aviso sobre el módulo experimental SQLite. El enlace local funciona en el equipo que ejecuta el servidor. Los comandos anteriores solo levantan el servidor local.
+Abre [Tempofoil en tu navegador](http://127.0.0.1:5511/). Usa Ctrl+C para cerrar el servidor. El primer arranque crea la base SQLite en `data/personal/`. Node puede mostrar un aviso sobre el módulo experimental SQLite. El enlace local funciona en el equipo que ejecuta el servidor. Los comandos anteriores solo levantan el servidor local.
 
 ### Demostración interactiva
 
-Abre [el recorrido con ocho partidas sintéticas](http://127.0.0.1:5499/?tour=1#rating). Elige el Elo y pulsa Continuar. El recorrido vive en memoria y se reinicia al recargar. Espera a que Stockfish analice los ejemplos, revisa el mate omitido, prueba una variante y abre los indicadores de 7, 30 y 90 días. En el encabezado puedes regresar al índice de ejercicios. El perfil habitual queda separado.
+Abre [el recorrido con ocho partidas sintéticas](http://127.0.0.1:5511/?tour=1#rating). Elige el Elo y pulsa Continuar. El recorrido vive en memoria y se reinicia al recargar. Espera a que Stockfish analice los ejemplos, revisa el mate omitido, prueba una variante y abre los indicadores de 7, 30 y 90 días. En el encabezado puedes regresar al índice de ejercicios. El perfil habitual queda separado.
 
 [Compara las pantallas de 1.3 y 1.4](docs/v14/README.md). Abre [la galería anterior](docs/v13/index.html) desde tu copia local para comparar seis pantallas de RC1 y 1.3 en móvil y escritorio y explorar las vistas nuevas. En GitHub puedes consultar [las imágenes](docs/v13/img).
 
-Consulta [las guías](docs/DOSSIERS.md), [el taller](docs/WORKSHOP.md), [la ruta](docs/LEARNING-PATH.md), [el entrenador](docs/PERSONAL-COACH.md), [la preparación](docs/PREPARATION-EXPLORER.md), [los enlaces de repertorio](docs/REPERTOIRE-SHARING.md) y [la sincronización opcional](docs/AUTOMATIC-SYNC.md). Las cuentas requieren Node y almacenamiento persistente. Antes de actualizar exporta el perfil y respalda el volumen. La entrada pública no autentica al titular. Para probar OAuth de Lichess hace falta [configurar el servidor HTTPS](docs/ARCHITECTURE-DECISIONS.md).
+Consulta [las guías](docs/DOSSIERS.md), [el taller](docs/WORKSHOP.md), [la ruta](docs/LEARNING-PATH.md), [el entrenador](docs/PERSONAL-COACH.md), [la preparación](docs/PREPARATION-EXPLORER.md), [el currículo profundo](docs/UNDERSTANDING.md) y [la sincronización opcional](docs/AUTOMATIC-SYNC.md). Las cuentas requieren Node y almacenamiento persistente. Antes de actualizar exporta el perfil y respalda el volumen. La entrada pública no autentica al titular. Para probar OAuth de Lichess hace falta [configurar el servidor HTTPS](docs/ARCHITECTURE-DECISIONS.md).
 
 ### Demostración con un archivo PGN
 
@@ -51,7 +42,7 @@ Usa un perfil de navegador nuevo para mantener separados los datos de prueba. El
 
 1. Elige 1200 y rápidas. En **Partidas → Pegar PGN → Archivo PGN** abre el archivo generado, elige blancas y pulsa **Importar PGN**. El jugador de prueba es Nube.
 2. Una vez terminado el análisis, abre la partida contra Sol. En **Revisión**, toca 4.Qd1, compara **Antes** y **Tu jugada**, luego elige **Ver mejor jugada**. Vuelve a la partida y toca **Reintentar** para mover la dama de h5 a f7.
-3. Busca el mate contra Luna. Compara los dos órdenes que llevan a la Caro-Kann del avance contra Jade y Cobre. Explora **Aprender → Mi repertorio → Huecos** y guarda una respuesta.
+3. Busca el mate contra Luna. Compara los dos órdenes que llevan a la Caro-Kann del avance contra Jade y Cobre. Explora **Aperturas → Mi repertorio → Huecos** y guarda una respuesta.
 4. Para ver la transferencia de una lección a una partida posterior, ejecuta `npx playwright test e2e/v06.spec.ts --headed` tras instalar Chromium. El reloj de esa prueba está controlado. Los PGN fijos de la demo no demuestran aprendizaje posterior.
 
 ### Primer recorrido
@@ -59,11 +50,15 @@ Usa un perfil de navegador nuevo para mantener separados los datos de prueba. El
 1. Indica tu ritmo y Elo o elige **No sé mi Elo**. Puedes cambiar el idioma en esta pantalla.
 2. Introduce un usuario público de Chess.com, carga un PGN de partidas terminadas o entra como invitado. Para explorar datos de ejemplo entra en **Partidas → Cargar demo**.
 3. Si importas partidas, deja la pestaña abierta para ver el avance del análisis local. Puedes pausar, reanudar o abrir una partida. Espera a que termine el guardado antes de cerrar la pestaña.
-4. En **Partidas → Ver mi informe**, compara lo que juegas con lo que te juegan. Elige color, variantes y tiempo de práctica. En **Aprender → Aperturas** busca `B12` o `1.e4 c6 2.d4 d5 3.e5` y prueba una lección, memoria o una decisión sobre el tablero.
+4. En **Partidas → Ver mi informe**, compara lo que juegas con lo que te juegan. Elige color, variantes y tiempo de práctica. En **Aperturas** busca `B12` o `1.e4 c6 2.d4 d5 3.e5` y prueba una lección, memoria o una decisión sobre el tablero.
 5. Abre una partida analizada. Selecciona una categoría en **Resumen** o toca un punto del gráfico. En **Revisión** intenta corregir el error y guárdalo. Usa **Análisis** para comparar alternativas sin alterar la partida.
 6. Vuelve a **Hoy** para el repaso espaciado. Los aciertos sin ayuda en ejercicios nuevos o vencidos suman XP. Puedes repetir tantas veces como quieras.
 
 Desde **Hoy**, inicia la sesión y elige **Aprender esta apertura** para iniciar una lección sobre la posición diaria. También puedes ir a **Aperturas**, elegir variante y color, y pulsar **Lección guiada**. Comprueba la idea en el tablero, repite sin pistas y usa **Aplicar lo aprendido** para afrontar una respuesta distinta del rival cuando haya una disponible. La barra sitúa la ventaja junto al color que la tiene. El signo positivo favorece a las blancas.
+
+### Estudio completo y curso breve
+
+Cada secuencia tiene una lección completa para ambos bandos. Las 3.865 secuencias oficiales se conservan en su orden exacto. Se añaden tres ejemplos didácticos separados. Las cifras del curso breve que aparecen abajo corresponden solo al tramo de catálogo. Para llegar al medio juego, abre [la Italiana con blancas](http://127.0.0.1:5511/#study/f21db3f039822f3d/w) o [con negras](http://127.0.0.1:5511/#study/f21db3f039822f3d/b). Para trabajar sin red, abre [Descargas](http://127.0.0.1:5511/#packages), filtra o elige todos los paquetes y pulsa **Descargar y verificar**.
 
 ### Aprende con blancas
 
@@ -109,7 +104,7 @@ Para comprobar las cinco tablas con un segundo motor de reglas, instala `chess==
 
 Para instalarla, abre un origen HTTPS autorizado en Safari, toca Compartir y selecciona Añadir a pantalla de inicio. Abre el icono con red, consulta los recursos en Ajustes y comprueba su disponibilidad antes de desconectarte. Para actualizar conserva el mismo icono y origen y elige **Ajustes → Actualizar a la última versión**. La copia de seguridad JSON es recomendable antes de cambiar de dispositivo.
 
-La dirección 127.0.0.1 del ejemplo sirve en el equipo que ejecuta Node. La versión 1.8 se entrega localmente. El icono instalado desde el sitio público seguirá recibiendo las versiones de ese sitio.
+La dirección 127.0.0.1 del ejemplo sirve en el equipo que ejecuta Node. La edición personal se entrega localmente. El icono instalado desde el sitio público seguirá recibiendo las versiones de ese sitio.
 
 ## Datos, motor y límites
 
@@ -131,6 +126,8 @@ No hacen falta variables de entorno. [La plantilla](.env.example) documenta las 
 npx playwright install chromium webkit
 npm run check
 npm run catalog:check
+npm run study:check
+npm run study:performance
 npm run coach:check
 node scripts/independent-catalog.mjs
 npm run verify:v1
@@ -145,6 +142,7 @@ En Linux, Playwright puede necesitar `npx playwright install --with-deps chromiu
 
 ## Documentación y atribución
 
+- [Procedencia y licencias de las partidas](docs/PERSONAL-SOURCES.md), [método de análisis](docs/PERSONAL-REVIEW.md), [patrones personales](docs/PERSONAL-PATTERNS.md) y [auditoría de ajedrez](docs/PERSONAL-AUDIT.md).
 - [Capas y persistencia](docs/architecture.md), [repertorios](docs/repertoire.md), [operación local](docs/operations.md) y [actualización o reversión del catálogo](docs/eco.md).
 - [Investigación comparativa](docs/platform/research.md) y [registro de implementación](docs/platform/checklist.md). Los documentos de diseño inicial y aceptación anterior se conservan como antecedentes.
 - [Licencias y atribuciones](docs/licenses.md), [avisos de dependencias](docs/notices/dependencies.txt), [GPLv3 del motor](docs/notices/Stockfish-GPL-3.0.txt) y [fuentes correspondientes con red NNUE](scripts/engine-source.tar.gz). El repositorio público no concede por sí mismo una licencia adicional sobre el código original.
