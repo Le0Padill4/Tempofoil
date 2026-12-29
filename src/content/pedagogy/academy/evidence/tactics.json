@@ -1,0 +1,6330 @@
+{
+ "example:tactics-fork/example-royal-fork": {
+  "hash": "[\"4q3/6pk/4p2p/3p4/3Pn1Q1/8/7P/6RK b - - 7 46\",[\"Nf2+\",\"Kg2\",\"Nxg4\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-fork/demo": {
+  "hash": "[\"8/8/p7/Qpk1K3/1n6/8/1P6/8 b - - 9 59\",[\"Nc6+\",\"Kf6\",\"Nxa5\"],null]",
+  "method": "engine"
+ },
+ "tactics-fork/g-queen-and-king": {
+  "hash": "v-2d427a16a8f9a2f2",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Ne7+",
+    "cp": 555,
+    "pv": [
+     "Ne7+",
+     "Kf8",
+     "Nxc6",
+     "bxc6",
+     "Rxa1",
+     "Ng7"
+    ]
+   },
+   {
+    "san": "Rxa1",
+    "cp": -488,
+    "pv": [
+     "Rxa1",
+     "Rxd5",
+     "b5",
+     "Qd6",
+     "Qxd5",
+     "Qxd5"
+    ]
+   },
+   {
+    "san": "b5",
+    "cp": -508,
+    "pv": [
+     "b5",
+     "Qe6",
+     "Rxa1",
+     "Rxd5",
+     "Qxd5",
+     "Qxd5"
+    ]
+   },
+   {
+    "san": "Qf4",
+    "cp": -563,
+    "pv": [
+     "Qf4",
+     "Qd6",
+     "Qxd6",
+     "Rxd6",
+     "Rxa1",
+     "Rbd8"
+    ]
+   },
+   {
+    "san": "Qg3",
+    "cp": -565,
+    "pv": [
+     "Qg3",
+     "Bf6",
+     "g5",
+     "Rxd5",
+     "cxd5",
+     "Qc8"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-fork/i-loose-bishop": {
+  "hash": "v-d8d5172826bf3434",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Nb4+",
+    "cp": 263,
+    "pv": [
+     "Nb4+",
+     "Kc4",
+     "Nxa2",
+     "c5",
+     "Nc1",
+     "b4"
+    ]
+   },
+   {
+    "san": "h5",
+    "cp": -323,
+    "pv": [
+     "h5",
+     "Bb3",
+     "Nb4+",
+     "Kd6",
+     "hxg6",
+     "c5"
+    ]
+   },
+   {
+    "san": "f5",
+    "cp": -367,
+    "pv": [
+     "f5",
+     "Bb3",
+     "Nf4+",
+     "Kd6",
+     "Bxb3",
+     "axb3"
+    ]
+   },
+   {
+    "san": "Kg4",
+    "cp": -383,
+    "pv": [
+     "Kg4",
+     "Bb3",
+     "Bxb3+",
+     "axb3",
+     "Kg5",
+     "Bxc3"
+    ]
+   },
+   {
+    "san": "Kf3",
+    "cp": -390,
+    "pv": [
+     "Kf3",
+     "Bb3",
+     "Bxb3+",
+     "axb3",
+     "Nb4+",
+     "Kd6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-fork/i-rook-fork": {
+  "hash": "v-55fb07c96688c97f",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rg5+",
+    "cp": 479,
+    "pv": [
+     "Rg5+",
+     "Kf7",
+     "Rxg4",
+     "Ra6",
+     "a3",
+     "Ra5"
+    ]
+   },
+   {
+    "san": "Ra5",
+    "cp": -52,
+    "pv": [
+     "Ra5",
+     "Bf3",
+     "Rxa7",
+     "Kg7",
+     "Ra4",
+     "Rd1+"
+    ]
+   },
+   {
+    "san": "Rc5",
+    "cp": -168,
+    "pv": [
+     "Rc5",
+     "Bf3",
+     "b4",
+     "Rf6",
+     "Kb2",
+     "Rf4"
+    ]
+   },
+   {
+    "san": "c4",
+    "cp": -177,
+    "pv": [
+     "c4",
+     "Kf7",
+     "b3",
+     "Kf6",
+     "Rg5",
+     "Bd7"
+    ]
+   },
+   {
+    "san": "b3",
+    "cp": -181,
+    "pv": [
+     "b3",
+     "Bd7",
+     "c4",
+     "Kf7",
+     "h5",
+     "Kf6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-fork/i-same-rank": {
+  "hash": "v-7707d8c73d27c411",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rc3+",
+    "cp": -292,
+    "pv": [
+     "Rc3+",
+     "Kb2",
+     "Rxd3",
+     "Ra6+",
+     "Kd5",
+     "Kc1"
+    ]
+   },
+   {
+    "san": "Kd6",
+    "cp": 95,
+    "pv": [
+     "Kd6",
+     "Ra6+",
+     "Kd7",
+     "Ra4",
+     "Rc3+",
+     "Kb2"
+    ]
+   },
+   {
+    "san": "Nd2+",
+    "cp": 152,
+    "pv": [
+     "Nd2+",
+     "Kb4",
+     "Nf1",
+     "Ra6+",
+     "Kf5",
+     "a4"
+    ]
+   },
+   {
+    "san": "Rh8",
+    "cp": 153,
+    "pv": [
+     "Rh8",
+     "Nc5+",
+     "Nxc5+",
+     "Rxc5",
+     "Rb8+",
+     "Kc3"
+    ]
+   },
+   {
+    "san": "g5",
+    "cp": 156,
+    "pv": [
+     "g5",
+     "Kb4",
+     "Rd8",
+     "Nc5+",
+     "Nxc5",
+     "Rxc5"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-fork/a-fork-first": {
+  "hash": "v-545b30dc67b167a4",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Ne2+",
+    "cp": -339,
+    "pv": [
+     "Ne2+",
+     "Kg2",
+     "Nxd4",
+     "Rd1",
+     "Nc6",
+     "Bxf6"
+    ]
+   },
+   {
+    "san": "Kxh8",
+    "cp": 552,
+    "pv": [
+     "Kxh8",
+     "Rd7",
+     "Re8",
+     "Ra1",
+     "h5",
+     "Kg2"
+    ]
+   },
+   {
+    "san": "Kf7",
+    "cp": 602,
+    "pv": [
+     "Kf7",
+     "Rd7+",
+     "Kf8",
+     "Bxf6",
+     "Ne4",
+     "Bh8"
+    ]
+   },
+   {
+    "san": "a5",
+    "cp": 602,
+    "pv": [
+     "a5",
+     "Bxf6",
+     "Rxf6",
+     "Re1",
+     "Kg7",
+     "Kg2"
+    ]
+   },
+   {
+    "san": "h6",
+    "cp": 603,
+    "pv": [
+     "h6",
+     "Bxf6",
+     "Rxf6",
+     "Re1",
+     "Rf7",
+     "Rd3"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-fork/t-pawn-ending": {
+  "hash": "v-5aa4c88e8246c52e",
+  "method": "tablebase",
+  "verdict": "win",
+  "equals": []
+ },
+ "example:tactics-pin/example-attack-the-pinned": {
+  "hash": "[\"r3k2r/ppp2ppp/2n5/1B6/3P4/8/PPP2PPP/R3K2R w KQkq - 0 1\",[\"d5\",\"O-O\",\"dxc6\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-pin/example-pin-the-queen": {
+  "hash": "[\"8/8/5qk1/3PR3/3PK3/8/8/8 w - - 11 45\",[\"Re6\",\"Kg7\",\"Rxf6\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-pin/demo": {
+  "hash": "[\"1k2r3/1pp2ppp/pq1b4/8/8/PNQB3P/2P2PP1/K2R4 b - - 0 24\",[\"Be5\",\"Qxe5\",\"Rxe5\"],null]",
+  "method": "engine"
+ },
+ "tactics-pin/g-open-file": {
+  "hash": "v-c18f66d6abe74cda",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Re8",
+    "cp": -507,
+    "pv": [
+     "Re8",
+     "Qxe8",
+     "Rxe8+",
+     "Kd2",
+     "b4",
+     "Bd4"
+    ]
+   },
+   {
+    "san": "Rc4",
+    "cp": 439,
+    "pv": [
+     "Rc4",
+     "O-O-O",
+     "Qxa2",
+     "Bd4",
+     "Rxd4",
+     "Qxd4"
+    ]
+   },
+   {
+    "san": "Qc7",
+    "cp": 477,
+    "pv": [
+     "Qc7",
+     "Qg5+",
+     "Qg7",
+     "Qxg7+",
+     "Kxg7",
+     "O-O-O"
+    ]
+   },
+   {
+    "san": "Ng6",
+    "cp": 597,
+    "pv": [
+     "Ng6",
+     "Qe6+",
+     "Kh7",
+     "h5",
+     "Ne5",
+     "Qf5+"
+    ]
+   },
+   {
+    "san": "Rxc3",
+    "cp": 610,
+    "pv": [
+     "Rxc3",
+     "Qxc3",
+     "b4",
+     "Qc5",
+     "Qa4",
+     "Qc6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-pin/i-long-diagonal": {
+  "hash": "v-5f3277a0a6f0b666",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Bh6",
+    "cp": -657,
+    "pv": [
+     "Bh6",
+     "Nb5",
+     "Bxd2+",
+     "Rxd2",
+     "Qh4",
+     "Rd3"
+    ]
+   },
+   {
+    "san": "Rf8",
+    "cp": 9,
+    "pv": [
+     "Rf8",
+     "Kb1",
+     "Bh6",
+     "Qe2",
+     "Qf7",
+     "Qc4"
+    ]
+   },
+   {
+    "san": "Qh4",
+    "cp": 14,
+    "pv": [
+     "Qh4",
+     "Kb1",
+     "Bh6",
+     "Qe2",
+     "Rf8",
+     "f3"
+    ]
+   },
+   {
+    "san": "a6",
+    "cp": 25,
+    "pv": [
+     "a6",
+     "Kb1",
+     "Bh6",
+     "Qe2",
+     "Rf8",
+     "f3"
+    ]
+   },
+   {
+    "san": "Kb8",
+    "cp": 37,
+    "pv": [
+     "Kb8",
+     "Kb1",
+     "Nf6",
+     "Bb5",
+     "Nd7",
+     "Qe2"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-pin/i-pawn-support": {
+  "hash": "v-5f4a086cb56ab091",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rc4",
+    "cp": -494,
+    "pv": [
+     "Rc4",
+     "Qxc4",
+     "dxc4",
+     "e4",
+     "c3",
+     "bxc3"
+    ]
+   },
+   {
+    "san": "Qf6",
+    "cp": 52,
+    "pv": [
+     "Qf6",
+     "Ne2",
+     "Bxf5",
+     "Qd2",
+     "c5",
+     "dxc5"
+    ]
+   },
+   {
+    "san": "Qe7",
+    "cp": 76,
+    "pv": [
+     "Qe7",
+     "Qd3",
+     "c5",
+     "Ne2",
+     "Bb5",
+     "Qd2"
+    ]
+   },
+   {
+    "san": "O-O",
+    "cp": 183,
+    "pv": [
+     "O-O",
+     "Ne2",
+     "Bxf5",
+     "Qd2",
+     "a5",
+     "Rxh5"
+    ]
+   },
+   {
+    "san": "c5",
+    "cp": 183,
+    "pv": [
+     "c5",
+     "Ne2",
+     "Qf6",
+     "Nc3",
+     "Qxf5",
+     "a3"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-pin/i-queen-support": {
+  "hash": "v-d91ac7ef2fcbb84a",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rh8",
+    "cp": -698,
+    "pv": [
+     "Rh8",
+     "Qxh8",
+     "Qxh8+",
+     "Kg1",
+     "Qxb2",
+     "a5"
+    ]
+   },
+   {
+    "san": "Rxf1",
+    "cp": 291,
+    "pv": [
+     "Rxf1",
+     "Rxf1",
+     "Qxb2",
+     "a5",
+     "bxa5",
+     "Qe3+"
+    ]
+   },
+   {
+    "san": "Rg8",
+    "cp": 376,
+    "pv": [
+     "Rg8",
+     "a5",
+     "bxa5",
+     "Qe3",
+     "Qxe3",
+     "Rxe3"
+    ]
+   },
+   {
+    "san": "Rd8",
+    "cp": 396,
+    "pv": [
+     "Rd8",
+     "a5",
+     "bxa5",
+     "Qe3",
+     "Qb6",
+     "Qxb6+"
+    ]
+   },
+   {
+    "san": "Rc8",
+    "cp": 396,
+    "pv": [
+     "Rc8",
+     "a5",
+     "bxa5",
+     "Qe3",
+     "Qxe3",
+     "Rxe3"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-pin/a-check-then-pin": {
+  "hash": "v-f80a694b18f94eb6",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qa5+",
+    "cp": -636,
+    "pv": [
+     "Qa5+",
+     "Qc3",
+     "Bb4",
+     "O-O",
+     "Bxc3",
+     "bxc3"
+    ]
+   },
+   {
+    "san": "f5",
+    "cp": 235,
+    "pv": [
+     "f5",
+     "Qxe3",
+     "Bh6",
+     "Qg3",
+     "dxe4",
+     "O-O"
+    ]
+   },
+   {
+    "san": "Rh4",
+    "cp": 276,
+    "pv": [
+     "Rh4",
+     "O-O",
+     "e2",
+     "Rfe1",
+     "Qxa8",
+     "Rxe2"
+    ]
+   },
+   {
+    "san": "Qxa8",
+    "cp": 329,
+    "pv": [
+     "Qxa8",
+     "O-O",
+     "Bd6",
+     "h3",
+     "Qd8",
+     "Qxe3"
+    ]
+   },
+   {
+    "san": "Rxh2",
+    "cp": 348,
+    "pv": [
+     "Rxh2",
+     "O-O-O",
+     "Rxh1",
+     "Rxh1",
+     "Qxa8",
+     "Qxe3"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-pin/t-false-defender": {
+  "hash": "v-d017a73f73b04871",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rd8+",
+    "cp": 10000,
+    "mate": 3,
+    "pv": [
+     "Rd8+",
+     "Bg8",
+     "Rxg8+",
+     "Kxg8",
+     "Qe8#"
+    ]
+   },
+   {
+    "san": "Ke1",
+    "cp": -475,
+    "pv": [
+     "Ke1",
+     "Qg5",
+     "Qxg5",
+     "Rxg5",
+     "Kd2",
+     "Rd5+"
+    ]
+   },
+   {
+    "san": "Qg3",
+    "cp": -766,
+    "pv": [
+     "Qg3",
+     "Qh5",
+     "Rd8+",
+     "Bg8",
+     "Kg1",
+     "Rxg3+"
+    ]
+   },
+   {
+    "san": "Qh2",
+    "cp": -1153,
+    "pv": [
+     "Qh2",
+     "Qe6",
+     "Rd2",
+     "Bg8",
+     "Qg3",
+     "Rxg3"
+    ]
+   },
+   {
+    "san": "Qxg7+",
+    "cp": -1178,
+    "pv": [
+     "Qxg7+",
+     "Kxg7",
+     "a4",
+     "Qg2+",
+     "Ke1",
+     "c3"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "example:tactics-skewer/example-rank": {
+  "hash": "[\"r5k1/7p/2K2RpB/8/2p3PP/p1Pb4/B7/8 b - - 10 44\",[\"Ra6+\",\"Kc5\",\"Rxf6\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-skewer/demo": {
+  "hash": "[\"8/6kp/4Kp2/1q6/8/4QB2/6P1/8 b - - 5 53\",[\"Qe8+\",\"Kd6\",\"Qxe3\"],null]",
+  "method": "engine"
+ },
+ "tactics-skewer/g-rook-file": {
+  "hash": "v-3f9bb57880249b88",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rf7+",
+    "cp": 752,
+    "pv": [
+     "Rf7+",
+     "Kg4",
+     "Rxf1",
+     "Kxh4",
+     "Kf4",
+     "Kh3"
+    ]
+   },
+   {
+    "san": "Rxg7",
+    "cp": 0,
+    "pv": [
+     "Rxg7",
+     "Rh1",
+     "Rf7+",
+     "Kg4",
+     "Rg7"
+    ]
+   },
+   {
+    "san": "Rb7",
+    "cp": 0,
+    "pv": [
+     "Rb7",
+     "Kg4",
+     "Rxg7",
+     "Rf5",
+     "Rxg6",
+     "Kxh4"
+    ]
+   },
+   {
+    "san": "Ra4",
+    "cp": 0,
+    "pv": [
+     "Ra4",
+     "Rg1",
+     "Ra7",
+     "Kg4",
+     "Rxg7",
+     "Re1+"
+    ]
+   },
+   {
+    "san": "Rc7",
+    "cp": 0,
+    "pv": [
+     "Rc7",
+     "Kg4",
+     "Rxg7",
+     "Re1+",
+     "Kf2",
+     "Re6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-skewer/i-bishop-diagonal": {
+  "hash": "v-12d956305c6a4e30",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Bh6+",
+    "cp": -609,
+    "pv": [
+     "Bh6+",
+     "Kf3",
+     "Bxd2",
+     "Ke2",
+     "Bc1",
+     "Kd3"
+    ]
+   },
+   {
+    "san": "Ba3",
+    "cp": 38,
+    "pv": [
+     "Ba3",
+     "Bc1",
+     "Bd6+",
+     "Ke3",
+     "Kg5",
+     "Kd3+"
+    ]
+   },
+   {
+    "san": "Bg7",
+    "cp": 85,
+    "pv": [
+     "Bg7",
+     "Ke3",
+     "Kh5",
+     "Kd3",
+     "Kg4",
+     "Be1"
+    ]
+   },
+   {
+    "san": "Bd6+",
+    "cp": 86,
+    "pv": [
+     "Bd6+",
+     "Ke3",
+     "Kh5",
+     "Kd3",
+     "Kg4",
+     "Be1"
+    ]
+   },
+   {
+    "san": "Kf6",
+    "cp": 171,
+    "pv": [
+     "Kf6",
+     "Kf3",
+     "Ba3",
+     "Bc1",
+     "Be7",
+     "g4"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-skewer/i-capture-with-check": {
+  "hash": "v-28bfeda229cd2fe2",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rxa2+",
+    "cp": 604,
+    "pv": [
+     "Rxa2+",
+     "Kb5",
+     "Rxa8",
+     "Kc6",
+     "Nd4+",
+     "Kb7"
+    ]
+   },
+   {
+    "san": "Rcb1",
+    "cp": -349,
+    "pv": [
+     "Rcb1",
+     "Nxf2+",
+     "Kc1",
+     "Rxc2+",
+     "Kxc2",
+     "Rc8+"
+    ]
+   },
+   {
+    "san": "h4",
+    "cp": -793,
+    "pv": [
+     "h4",
+     "Nxc1",
+     "Nd4",
+     "Rb8",
+     "Rxa2+",
+     "Nxa2"
+    ]
+   },
+   {
+    "san": "Nb4",
+    "cp": -801,
+    "pv": [
+     "Nb4",
+     "Rxc1+",
+     "Rxc1",
+     "Nxc1",
+     "Nxa2",
+     "Nxa2"
+    ]
+   },
+   {
+    "san": "h3",
+    "cp": -831,
+    "pv": [
+     "h3",
+     "Nxc1",
+     "Nd4",
+     "Rb8",
+     "Rxa2+",
+     "Nxa2"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-skewer/i-queen-in-front": {
+  "hash": "v-83227d8ae6454773",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Bg5",
+    "cp": 367,
+    "pv": [
+     "Bg5",
+     "Qe8",
+     "Bxd8",
+     "Qxd8",
+     "Qxe6",
+     "Qf8"
+    ]
+   },
+   {
+    "san": "a4",
+    "cp": -244,
+    "pv": [
+     "a4",
+     "Qd7",
+     "c4",
+     "Qxa4",
+     "Qxe6",
+     "Qb4+"
+    ]
+   },
+   {
+    "san": "c4",
+    "cp": -248,
+    "pv": [
+     "c4",
+     "Qb4+",
+     "Kd3",
+     "Qa3+",
+     "Kd2",
+     "Qxa2"
+    ]
+   },
+   {
+    "san": "Bf4",
+    "cp": -248,
+    "pv": [
+     "Bf4",
+     "Rd5",
+     "Qh8+",
+     "Qd8",
+     "Qxd8+",
+     "Rxd8"
+    ]
+   },
+   {
+    "san": "a3",
+    "cp": -259,
+    "pv": [
+     "a3",
+     "Rf8",
+     "d5",
+     "Rd8",
+     "c4",
+     "Qd6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-skewer/a-two-checks": {
+  "hash": "v-8a864c8ee348a9cd",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qh3+",
+    "cp": -565,
+    "pv": [
+     "Qh3+",
+     "Ke1",
+     "Qh1+",
+     "Kd2",
+     "Qxa1",
+     "Ke3"
+    ]
+   },
+   {
+    "san": "Qg4",
+    "cp": 12,
+    "pv": [
+     "Qg4",
+     "Rd1",
+     "Qg2+",
+     "Ke1",
+     "Bf6",
+     "Qd3"
+    ]
+   },
+   {
+    "san": "Bf6",
+    "cp": 25,
+    "pv": [
+     "Bf6",
+     "f5",
+     "Qb5+",
+     "c4",
+     "Qe5",
+     "Qd3"
+    ]
+   },
+   {
+    "san": "Qb5+",
+    "cp": 56,
+    "pv": [
+     "Qb5+",
+     "Ke1",
+     "Qe8+",
+     "Kd1",
+     "Bf6",
+     "Qd3"
+    ]
+   },
+   {
+    "san": "Be5",
+    "cp": 141,
+    "pv": [
+     "Be5",
+     "f5",
+     "Qd5",
+     "Rd1",
+     "Qc4+",
+     "Qd3"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-skewer/t-rook-ending": {
+  "hash": "v-3603fa6f960e567e",
+  "method": "tablebase",
+  "verdict": "win",
+  "equals": []
+ },
+ "example:tactics-discovered-attack/example-bishop-leaves": {
+  "hash": "[\"rnb2rk1/pp3pp1/8/3qp1B1/1b6/3B1N2/P3KP1P/R2Q3R w - - 0 17\",[\"Bh7+\",\"Kxh7\",\"Qxd5\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-discovered-attack/example-double-check": {
+  "hash": "[\"7k/1r2r3/5Rp1/1p1pB2p/1b2P3/3P1P1P/5P1K/8 w - - 0 36\",[\"Rf8+\",\"Kh7\",\"Rh8#\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-discovered-attack/demo": {
+  "hash": "[\"1r3r1k/Q2bq3/4pp2/7N/3P4/8/P1P2PPP/R4K1R b - - 0 24\",[\"Bb5+\",\"Kg1\",\"Qxa7\"],null]",
+  "method": "engine"
+ },
+ "tactics-discovered-attack/g-bishop-check": {
+  "hash": "v-8a8eeb1878cca059",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Bxc7+",
+    "cp": 613,
+    "pv": [
+     "Bxc7+",
+     "Kxc7",
+     "Qxf3",
+     "g6",
+     "Rg4",
+     "f5"
+    ]
+   },
+   {
+    "san": "Qg4",
+    "cp": -353,
+    "pv": [
+     "Qg4",
+     "Qc6",
+     "Rg3",
+     "g6",
+     "Qf3",
+     "Qc4"
+    ]
+   },
+   {
+    "san": "Qg5",
+    "cp": -441,
+    "pv": [
+     "Qg5",
+     "Bd6",
+     "Be3",
+     "Bxh2",
+     "Qg2",
+     "Qxg2"
+    ]
+   },
+   {
+    "san": "h4",
+    "cp": -566,
+    "pv": [
+     "h4",
+     "Bd6",
+     "Qg4",
+     "Qxf4",
+     "Qxf4",
+     "Bxf4"
+    ]
+   },
+   {
+    "san": "Kf1",
+    "cp": -588,
+    "pv": [
+     "Kf1",
+     "Bd6",
+     "Qg4",
+     "Qxf4",
+     "Qxf4",
+     "Bxf4"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-discovered-attack/i-queen-steps-away": {
+  "hash": "v-0350a70c4f4cc9bc",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qe1+",
+    "cp": -858,
+    "pv": [
+     "Qe1+",
+     "Kg2",
+     "Bxg3",
+     "hxg3",
+     "Qxc3",
+     "f4"
+    ]
+   },
+   {
+    "san": "h5",
+    "cp": 260,
+    "pv": [
+     "h5",
+     "Qxe5+",
+     "Bxe5",
+     "Ne4",
+     "hxg4",
+     "Nxg5"
+    ]
+   },
+   {
+    "san": "Kg7",
+    "cp": 383,
+    "pv": [
+     "Kg7",
+     "Qxe5+",
+     "Bxe5",
+     "Ne4",
+     "b6",
+     "Kg2"
+    ]
+   },
+   {
+    "san": "Qd4",
+    "cp": 438,
+    "pv": [
+     "Qd4",
+     "Qf3",
+     "Qe5",
+     "h3",
+     "Qh2+",
+     "Kf1"
+    ]
+   },
+   {
+    "san": "Qe6",
+    "cp": 438,
+    "pv": [
+     "Qe6",
+     "Qf3",
+     "Qe1+",
+     "Kg2",
+     "Qe5",
+     "h3"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-discovered-attack/i-rook-sacrifice": {
+  "hash": "v-f1aa6e8c29313d34",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rxg2+",
+    "cp": -625,
+    "pv": [
+     "Rxg2+",
+     "Nxg2",
+     "Bxh6",
+     "Rad1",
+     "Qe4",
+     "Rd3"
+    ]
+   },
+   {
+    "san": "Rg4",
+    "cp": 180,
+    "pv": [
+     "Rg4",
+     "Qe6",
+     "Rxh4",
+     "Rad1",
+     "Qc5",
+     "Rd8+"
+    ]
+   },
+   {
+    "san": "Rhg8",
+    "cp": 251,
+    "pv": [
+     "Rhg8",
+     "Qh5",
+     "Rg5",
+     "Rad1",
+     "Qe4",
+     "Qe8+"
+    ]
+   },
+   {
+    "san": "e6",
+    "cp": 436,
+    "pv": [
+     "e6",
+     "c3",
+     "Qe4",
+     "Rae1",
+     "Qc6"
+    ]
+   },
+   {
+    "san": "Rf7",
+    "cp": 460,
+    "pv": [
+     "Rf7",
+     "Qg5",
+     "Rxf2",
+     "Rxf2",
+     "Qxa1+",
+     "Rf1"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-discovered-attack/i-pawn-opens": {
+  "hash": "v-687e1573fb20e1cc",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "c4+",
+    "cp": -691,
+    "pv": [
+     "c4+",
+     "Kh1",
+     "cxb3",
+     "Rb1",
+     "Qb5",
+     "Rc7"
+    ]
+   },
+   {
+    "san": "Bf6",
+    "cp": 195,
+    "pv": [
+     "Bf6",
+     "Bxf6",
+     "Rxf6",
+     "Qc4",
+     "Nd3",
+     "Kh1"
+    ]
+   },
+   {
+    "san": "Qb5",
+    "cp": 294,
+    "pv": [
+     "Qb5",
+     "Rxd6",
+     "c4",
+     "Qe3",
+     "Re8",
+     "Qa7"
+    ]
+   },
+   {
+    "san": "fxe4",
+    "cp": 339,
+    "pv": [
+     "fxe4",
+     "Qc4",
+     "Rf4",
+     "Rxd6",
+     "e3",
+     "Qe2"
+    ]
+   },
+   {
+    "san": "Bh6",
+    "cp": 406,
+    "pv": [
+     "Bh6",
+     "Qc4",
+     "Nd3",
+     "Kh1",
+     "fxe4",
+     "Bxf8"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-discovered-attack/a-double-check-mate": {
+  "hash": "v-93e5890f8ff3069b",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Bc6+",
+    "cp": 10000,
+    "mate": 2,
+    "pv": [
+     "Bc6+",
+     "Kd8",
+     "Re8#"
+    ]
+   },
+   {
+    "san": "Bd5+",
+    "cp": -549,
+    "pv": [
+     "Bd5+",
+     "Be7",
+     "Kxc1",
+     "Kf8",
+     "Nc3",
+     "Bf6"
+    ]
+   },
+   {
+    "san": "Kxc1",
+    "cp": -573,
+    "pv": [
+     "Kxc1",
+     "Nb3+",
+     "Kc2",
+     "Be7",
+     "Nc3",
+     "Nd4+"
+    ]
+   },
+   {
+    "san": "Nd2",
+    "cp": -592,
+    "pv": [
+     "Nd2",
+     "Bxa3",
+     "bxa3",
+     "Ncb3",
+     "Bc6+",
+     "Kf8"
+    ]
+   },
+   {
+    "san": "Bc2+",
+    "cp": -619,
+    "pv": [
+     "Bc2+",
+     "Kd8",
+     "Kxc1",
+     "Nxc2",
+     "Kxc2",
+     "Bd6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-discovered-attack/t-build-the-battery": {
+  "hash": "v-4c27c2f76cc42004",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Bg2+",
+    "cp": -230,
+    "pv": [
+     "Bg2+",
+     "Kg1",
+     "Bxf3+",
+     "Kf1",
+     "Bxc6",
+     "Re5"
+    ]
+   },
+   {
+    "san": "Bd7",
+    "cp": 976,
+    "pv": [
+     "Bd7",
+     "Qe4+",
+     "Kg8",
+     "Rg1",
+     "Kf7",
+     "Rxg7+"
+    ]
+   },
+   {
+    "san": "Bd2",
+    "cp": 991,
+    "pv": [
+     "Bd2",
+     "Rg1",
+     "Rxg1+",
+     "Kxg1",
+     "Bxc3",
+     "Qe4+"
+    ]
+   },
+   {
+    "san": "Rg8",
+    "cp": 1056,
+    "pv": [
+     "Rg8",
+     "Rg1",
+     "Rxg1+",
+     "Kxg1",
+     "Bf5",
+     "Ne4"
+    ]
+   },
+   {
+    "san": "Rg6",
+    "cp": 1072,
+    "pv": [
+     "Rg6",
+     "Qe4",
+     "Bg2+",
+     "Kh2",
+     "Bf8",
+     "Qxg6+"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "example:tactics-double-attack/example-check-and-bishop": {
+  "hash": "[\"5r1k/5r1p/2p3p1/P1b5/4pq2/3pN2P/P2Q1PP1/4RRK1 w - - 0 36\",[\"Qc3+\",\"Qf6\",\"Qxc5\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-double-attack/demo": {
+  "hash": "[\"1k6/1pp5/p7/2q5/4P1Q1/8/r5PP/5R1K w - - 0 32\",[\"Qg8+\",\"Ka7\",\"Qxa2\"],null]",
+  "method": "engine"
+ },
+ "tactics-double-attack/g-central-check": {
+  "hash": "v-c6fa74683daf646e",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qd4+",
+    "cp": -566,
+    "pv": [
+     "Qd4+",
+     "Re3",
+     "Qxe3+",
+     "Kh1",
+     "Qg5",
+     "Qf1"
+    ]
+   },
+   {
+    "san": "Ng4",
+    "cp": -29,
+    "pv": [
+     "Ng4",
+     "Re2",
+     "Qd4+",
+     "Kh1",
+     "Nf2+",
+     "Rxf2"
+    ]
+   },
+   {
+    "san": "Bxa4",
+    "cp": 48,
+    "pv": [
+     "Bxa4",
+     "d4",
+     "Bxb3",
+     "cxb3",
+     "Re8",
+     "Nf5"
+    ]
+   },
+   {
+    "san": "Nd7",
+    "cp": 188,
+    "pv": [
+     "Nd7",
+     "Re3",
+     "Nc5",
+     "d4",
+     "Nxb3",
+     "cxb3"
+    ]
+   },
+   {
+    "san": "Qb6+",
+    "cp": 236,
+    "pv": [
+     "Qb6+",
+     "d4",
+     "Rfe8",
+     "Rxe8+",
+     "Rxe8",
+     "Qd2"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-double-attack/i-bishop-on-rank": {
+  "hash": "v-11b748c287b1a8c2",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qc5+",
+    "cp": -192,
+    "pv": [
+     "Qc5+",
+     "Kh1",
+     "Qxc4",
+     "Nc1",
+     "Re8",
+     "Rf3"
+    ]
+   },
+   {
+    "san": "h5",
+    "cp": 240,
+    "pv": [
+     "h5",
+     "Rf2",
+     "Rh6",
+     "Nc1",
+     "Kg8",
+     "Nd3"
+    ]
+   },
+   {
+    "san": "Ne8",
+    "cp": 272,
+    "pv": [
+     "Ne8",
+     "Bd3",
+     "h5",
+     "Nc1",
+     "Rh6",
+     "Re2"
+    ]
+   },
+   {
+    "san": "Kg8",
+    "cp": 304,
+    "pv": [
+     "Kg8",
+     "Kh1",
+     "h5",
+     "Qg5",
+     "Qc5",
+     "Rxf6"
+    ]
+   },
+   {
+    "san": "Rd8",
+    "cp": 332,
+    "pv": [
+     "Rd8",
+     "Rf2",
+     "h5",
+     "Nc1",
+     "Ne8",
+     "Bf1"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-double-attack/i-rook-on-d1": {
+  "hash": "v-61c801d0194d3172",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qg4+",
+    "cp": -657,
+    "pv": [
+     "Qg4+",
+     "Qg2",
+     "Qxd1+",
+     "Qf1",
+     "dxc5",
+     "Qxd1"
+    ]
+   },
+   {
+    "san": "bxc5",
+    "cp": -30,
+    "pv": [
+     "bxc5",
+     "h3",
+     "Kf8",
+     "Kg2",
+     "Qf6",
+     "Qc6"
+    ]
+   },
+   {
+    "san": "dxc5",
+    "cp": 548,
+    "pv": [
+     "dxc5",
+     "Rxd8+",
+     "Kg7",
+     "Qe5+",
+     "Kh6",
+     "Kf1"
+    ]
+   },
+   {
+    "san": "h6",
+    "cp": 565,
+    "pv": [
+     "h6",
+     "Rcd5",
+     "b5",
+     "Qf3",
+     "bxc4",
+     "bxc4"
+    ]
+   },
+   {
+    "san": "f5",
+    "cp": 565,
+    "pv": [
+     "f5",
+     "Qd5+",
+     "Kf8",
+     "Rc7",
+     "Qg4+",
+     "Kf1"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-double-attack/i-exposed-king": {
+  "hash": "v-5ca741aa5f4f86bd",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qg4+",
+    "cp": -594,
+    "pv": [
+     "Qg4+",
+     "Kf1",
+     "Qxd1+",
+     "Qe1",
+     "Qd3+",
+     "Qe2"
+    ]
+   },
+   {
+    "san": "c4",
+    "cp": 382,
+    "pv": [
+     "c4",
+     "h3",
+     "Bf8",
+     "bxc4",
+     "Rg6+",
+     "Kh1"
+    ]
+   },
+   {
+    "san": "Rg6+",
+    "cp": 383,
+    "pv": [
+     "Rg6+",
+     "Kf1",
+     "Qg4",
+     "Rd3",
+     "Bh4",
+     "d6"
+    ]
+   },
+   {
+    "san": "b5",
+    "cp": 399,
+    "pv": [
+     "b5",
+     "Qe4",
+     "Bd6",
+     "Re8+",
+     "Kf7",
+     "Re6"
+    ]
+   },
+   {
+    "san": "Bd6",
+    "cp": 431,
+    "pv": [
+     "Bd6",
+     "Re8+",
+     "Kf7",
+     "Re6",
+     "b5",
+     "h3"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-double-attack/a-two-stages": {
+  "hash": "v-9f363677e48ae433",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxe8+",
+    "cp": 447,
+    "pv": [
+     "Qxe8+",
+     "Bf8",
+     "Qxf8+",
+     "Kh7",
+     "b3",
+     "Qg7"
+    ]
+   },
+   {
+    "san": "Bxf4",
+    "cp": -653,
+    "pv": [
+     "Bxf4",
+     "Qe7",
+     "Bg3",
+     "Nf4",
+     "Qxc6",
+     "Ne2+"
+    ]
+   },
+   {
+    "san": "f3",
+    "cp": -715,
+    "pv": [
+     "f3",
+     "Qd7",
+     "a5",
+     "Ne5",
+     "Qb1",
+     "b5"
+    ]
+   },
+   {
+    "san": "a5",
+    "cp": -755,
+    "pv": [
+     "a5",
+     "Qe7",
+     "Kh1",
+     "Ne5",
+     "Qb1",
+     "b5"
+    ]
+   },
+   {
+    "san": "g3",
+    "cp": -769,
+    "pv": [
+     "g3",
+     "Qd7",
+     "gxf4",
+     "gxf4",
+     "b3",
+     "Ne5"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-double-attack/t-bishop-does-it": {
+  "hash": "v-00f9b152f0896424",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Bd3",
+    "cp": -629,
+    "pv": [
+     "Bd3",
+     "Qxd3",
+     "Qxd3",
+     "Rf1",
+     "Qxc3",
+     "Nf4"
+    ]
+   },
+   {
+    "san": "Bc4",
+    "cp": -30,
+    "pv": [
+     "Bc4",
+     "Qe4",
+     "Bxe6",
+     "Qxe6",
+     "Qxc3",
+     "Qe4"
+    ]
+   },
+   {
+    "san": "Bc8",
+    "cp": -11,
+    "pv": [
+     "Bc8",
+     "Qe4",
+     "Bxe6",
+     "Qxe6",
+     "Qxc3",
+     "Qe4"
+    ]
+   },
+   {
+    "san": "Qd6",
+    "cp": 1,
+    "pv": [
+     "Qd6",
+     "g3",
+     "Bd3",
+     "Rd1",
+     "Bxg6",
+     "Rxd6"
+    ]
+   },
+   {
+    "san": "Be2",
+    "cp": 31,
+    "pv": [
+     "Be2",
+     "Qe4",
+     "Bd3",
+     "Qd4",
+     "Qa2",
+     "Re1"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "example:tactics-removing-defender/example-rook-trade": {
+  "hash": "[\"5k2/1n3p2/p1b1rp1p/1p3p2/1P6/8/P4PPP/2R1R1K1 w - - 1 31\",[\"Rxe6\",\"fxe6\",\"Rxc6\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-removing-defender/demo": {
+  "hash": "[\"5rk1/3b1pbp/pp2p1p1/3qN3/P2PQ3/1P6/1B3PPP/2R3K1 w - - 1 21\",[\"Qxd5\",\"exd5\",\"Nxd7\"],null]",
+  "method": "engine"
+ },
+ "tactics-removing-defender/g-queen-guard": {
+  "hash": "v-9508c95632d5a922",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxe4",
+    "cp": -505,
+    "pv": [
+     "Qxe4",
+     "Nxe4",
+     "Nxf4",
+     "Nd6",
+     "b6",
+     "Kg1"
+    ]
+   },
+   {
+    "san": "Kh7",
+    "cp": 326,
+    "pv": [
+     "Kh7",
+     "Be3",
+     "Bg5",
+     "Bxa7",
+     "h4",
+     "Nf5"
+    ]
+   },
+   {
+    "san": "Nxf4",
+    "cp": 327,
+    "pv": [
+     "Nxf4",
+     "Qxf4",
+     "h4",
+     "Ne4",
+     "h3",
+     "Qg4"
+    ]
+   },
+   {
+    "san": "Kf7",
+    "cp": 346,
+    "pv": [
+     "Kf7",
+     "Be3",
+     "Qxe4",
+     "fxe4",
+     "Ng5",
+     "Nxh5"
+    ]
+   },
+   {
+    "san": "Qe8",
+    "cp": 366,
+    "pv": [
+     "Qe8",
+     "Be3",
+     "h4",
+     "Ne2",
+     "h3",
+     "Qg4"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-removing-defender/i-dragged-knight": {
+  "hash": "v-75105ff13cdfec99",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxd7",
+    "cp": 521,
+    "pv": [
+     "Qxd7",
+     "Nxd7",
+     "Bxe7",
+     "Rxf3",
+     "gxf3",
+     "Ne5"
+    ]
+   },
+   {
+    "san": "Qa6",
+    "cp": -36,
+    "pv": [
+     "Qa6",
+     "Rc7",
+     "Bg3",
+     "Bd6",
+     "Bxd6",
+     "Qxd6"
+    ]
+   },
+   {
+    "san": "Qd4",
+    "cp": -77,
+    "pv": [
+     "Qd4",
+     "Rc4",
+     "Qd3",
+     "Qa4",
+     "Nd4",
+     "Qe8"
+    ]
+   },
+   {
+    "san": "Qb3",
+    "cp": -96,
+    "pv": [
+     "Qb3",
+     "Ne4",
+     "Bxe7",
+     "Qxe7",
+     "Rc2",
+     "Rc5"
+    ]
+   },
+   {
+    "san": "Qd1",
+    "cp": -125,
+    "pv": [
+     "Qd1",
+     "Ne4",
+     "Ne5",
+     "Qe8",
+     "Bxe7",
+     "Qxe7"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-removing-defender/i-knight-waits": {
+  "hash": "v-a7099a9c38400d8a",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxe2",
+    "cp": -525,
+    "pv": [
+     "Qxe2",
+     "Nxe2",
+     "Nxe3",
+     "Rd3",
+     "Nc4",
+     "b3"
+    ]
+   },
+   {
+    "san": "Qb7",
+    "cp": 417,
+    "pv": [
+     "Qb7",
+     "gxf5",
+     "Rxf5",
+     "Rd2",
+     "Rbf8",
+     "Rf1"
+    ]
+   },
+   {
+    "san": "Nxe3",
+    "cp": 417,
+    "pv": [
+     "Nxe3",
+     "Qxa6",
+     "Bg3",
+     "Rf1",
+     "Nc4",
+     "Kh1"
+    ]
+   },
+   {
+    "san": "Qc8",
+    "cp": 431,
+    "pv": [
+     "Qc8",
+     "gxf5",
+     "Rxf5",
+     "Rd2",
+     "Rb7",
+     "Qg4"
+    ]
+   },
+   {
+    "san": "e5",
+    "cp": 431,
+    "pv": [
+     "e5",
+     "Qxa6",
+     "Nxe3",
+     "dxe5",
+     "Rxf4",
+     "Rf1"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-removing-defender/i-forced-recapture": {
+  "hash": "v-c914dfcd25b9053d",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxe5",
+    "cp": 476,
+    "pv": [
+     "Qxe5",
+     "Nxe5",
+     "Nxg5",
+     "h6",
+     "Rxd5",
+     "Re8"
+    ]
+   },
+   {
+    "san": "Qg4",
+    "cp": -48,
+    "pv": [
+     "Qg4",
+     "Be3+",
+     "Kh2",
+     "Re8",
+     "Nd4",
+     "Qe4"
+    ]
+   },
+   {
+    "san": "Nd4",
+    "cp": -169,
+    "pv": [
+     "Nd4",
+     "Rc1",
+     "Rxc1",
+     "Bxc1",
+     "Nac2",
+     "Qxe2"
+    ]
+   },
+   {
+    "san": "Re1",
+    "cp": -170,
+    "pv": [
+     "Re1",
+     "Bf6",
+     "Nf4",
+     "Qxe2",
+     "Rxe2",
+     "Rc1+"
+    ]
+   },
+   {
+    "san": "Nf4",
+    "cp": -501,
+    "pv": [
+     "Nf4",
+     "Bxf4",
+     "Qg4",
+     "Be3+",
+     "Kh2",
+     "Ne7"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-removing-defender/a-bishop-for-knight": {
+  "hash": "v-a30b9fd899bcc23f",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Bxb3",
+    "cp": -439,
+    "pv": [
+     "Bxb3",
+     "axb3",
+     "Bxc5",
+     "b4",
+     "Bd6",
+     "f4"
+    ]
+   },
+   {
+    "san": "Re8",
+    "cp": 142,
+    "pv": [
+     "Re8",
+     "Bxb6",
+     "axb6",
+     "Be4",
+     "f5",
+     "Bd3"
+    ]
+   },
+   {
+    "san": "Nc6",
+    "cp": 204,
+    "pv": [
+     "Nc6",
+     "Bd5",
+     "Bxd5",
+     "Rxd5",
+     "Bxc5",
+     "Nxc5"
+    ]
+   },
+   {
+    "san": "Rh7",
+    "cp": 213,
+    "pv": [
+     "Rh7",
+     "Bxb6",
+     "axb6",
+     "Nd4",
+     "Bxa2",
+     "Be4"
+    ]
+   },
+   {
+    "san": "Ng6",
+    "cp": 231,
+    "pv": [
+     "Ng6",
+     "Bxb6",
+     "axb6",
+     "Bd5",
+     "Bh3",
+     "f3"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-removing-defender/t-both-queens-hang": {
+  "hash": "v-76e9e7e4eda053cc",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Nxc3",
+    "cp": -362,
+    "pv": [
+     "Nxc3",
+     "cxd6",
+     "Bxd3",
+     "Kh2",
+     "Kf8",
+     "Rac1"
+    ]
+   },
+   {
+    "san": "Qd7",
+    "cp": 396,
+    "pv": [
+     "Qd7",
+     "Qa3",
+     "Nb4",
+     "Bxg6",
+     "hxg6",
+     "Qc3"
+    ]
+   },
+   {
+    "san": "Qd8",
+    "cp": 441,
+    "pv": [
+     "Qd8",
+     "Qa3",
+     "Nb4",
+     "Bxg6",
+     "hxg6",
+     "Qc3"
+    ]
+   },
+   {
+    "san": "Qc6",
+    "cp": 444,
+    "pv": [
+     "Qc6",
+     "Qa3",
+     "e5",
+     "Bxg6",
+     "hxg6",
+     "Nf3"
+    ]
+   },
+   {
+    "san": "Qe7",
+    "cp": 501,
+    "pv": [
+     "Qe7",
+     "Qc4",
+     "Rb4",
+     "Qa6",
+     "Rbb8",
+     "Bxg6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "example:tactics-trapped-piece/example-edge-bishop": {
+  "hash": "[\"8/1k3p2/b7/P1K1P3/1P6/8/8/8 w - - 7 50\",[\"b5\",\"Bxb5\",\"Kxb5\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-trapped-piece/demo": {
+  "hash": "[\"3k2nr/p4ppp/1bp5/4B3/1P6/5P2/P4P1P/RN4K1 w - - 0 19\",[\"Bxg7\",\"Ne7\",\"Bxh8\"],null]",
+  "method": "engine"
+ },
+ "tactics-trapped-piece/g-pawn-hits-bishop": {
+  "hash": "v-676292f654fb28f4",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "h5",
+    "cp": 450,
+    "pv": [
+     "h5",
+     "Bxe4",
+     "fxe4",
+     "Rae8",
+     "Kd2",
+     "Rxe4"
+    ]
+   },
+   {
+    "san": "Kf2",
+    "cp": 21,
+    "pv": [
+     "Kf2",
+     "f5",
+     "h5",
+     "Be8",
+     "Ke3",
+     "Bf7"
+    ]
+   },
+   {
+    "san": "Kd2",
+    "cp": 13,
+    "pv": [
+     "Kd2",
+     "Bh5",
+     "f4",
+     "Rae8",
+     "Rhe1",
+     "Bf3"
+    ]
+   },
+   {
+    "san": "Ke2",
+    "cp": 8,
+    "pv": [
+     "Ke2",
+     "f5",
+     "h5",
+     "Bf7",
+     "exf5",
+     "Be8"
+    ]
+   },
+   {
+    "san": "Rh3",
+    "cp": 5,
+    "pv": [
+     "Rh3",
+     "f5",
+     "h5",
+     "Bf7",
+     "exf5",
+     "Be8"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-trapped-piece/i-king-hunts-rook": {
+  "hash": "v-63a34e9dd9e67510",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Kg7",
+    "cp": -435,
+    "pv": [
+     "Kg7",
+     "Rh6",
+     "Kxh6",
+     "f6",
+     "Rxh4",
+     "f4"
+    ]
+   },
+   {
+    "san": "Kh5",
+    "cp": 660,
+    "pv": [
+     "Kh5",
+     "Rxf7",
+     "h6",
+     "Rd7",
+     "Nb6",
+     "Rd6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-trapped-piece/i-rook-in-the-middle": {
+  "hash": "v-fd4c79b3a4fe4188",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Kb6",
+    "cp": -471,
+    "pv": [
+     "Kb6",
+     "f5",
+     "Kxc5",
+     "f6",
+     "d4",
+     "Nxd4"
+    ]
+   },
+   {
+    "san": "Kb7",
+    "cp": 0,
+    "pv": [
+     "Kb7",
+     "Rb5+",
+     "Kc7",
+     "Rb2",
+     "Ra1",
+     "Kg4"
+    ]
+   },
+   {
+    "san": "Kd8",
+    "cp": 0,
+    "pv": [
+     "Kd8",
+     "Kg4",
+     "Ra2",
+     "Nd4",
+     "Rg2+",
+     "Kh3"
+    ]
+   },
+   {
+    "san": "Kd7",
+    "cp": 0,
+    "pv": [
+     "Kd7",
+     "Nd4",
+     "Ra1",
+     "Nb5",
+     "Rg1+",
+     "Kf2"
+    ]
+   },
+   {
+    "san": "Kb8",
+    "cp": 39,
+    "pv": [
+     "Kb8",
+     "Kg4",
+     "Ra2",
+     "Ng3",
+     "Rg2",
+     "Rc6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-trapped-piece/i-queen-at-the-edge": {
+  "hash": "v-416b8dc59c888834",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "g6",
+    "cp": -520,
+    "pv": [
+     "g6",
+     "Qg5",
+     "Bxg5",
+     "hxg5",
+     "gxf5",
+     "f4"
+    ]
+   },
+   {
+    "san": "e4",
+    "cp": 0,
+    "pv": [
+     "e4",
+     "Bxf8",
+     "Rxf8",
+     "g5",
+     "Qxf5",
+     "f3"
+    ]
+   },
+   {
+    "san": "b6",
+    "cp": 68,
+    "pv": [
+     "b6",
+     "Bxf8",
+     "Rxf8",
+     "g5",
+     "Qxf5",
+     "Kg2"
+    ]
+   },
+   {
+    "san": "Rde8",
+    "cp": 73,
+    "pv": [
+     "Rde8",
+     "g5",
+     "Qxf5",
+     "Bxf8",
+     "Rxf8",
+     "Kg2"
+    ]
+   },
+   {
+    "san": "b5",
+    "cp": 127,
+    "pv": [
+     "b5",
+     "g5",
+     "Qxf5",
+     "Bxf8",
+     "Rxf8",
+     "axb5"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-trapped-piece/a-shut-in": {
+  "hash": "v-55000edeb9bbc33a",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "g6",
+    "cp": 370,
+    "pv": [
+     "g6",
+     "Bxg6",
+     "hxg6",
+     "fxg6",
+     "Nxg6",
+     "Kf7"
+    ]
+   },
+   {
+    "san": "gxh6",
+    "cp": -102,
+    "pv": [
+     "gxh6",
+     "Be5",
+     "Nh3",
+     "f6",
+     "Kg2",
+     "f4"
+    ]
+   },
+   {
+    "san": "Nh3",
+    "cp": -220,
+    "pv": [
+     "Nh3",
+     "f4",
+     "gxh6",
+     "Bxh6",
+     "Bg4",
+     "Bb1"
+    ]
+   },
+   {
+    "san": "Nd3",
+    "cp": -355,
+    "pv": [
+     "Nd3",
+     "hxg5",
+     "Nc5",
+     "b6",
+     "Nb7",
+     "d4"
+    ]
+   },
+   {
+    "san": "Bd1",
+    "cp": -424,
+    "pv": [
+     "Bd1",
+     "hxg5",
+     "Nh3",
+     "Bh6",
+     "f4",
+     "f6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-trapped-piece/t-corner-in-ending": {
+  "hash": "v-e3232046e5fb8c6a",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "b3",
+    "cp": -616,
+    "pv": [
+     "b3",
+     "Kd3",
+     "b2",
+     "Bxb2",
+     "axb2",
+     "Kc2"
+    ]
+   },
+   {
+    "san": "g5",
+    "cp": -17,
+    "pv": [
+     "g5",
+     "Kd3",
+     "a2",
+     "Ke3",
+     "Kg6",
+     "Be5"
+    ]
+   },
+   {
+    "san": "Kg6",
+    "cp": 0,
+    "pv": [
+     "Kg6",
+     "Be5",
+     "Kh5",
+     "h3",
+     "g5",
+     "Bd6"
+    ]
+   },
+   {
+    "san": "g6",
+    "cp": 3,
+    "pv": [
+     "g6",
+     "Kd3",
+     "b3",
+     "Be5",
+     "g5",
+     "Kc3"
+    ]
+   },
+   {
+    "san": "Kg8",
+    "cp": 65,
+    "pv": [
+     "Kg8",
+     "Kd3",
+     "b3",
+     "Be5",
+     "g5",
+     "Kc3"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "example:tactics-back-rank/example-block-fails": {
+  "hash": "[\"5k2/5p2/3N2p1/6n1/8/6R1/r4RPP/7K b - - 0 41\",[\"Ra1+\",\"Rf1\",\"Rxf1#\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-back-rank/demo": {
+  "hash": "[\"2r3k1/6pp/8/4Pp2/3P4/p7/P1R2PPP/1rR3K1 b - - 0 37\",[\"Rxc1+\",\"Rxc1\",\"Rxc1#\"],null]",
+  "method": "engine"
+ },
+ "tactics-back-rank/g-check-first": {
+  "hash": "v-4c70937fc7dd51cf",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxf7+",
+    "cp": 10000,
+    "mate": 2,
+    "pv": [
+     "Qxf7+",
+     "Kh8",
+     "Qe8#"
+    ]
+   },
+   {
+    "san": "Kxd3",
+    "cp": -256,
+    "pv": [
+     "Kxd3",
+     "f6",
+     "Rg1",
+     "Na6",
+     "Be3",
+     "Ne4"
+    ]
+   },
+   {
+    "san": "Re1",
+    "cp": -278,
+    "pv": [
+     "Re1",
+     "Bc4",
+     "Nxc4",
+     "Nd7",
+     "Nd6",
+     "f6"
+    ]
+   },
+   {
+    "san": "Qf3",
+    "cp": -628,
+    "pv": [
+     "Qf3",
+     "Ne4+",
+     "Kxd3",
+     "Nxc5+",
+     "Ke2",
+     "Qxf3+"
+    ]
+   },
+   {
+    "san": "Qe3",
+    "cp": -680,
+    "pv": [
+     "Qe3",
+     "Ne4+",
+     "Kxd3",
+     "Nxc5+",
+     "Ke2",
+     "Qxe3+"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-back-rank/i-open-the-file": {
+  "hash": "v-3ad86d1bd58c4e35",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Ne7+",
+    "cp": 10000,
+    "mate": 2,
+    "pv": [
+     "Ne7+",
+     "Kh8",
+     "Rxf8#"
+    ]
+   },
+   {
+    "san": "Rad1",
+    "cp": -110,
+    "pv": [
+     "Rad1",
+     "Rxd1",
+     "Bxd1",
+     "Rf6",
+     "Ne7+",
+     "Kf7"
+    ]
+   },
+   {
+    "san": "Rae1",
+    "cp": -239,
+    "pv": [
+     "Rae1",
+     "g6",
+     "Nh6+",
+     "Nxh6",
+     "Rxe5",
+     "Rxf1+"
+    ]
+   },
+   {
+    "san": "Bb3+",
+    "cp": -254,
+    "pv": [
+     "Bb3+",
+     "Kh8",
+     "Nd4",
+     "Nf2",
+     "Be6",
+     "Nf3+"
+    ]
+   },
+   {
+    "san": "Nd4",
+    "cp": -254,
+    "pv": [
+     "Nd4",
+     "Nf2",
+     "Bb3+",
+     "Kh8",
+     "Be6",
+     "Nf3+"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-back-rank/i-queenside-king": {
+  "hash": "v-3044a74e159c436f",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxc2+",
+    "cp": -10000,
+    "mate": -3,
+    "pv": [
+     "Qxc2+",
+     "Ka1",
+     "Qc1+",
+     "Rxc1",
+     "Rxc1#"
+    ]
+   },
+   {
+    "san": "Qxg2",
+    "cp": 94,
+    "pv": [
+     "Qxg2",
+     "Qf4+",
+     "Ka8",
+     "Rc1",
+     "Qf2",
+     "a3"
+    ]
+   },
+   {
+    "san": "Ka8",
+    "cp": 94,
+    "pv": [
+     "Ka8",
+     "Rc1",
+     "Qxg2",
+     "Qa4+",
+     "Kb8",
+     "Qf4+"
+    ]
+   },
+   {
+    "san": "Ka7",
+    "cp": 94,
+    "pv": [
+     "Ka7",
+     "Rc1",
+     "Qxg2",
+     "Qa4+",
+     "Kb8",
+     "Qf4+"
+    ]
+   },
+   {
+    "san": "e5",
+    "cp": 128,
+    "pv": [
+     "e5",
+     "Rc1",
+     "Qxg2",
+     "Qf8+",
+     "Ka7",
+     "Qxf5"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-back-rank/i-before-they-mate": {
+  "hash": "v-f2c381d75cadc1f0",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qd7+",
+    "cp": 10000,
+    "mate": 3,
+    "pv": [
+     "Qd7+",
+     "Kb8",
+     "Qd8+",
+     "Rxd8",
+     "Rxd8#"
+    ]
+   },
+   {
+    "san": "Qxh8+",
+    "cp": -773,
+    "pv": [
+     "Qxh8+",
+     "Qxh8",
+     "fxg3",
+     "Qxb2",
+     "Rf1",
+     "Qd4+"
+    ]
+   },
+   {
+    "san": "fxg3",
+    "cp": -786,
+    "pv": [
+     "fxg3",
+     "Qh1+",
+     "Kf2",
+     "Rh2+",
+     "Ke3",
+     "Qxd1"
+    ]
+   },
+   {
+    "san": "Rd8+",
+    "cp": -10000,
+    "mate": -8,
+    "pv": [
+     "Rd8+",
+     "Rxd8",
+     "Qh8",
+     "Qxh8",
+     "Kg2",
+     "Qh2+"
+    ]
+   },
+   {
+    "san": "Qxc7+",
+    "cp": -10000,
+    "mate": -6,
+    "pv": [
+     "Qxc7+",
+     "Kxc7",
+     "Rc1+",
+     "Kb8",
+     "fxg3",
+     "Qxg3+"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-back-rank/a-queen-for-guard": {
+  "hash": "v-5da0f79a6bee2c7e",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxd1+",
+    "cp": -10000,
+    "mate": -2,
+    "pv": [
+     "Qxd1+",
+     "Bxd1",
+     "Re1#"
+    ]
+   },
+   {
+    "san": "Bc8",
+    "cp": 53,
+    "pv": [
+     "Bc8",
+     "Ra1",
+     "f6",
+     "Qxg4",
+     "Bxg4",
+     "Rg3"
+    ]
+   },
+   {
+    "san": "Qe2",
+    "cp": 69,
+    "pv": [
+     "Qe2",
+     "Qd3",
+     "Qxd3",
+     "Bxd3",
+     "f6",
+     "a4"
+    ]
+   },
+   {
+    "san": "Qxg3",
+    "cp": 86,
+    "pv": [
+     "Qxg3",
+     "Rxg3",
+     "f6",
+     "Kf1",
+     "Nf4",
+     "Bc5"
+    ]
+   },
+   {
+    "san": "f5",
+    "cp": 177,
+    "pv": [
+     "f5",
+     "Qxg4",
+     "fxg4",
+     "Rh5",
+     "Re2",
+     "Bb1"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-back-rank/t-with-a-block": {
+  "hash": "v-e7adff872313b780",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxc1+",
+    "cp": -10000,
+    "mate": -3,
+    "pv": [
+     "Qxc1+",
+     "Bxc1",
+     "Re1+",
+     "Qf1",
+     "Rxf1#"
+    ]
+   },
+   {
+    "san": "cxd5",
+    "cp": -54,
+    "pv": [
+     "cxd5",
+     "h3",
+     "Qe4",
+     "Bxf6",
+     "Qxf3",
+     "gxf3"
+    ]
+   },
+   {
+    "san": "Qxd5",
+    "cp": -46,
+    "pv": [
+     "Qxd5",
+     "Bxf6",
+     "gxf6",
+     "Qg3+",
+     "Kf7",
+     "Qh3"
+    ]
+   },
+   {
+    "san": "Ng4",
+    "cp": 257,
+    "pv": [
+     "Ng4",
+     "Qc3",
+     "Qxc3",
+     "Nxc3",
+     "Nf2+",
+     "Kg1"
+    ]
+   },
+   {
+    "san": "Nh5",
+    "cp": 418,
+    "pv": [
+     "Nh5",
+     "Ne3",
+     "Qxf4",
+     "Qxh5",
+     "Qxe3",
+     "Rf1"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "example:tactics-deflection/example-rook-check": {
+  "hash": "[\"r1r3k1/pQ2pp1p/2q2bp1/8/5B2/7P/5PP1/3RR1K1 w - - 4 24\",[\"Rd8+\",\"Rxd8\",\"Qxc6\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-deflection/demo": {
+  "hash": "[\"3r2k1/1p3pp1/5n1p/1Q2q3/N7/4P2P/5PP1/1R4K1 b - - 1 30\",[\"Rd1+\",\"Rxd1\",\"Qxb5\"],null]",
+  "method": "engine"
+ },
+ "tactics-deflection/g-d-file-guard": {
+  "hash": "v-7010b2e0b6d292f5",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Re8+",
+    "cp": 567,
+    "pv": [
+     "Re8+",
+     "Rxe8",
+     "Qxd2",
+     "a5",
+     "Qd7",
+     "Re6"
+    ]
+   },
+   {
+    "san": "Qxd2",
+    "cp": -83,
+    "pv": [
+     "Qxd2",
+     "Rxd2",
+     "Re8+",
+     "Kh7",
+     "Ra8",
+     "a5"
+    ]
+   },
+   {
+    "san": "Qc7",
+    "cp": -85,
+    "pv": [
+     "Qc7",
+     "Qd5+",
+     "Kh2",
+     "Qa8",
+     "Re7",
+     "Rd1"
+    ]
+   },
+   {
+    "san": "Re7",
+    "cp": -112,
+    "pv": [
+     "Re7",
+     "Qxf4",
+     "gxf4",
+     "Rd2",
+     "Rxa7",
+     "Rxb2"
+    ]
+   },
+   {
+    "san": "Qe5",
+    "cp": -138,
+    "pv": [
+     "Qe5",
+     "Qd7",
+     "Qe4",
+     "g6",
+     "h5",
+     "gxh5"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-deflection/i-guard-of-h2": {
+  "hash": "v-3320e9bd7a82014d",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Ng3+",
+    "cp": -10000,
+    "mate": -2,
+    "pv": [
+     "Ng3+",
+     "Rxg3",
+     "Rxh2#"
+    ]
+   },
+   {
+    "san": "Kf8",
+    "cp": 295,
+    "pv": [
+     "Kf8",
+     "Rf2",
+     "Bc5",
+     "Rgg2",
+     "Ba8",
+     "Nd5"
+    ]
+   },
+   {
+    "san": "Kf6",
+    "cp": 340,
+    "pv": [
+     "Kf6",
+     "Rxg6+",
+     "fxg6",
+     "Rxg6+",
+     "Kxg6",
+     "Qxf5+"
+    ]
+   },
+   {
+    "san": "Bg5",
+    "cp": 517,
+    "pv": [
+     "Bg5",
+     "Rxg5",
+     "Rxh2+",
+     "Kxh2",
+     "Nf6+",
+     "Kg2"
+    ]
+   },
+   {
+    "san": "Bc6",
+    "cp": 521,
+    "pv": [
+     "Bc6",
+     "Rxg6+",
+     "Kf8",
+     "Rg8+",
+     "Rxg8",
+     "Qc8+"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-deflection/i-king-in-corner": {
+  "hash": "v-8d948a7620a75b54",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rd1+",
+    "cp": -560,
+    "pv": [
+     "Rd1+",
+     "Rxd1",
+     "Qxe5",
+     "Rc1",
+     "Qf4",
+     "Rc5"
+    ]
+   },
+   {
+    "san": "Qd7",
+    "cp": 194,
+    "pv": [
+     "Qd7",
+     "Re4",
+     "Rd5",
+     "Qc3",
+     "Kh7",
+     "Ka2"
+    ]
+   },
+   {
+    "san": "Qxe5",
+    "cp": 238,
+    "pv": [
+     "Qxe5",
+     "Rxe5",
+     "Rd4",
+     "Rxa5",
+     "Rxg4",
+     "b4"
+    ]
+   },
+   {
+    "san": "Qd6",
+    "cp": 259,
+    "pv": [
+     "Qd6",
+     "Qxa5",
+     "Qd4",
+     "Qa8+",
+     "Kg7",
+     "Qb7+"
+    ]
+   },
+   {
+    "san": "Qxg4",
+    "cp": 546,
+    "pv": [
+     "Qxg4",
+     "Qe8+",
+     "Kg7",
+     "Re7+",
+     "Kh6",
+     "Qf8+"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-deflection/i-open-the-g-file": {
+  "hash": "v-5e01f68085bd0114",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Nf2+",
+    "cp": -10000,
+    "mate": -2,
+    "pv": [
+     "Nf2+",
+     "Rxf2",
+     "Rxg1#"
+    ]
+   },
+   {
+    "san": "dxe5",
+    "cp": -4,
+    "pv": [
+     "dxe5",
+     "Neg4",
+     "Rf7",
+     "Re1",
+     "Nd6",
+     "Nxe5"
+    ]
+   },
+   {
+    "san": "Rxg2",
+    "cp": 5,
+    "pv": [
+     "Rxg2",
+     "Rxg2",
+     "dxe5",
+     "Nhg4",
+     "Be7",
+     "Nxe5"
+    ]
+   },
+   {
+    "san": "a6",
+    "cp": 632,
+    "pv": [
+     "a6",
+     "Bxg7",
+     "Bxg7",
+     "Nd5",
+     "Bd4",
+     "Rxg8"
+    ]
+   },
+   {
+    "san": "b5",
+    "cp": 643,
+    "pv": [
+     "b5",
+     "Bxg7",
+     "Bxg7",
+     "cxb5",
+     "c4",
+     "f6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-deflection/a-bishop-guards-h6": {
+  "hash": "v-b6fabe88cb609fca",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Nf6+",
+    "cp": 10000,
+    "mate": 3,
+    "pv": [
+     "Nf6+",
+     "Kh8",
+     "Rxh6+",
+     "Bxh6",
+     "Qxh6#"
+    ]
+   },
+   {
+    "san": "Qd2",
+    "cp": -913,
+    "pv": [
+     "Qd2",
+     "Qd4",
+     "Qxd4",
+     "Bxd4",
+     "Rh4",
+     "Be5"
+    ]
+   },
+   {
+    "san": "Qg5",
+    "cp": -939,
+    "pv": [
+     "Qg5",
+     "Qd4",
+     "c3",
+     "Qe5",
+     "Qxe5",
+     "dxe5"
+    ]
+   },
+   {
+    "san": "Qf3",
+    "cp": -950,
+    "pv": [
+     "Qf3",
+     "Qd4",
+     "c3",
+     "Qe5",
+     "Ne3",
+     "Qg5"
+    ]
+   },
+   {
+    "san": "Qxc5",
+    "cp": -1007,
+    "pv": [
+     "Qxc5",
+     "dxc5",
+     "c3",
+     "Rae8",
+     "Nf4",
+     "Re5"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-deflection/t-guard-of-a-rook": {
+  "hash": "v-f65549bb3e44aa97",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Nf2+",
+    "cp": -1661,
+    "pv": [
+     "Nf2+",
+     "Rxf2",
+     "Rxd1+",
+     "Qe1",
+     "Qxf2",
+     "h3"
+    ]
+   },
+   {
+    "san": "Qa6",
+    "cp": -6,
+    "pv": [
+     "Qa6",
+     "Ra1",
+     "b5",
+     "a3",
+     "Qb6",
+     "Qe2"
+    ]
+   },
+   {
+    "san": "Re7",
+    "cp": 0,
+    "pv": [
+     "Re7",
+     "Qxe7",
+     "Nf2+",
+     "Rxf2",
+     "Rxd1+",
+     "Be1"
+    ]
+   },
+   {
+    "san": "Qb5",
+    "cp": 60,
+    "pv": [
+     "Qb5",
+     "Ra1",
+     "Qc5",
+     "Qg6",
+     "Nf2+",
+     "Rxf2"
+    ]
+   },
+   {
+    "san": "Kg8",
+    "cp": 131,
+    "pv": [
+     "Kg8",
+     "Rd2",
+     "Qa6",
+     "Ra1",
+     "Qb6",
+     "Qc4+"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "example:tactics-overloading/example-rook-two-jobs": {
+  "hash": "[\"3r1rk1/pqn2ppp/1p6/2p5/5PN1/4PQP1/PP5P/3R1RK1 b - - 4 20\",[\"Qxf3\",\"Rxf3\",\"Rxd1+\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-overloading/demo": {
+  "hash": "[\"3r1rk1/pp5p/n1p2qp1/5b2/N1P2p2/1PQ4P/P3PPB1/3R1RK1 w - - 0 19\",[\"Qxf6\",\"Rxf6\",\"Rxd8+\"],null]",
+  "method": "engine"
+ },
+ "tactics-overloading/g-knight-two-jobs": {
+  "hash": "v-b51e6175db859d24",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxe2",
+    "cp": -580,
+    "pv": [
+     "Qxe2",
+     "Nxe2",
+     "Rxd3",
+     "Nd4",
+     "Re8",
+     "Nb3"
+    ]
+   },
+   {
+    "san": "Qf5",
+    "cp": 85,
+    "pv": [
+     "Qf5",
+     "Rxd8",
+     "Bxd8",
+     "Nd3",
+     "h5",
+     "Nf4"
+    ]
+   },
+   {
+    "san": "Qc4",
+    "cp": 92,
+    "pv": [
+     "Qc4",
+     "Rxd8",
+     "Bxd8",
+     "Re1",
+     "Bb6",
+     "Nd3"
+    ]
+   },
+   {
+    "san": "h5",
+    "cp": 174,
+    "pv": [
+     "h5",
+     "Qxg4",
+     "hxg4",
+     "Rxd8",
+     "Rxd8",
+     "Nb3"
+    ]
+   },
+   {
+    "san": "Qa4",
+    "cp": 207,
+    "pv": [
+     "Qa4",
+     "Rxd8",
+     "Bxd8",
+     "Qe6+",
+     "Kh8",
+     "Qd6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-overloading/i-queen-two-jobs": {
+  "hash": "v-61816572c6357a25",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rxd4",
+    "cp": -476,
+    "pv": [
+     "Rxd4",
+     "Qxd4",
+     "Qxc2",
+     "Qa7",
+     "Qf5",
+     "g3"
+    ]
+   },
+   {
+    "san": "Qa4",
+    "cp": 359,
+    "pv": [
+     "Qa4",
+     "Qd3+",
+     "g6",
+     "Rc7",
+     "Kg8",
+     "Qf3"
+    ]
+   },
+   {
+    "san": "Qa3",
+    "cp": 445,
+    "pv": [
+     "Qa3",
+     "Rc7",
+     "Rb8",
+     "Rxf7",
+     "Kg8",
+     "Rf3"
+    ]
+   },
+   {
+    "san": "Qc4",
+    "cp": 521,
+    "pv": [
+     "Qc4",
+     "Rxc4",
+     "Rxc4",
+     "Nf3",
+     "g6",
+     "Qxa5"
+    ]
+   },
+   {
+    "san": "Qxc2",
+    "cp": 532,
+    "pv": [
+     "Qxc2",
+     "Qxc2+",
+     "Kh8",
+     "Nf3",
+     "g6",
+     "Nd2"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-overloading/i-rook-and-knight": {
+  "hash": "v-22dc727d028b05f1",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxe6",
+    "cp": 208,
+    "pv": [
+     "Qxe6",
+     "Rxe6",
+     "Rxd7+",
+     "Ka6",
+     "h3",
+     "Ne3"
+    ]
+   },
+   {
+    "san": "Qf3",
+    "cp": -437,
+    "pv": [
+     "Qf3",
+     "Ngf6",
+     "Bxh6",
+     "Ne4",
+     "Bf4",
+     "Qg6"
+    ]
+   },
+   {
+    "san": "Qd3",
+    "cp": -462,
+    "pv": [
+     "Qd3",
+     "Ngf6",
+     "b4",
+     "Nd5",
+     "Bg3",
+     "Ne3"
+    ]
+   },
+   {
+    "san": "Qb1",
+    "cp": -465,
+    "pv": [
+     "Qb1",
+     "Ngf6",
+     "c4",
+     "Qg4",
+     "h3",
+     "Qg8"
+    ]
+   },
+   {
+    "san": "Qd4",
+    "cp": -466,
+    "pv": [
+     "Qd4",
+     "Ngf6",
+     "b4",
+     "Nd5",
+     "c4",
+     "Nxf4"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-overloading/i-give-the-exchange": {
+  "hash": "v-8c4169a0ec36e85f",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rxc3",
+    "cp": -420,
+    "pv": [
+     "Rxc3",
+     "Qxc3",
+     "Qxb1+",
+     "Qc1",
+     "Qxc1+",
+     "Bxc1"
+    ]
+   },
+   {
+    "san": "Qe5",
+    "cp": 149,
+    "pv": [
+     "Qe5",
+     "Nd5",
+     "Nf6",
+     "Nxf6+",
+     "Qxf6",
+     "Ra5"
+    ]
+   },
+   {
+    "san": "Qf3",
+    "cp": 212,
+    "pv": [
+     "Qf3",
+     "Qd5",
+     "Qg4",
+     "Ra4",
+     "Qg6",
+     "Ne4"
+    ]
+   },
+   {
+    "san": "Qg4",
+    "cp": 213,
+    "pv": [
+     "Qg4",
+     "Ra4",
+     "Qg6",
+     "Rd1",
+     "Nc7",
+     "Rc4"
+    ]
+   },
+   {
+    "san": "Qg6",
+    "cp": 238,
+    "pv": [
+     "Qg6",
+     "Rd1",
+     "h5",
+     "Ra4",
+     "Nc7",
+     "Ra5"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-overloading/a-guard-of-the-corner": {
+  "hash": "v-2aef1f53d47769df",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rxa2+",
+    "cp": -10000,
+    "mate": -2,
+    "pv": [
+     "Rxa2+",
+     "Rxa2",
+     "Rb1#"
+    ]
+   },
+   {
+    "san": "Bd3",
+    "cp": 0,
+    "pv": [
+     "Bd3",
+     "Rxb8",
+     "Rxb8",
+     "Rh1",
+     "Be2",
+     "Bc1"
+    ]
+   },
+   {
+    "san": "Rxb2",
+    "cp": 0,
+    "pv": [
+     "Rxb2",
+     "Kxb2",
+     "Bd3",
+     "Rh2",
+     "Rb8+",
+     "Ka3"
+    ]
+   },
+   {
+    "san": "Bd1",
+    "cp": 96,
+    "pv": [
+     "Bd1",
+     "Rxb8",
+     "Rxb8",
+     "Bc1",
+     "Rh8",
+     "Nf5"
+    ]
+   },
+   {
+    "san": "Bb3",
+    "cp": 119,
+    "pv": [
+     "Bb3",
+     "Rh2",
+     "Ra5",
+     "Bc1",
+     "Rb6",
+     "Nf5"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-overloading/t-win-with-queen-down": {
+  "hash": "v-dc34418ee466c091",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Bxb2+",
+    "cp": -10000,
+    "mate": -3,
+    "pv": [
+     "Bxb2+",
+     "Rxb2",
+     "Rxc1+",
+     "Rb1",
+     "Rxb1#"
+    ]
+   },
+   {
+    "san": "Rc4",
+    "cp": 982,
+    "pv": [
+     "Rc4",
+     "Qd8+",
+     "Kb7",
+     "Rxc4",
+     "bxc4",
+     "Rc1"
+    ]
+   },
+   {
+    "san": "Rxc1",
+    "cp": 1095,
+    "pv": [
+     "Rxc1",
+     "Rxc1",
+     "Bc4",
+     "Re1",
+     "a5",
+     "Rxe5"
+    ]
+   },
+   {
+    "san": "a5",
+    "cp": 1514,
+    "pv": [
+     "a5",
+     "Qd8+",
+     "Kb7",
+     "Rxc2",
+     "Bxc2",
+     "Qd7+"
+    ]
+   },
+   {
+    "san": "Bd4",
+    "cp": 1586,
+    "pv": [
+     "Bd4",
+     "Qxd6+",
+     "Ka7",
+     "Rxc2",
+     "Bxc2",
+     "Qc7+"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "example:tactics-decoy/example-promotion": {
+  "hash": "[\"R7/P5kp/6p1/1n6/3b1p2/8/6PP/7K w - - 1 34\",[\"Rg8+\",\"Kxg8\",\"a8=Q+\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-decoy/demo": {
+  "hash": "[\"4r1k1/1p4pp/2p2p2/2Pp1P2/1P1P4/3N2QP/1B4PK/4q3 b - - 4 29\",[\"Qxg3+\",\"Kxg3\",\"Re3+\",\"Kf2\",\"Rxd3\"],null]",
+  "method": "engine"
+ },
+ "tactics-decoy/g-rook-to-d5": {
+  "hash": "v-0e1215554bc6c1e2",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxd5",
+    "cp": 883,
+    "pv": [
+     "Qxd5",
+     "Rf4",
+     "Nf6+",
+     "Rxf6",
+     "b6",
+     "Re6"
+    ]
+   },
+   {
+    "san": "b3",
+    "cp": -660,
+    "pv": [
+     "b3",
+     "Rf2+",
+     "Ka3",
+     "Qg5",
+     "Nf6+",
+     "Rxf6"
+    ]
+   },
+   {
+    "san": "Kb1",
+    "cp": -10000,
+    "mate": -7,
+    "pv": [
+     "Kb1",
+     "Rf1+",
+     "Kc2",
+     "Qc4+",
+     "Kd2",
+     "Rf2+"
+    ]
+   },
+   {
+    "san": "Ka3",
+    "cp": -10000,
+    "mate": -2,
+    "pv": [
+     "Ka3",
+     "Rf3+",
+     "b3",
+     "Qxb3#"
+    ]
+   },
+   {
+    "san": "Ka1",
+    "cp": -10000,
+    "mate": -1,
+    "pv": [
+     "Ka1",
+     "Rf1#"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-decoy/i-pull-the-king": {
+  "hash": "v-07cd28ef26494e3f",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rxh5+",
+    "cp": 660,
+    "pv": [
+     "Rxh5+",
+     "Kxh5",
+     "Rh3+",
+     "Kg5",
+     "Rxh8",
+     "Bc1"
+    ]
+   },
+   {
+    "san": "Kg2",
+    "cp": -240,
+    "pv": [
+     "Kg2",
+     "Rg8+",
+     "Kf2",
+     "Rg5",
+     "Kf1",
+     "Kg7"
+    ]
+   },
+   {
+    "san": "f6",
+    "cp": -335,
+    "pv": [
+     "f6",
+     "Rf8",
+     "Ke2",
+     "Rxh3",
+     "Rxh3+",
+     "Kg6"
+    ]
+   },
+   {
+    "san": "Kg1",
+    "cp": -363,
+    "pv": [
+     "Kg1",
+     "Kg5",
+     "Kg2",
+     "Kg4",
+     "Rfg3+",
+     "Bxg3"
+    ]
+   },
+   {
+    "san": "Kf1",
+    "cp": -363,
+    "pv": [
+     "Kf1",
+     "Kg5",
+     "Kg2",
+     "Kg4",
+     "Rfg3+",
+     "Bxg3"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-decoy/i-knight-fork": {
+  "hash": "v-da63c3922eb550de",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rxc2+",
+    "cp": -619,
+    "pv": [
+     "Rxc2+",
+     "Kxc2",
+     "Ne3+",
+     "Kc1",
+     "Nxf1",
+     "a4"
+    ]
+   },
+   {
+    "san": "Rh8",
+    "cp": 107,
+    "pv": [
+     "Rh8",
+     "Rd1+",
+     "Kc5",
+     "Kb1",
+     "Rb8+",
+     "Ka1"
+    ]
+   },
+   {
+    "san": "Rh6",
+    "cp": 112,
+    "pv": [
+     "Rh6",
+     "Rd1+",
+     "Kc5",
+     "Kb1",
+     "Rb6+",
+     "Ka1"
+    ]
+   },
+   {
+    "san": "Rh7",
+    "cp": 196,
+    "pv": [
+     "Rh7",
+     "Rd1+",
+     "Kc5",
+     "Kb1",
+     "g6",
+     "Rd8"
+    ]
+   },
+   {
+    "san": "Rh3",
+    "cp": 205,
+    "pv": [
+     "Rh3",
+     "Rd1+",
+     "Kc5",
+     "Kb1",
+     "Rh8",
+     "Rd7"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-decoy/i-king-to-h2": {
+  "hash": "v-9f7bf3412e3c10c6",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rxh2+",
+    "cp": -10000,
+    "mate": -2,
+    "pv": [
+     "Rxh2+",
+     "Kxh2",
+     "Qh4#"
+    ]
+   },
+   {
+    "san": "Qg3",
+    "cp": 0,
+    "pv": [
+     "Qg3",
+     "h3",
+     "Rxh3+",
+     "gxh3",
+     "Qxh3+",
+     "Rh2"
+    ]
+   },
+   {
+    "san": "Qh4",
+    "cp": 419,
+    "pv": [
+     "Qh4",
+     "h3",
+     "e5",
+     "a6",
+     "Bd7",
+     "Qe1"
+    ]
+   },
+   {
+    "san": "Qf7",
+    "cp": 442,
+    "pv": [
+     "Qf7",
+     "Rc1",
+     "Rf6",
+     "Kg1",
+     "h5",
+     "Qe1"
+    ]
+   },
+   {
+    "san": "Qf6",
+    "cp": 450,
+    "pv": [
+     "Qf6",
+     "Rc1",
+     "e5",
+     "a6",
+     "exd4",
+     "axb7"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-decoy/a-queen-sacrifice": {
+  "hash": "v-20f093edab304c9a",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxg1+",
+    "cp": -10000,
+    "mate": -2,
+    "pv": [
+     "Qxg1+",
+     "Kxg1",
+     "Rd1#"
+    ]
+   },
+   {
+    "san": "b6",
+    "cp": 101,
+    "pv": [
+     "b6",
+     "Rf1",
+     "Qc2",
+     "Nf6+",
+     "Ke7",
+     "Qh7+"
+    ]
+   },
+   {
+    "san": "Rc2",
+    "cp": 126,
+    "pv": [
+     "Rc2",
+     "Rd1",
+     "Rc1",
+     "Nf6+",
+     "Kf7",
+     "Qg8+"
+    ]
+   },
+   {
+    "san": "a5",
+    "cp": 178,
+    "pv": [
+     "a5",
+     "Rf1",
+     "Qc2",
+     "Nf6+",
+     "Ke7",
+     "Qh7+"
+    ]
+   },
+   {
+    "san": "a6",
+    "cp": 229,
+    "pv": [
+     "a6",
+     "Re1",
+     "Qc2",
+     "Nf6+",
+     "Ke7",
+     "Qh7+"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-decoy/t-bishop-skewer": {
+  "hash": "v-b73431e4df148e90",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rxe2+",
+    "cp": -648,
+    "pv": [
+     "Rxe2+",
+     "Kxe2",
+     "Bc4+",
+     "Kd2",
+     "Bxf1",
+     "Kc3"
+    ]
+   },
+   {
+    "san": "Rb7",
+    "cp": 6,
+    "pv": [
+     "Rb7",
+     "Rfe1",
+     "Kf7",
+     "Re8",
+     "Kf6",
+     "Ra8"
+    ]
+   },
+   {
+    "san": "Rb3",
+    "cp": 27,
+    "pv": [
+     "Rb3",
+     "Re7",
+     "Rxa3",
+     "Kg1",
+     "Rf3",
+     "Rb1"
+    ]
+   },
+   {
+    "san": "Rb8",
+    "cp": 48,
+    "pv": [
+     "Rb8",
+     "Re7",
+     "Rb2+",
+     "Ke3",
+     "Rb3+",
+     "Kd4"
+    ]
+   },
+   {
+    "san": "Rb6",
+    "cp": 54,
+    "pv": [
+     "Rb6",
+     "Re7",
+     "Rb2+",
+     "Ke3",
+     "Rb3+",
+     "Kd4"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "example:tactics-zwischenzug/example-check-before-queen": {
+  "hash": "[\"r3k2r/pp3ppp/2n1p3/8/1b1q4/1P3B2/P4PPP/R1BQ1RK1 w kq - 0 13\",[\"Bxc6+\",\"bxc6\",\"Qxd4\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-zwischenzug/demo": {
+  "hash": "[\"6k1/p3pp1p/6p1/3r4/3n4/2R2B1P/5PP1/6K1 w - - 0 26\",[\"Rc8+\",\"Kg7\",\"Bxd5\"],null]",
+  "method": "engine"
+ },
+ "tactics-zwischenzug/g-save-the-rook": {
+  "hash": "v-cb04e24554519b68",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rc1+",
+    "cp": -481,
+    "pv": [
+     "Rc1+",
+     "Kh2",
+     "Qxe7",
+     "Qd5+",
+     "Kf8",
+     "Qd4"
+    ]
+   },
+   {
+    "san": "Qxe7",
+    "cp": 166,
+    "pv": [
+     "Qxe7",
+     "Qxc3",
+     "b5",
+     "Qd4",
+     "Qe1+",
+     "Kh2"
+    ]
+   },
+   {
+    "san": "Rf3",
+    "cp": 717,
+    "pv": [
+     "Rf3",
+     "Rxf7",
+     "Rxf7",
+     "Qxa7",
+     "h5",
+     "Qb8+"
+    ]
+   },
+   {
+    "san": "Rc2",
+    "cp": 751,
+    "pv": [
+     "Rc2",
+     "Rxf7",
+     "Kxf7",
+     "Qxa7",
+     "Rc1+",
+     "Kh2"
+    ]
+   },
+   {
+    "san": "Rd3",
+    "cp": 791,
+    "pv": [
+     "Rd3",
+     "Qe5",
+     "h5",
+     "Rxf7",
+     "Kxf7",
+     "Qc7+"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-zwischenzug/i-pawn-can-wait": {
+  "hash": "v-5ed15d487a769c04",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rd1+",
+    "cp": -596,
+    "pv": [
+     "Rd1+",
+     "Kh2",
+     "cxb5",
+     "Ra7",
+     "Rf1",
+     "Rf7"
+    ]
+   },
+   {
+    "san": "Rf8",
+    "cp": 297,
+    "pv": [
+     "Rf8",
+     "Rb7",
+     "Rd1+",
+     "Kh2",
+     "Rxf2",
+     "Raa7"
+    ]
+   },
+   {
+    "san": "Rcd8",
+    "cp": 398,
+    "pv": [
+     "Rcd8",
+     "Rb7",
+     "Rg6",
+     "Raa7",
+     "Rd1+",
+     "Kh2"
+    ]
+   },
+   {
+    "san": "g4",
+    "cp": 403,
+    "pv": [
+     "g4",
+     "Rf5",
+     "gxh3",
+     "gxh3",
+     "Rcd8",
+     "Kf1"
+    ]
+   },
+   {
+    "san": "Rd2",
+    "cp": 460,
+    "pv": [
+     "Rd2",
+     "Rf5",
+     "Rcd8",
+     "Ra7",
+     "Rc2",
+     "Rff7"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-zwischenzug/i-bigger-first": {
+  "hash": "v-ef9e8ff29cefaf75",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxb1+",
+    "cp": -605,
+    "pv": [
+     "Qxb1+",
+     "Kh2",
+     "Rxc3",
+     "Qd6",
+     "Rc1",
+     "Kg3"
+    ]
+   },
+   {
+    "san": "Rxc3",
+    "cp": 19,
+    "pv": [
+     "Rxc3",
+     "Qxb5",
+     "Ra3",
+     "Rc1",
+     "Qf4",
+     "Rd1"
+    ]
+   },
+   {
+    "san": "Rc4",
+    "cp": 493,
+    "pv": [
+     "Rc4",
+     "Rcb3",
+     "Qd5",
+     "Qxb5",
+     "Qxb5",
+     "Rxb5"
+    ]
+   },
+   {
+    "san": "Ra8",
+    "cp": 542,
+    "pv": [
+     "Ra8",
+     "Qxb5",
+     "Rxa5",
+     "Qf1",
+     "Qd5",
+     "Kh1"
+    ]
+   },
+   {
+    "san": "Rc7",
+    "cp": 580,
+    "pv": [
+     "Rc7",
+     "Rcb3",
+     "Rc2",
+     "Qxb5",
+     "Ra2",
+     "a6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-zwischenzug/i-knight-with-check": {
+  "hash": "v-aa7980ac69c0d86e",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Nxf6+",
+    "cp": 486,
+    "pv": [
+     "Nxf6+",
+     "gxf6",
+     "Qxd7",
+     "c5",
+     "g4",
+     "Kg7"
+    ]
+   },
+   {
+    "san": "Qxd7",
+    "cp": -682,
+    "pv": [
+     "Qxd7",
+     "Qxf3",
+     "Qe7",
+     "Qd1",
+     "Nf2",
+     "Qxa4"
+    ]
+   },
+   {
+    "san": "Qf1",
+    "cp": -888,
+    "pv": [
+     "Qf1",
+     "Qe6",
+     "a5",
+     "f5",
+     "Nf2",
+     "Rad8"
+    ]
+   },
+   {
+    "san": "Qb3",
+    "cp": -892,
+    "pv": [
+     "Qb3",
+     "Qe5",
+     "Qb5",
+     "Qxb5",
+     "axb5",
+     "f5"
+    ]
+   },
+   {
+    "san": "Qe3",
+    "cp": -921,
+    "pv": [
+     "Qe3",
+     "Qe5",
+     "a5",
+     "b5",
+     "Qf2",
+     "Re8"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-zwischenzug/a-mate-instead": {
+  "hash": "v-c9d0200b7441204e",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rg4+",
+    "cp": 10000,
+    "mate": 2,
+    "pv": [
+     "Rg4+",
+     "Kh8",
+     "Bxf6#"
+    ]
+   },
+   {
+    "san": "Bxf6",
+    "cp": -341,
+    "pv": [
+     "Bxf6",
+     "h5",
+     "Rb4",
+     "Qa6",
+     "Rf4",
+     "e5"
+    ]
+   },
+   {
+    "san": "Rb4",
+    "cp": -408,
+    "pv": [
+     "Rb4",
+     "Qd8",
+     "Rd4",
+     "Qxd4",
+     "Bxd4",
+     "Kg7"
+    ]
+   },
+   {
+    "san": "Rd1",
+    "cp": -485,
+    "pv": [
+     "Rd1",
+     "e5",
+     "Rg4+",
+     "Kh8",
+     "h3",
+     "Rae8"
+    ]
+   },
+   {
+    "san": "Rae1",
+    "cp": -506,
+    "pv": [
+     "Rae1",
+     "e5",
+     "Rg4+",
+     "Kh8",
+     "h3",
+     "Rg8"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-zwischenzug/t-two-rooks-and-bishops": {
+  "hash": "v-579b06a7c889763b",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rb8+",
+    "cp": 913,
+    "pv": [
+     "Rb8+",
+     "Kg7",
+     "Bxc3+",
+     "f6",
+     "Rxb1",
+     "h5"
+    ]
+   },
+   {
+    "san": "Rb3",
+    "cp": -149,
+    "pv": [
+     "Rb3",
+     "Bxb2",
+     "c3",
+     "Kf8",
+     "Rb6",
+     "Ke7"
+    ]
+   },
+   {
+    "san": "Rxg6+",
+    "cp": -283,
+    "pv": [
+     "Rxg6+",
+     "fxg6",
+     "Bxc3",
+     "Rc1",
+     "Bd2",
+     "Rxc2"
+    ]
+   },
+   {
+    "san": "Bxc3",
+    "cp": -367,
+    "pv": [
+     "Bxc3",
+     "Rxb6",
+     "Ke3",
+     "Rd6",
+     "Bb2",
+     "Rd1"
+    ]
+   },
+   {
+    "san": "Rb5",
+    "cp": -472,
+    "pv": [
+     "Rb5",
+     "Rxb2",
+     "Rxc5",
+     "Bf6",
+     "Rc6",
+     "Kg7"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "example:tactics-mating-combinations/example-open-the-h-file": {
+  "hash": "[\"1r1q1r1k/6pp/3nBp2/1p1Pp3/1P2P3/7R/6PP/3Q1RK1 w - - 5 29\",[\"Rxh7+\",\"Kxh7\",\"Qh5#\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-mating-combinations/demo": {
+  "hash": "[\"r5k1/pppq1r2/3pN1p1/3nb3/3BPpp1/2N5/PPP4Q/2K4R w - - 0 22\",[\"Qh8+\",\"Bxh8\",\"Rxh8#\"],null]",
+  "method": "engine"
+ },
+ "tactics-mating-combinations/g-open-g-pawn": {
+  "hash": "v-cee05935158a18a8",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Nf3+",
+    "cp": -10000,
+    "mate": -2,
+    "pv": [
+     "Nf3+",
+     "gxf3",
+     "Qxh2#"
+    ]
+   },
+   {
+    "san": "Qd6",
+    "cp": 98,
+    "pv": [
+     "Qd6",
+     "Qxd6",
+     "exd6",
+     "e4",
+     "a5",
+     "Bg5"
+    ]
+   },
+   {
+    "san": "Nf7",
+    "cp": 114,
+    "pv": [
+     "Nf7",
+     "h3",
+     "g5",
+     "e4",
+     "Rd8",
+     "Be3"
+    ]
+   },
+   {
+    "san": "Rh5",
+    "cp": 120,
+    "pv": [
+     "Rh5",
+     "f4",
+     "Qd7",
+     "Qxd7+",
+     "Nxd7",
+     "Nd2"
+    ]
+   },
+   {
+    "san": "Rh6",
+    "cp": 128,
+    "pv": [
+     "Rh6",
+     "f4",
+     "Nd3",
+     "Nd2",
+     "Qd6",
+     "Qxd6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-mating-combinations/i-clear-the-g-file": {
+  "hash": "v-6de8c9b28cb91548",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rxh6+",
+    "cp": 10000,
+    "mate": 2,
+    "pv": [
+     "Rxh6+",
+     "gxh6",
+     "Qg8#"
+    ]
+   },
+   {
+    "san": "Qh4",
+    "cp": -401,
+    "pv": [
+     "Qh4",
+     "Qd8",
+     "Ne4",
+     "Qf8",
+     "Ng5",
+     "f3"
+    ]
+   },
+   {
+    "san": "Qf3",
+    "cp": -451,
+    "pv": [
+     "Qf3",
+     "Qd8",
+     "Qc6",
+     "Qf8",
+     "Qxc4",
+     "gxf6"
+    ]
+   },
+   {
+    "san": "Qg4",
+    "cp": -508,
+    "pv": [
+     "Qg4",
+     "Qd8",
+     "Qxf4",
+     "c3",
+     "bxc3",
+     "bxc3"
+    ]
+   },
+   {
+    "san": "Qe1",
+    "cp": -519,
+    "pv": [
+     "Qe1",
+     "Qd3",
+     "Rg4",
+     "Rf8",
+     "Qh4",
+     "Ref7"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-mating-combinations/i-knight-opens-h": {
+  "hash": "v-38c41335fd56dd5d",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Ng3+",
+    "cp": -10000,
+    "mate": -2,
+    "pv": [
+     "Ng3+",
+     "hxg3",
+     "Rh5#"
+    ]
+   },
+   {
+    "san": "Bd6",
+    "cp": -15,
+    "pv": [
+     "Bd6",
+     "g4",
+     "Rf7",
+     "gxh5",
+     "Rxd7",
+     "Kg2"
+    ]
+   },
+   {
+    "san": "Bb4",
+    "cp": -9,
+    "pv": [
+     "Bb4",
+     "g4",
+     "Rf7",
+     "Re8+",
+     "Kh7",
+     "Kg2"
+    ]
+   },
+   {
+    "san": "Bf2",
+    "cp": 39,
+    "pv": [
+     "Bf2",
+     "Re8+",
+     "Kf7",
+     "Rf8+",
+     "Ke6",
+     "g4"
+    ]
+   },
+   {
+    "san": "Bd4",
+    "cp": 153,
+    "pv": [
+     "Bd4",
+     "g4",
+     "Rf2",
+     "gxh5",
+     "Rxc2",
+     "Rf1"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-mating-combinations/i-smothered": {
+  "hash": "v-b4aee8271a832cad",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qa8+",
+    "cp": 10000,
+    "mate": 2,
+    "pv": [
+     "Qa8+",
+     "Nb8",
+     "Na7#"
+    ]
+   },
+   {
+    "san": "Qe3",
+    "cp": -67,
+    "pv": [
+     "Qe3",
+     "d5",
+     "exd5",
+     "Nxd5",
+     "Na7+",
+     "Kb8"
+    ]
+   },
+   {
+    "san": "Nxd6+",
+    "cp": -421,
+    "pv": [
+     "Nxd6+",
+     "Bxd6",
+     "Qa8+",
+     "Nb8",
+     "Be3",
+     "Qc6"
+    ]
+   },
+   {
+    "san": "e5",
+    "cp": -479,
+    "pv": [
+     "e5",
+     "Nxa7",
+     "Nxa7+",
+     "Kb8",
+     "exf6",
+     "d5"
+    ]
+   },
+   {
+    "san": "h3",
+    "cp": -537,
+    "pv": [
+     "h3",
+     "Nxa7",
+     "Nxa7+",
+     "Kb8",
+     "Nab5",
+     "h4"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-mating-combinations/a-queen-on-h2": {
+  "hash": "v-5961bddb1ac8845d",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxh2+",
+    "cp": -10000,
+    "mate": -3,
+    "pv": [
+     "Qxh2+",
+     "Kxh2",
+     "Rh6+",
+     "Qh5",
+     "Rxh5#"
+    ]
+   },
+   {
+    "san": "Qf4",
+    "cp": 455,
+    "pv": [
+     "Qf4",
+     "Nxf6",
+     "gxf6",
+     "Qf3",
+     "Qxf3",
+     "gxf3"
+    ]
+   },
+   {
+    "san": "Qb4",
+    "cp": 541,
+    "pv": [
+     "Qb4",
+     "Nxf6",
+     "Qxc4",
+     "Ng4",
+     "Be3",
+     "Qf3"
+    ]
+   },
+   {
+    "san": "Qd8",
+    "cp": 552,
+    "pv": [
+     "Qd8",
+     "Nxf6",
+     "gxf6",
+     "Qg4",
+     "Be3",
+     "Bd3"
+    ]
+   },
+   {
+    "san": "Qf8",
+    "cp": 561,
+    "pv": [
+     "Qf8",
+     "Nxf6",
+     "gxf6",
+     "Qf3",
+     "Be3",
+     "Qf5"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-mating-combinations/t-lure-and-double-check": {
+  "hash": "v-eb0550a51c0b9b8e",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qh8+",
+    "cp": 10000,
+    "mate": 3,
+    "pv": [
+     "Qh8+",
+     "Kxh8",
+     "Bf6+",
+     "Kh7",
+     "Rh8#"
+    ]
+   },
+   {
+    "san": "Qd6",
+    "cp": -76,
+    "pv": [
+     "Qd6",
+     "g5",
+     "Rc8",
+     "Rb1+",
+     "Kg2",
+     "Rb2"
+    ]
+   },
+   {
+    "san": "Qa1",
+    "cp": -176,
+    "pv": [
+     "Qa1",
+     "Qg7",
+     "Qa6",
+     "Ne5",
+     "f4",
+     "Rb1+"
+    ]
+   },
+   {
+    "san": "Qc3",
+    "cp": -204,
+    "pv": [
+     "Qc3",
+     "Qe8",
+     "Qa1",
+     "Rb8",
+     "Rxb8",
+     "Nxb8"
+    ]
+   },
+   {
+    "san": "Qd4",
+    "cp": -211,
+    "pv": [
+     "Qd4",
+     "Qf5",
+     "Bc7",
+     "Nf6",
+     "Bg3",
+     "g5"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "example:tactics-defense/example-active-king": {
+  "hash": "[\"3r3k/5RR1/2r1K2p/8/8/8/5P2/8 w - - 1 46\",[\"Ke7\",\"Rd7+\",\"Kxd7\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-defense/demo": {
+  "hash": "[\"Q7/8/3Kp1pp/8/2q1k1P1/P6P/8/8 b - - 2 52\",[\"Qd5+\",\"Qxd5+\",\"exd5\",\"Kc5\",\"d4\"],null]",
+  "method": "engine"
+ },
+ "tactics-defense/g-king-goes-forward": {
+  "hash": "v-7586d110404b92a9",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Kf6",
+    "cp": 432,
+    "pv": [
+     "Kf6",
+     "a5",
+     "Ra7",
+     "Kg8",
+     "Kxg6",
+     "Re6+"
+    ]
+   },
+   {
+    "san": "Kd6",
+    "cp": 0,
+    "pv": [
+     "Kd6",
+     "Rxh2",
+     "Rb8+",
+     "Kf7",
+     "Rb7+"
+    ]
+   },
+   {
+    "san": "Kd5",
+    "cp": 0,
+    "pv": [
+     "Kd5",
+     "Rxh2",
+     "Ke6",
+     "Ra2",
+     "Rb8+",
+     "Kg7"
+    ]
+   },
+   {
+    "san": "Kd7",
+    "cp": -846,
+    "pv": [
+     "Kd7",
+     "Re7+",
+     "Kd6",
+     "Rxb7",
+     "h4",
+     "a5"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-defense/i-only-square": {
+  "hash": "v-455213bec56b83ce",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Kh2",
+    "cp": 308,
+    "pv": [
+     "Kh2",
+     "Qe5+",
+     "g3",
+     "c5",
+     "Qa8+",
+     "Kc7"
+    ]
+   },
+   {
+    "san": "Qf1",
+    "cp": -10000,
+    "mate": -9,
+    "pv": [
+     "Qf1",
+     "Nxh3+",
+     "Kh2",
+     "Rxf1",
+     "Kxh3",
+     "Qc3+"
+    ]
+   },
+   {
+    "san": "Bb1",
+    "cp": -10000,
+    "mate": -8,
+    "pv": [
+     "Bb1",
+     "Qxb1+",
+     "Qf1",
+     "Nxh3+",
+     "Kh2",
+     "Rxf1"
+    ]
+   },
+   {
+    "san": "Bd1",
+    "cp": -10000,
+    "mate": -8,
+    "pv": [
+     "Bd1",
+     "Qxd1+",
+     "Qf1",
+     "Nxh3+",
+     "Kh2",
+     "Rxf1"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-defense/i-counter-line": {
+  "hash": "v-91d6c3d9bc541f2e",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rc3",
+    "cp": 248,
+    "pv": [
+     "Rc3",
+     "Qd5",
+     "Rxc8",
+     "Qh1+",
+     "Kd2",
+     "Qd5+"
+    ]
+   },
+   {
+    "san": "Kb1",
+    "cp": -648,
+    "pv": [
+     "Kb1",
+     "Nxd3",
+     "cxd3",
+     "Qxd3+",
+     "Ka2",
+     "Qc4+"
+    ]
+   },
+   {
+    "san": "Rd2",
+    "cp": -681,
+    "pv": [
+     "Rd2",
+     "Qa2",
+     "Kd1",
+     "Qa1+",
+     "Ke2",
+     "Qh1"
+    ]
+   },
+   {
+    "san": "Rd4",
+    "cp": -710,
+    "pv": [
+     "Rd4",
+     "Qa2",
+     "f6",
+     "Qa1+",
+     "Kd2",
+     "g6"
+    ]
+   },
+   {
+    "san": "Rd1",
+    "cp": -743,
+    "pv": [
+     "Rd1",
+     "Qa2",
+     "c3",
+     "Rxc3+",
+     "Qc2",
+     "Rxc2+"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-defense/i-mate-threat": {
+  "hash": "v-dc1ca64e0c876b69",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Ke6",
+    "cp": 584,
+    "pv": [
+     "Ke6",
+     "b1=R",
+     "Rxb1",
+     "Rxd6+",
+     "Kxd6",
+     "Kf7"
+    ]
+   },
+   {
+    "san": "Kc6",
+    "cp": 0,
+    "pv": [
+     "Kc6",
+     "Rc2+",
+     "Kd5",
+     "Re2",
+     "Kc6",
+     "h5"
+    ]
+   },
+   {
+    "san": "Kc5",
+    "cp": -120,
+    "pv": [
+     "Kc5",
+     "g5",
+     "Kc6",
+     "Rc2+",
+     "Kd5",
+     "Re2"
+    ]
+   },
+   {
+    "san": "Kc4",
+    "cp": -619,
+    "pv": [
+     "Kc4",
+     "Rxd6",
+     "Rxb2",
+     "Kf7",
+     "Rh2",
+     "Rd1"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-defense/a-block-with-tempo": {
+  "hash": "v-4feaf8210224a8f6",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rg1",
+    "cp": 314,
+    "pv": [
+     "Rg1",
+     "Qf5",
+     "Qe7+",
+     "Qf7",
+     "Qxh4",
+     "Bxf3+"
+    ]
+   },
+   {
+    "san": "Nf1",
+    "cp": -430,
+    "pv": [
+     "Nf1",
+     "Kf8",
+     "Kg1",
+     "Qf5",
+     "Nd2",
+     "h5"
+    ]
+   },
+   {
+    "san": "Qf1",
+    "cp": -619,
+    "pv": [
+     "Qf1",
+     "Qxf1+",
+     "Nxf1",
+     "Nxf3",
+     "Kg2",
+     "Ne5+"
+    ]
+   },
+   {
+    "san": "Qd1",
+    "cp": -3161,
+    "pv": [
+     "Qd1",
+     "Qxd1+",
+     "Rg1",
+     "Qd2",
+     "Rg4",
+     "Qe1+"
+    ]
+   },
+   {
+    "san": "Qe1",
+    "cp": -10000,
+    "mate": -6,
+    "pv": [
+     "Qe1",
+     "Qxe1+",
+     "Nf1",
+     "Qxf1+",
+     "Kh2",
+     "Qf2+"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-defense/t-hide-from-checks": {
+  "hash": "v-24356f48d48b8147",
+  "method": "tablebase",
+  "verdict": "win",
+  "equals": []
+ },
+ "example:tactics-interference/example-knight-on-the-line": {
+  "hash": "[\"3r2k1/3Q1pp1/p7/1p3Nq1/4b2p/P1P4P/5PP1/6RK w - - 3 37\",[\"Ne7+\",\"Kh7\",\"Qxd8\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-interference/demo": {
+  "hash": "[\"r2qk2r/pp3pp1/2p1pnp1/8/2Nb1B2/3Q3P/PP3PP1/R4RK1 w kq - 0 20\",[\"Nd6+\",\"Kf8\",\"Qxd4\"],null]",
+  "method": "engine"
+ },
+ "tactics-interference/g-close-the-diagonal": {
+  "hash": "v-5257edfd25b6b936",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Nc4+",
+    "cp": 625,
+    "pv": [
+     "Nc4+",
+     "Kf5",
+     "Rxa2",
+     "Bg2",
+     "Ra5+",
+     "Kg6"
+    ]
+   },
+   {
+    "san": "Nf3+",
+    "cp": -240,
+    "pv": [
+     "Nf3+",
+     "Kf6",
+     "Rxa2",
+     "Bxa2",
+     "Kd4",
+     "Bd5"
+    ]
+   },
+   {
+    "san": "Rxa2",
+    "cp": -244,
+    "pv": [
+     "Rxa2",
+     "Bxa2",
+     "Nf3+",
+     "Kd5",
+     "Ng5",
+     "Bb1+"
+    ]
+   },
+   {
+    "san": "Rb5",
+    "cp": -300,
+    "pv": [
+     "Rb5",
+     "a6",
+     "Rb6",
+     "Ra3+",
+     "Kc2",
+     "a5"
+    ]
+   },
+   {
+    "san": "Rc5",
+    "cp": -350,
+    "pv": [
+     "Rc5",
+     "Ra3+",
+     "Rc3",
+     "Rxc3+",
+     "Kxc3",
+     "a5"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-interference/i-king-recaptures": {
+  "hash": "v-b6087f65b42464a6",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Ne4+",
+    "cp": 310,
+    "pv": [
+     "Ne4+",
+     "Ke6",
+     "Kxc2",
+     "Rxh5",
+     "Rxg7",
+     "b6"
+    ]
+   },
+   {
+    "san": "h6",
+    "cp": -435,
+    "pv": [
+     "h6",
+     "Rh2+",
+     "Ne4+",
+     "Ke6",
+     "hxg7",
+     "Rg8"
+    ]
+   },
+   {
+    "san": "d5",
+    "cp": -466,
+    "pv": [
+     "d5",
+     "Rf2+",
+     "Ne4+",
+     "Bxe4+",
+     "fxe4",
+     "Rxf1+"
+    ]
+   },
+   {
+    "san": "b4",
+    "cp": -497,
+    "pv": [
+     "b4",
+     "Rf2+",
+     "Ne4+",
+     "Bxe4+",
+     "fxe4",
+     "Rxf1+"
+    ]
+   },
+   {
+    "san": "Ka1",
+    "cp": -519,
+    "pv": [
+     "Ka1",
+     "Be7",
+     "Ne4+",
+     "Kf7",
+     "Rg4",
+     "Bxg4"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-interference/i-pinned-bishop": {
+  "hash": "v-f7ea82c9d5464605",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Ne2+",
+    "cp": -339,
+    "pv": [
+     "Ne2+",
+     "Kg2",
+     "Rxd1",
+     "Bxe2",
+     "Re1",
+     "Kf3"
+    ]
+   },
+   {
+    "san": "Red8",
+    "cp": 141,
+    "pv": [
+     "Red8",
+     "Bxf4",
+     "exf4+",
+     "Kxf4",
+     "Ne7",
+     "Kg4"
+    ]
+   },
+   {
+    "san": "Ne7",
+    "cp": 172,
+    "pv": [
+     "Ne7",
+     "Bxf4",
+     "Nxf5+",
+     "Kg4",
+     "Nh6+",
+     "gxh6"
+    ]
+   },
+   {
+    "san": "Rxd1",
+    "cp": 192,
+    "pv": [
+     "Rxd1",
+     "Bxd1",
+     "Kf8",
+     "Bb3",
+     "Nd3",
+     "f6"
+    ]
+   },
+   {
+    "san": "Ba7",
+    "cp": 229,
+    "pv": [
+     "Ba7",
+     "Kg4",
+     "Rxd1",
+     "Bxd1",
+     "Nd3",
+     "Be3"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-interference/i-quiet-pawn": {
+  "hash": "v-ac21f91207ebf09e",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "f4",
+    "cp": -331,
+    "pv": [
+     "f4",
+     "Re4",
+     "Qxd6",
+     "Rxf4",
+     "Rcd8",
+     "Rd1"
+    ]
+   },
+   {
+    "san": "e5",
+    "cp": 581,
+    "pv": [
+     "e5",
+     "Nxc8",
+     "Na6",
+     "Nd6",
+     "Qxd6",
+     "d4"
+    ]
+   },
+   {
+    "san": "Rf8",
+    "cp": 584,
+    "pv": [
+     "Rf8",
+     "Nxc8",
+     "Rxc8",
+     "Rad1",
+     "Kf7",
+     "a3"
+    ]
+   },
+   {
+    "san": "Rcd8",
+    "cp": 590,
+    "pv": [
+     "Rcd8",
+     "Nxe8",
+     "Nxe8",
+     "Rxe6",
+     "Ng7",
+     "Re7"
+    ]
+   },
+   {
+    "san": "Na6",
+    "cp": 603,
+    "pv": [
+     "Na6",
+     "Nxc8",
+     "e5",
+     "Nxa7",
+     "Nb4",
+     "Rad1"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-interference/a-rook-on-the-file": {
+  "hash": "v-4cfa697e91321f6f",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rc5",
+    "cp": 434,
+    "pv": [
+     "Rc5",
+     "Qd4",
+     "Rxc7",
+     "a5",
+     "Nc5",
+     "a4"
+    ]
+   },
+   {
+    "san": "Ra1",
+    "cp": -382,
+    "pv": [
+     "Ra1",
+     "Rd8",
+     "Rc1",
+     "Qxd3",
+     "Qxd3",
+     "Rxd3"
+    ]
+   },
+   {
+    "san": "Rg5",
+    "cp": -398,
+    "pv": [
+     "Rg5",
+     "f5",
+     "h4",
+     "Rd8",
+     "Nf4",
+     "Bxf4"
+    ]
+   },
+   {
+    "san": "Ra3",
+    "cp": -416,
+    "pv": [
+     "Ra3",
+     "Rd8",
+     "Nf4",
+     "Bxf4",
+     "Rc3",
+     "Qd5"
+    ]
+   },
+   {
+    "san": "Re5",
+    "cp": -487,
+    "pv": [
+     "Re5",
+     "Bxe5",
+     "Nxe5",
+     "Qd4",
+     "Qf6",
+     "Qd1+"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-interference/t-discovered-interference": {
+  "hash": "v-0567404681eb1080",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qd8+",
+    "cp": 449,
+    "pv": [
+     "Qd8+",
+     "Kh7",
+     "Nd4+",
+     "Ne4",
+     "Bxe4+",
+     "f5"
+    ]
+   },
+   {
+    "san": "a5",
+    "cp": -247,
+    "pv": [
+     "a5",
+     "Qc7",
+     "axb6",
+     "Qxb6",
+     "Qc1",
+     "Bxc2"
+    ]
+   },
+   {
+    "san": "f4",
+    "cp": -463,
+    "pv": [
+     "f4",
+     "Bxa4",
+     "Qd8+",
+     "Ne8",
+     "Kh2",
+     "Qc7"
+    ]
+   },
+   {
+    "san": "Qe2",
+    "cp": -499,
+    "pv": [
+     "Qe2",
+     "Bxa4",
+     "Nd4",
+     "a5",
+     "Bd3",
+     "Be8"
+    ]
+   },
+   {
+    "san": "Kh2",
+    "cp": -500,
+    "pv": [
+     "Kh2",
+     "Qc7+",
+     "f4",
+     "Bxa4",
+     "Qd2",
+     "a5"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "example:tactics-mixed/example-routine": {
+  "hash": "[\"r2q1rk1/pp3ppp/3bpn2/8/2PQ4/2N2B1P/PP3PP1/R1B2RK1 b - - 0 12\",[\"Bh2+\",\"Kxh2\",\"Qxd4\"],null]",
+  "method": "engine"
+ },
+ "example:tactics-mixed/demo": {
+  "hash": "[\"8/6pk/2p3q1/2p1QNp1/p3P3/8/5PK1/2r5 w - - 0 50\",[\"Qh2+\",\"Kg8\",\"Ne7+\",\"Kf7\",\"Nxg6\"],null]",
+  "method": "engine"
+ },
+ "tactics-mixed/g-name-1": {
+  "hash": "v-6d4f255b10e42c9b",
+  "method": "editorial"
+ },
+ "tactics-mixed/g-play-1": {
+  "hash": "v-036f79d614121cff",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Ra8",
+    "cp": -306,
+    "pv": [
+     "Ra8",
+     "Qb7",
+     "Rxa5",
+     "Ne1",
+     "Ra4",
+     "b3"
+    ]
+   },
+   {
+    "san": "h5",
+    "cp": 399,
+    "pv": [
+     "h5",
+     "Qb7",
+     "h4",
+     "Kg2"
+    ]
+   },
+   {
+    "san": "h6",
+    "cp": 437,
+    "pv": [
+     "h6",
+     "Qb7",
+     "b4",
+     "Kg2",
+     "h5",
+     "Bxb4"
+    ]
+   },
+   {
+    "san": "b4",
+    "cp": 441,
+    "pv": [
+     "b4",
+     "Qb7",
+     "h6",
+     "Ne1",
+     "h5",
+     "Nd3"
+    ]
+   },
+   {
+    "san": "f5",
+    "cp": 441,
+    "pv": [
+     "f5",
+     "Qb7",
+     "f4",
+     "Ne1",
+     "b4",
+     "gxf4"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-mixed/i-name-2": {
+  "hash": "v-06ef8714a3bf6627",
+  "method": "editorial"
+ },
+ "tactics-mixed/i-play-2": {
+  "hash": "v-c8d3e09215b575a0",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Rg8",
+    "cp": -514,
+    "pv": [
+     "Rg8",
+     "c3",
+     "Rxg7+",
+     "Kh1",
+     "Be7",
+     "Rd4"
+    ]
+   },
+   {
+    "san": "Rh7",
+    "cp": 92,
+    "pv": [
+     "Rh7",
+     "Nf6+",
+     "Nxf6",
+     "Bxf6",
+     "h5",
+     "Kh1"
+    ]
+   },
+   {
+    "san": "Rf8",
+    "cp": 330,
+    "pv": [
+     "Rf8",
+     "Bxf8",
+     "Kxf8",
+     "Kh1",
+     "Ke7",
+     "Ng3"
+    ]
+   },
+   {
+    "san": "Ke7",
+    "cp": 379,
+    "pv": [
+     "Ke7",
+     "Bxh8",
+     "Rxh8",
+     "Ng3",
+     "Rc8",
+     "Kh1"
+    ]
+   },
+   {
+    "san": "Kd7",
+    "cp": 444,
+    "pv": [
+     "Kd7",
+     "Bxh8",
+     "Rxh8",
+     "Rd4",
+     "f5",
+     "Ng3"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-mixed/i-name-3": {
+  "hash": "v-8f118bf4ad529c1f",
+  "method": "editorial"
+ },
+ "tactics-mixed/i-play-3": {
+  "hash": "v-f48df179332b3d76",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Re8+",
+    "cp": 10000,
+    "mate": 3,
+    "pv": [
+     "Re8+",
+     "Nxe8",
+     "Qxh7+",
+     "Kf8",
+     "Qxf7#"
+    ]
+   },
+   {
+    "san": "Bb3",
+    "cp": 112,
+    "pv": [
+     "Bb3",
+     "Qf5",
+     "Nxh7",
+     "Qxf2+",
+     "Kxf2",
+     "Ng4+"
+    ]
+   },
+   {
+    "san": "Nxh7",
+    "cp": 67,
+    "pv": [
+     "Nxh7",
+     "Qxf2+",
+     "Kxf2",
+     "Ng4+",
+     "Kg1",
+     "Nxh6"
+    ]
+   },
+   {
+    "san": "h3",
+    "cp": 0,
+    "pv": [
+     "h3",
+     "Bf5",
+     "Re7",
+     "Qxc4",
+     "Rxf7",
+     "Qc1+"
+    ]
+   },
+   {
+    "san": "Re7",
+    "cp": -10,
+    "pv": [
+     "Re7",
+     "Qxf2+",
+     "Kxf2",
+     "Ng4+",
+     "Ke1",
+     "Nxh6"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-mixed/a-name-4": {
+  "hash": "v-456eb2f3fa58f29c",
+  "method": "editorial"
+ },
+ "tactics-mixed/a-play-4": {
+  "hash": "v-970b16e2abc6ad0b",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qc4+",
+    "cp": -545,
+    "pv": [
+     "Qc4+",
+     "Kf2",
+     "Ne4+",
+     "Kg1",
+     "Qxd5",
+     "Ne7"
+    ]
+   },
+   {
+    "san": "Qe4",
+    "cp": 144,
+    "pv": [
+     "Qe4",
+     "Qxe4",
+     "Nxe4",
+     "Rc1",
+     "Nd6",
+     "c4"
+    ]
+   },
+   {
+    "san": "Nb7",
+    "cp": 186,
+    "pv": [
+     "Nb7",
+     "Kd3",
+     "Rce8",
+     "Rf5",
+     "f6",
+     "c4"
+    ]
+   },
+   {
+    "san": "Ne4",
+    "cp": 194,
+    "pv": [
+     "Ne4",
+     "Kd3",
+     "Rce8",
+     "Rd4",
+     "Nc5+",
+     "Kc4"
+    ]
+   },
+   {
+    "san": "Qf6",
+    "cp": 221,
+    "pv": [
+     "Qf6",
+     "Qxf6",
+     "gxf6",
+     "Kf3",
+     "Rhe8",
+     "c4"
+    ]
+   }
+  ],
+  "equals": []
+ },
+ "tactics-mixed/t-name-5": {
+  "hash": "v-e3b829fc35b9a97c",
+  "method": "editorial"
+ },
+ "tactics-mixed/t-play-5": {
+  "hash": "v-6c18d3f69afc966d",
+  "method": "engine",
+  "depth": 16,
+  "lines": [
+   {
+    "san": "Qxd5+",
+    "cp": -712,
+    "pv": [
+     "Qxd5+",
+     "Qxd5",
+     "Nf4+",
+     "Kf3",
+     "Nxd5",
+     "e4"
+    ]
+   },
+   {
+    "san": "Qxg4+",
+    "cp": -6,
+    "pv": [
+     "Qxg4+",
+     "Kf1",
+     "a6",
+     "Rd4",
+     "Qg5",
+     "Ke1"
+    ]
+   },
+   {
+    "san": "a5",
+    "cp": 18,
+    "pv": [
+     "a5",
+     "Kg3",
+     "Qe7",
+     "Kf3",
+     "Qf6+",
+     "Qf5"
+    ]
+   },
+   {
+    "san": "a6",
+    "cp": 24,
+    "pv": [
+     "a6",
+     "Kf3",
+     "Qf6+",
+     "Qf5",
+     "Qe7",
+     "Qe4"
+    ]
+   },
+   {
+    "san": "b5",
+    "cp": 39,
+    "pv": [
+     "b5",
+     "Kf3",
+     "Qf6+",
+     "Qf5",
+     "Qc6",
+     "g5"
+    ]
+   }
+  ],
+  "equals": []
+ }
+}
