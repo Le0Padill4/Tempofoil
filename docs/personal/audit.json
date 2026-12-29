@@ -1,0 +1,1564 @@
+{
+  "revision": "48a8c0e733facfdc9a3723fe882e51ec28014074",
+  "engineHash": "ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de",
+  "pipeline": "a4ad659399afe0528969b4af4caad3b9f75107bc32ee31a69a2ef35ea2200b70",
+  "seed": "Tempofoil / independent selection / F / 1",
+  "tally": {
+    "tsv": 3865,
+    "sourceMoves": 37700,
+    "transpositions": 833,
+    "packs": 162,
+    "rows": 3865,
+    "examples": 3,
+    "examplePlies": 130,
+    "exampleExercises": 130,
+    "main": 155,
+    "white": 82063,
+    "black": 82060,
+    "plies": 164123,
+    "alternativeHeads": 333915,
+    "localizedMoves": 164123,
+    "editorial": 15015,
+    "middlegameDecisions": 126405,
+    "whiteExercises": 82085,
+    "blackExercises": 82087,
+    "rescues": 263,
+    "rescuePlies": 9525,
+    "warnings": 288,
+    "skippedHistorical": 19,
+    "mateInOneRoots": 3,
+    "verifiedSearchRecords": 526507
+  },
+  "names": 3177,
+  "families": 149,
+  "codes": 500,
+  "claims": {
+    "continuation": 169204,
+    "opened": 12649,
+    "attack": 54682,
+    "control": 5103,
+    "undefended": 14049,
+    "reply": 4128,
+    "castle": 5605,
+    "mateThreat": 3,
+    "forcedReply": 310
+  },
+  "distinctCandidatePaths": 303603,
+  "distinctRoots": 98528,
+  "depths": {
+    "8": 117585,
+    "9": 37298,
+    "12": 8730,
+    "14": 505,
+    "15": 5
+  },
+  "originCounts": {
+    "source": 37700,
+    "graph": 4740,
+    "engine": 116764,
+    "master": 4205,
+    "practical": 689,
+    "lesson": 7,
+    "example": 18
+  },
+  "terminals": [
+    {
+      "id": "c778c569b3e5aabd",
+      "repair": false,
+      "stop": "mate",
+      "plies": 4
+    },
+    {
+      "id": "201422940ecf9679",
+      "repair": false,
+      "stop": "mate",
+      "plies": 37
+    },
+    {
+      "id": "6c03da7809b22456",
+      "repair": false,
+      "stop": "mate",
+      "plies": 19
+    }
+  ],
+  "pool": 1511,
+  "actual": {
+    "Advance": {
+      "id": "7e7241f125ffa9fd",
+      "plies": 50,
+      "source": 5,
+      "motif": 34,
+      "reference": "e4 c6 d4 d5 e5",
+      "next": "Bf5 h4 h5 c4"
+    },
+    "Maroczy": {
+      "id": "1ded7c4a17a31937",
+      "plies": 50,
+      "source": 5,
+      "motif": 45,
+      "reference": "e4 c6 d4 d5 f3",
+      "next": "dxe4 fxe4 e5 Nf3"
+    },
+    "Exchange": {
+      "id": "d39699846d4e6e78",
+      "plies": 50,
+      "source": 5,
+      "motif": 36,
+      "reference": "e4 c6 d4 d5 exd5",
+      "next": "cxd5 c4 Nf6 Nc3"
+    },
+    "Panov": {
+      "id": "58a0e6a8f2aeb5e3",
+      "plies": 50,
+      "source": 7,
+      "motif": 36,
+      "reference": "e4 c6 d4 d5 exd5 cxd5 c4",
+      "next": "Nf6 Nc3 Nc6 Nf3"
+    },
+    "CaroClassical": {
+      "id": "86b1096ff40dd48f",
+      "plies": 50,
+      "source": 8,
+      "motif": 29,
+      "reference": "e4 c6 d4 d5 Nd2 dxe4 Nxe4 Bf5",
+      "next": "Ng3 Bg6 h4 h6"
+    },
+    "SmithMorra": {
+      "id": "5991d8b10e5bafae",
+      "plies": 50,
+      "source": 3,
+      "motif": 37,
+      "reference": "e4 c5 d4",
+      "next": "cxd4 Qxd4 Nf6 Nc3"
+    },
+    "SmithMorraAccepted": {
+      "id": "f646d7f4b1d5dfc4",
+      "plies": 50,
+      "source": 8,
+      "motif": 36,
+      "reference": "e4 c5 d4 cxd4 c3 dxc3 Nxc3 g6",
+      "next": "Nf3 Bg7 Bc4 Nh6"
+    },
+    "Alapin": {
+      "id": "8983a79a33184ad5",
+      "plies": 50,
+      "source": 3,
+      "motif": 38,
+      "reference": "e4 c5 c3",
+      "next": "d5 exd5 Qxd5 d4"
+    },
+    "Closed": {
+      "id": "da3b07614f17f079",
+      "plies": 50,
+      "source": 3,
+      "motif": 34,
+      "reference": "e4 c5 Nc3",
+      "next": "e6 Nf3 a6 g3"
+    },
+    "Accelerated": {
+      "id": "f50839fb97777f74",
+      "plies": 50,
+      "source": 8,
+      "motif": 41,
+      "reference": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6",
+      "next": "Be3 Nf6 Nc3 Bg7"
+    },
+    "Sveshnikov": {
+      "id": "2754ec305c1763cb",
+      "plies": 50,
+      "source": 16,
+      "motif": 34,
+      "reference": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3 b5",
+      "next": "Bxf6 gxf6 Nd5 f5"
+    },
+    "Classical": {
+      "id": "08c01ee64502a461",
+      "plies": 50,
+      "source": 10,
+      "motif": 37,
+      "reference": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6",
+      "next": "Bg5 e6 Qd2 Be7"
+    },
+    "Dragon": {
+      "id": "85c67cf491595dce",
+      "plies": 50,
+      "source": 10,
+      "motif": 33,
+      "reference": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6",
+      "next": "Be3 Bg7 f3 Nc6"
+    },
+    "Scheveningen": {
+      "id": "bb1b3beed1972cf9",
+      "plies": 50,
+      "source": 10,
+      "motif": 36,
+      "reference": "e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nf6 Nc3 d6",
+      "next": "Be3 Be7 g4 h5"
+    },
+    "Najdorf": {
+      "id": "8027198672529536",
+      "plies": 50,
+      "source": 10,
+      "motif": 45,
+      "reference": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6",
+      "next": "Be3 e5 Nb3 Be6"
+    },
+    "Italian": {
+      "id": "f21db3f039822f3d",
+      "plies": 50,
+      "source": 11,
+      "motif": 36,
+      "reference": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4",
+      "next": "Bb4+ Bd2 Bxd2+ Nbxd2"
+    },
+    "Nc3": {
+      "id": "6458189588409210",
+      "plies": 40,
+      "source": 13,
+      "motif": 41,
+      "reference": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3",
+      "next": "Nxe4 O-O Bxc3 d5"
+    },
+    "Spanish": {
+      "id": "09cd8a667eb787f7",
+      "plies": 40,
+      "source": 5,
+      "motif": 31,
+      "reference": "e4 e5 Nf3 Nc6 Bb5",
+      "next": "Nf6 O-O Bc5 c3"
+    }
+  },
+  "observations": {
+    "largeScore": {
+      "count": 163,
+      "examples": [
+        "52ba27fc3a556cb5 ply 16 d5",
+        "52ba27fc3a556cb5 ply 17 b5",
+        "52ba27fc3a556cb5 ply 19 axb5",
+        "52ba27fc3a556cb5 ply 20 Ne6",
+        "52ba27fc3a556cb5 ply 21 bxc6",
+        "52ba27fc3a556cb5 ply 22 dxc4",
+        "52ba27fc3a556cb5 ply 23 Nf3"
+      ]
+    },
+    "mateContinuation": {
+      "count": 5,
+      "examples": [
+        "201422940ecf9679 ply 33 Qf7+",
+        "201422940ecf9679 ply 34 Kd8",
+        "201422940ecf9679 ply 35 Qf8+",
+        "201422940ecf9679 ply 36 Bxf8",
+        "201422940ecf9679 ply 37 Rxf8#"
+      ]
+    },
+    "restrictedOutscores": {
+      "count": 4,
+      "examples": [
+        "b6cc1da3a78f3ac8 ply 13 Bc4+ -51",
+        "33a8ad8aaf21c806 ply 13 Bc4+ -51",
+        "a54db4bfc9a00adf ply 8 Qg5 -200",
+        "35f6e9c0b8431dba ply 8 Qg5 -200"
+      ]
+    }
+  },
+  "errors": {},
+  "scores": [
+    {
+      "prefix": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+",
+      "depth": 16,
+      "lines": [
+        [
+          "cp",
+          3,
+          "Bd2",
+          "Bxd2+",
+          "Nbxd2",
+          "d5"
+        ],
+        [
+          "cp",
+          -9,
+          "Nbd2",
+          "Bxd2+",
+          "Bxd2",
+          "Nxe4"
+        ],
+        [
+          "cp",
+          -26,
+          "Kf1",
+          "d5",
+          "exd5",
+          "Nxd5"
+        ]
+      ]
+    },
+    {
+      "prefix": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+",
+      "depth": 16,
+      "only": "Nc3",
+      "lines": [
+        [
+          "cp",
+          -43,
+          "Nc3",
+          "Nxe4",
+          "O-O",
+          "Bxc3"
+        ]
+      ]
+    },
+    {
+      "prefix": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3",
+      "depth": 16,
+      "lines": [
+        [
+          "cp",
+          46,
+          "Nxe4",
+          "O-O",
+          "Bxc3",
+          "d5"
+        ],
+        [
+          "cp",
+          -55,
+          "O-O",
+          "Bg5",
+          "h6",
+          "Bxf6"
+        ],
+        [
+          "cp",
+          -75,
+          "Bxc3+",
+          "bxc3",
+          "Nxe4",
+          "d5"
+        ]
+      ]
+    },
+    {
+      "prefix": "e4 e5 f4 d5 exd5 e4 d3 Nf6 dxe4 Nxe4 Qe2 Qxd5",
+      "depth": 16,
+      "lines": [
+        [
+          "cp",
+          9,
+          "Nd2",
+          "f5",
+          "Nxe4",
+          "fxe4"
+        ],
+        [
+          "cp",
+          -73,
+          "g4",
+          "Be7",
+          "Bg2",
+          "Qa5+"
+        ],
+        [
+          "cp",
+          -84,
+          "Nf3",
+          "Nc6",
+          "Nbd2",
+          "Bf5"
+        ]
+      ]
+    },
+    {
+      "prefix": "e4 e5 f4 d5 exd5 e4 d3 Nf6 dxe4 Nxe4 Qe2 Qxd5",
+      "depth": 16,
+      "only": "Nc3",
+      "lines": [
+        [
+          "cp",
+          -165,
+          "Nc3",
+          "Bb4",
+          "Bd2",
+          "Bxc3"
+        ]
+      ]
+    },
+    {
+      "prefix": "e4 e5 Nf3 Nc6",
+      "depth": 16,
+      "lines": [
+        [
+          "cp",
+          36,
+          "Bb5",
+          "a6",
+          "Ba4",
+          "Nf6"
+        ],
+        [
+          "cp",
+          26,
+          "d4",
+          "exd4",
+          "Nxd4",
+          "Nf6"
+        ],
+        [
+          "cp",
+          22,
+          "Bc4",
+          "Nf6",
+          "d3",
+          "Bc5"
+        ]
+      ]
+    },
+    {
+      "prefix": "e4 e5 Nf3 Nc6",
+      "depth": 16,
+      "only": "Bb5",
+      "lines": [
+        [
+          "cp",
+          30,
+          "Bb5",
+          "a6",
+          "Ba4",
+          "Nf6"
+        ]
+      ]
+    },
+    {
+      "prefix": "e4 c5 Nf3 g6 d4 cxd4 Qxd4 Nf6 Nc3 Nc6 Qa4 d6 e5 Ng4 exd6 Qxd6 Bf4 Qc5 Ne4",
+      "depth": 15,
+      "lines": [
+        [
+          "cp",
+          -33,
+          "Qf5",
+          "Bb5",
+          "Bd7",
+          "Ng3"
+        ],
+        [
+          "cp",
+          -91,
+          "Qb6",
+          "h3",
+          "Nf6",
+          "Nxf6+"
+        ],
+        [
+          "cp",
+          -226,
+          "Qb4+",
+          "Qxb4",
+          "Nxb4",
+          "Bb5+"
+        ]
+      ]
+    }
+  ],
+  "sample": [
+    {
+      "id": "986e6a1334cdef42",
+      "eco": "A46",
+      "name": "Indian Defense: Czech-Indian",
+      "plies": 40,
+      "source": 4,
+      "frequency": 1,
+      "motif": 40,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "3ff9e835bc1a9ea1",
+      "eco": "A25",
+      "name": "English Opening: King's English Variation, Reversed Closed Sicilian",
+      "plies": 40,
+      "source": 12,
+      "frequency": 0,
+      "motif": 32,
+      "distinctBrief": 38,
+      "correction": false
+    },
+    {
+      "id": "df9ca3676f00f94a",
+      "eco": "A07",
+      "name": "King's Indian Attack: Keres Variation",
+      "plies": 40,
+      "source": 16,
+      "frequency": 0,
+      "motif": 33,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "2029e7a642006afc",
+      "eco": "A59",
+      "name": "Benko Gambit",
+      "plies": 40,
+      "source": 17,
+      "frequency": 1,
+      "motif": 33,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "c4954ba7363362d8",
+      "eco": "A06",
+      "name": "Nimzo-Larsen Attack: Norfolk Gambit",
+      "plies": 40,
+      "source": 5,
+      "frequency": 0,
+      "motif": 33,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "d8fbbb4704124159",
+      "eco": "A89",
+      "name": "Dutch Defense: Leningrad Variation, Matulovic Variation",
+      "plies": 40,
+      "source": 14,
+      "frequency": 1,
+      "motif": 29,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "29daa5c5c67b1d00",
+      "eco": "A31",
+      "name": "English Opening: Symmetrical Variation, Anti-Benoni Variation, Kasparov-Vaganian Gambit",
+      "plies": 40,
+      "source": 10,
+      "frequency": 1,
+      "motif": 34,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "814271e05044f1eb",
+      "eco": "A83",
+      "name": "Dutch Defense: Staunton Gambit, Lasker Variation",
+      "plies": 40,
+      "source": 9,
+      "frequency": 1,
+      "motif": 42,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "e0feb90707ee17a8",
+      "eco": "A22",
+      "name": "English Opening: King's English Variation, Adhiban Gambit",
+      "plies": 40,
+      "source": 8,
+      "frequency": 1,
+      "motif": 33,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "56698cc5cf64da01",
+      "eco": "A00",
+      "name": "Van Geet Opening: Reversed Scandinavian",
+      "plies": 40,
+      "source": 7,
+      "frequency": 0,
+      "motif": 35,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "41bfe493cf3ef6a7",
+      "eco": "A00",
+      "name": "Grob Opening: Grob Gambit, Fritz Gambit, Romford Countergambit",
+      "plies": 40,
+      "source": 10,
+      "frequency": 0,
+      "motif": 33,
+      "distinctBrief": 39,
+      "correction": true
+    },
+    {
+      "id": "917b833ce4244c8d",
+      "eco": "A00",
+      "name": "Van Geet Opening: Nowokunski Gambit",
+      "plies": 40,
+      "source": 5,
+      "frequency": 0,
+      "motif": 43,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "ed7d7bbf3fd4b74a",
+      "eco": "A09",
+      "name": "Réti Opening: Penguin Variation",
+      "plies": 40,
+      "source": 5,
+      "frequency": 0,
+      "motif": 27,
+      "distinctBrief": 40,
+      "correction": true
+    },
+    {
+      "id": "8125052a8bde49c7",
+      "eco": "A00",
+      "name": "Kádas Opening: Koola-Koola Variation",
+      "plies": 40,
+      "source": 2,
+      "frequency": 0,
+      "motif": 37,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "d5141f7e537bfcf2",
+      "eco": "A56",
+      "name": "Benoni Defense: Weenink Variation",
+      "plies": 40,
+      "source": 6,
+      "frequency": 1,
+      "motif": 37,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "2457b85bdc3f6837",
+      "eco": "A00",
+      "name": "Sodium Attack: Celadon Variation",
+      "plies": 40,
+      "source": 9,
+      "frequency": 0,
+      "motif": 30,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "df82bfde627182e4",
+      "eco": "A40",
+      "name": "Pterodactyl Defense: Queen Pterodactyl, Quiet Line",
+      "plies": 40,
+      "source": 7,
+      "frequency": 0,
+      "motif": 34,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "1df700613507474c",
+      "eco": "A54",
+      "name": "Old Indian Defense: Tartakower-Indian",
+      "plies": 40,
+      "source": 6,
+      "frequency": 2,
+      "motif": 33,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "f88905ccdf3c17ed",
+      "eco": "A00",
+      "name": "Kádas Opening: Kádas Gambit",
+      "plies": 40,
+      "source": 5,
+      "frequency": 0,
+      "motif": 41,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "36cd04b9813716c9",
+      "eco": "A10",
+      "name": "English Opening: Zilbermints Gambit",
+      "plies": 40,
+      "source": 4,
+      "frequency": 0,
+      "motif": 31,
+      "distinctBrief": 40,
+      "correction": true
+    },
+    {
+      "id": "a45967c53d673da2",
+      "eco": "B06",
+      "name": "Modern Defense: Westermann Gambit",
+      "plies": 40,
+      "source": 5,
+      "frequency": 0,
+      "motif": 33,
+      "distinctBrief": 40,
+      "correction": true
+    },
+    {
+      "id": "6ed5cb6f233f702e",
+      "eco": "B02",
+      "name": "Alekhine Defense: Sämisch Attack",
+      "plies": 40,
+      "source": 5,
+      "frequency": 1,
+      "motif": 28,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "2ee28c543e8ccb1f",
+      "eco": "B00",
+      "name": "Nimzowitsch Defense: Kennedy Variation, Riemann Defense",
+      "plies": 40,
+      "source": 8,
+      "frequency": 1,
+      "motif": 34,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "9d0c6ebcd2f111bf",
+      "eco": "B06",
+      "name": "Pterodactyl Defense: Central, Quetzalcoatlus Gambit",
+      "plies": 40,
+      "source": 10,
+      "frequency": 0,
+      "motif": 41,
+      "distinctBrief": 38,
+      "correction": true
+    },
+    {
+      "id": "c98e7ec465243a99",
+      "eco": "B00",
+      "name": "Owen Defense: Guatemala Defense",
+      "plies": 40,
+      "source": 4,
+      "frequency": 2,
+      "motif": 37,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "1ea782219364884d",
+      "eco": "B01",
+      "name": "Scandinavian Defense: Portuguese Gambit, Melbourne Shuffle Variation",
+      "plies": 40,
+      "source": 11,
+      "frequency": 0,
+      "motif": 35,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "46ff146a2c925d7d",
+      "eco": "B02",
+      "name": "Alekhine Defense: Mokele Mbembe, Modern Line",
+      "plies": 40,
+      "source": 6,
+      "frequency": 0,
+      "motif": 28,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "e528066db527dd20",
+      "eco": "B06",
+      "name": "Modern Defense: Mongredien Defense, with Nc3",
+      "plies": 40,
+      "source": 6,
+      "frequency": 1,
+      "motif": 34,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "d3760e9d7592754a",
+      "eco": "B02",
+      "name": "Alekhine Defense: Hunt Variation, Mikenas Gambit",
+      "plies": 40,
+      "source": 15,
+      "frequency": 0,
+      "motif": 33,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "37f43ef2476d10c3",
+      "eco": "B00",
+      "name": "Nimzowitsch Defense: Neo-Mongoloid Defense",
+      "plies": 40,
+      "source": 4,
+      "frequency": 0,
+      "motif": 30,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "3109972d7b9503d5",
+      "eco": "B00",
+      "name": "Rat Defense: Fuller Gambit",
+      "plies": 40,
+      "source": 6,
+      "frequency": 0,
+      "motif": 36,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "8763db9d454a82ec",
+      "eco": "B02",
+      "name": "Alekhine Defense: Scandinavian Variation, Geschev Gambit",
+      "plies": 40,
+      "source": 6,
+      "frequency": 2,
+      "motif": 29,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "ba97f75428983e54",
+      "eco": "B01",
+      "name": "Scandinavian Defense: Panov Transfer",
+      "plies": 40,
+      "source": 6,
+      "frequency": 2,
+      "motif": 34,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "a5fbead8855aa006",
+      "eco": "B06",
+      "name": "Pterodactyl Defense: Austrian, Austriadactylus Western",
+      "plies": 40,
+      "source": 8,
+      "frequency": 0,
+      "motif": 38,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "ba7046f62c4e553a",
+      "eco": "B02",
+      "name": "Alekhine Defense: Buckley Attack",
+      "plies": 40,
+      "source": 5,
+      "frequency": 0,
+      "motif": 32,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "622dfb7f6e938b1f",
+      "eco": "B27",
+      "name": "Pterodactyl Defense: Sicilian, Benoni Gambit",
+      "plies": 40,
+      "source": 9,
+      "frequency": 0,
+      "motif": 32,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "ea7bf29e80603b22",
+      "eco": "B01",
+      "name": "Scandinavian Defense: Portuguese Gambit, Classical Variation",
+      "plies": 40,
+      "source": 7,
+      "frequency": 0,
+      "motif": 33,
+      "distinctBrief": 38,
+      "correction": false
+    },
+    {
+      "id": "4d99a8efb5980833",
+      "eco": "B07",
+      "name": "Pirc Defense: Chinese Variation",
+      "plies": 40,
+      "source": 9,
+      "frequency": 0,
+      "motif": 33,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "256740e15401da4c",
+      "eco": "B06",
+      "name": "Modern Defense: Wind Gambit",
+      "plies": 42,
+      "source": 5,
+      "frequency": 0,
+      "motif": 36,
+      "distinctBrief": 42,
+      "correction": true
+    },
+    {
+      "id": "17bf04d2773790df",
+      "eco": "B04",
+      "name": "Alekhine Defense: Modern Variation, Keres Variation",
+      "plies": 40,
+      "source": 13,
+      "frequency": 0,
+      "motif": 35,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "e8f8b3e769badf97",
+      "eco": "C33",
+      "name": "King's Gambit Accepted: Bishop's Gambit, Fraser Variation",
+      "plies": 40,
+      "source": 13,
+      "frequency": 0,
+      "motif": 35,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "3a664cef3f4b8eec",
+      "eco": "C08",
+      "name": "French Defense: Tarrasch Variation, Open System, Advance Line",
+      "plies": 40,
+      "source": 10,
+      "frequency": 0,
+      "motif": 40,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "f15ca4caf81d2efc",
+      "eco": "C20",
+      "name": "King's Pawn Opening: Speers",
+      "plies": 40,
+      "source": 5,
+      "frequency": 1,
+      "motif": 34,
+      "distinctBrief": 40,
+      "correction": true
+    },
+    {
+      "id": "3a452fce9ca9a349",
+      "eco": "C17",
+      "name": "French Defense: Winawer Variation, Advance Variation, Moscow Variation",
+      "plies": 40,
+      "source": 9,
+      "frequency": 0,
+      "motif": 35,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "6b15b882761e79d8",
+      "eco": "C33",
+      "name": "King's Gambit Accepted: Lopez-Gianutio Countergambit, Hein Variation",
+      "plies": 40,
+      "source": 12,
+      "frequency": 0,
+      "motif": 38,
+      "distinctBrief": 38,
+      "correction": false
+    },
+    {
+      "id": "deaaff96c288433d",
+      "eco": "C33",
+      "name": "King's Gambit Accepted: Bishop's Gambit, Boden Variation",
+      "plies": 40,
+      "source": 8,
+      "frequency": 0,
+      "motif": 36,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "78e7059b45d0f87a",
+      "eco": "C15",
+      "name": "French Defense: Winawer Variation, Fingerslip Variation, Schwarz's Line",
+      "plies": 40,
+      "source": 9,
+      "frequency": 0,
+      "motif": 35,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "ce0c8a4deb3b4296",
+      "eco": "C17",
+      "name": "French Defense: Winawer Variation, Retreat Variation, Armenian Line",
+      "plies": 40,
+      "source": 12,
+      "frequency": 2,
+      "motif": 37,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "3d622b2b3b04fd4c",
+      "eco": "C09",
+      "name": "French Defense: Tarrasch Variation, Open System, Main Line",
+      "plies": 40,
+      "source": 17,
+      "frequency": 0,
+      "motif": 37,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "fbffc7bf59c4c606",
+      "eco": "C34",
+      "name": "King's Gambit Accepted: Fischer Defense, Schulder Gambit",
+      "plies": 40,
+      "source": 7,
+      "frequency": 0,
+      "motif": 38,
+      "distinctBrief": 38,
+      "correction": false
+    },
+    {
+      "id": "b1529765ad48e125",
+      "eco": "C40",
+      "name": "King's Pawn Game: Damiano Defense, Damiano Gambit",
+      "plies": 40,
+      "source": 11,
+      "frequency": 1,
+      "motif": 41,
+      "distinctBrief": 40,
+      "correction": true
+    },
+    {
+      "id": "fca31d01e8eaeaa7",
+      "eco": "C47",
+      "name": "Four Knights Game: Halloween Gambit, Oldtimer Variation",
+      "plies": 40,
+      "source": 16,
+      "frequency": 0,
+      "motif": 30,
+      "distinctBrief": 40,
+      "correction": true
+    },
+    {
+      "id": "a2bfb30956bc2179",
+      "eco": "C31",
+      "name": "Van Geet Opening: Grünfeld Defense, Steiner Gambit",
+      "plies": 40,
+      "source": 7,
+      "frequency": 0,
+      "motif": 34,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "4044e56a7038f6c2",
+      "eco": "C06",
+      "name": "French Defense: Tarrasch Variation, Leningrad Variation",
+      "plies": 40,
+      "source": 16,
+      "frequency": 0,
+      "motif": 29,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "49b24dfa45f5ca1d",
+      "eco": "C23",
+      "name": "Bishop's Opening: Lewis Countergambit, Walker Variation",
+      "plies": 40,
+      "source": 9,
+      "frequency": 0,
+      "motif": 35,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "6d782180f68ee9e1",
+      "eco": "C40",
+      "name": "Latvian Gambit Accepted: Leonhardt Variation",
+      "plies": 40,
+      "source": 9,
+      "frequency": 0,
+      "motif": 33,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "c4b256cb87970a66",
+      "eco": "C11",
+      "name": "French Defense: Steinitz Variation",
+      "plies": 40,
+      "source": 11,
+      "frequency": 0,
+      "motif": 33,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "09969be9f81c033b",
+      "eco": "C40",
+      "name": "King's Pawn Game: Busch-Gass Gambit, Chiodini Gambit",
+      "plies": 40,
+      "source": 6,
+      "frequency": 1,
+      "motif": 34,
+      "distinctBrief": 39,
+      "correction": true
+    },
+    {
+      "id": "81950fd84435e661",
+      "eco": "C41",
+      "name": "Philidor Defense: Nimzowitsch, Locock Variation",
+      "plies": 40,
+      "source": 7,
+      "frequency": 1,
+      "motif": 40,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "5789e9a96db6fee3",
+      "eco": "C44",
+      "name": "King's Pawn Game: Tayler Opening, Inverted Hanham",
+      "plies": 40,
+      "source": 9,
+      "frequency": 0,
+      "motif": 24,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "b39abf458cd53a0d",
+      "eco": "D03",
+      "name": "Queen's Pawn Game: Torre Attack",
+      "plies": 40,
+      "source": 11,
+      "frequency": 0,
+      "motif": 36,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "dd781ee6c7009990",
+      "eco": "D79",
+      "name": "Neo-Grünfeld Defense: Ultra-Delayed Exchange Variation",
+      "plies": 40,
+      "source": 16,
+      "frequency": 0,
+      "motif": 31,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "b1c4b1fe89324aeb",
+      "eco": "D84",
+      "name": "Grünfeld Defense: Brinckmann Attack, Grünfeld Gambit Accepted",
+      "plies": 40,
+      "source": 15,
+      "frequency": 0,
+      "motif": 35,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "5ec589c4fad257e5",
+      "eco": "D36",
+      "name": "Queen's Gambit Declined: Exchange Variation, Reshevsky Variation",
+      "plies": 50,
+      "source": 20,
+      "frequency": 2,
+      "motif": 35,
+      "distinctBrief": 50,
+      "correction": false
+    },
+    {
+      "id": "50de04c7a25910aa",
+      "eco": "D00",
+      "name": "Queen's Pawn Game: Zurich Gambit",
+      "plies": 40,
+      "source": 3,
+      "frequency": 0,
+      "motif": 34,
+      "distinctBrief": 40,
+      "correction": true
+    },
+    {
+      "id": "fcb564bf490eee43",
+      "eco": "D45",
+      "name": "Semi-Slav Defense: Stoltz Variation, Center Variation, Mikhalchishin Line",
+      "plies": 56,
+      "source": 19,
+      "frequency": 0,
+      "motif": 41,
+      "distinctBrief": 55,
+      "correction": false
+    },
+    {
+      "id": "9328fbb61aa7b2e0",
+      "eco": "D94",
+      "name": "Grünfeld Defense: Flohr Defense",
+      "plies": 40,
+      "source": 14,
+      "frequency": 0,
+      "motif": 29,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "cd51310457aadf46",
+      "eco": "D10",
+      "name": "Slav Defense: Winawer Countergambit, Anti-Winawer Gambit",
+      "plies": 40,
+      "source": 7,
+      "frequency": 0,
+      "motif": 37,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "7af6046d3dd12fc1",
+      "eco": "D46",
+      "name": "Semi-Slav Defense: Chigorin Defense",
+      "plies": 50,
+      "source": 21,
+      "frequency": 0,
+      "motif": 38,
+      "distinctBrief": 49,
+      "correction": false
+    },
+    {
+      "id": "ea2eb8f740b40658",
+      "eco": "D02",
+      "name": "Queen's Pawn Game: Chandler Gambit",
+      "plies": 40,
+      "source": 7,
+      "frequency": 0,
+      "motif": 38,
+      "distinctBrief": 37,
+      "correction": false
+    },
+    {
+      "id": "cf1eb18ac9967416",
+      "eco": "D34",
+      "name": "Tarrasch Defense: Classical Variation, Chandler Variation",
+      "plies": 50,
+      "source": 24,
+      "frequency": 0,
+      "motif": 31,
+      "distinctBrief": 49,
+      "correction": false
+    },
+    {
+      "id": "27689709faf6e3ee",
+      "eco": "D32",
+      "name": "Tarrasch Defense: Grünfeld Gambit",
+      "plies": 40,
+      "source": 14,
+      "frequency": 0,
+      "motif": 38,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "0f921975e624c998",
+      "eco": "D19",
+      "name": "Slav Defense: Czech Variation, Dutch Variation, Sämisch Variation",
+      "plies": 50,
+      "source": 19,
+      "frequency": 0,
+      "motif": 46,
+      "distinctBrief": 49,
+      "correction": false
+    },
+    {
+      "id": "063c05d72ad85069",
+      "eco": "D10",
+      "name": "Slav Defense: Exchange Variation, Boor Attack",
+      "plies": 40,
+      "source": 9,
+      "frequency": 0,
+      "motif": 36,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "7574469264a5c2be",
+      "eco": "D24",
+      "name": "Queen's Gambit Accepted: Gunsberg Defense, Prianishenmo Gambit",
+      "plies": 40,
+      "source": 13,
+      "frequency": 0,
+      "motif": 37,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "c1ce9df79ee8e8f1",
+      "eco": "D21",
+      "name": "Queen's Gambit Accepted: Alekhine Defense, Borisenko-Furman Variation",
+      "plies": 40,
+      "source": 7,
+      "frequency": 0,
+      "motif": 35,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "71737daeaeedf9b7",
+      "eco": "D65",
+      "name": "Queen's Gambit Declined: Orthodox Defense, Rubinstein Attack",
+      "plies": 50,
+      "source": 19,
+      "frequency": 0,
+      "motif": 32,
+      "distinctBrief": 50,
+      "correction": false
+    },
+    {
+      "id": "fadf2c73471a5fa6",
+      "eco": "D79",
+      "name": "Neo-Grünfeld Defense: Ultra-Delayed Exchange Variation",
+      "plies": 40,
+      "source": 16,
+      "frequency": 1,
+      "motif": 31,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "6aaa6ec4a64be095",
+      "eco": "D55",
+      "name": "Queen's Gambit Declined: Anti-Tartakower Variation",
+      "plies": 40,
+      "source": 13,
+      "frequency": 0,
+      "motif": 36,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "0e0e06a087eab8a1",
+      "eco": "D22",
+      "name": "Queen's Gambit Accepted: Alekhine Defense, Alatortsev Variation",
+      "plies": 40,
+      "source": 11,
+      "frequency": 0,
+      "motif": 38,
+      "distinctBrief": 37,
+      "correction": false
+    },
+    {
+      "id": "4b5868c94ac9a3a8",
+      "eco": "E94",
+      "name": "King's Indian Defense: Orthodox Variation, Ukrainian Defense",
+      "plies": 40,
+      "source": 14,
+      "frequency": 0,
+      "motif": 27,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "db87886c432d403f",
+      "eco": "E61",
+      "name": "King's Indian Defense: Fianchetto Variation, Benjamin Defense",
+      "plies": 40,
+      "source": 14,
+      "frequency": 0,
+      "motif": 28,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "2b07308ec0f802db",
+      "eco": "E12",
+      "name": "Queen's Indian Defense: Kasparov-Petrosian Variation, Classical Variation",
+      "plies": 40,
+      "source": 12,
+      "frequency": 1,
+      "motif": 34,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "50998eada9353975",
+      "eco": "E15",
+      "name": "Queen's Indian Defense: Fianchetto Variation, Rubinstein Variation",
+      "plies": 40,
+      "source": 13,
+      "frequency": 1,
+      "motif": 33,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "6bd511f53f95d68e",
+      "eco": "E16",
+      "name": "Queen's Indian Defense: Riumin Variation",
+      "plies": 40,
+      "source": 16,
+      "frequency": 0,
+      "motif": 31,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "5ed0938f6b3dc90e",
+      "eco": "E82",
+      "name": "King's Indian Defense: Sämisch Variation, Double Fianchetto",
+      "plies": 40,
+      "source": 12,
+      "frequency": 0,
+      "motif": 29,
+      "distinctBrief": 38,
+      "correction": false
+    },
+    {
+      "id": "e400caa3164ed8fa",
+      "eco": "E53",
+      "name": "Nimzo-Indian Defense: Normal Variation, Gligoric System, Keres Variation",
+      "plies": 40,
+      "source": 14,
+      "frequency": 0,
+      "motif": 32,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "3b6523a591a2e4ea",
+      "eco": "E81",
+      "name": "King's Indian Defense: Steiner Attack",
+      "plies": 40,
+      "source": 15,
+      "frequency": 0,
+      "motif": 36,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "df44bd82ad1cca16",
+      "eco": "E73",
+      "name": "King's Indian Defense: Averbakh Variation, Spanish Defense",
+      "plies": 40,
+      "source": 12,
+      "frequency": 0,
+      "motif": 35,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "9471cfd8ede3c9c8",
+      "eco": "E11",
+      "name": "Bogo-Indian Defense: New England Variation",
+      "plies": 40,
+      "source": 7,
+      "frequency": 0,
+      "motif": 38,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "e0a6c74195e9b1a5",
+      "eco": "E17",
+      "name": "Queen's Indian Defense: Classical Variation, Taimanov Gambit",
+      "plies": 40,
+      "source": 15,
+      "frequency": 0,
+      "motif": 28,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "0f4943ec73f1008c",
+      "eco": "E11",
+      "name": "Bogo-Indian Defense: Retreat Variation",
+      "plies": 40,
+      "source": 17,
+      "frequency": 2,
+      "motif": 30,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "6a8daee4d060676c",
+      "eco": "E57",
+      "name": "Nimzo-Indian Defense: Normal Variation, Gligoric System, Bernstein Defense",
+      "plies": 50,
+      "source": 18,
+      "frequency": 0,
+      "motif": 36,
+      "distinctBrief": 50,
+      "correction": false
+    },
+    {
+      "id": "4db85383d51cfaf7",
+      "eco": "E21",
+      "name": "Nimzo-Indian Defense: Three Knights Variation, Euwe Variation",
+      "plies": 40,
+      "source": 10,
+      "frequency": 0,
+      "motif": 36,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "b0a25baa71030d32",
+      "eco": "E81",
+      "name": "King's Indian Defense: Steiner Attack",
+      "plies": 40,
+      "source": 17,
+      "frequency": 0,
+      "motif": 38,
+      "distinctBrief": 39,
+      "correction": false
+    },
+    {
+      "id": "9706a7ea47f8069c",
+      "eco": "E11",
+      "name": "Bogo-Indian Defense: Retreat Variation",
+      "plies": 50,
+      "source": 20,
+      "frequency": 2,
+      "motif": 39,
+      "distinctBrief": 50,
+      "correction": false
+    },
+    {
+      "id": "c548281c44652032",
+      "eco": "E41",
+      "name": "Nimzo-Indian Defense: Rubinstein System, Hübner Variation",
+      "plies": 40,
+      "source": 16,
+      "frequency": 0,
+      "motif": 39,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "d6465908c12af41b",
+      "eco": "E12",
+      "name": "Queen's Indian Defense: Kasparov-Petrosian Variation, Polovodin Gambit",
+      "plies": 40,
+      "source": 13,
+      "frequency": 0,
+      "motif": 35,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "40951cc28e004ad2",
+      "eco": "E51",
+      "name": "Nimzo-Indian Defense: Ragozin Variation",
+      "plies": 40,
+      "source": 14,
+      "frequency": 0,
+      "motif": 33,
+      "distinctBrief": 40,
+      "correction": false
+    },
+    {
+      "id": "b1b40ab27b0ab5a8",
+      "eco": "E11",
+      "name": "Bogo-Indian Defense: Monticelli Trap",
+      "plies": 50,
+      "source": 19,
+      "frequency": 1,
+      "motif": 38,
+      "distinctBrief": 50,
+      "correction": false
+    }
+  ]
+}

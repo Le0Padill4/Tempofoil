@@ -40,6 +40,10 @@
   "masterExamples": 17491,
   "repaired": 263,
   "verifiedAlternatives": 333652,
+  "coursesIncludingExamples": {
+    "white": 147,
+    "black": 147
+  },
   "positionsOfficial": 96720,
   "extraPositions": 88,
   "stops": {

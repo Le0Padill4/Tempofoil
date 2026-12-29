@@ -66,6 +66,10 @@ for (const r of original) {
 }
 const result = {
   ...coverage,
+  coursesIncludingExamples: {
+    white: catalog.filter((l) => l.main.includes("w")).length,
+    black: catalog.filter((l) => l.main.includes("b")).length,
+  },
   positionsOfficial: keys.size,
   extraPositions: [...ex].filter((k) => !keys.has(k)).length,
   stops,
@@ -80,12 +84,11 @@ const esc = (s) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-const groupCount = (color) => catalog.filter((l) => l.main.includes(color)).length;
 const html =
   `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tempofoil · Cobertura de aperturas</title>
-<style>body{background:#f8f7f2;color:#162922;font:16px/1.5 system-ui;margin:0 auto;max-width:1220px;padding:2vw}header{max-width:80ch}h1{font-size:clamp(1.6rem,5vw,2.9rem);line-height:1.1}main{display:grid;gap:.55rem}details{background:white;border:1px solid #d9e3df;border-radius:10px;padding:1rem}summary{cursor:pointer;font-weight:bold;color:#155337}h2{font-size:1.15em}a{color:#155337}code{overflow-wrap:anywhere}article{border-top:1px solid #d9e3df;padding:1.2rem 0}input{padding:.8rem;font:inherit;width:min(32rem,85%);background:white;border:1px solid #5f7469;border-radius:6px}strong{color:#134d34}.muted{color:#51635b}p{margin:.6em 0}small{font-size:.9em}</style>
+<style>body{background:#f8f7f2;color:#162922;font:16px/1.5 system-ui;margin:0 auto;max-width:1220px;padding:2vw}header{max-width:80ch}h1{font-size:clamp(1.6rem,5vw,2.9rem);line-height:1.1}main{display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem;overflow-wrap:anywhere}input{box-sizing:border-box}details{background:white;border:1px solid #d9e3df;border-radius:10px;padding:1rem}summary{cursor:pointer;font-weight:bold;color:#155337}h2{font-size:1.15em}a{color:#155337}code{overflow-wrap:anywhere}article{border-top:1px solid #d9e3df;padding:1.2rem 0}input{padding:.8rem;font:inherit;width:min(32rem,85%);background:white;border:1px solid #5f7469;border-radius:6px}strong{color:#134d34}.muted{color:#51635b}p{margin:.6em 0}small{font-size:.9em}</style>
 <header><p><strong>TEMPOFOIL</strong> / Estudio personal</p><h1>Cobertura de aperturas</h1>
-<p>${s.sequences} secuencias oficiales, ${s.names} nombres distintos, ${s.families} familias, ${totals.codes} códigos ECO. Se ofrecen ${groupCount("w")} cursos con blancas y ${groupCount("b")} con negras. Los ${s.examples} ejemplos propios se detallan al final y quedan fuera de los totales oficiales.</p>
+<p>${s.sequences} secuencias oficiales, ${s.names} nombres distintos, ${s.families} familias, ${totals.codes} códigos ECO. Se ofrecen ${result.coursesIncludingExamples.white} cursos con blancas y ${result.coursesIncludingExamples.black} con negras. Los ${s.examples} ejemplos propios se detallan al final y quedan fuera de los totales oficiales.</p>
 <p>${s.plies} medias jugadas, incluidas ${s.original} de catálogo y ${result.following} adicionales. Se verificaron y explicaron las ${keys.size} posiciones distintas previas a la decisión en las líneas oficiales extendidas. Hay ${s.editorial} notas con apoyo editorial y ${s.generated} derivadas de reglas. Las dos lenguas cubren ${s.explained} movimientos cada una.</p>
 <p>${s.main20} de ${s.main} principales alcanzan 20 jugadas completas. ${s.variations15} de ${s.sequences - s.main} variantes secundarias alcanzan 15. En total ${s.advanced25} llegan a 25 o más. ${s.terminal} terminan antes del objetivo asignado. Hay ${s.incomplete} incompletas sin desenlace, ${s.missing} explicaciones ausentes y ${s.failed} fallos de validación.</p>
 <p>${s.exercises} decisiones practicables en la ruta de recuerdo con correcciones. ${s.practiceWhite} con blancas y ${s.practiceBlack} con negras. ${s.alternatives} alternativas contrastadas. Los recuentos suman apariciones en cada línea, sin multiplicar por modos ni idiomas. Una posición puede repetirse en distintas secuencias.</p>
@@ -123,7 +126,7 @@ const html =
   <small>Alcance limitado a los datos disponibles y a las profundidades indicadas. ${r.references.length ? "" : "Sin coincidencias de maestros."}</small></details>`;
     })
     .join("\n") +
-  `</main><script>const items=Array.from(document.querySelectorAll("details"),e=>[e,e.innerText+" "+e.textContent.toLowerCase()]);document.querySelector("#term").oninput=e=>{let count=0; const q=e.target.value.toLowerCase().trim(); for(const [el,x] of items){el.hidden=!x.includes(q); if(!el.hidden)count++}document.querySelector("#n").value=count};const hit=document.getElementById(location.hash.slice(1));if(hit)hit.open=true</script></html>\n`;
+  `</main><script>const items=Array.from(document.querySelectorAll("details"),e=>[e,e.textContent.toLowerCase()]);document.querySelector("#term").oninput=e=>{let count=0; const q=e.target.value.toLowerCase().trim(); for(const [el,x] of items){el.hidden=!x.includes(q); if(!el.hidden)count++}document.querySelector("#n").value=count};const hit=document.getElementById(location.hash.slice(1));if(hit)hit.open=true</script></html>\n`;
 for (const [file, text] of [
   ["summary.json", JSON.stringify(result, null, 2) + "\n"],
   ["coverage.html", html],
