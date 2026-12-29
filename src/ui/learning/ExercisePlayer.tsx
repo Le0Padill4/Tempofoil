@@ -13,7 +13,7 @@ import { frame, applied, readLine, type Lesson, type Exercise } from "./player-p
 import "./exercise-player.css";
 
 type Props = {
-  lesson: Lesson;
+  lesson: Pick<Lesson, "id" | "title" | "version" | "exercises"> & { difficulty?: number };
   state: LessonState;
   save: (s: LessonState) => void;
   lang: Lang;
@@ -163,7 +163,12 @@ function Question({ lesson, q, state, save, lang, elo, notationLang = lang, exit
           {t("Save and exit", "Guardar y salir")}
         </button>
         <span>
-          {t("Level", "Nivel")} {lesson.difficulty} · {state.index + 1} / {lesson.exercises.length}
+          {lesson.difficulty && (
+            <>
+              {t("Level", "Nivel")} {lesson.difficulty} ·{" "}
+            </>
+          )}
+          {state.index + 1} / {lesson.exercises.length}
         </span>
         <button
           className="plain"

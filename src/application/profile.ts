@@ -116,7 +116,7 @@ const data = z.object({
   light: z.boolean(),
   audio: z.boolean().optional(),
   haptics: z.boolean().optional(),
-  lastWorkout: z.enum(["daily", "lesson"]).optional(),
+  lastWorkout: z.enum(["daily", "lesson", "academy"]).optional(),
   systemTheme: z.boolean().optional(),
   pieces: z.enum(["tempo", "club"]).optional(),
   notationLang: z.enum(["en", "es"]).optional(),

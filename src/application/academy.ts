@@ -1,3 +1,4 @@
+import { responses } from "./integrations/learning-engine/validation";
 import { z } from "zod";
 const id = z.string().regex(/^[a-zA-Z0-9_:./-]{1,150}$/);
 const instant = z.int().nonnegative().max(8640000000000000);
@@ -16,6 +17,7 @@ const lesson = z.object({
   completed: z.array(id).max(65536),
   mastery: z.number().min(0).max(100).optional(),
   dueAt: instant.optional(),
+  personal: responses.generatePersonalExercise.optional(),
   done: z.boolean().optional(),
   solved: z.boolean().optional(),
   saved: z.array(id).max(1024).optional(),

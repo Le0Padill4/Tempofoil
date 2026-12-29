@@ -1,7 +1,7 @@
 import { test, expect } from "vitest";
 import { initial, migrate, type Profile } from "../src/application/profile";
 import { mergeProfiles } from "../src/application/sync";
-import { activities, keepDrill, parked } from "../src/application/activities";
+import { academyResume, activities, keepDrill, parked } from "../src/application/activities";
 import { checkpoint } from "../src/application/training";
 import { mergeLibrary } from "../src/application/learner";
 import { freshAttempt } from "../src/application/practice";
@@ -68,4 +68,29 @@ test("resuming an older mistake after another attempt on the same question credi
   expect(result.study?.history.map((event) => event.decision?.completed)).toEqual([400, undefined]);
   expect(result.study?.history.map((event) => event.xp)).toEqual([0, 0]);
   expect(result.study?.memory).toEqual(study.memory);
+});
+
+test("the latest active academy lesson takes priority without displacing parked drills", () => {
+  const lesson = {
+    id: "local-threat",
+    title: "Anticipar la amenaza",
+    version: "1",
+    at: 1,
+    concepts: [],
+    index: 0,
+    moves: [],
+    hints: 1,
+    attempts: [],
+    completed: [],
+  };
+  const academy = { active: lesson.id, sessions: [lesson], saved: [] };
+  const p = migrate({ ...base, academy, drill: first, session: daily, lastWorkout: "academy" });
+  expect(academyResume(p)).toEqual({ lesson, primary: true });
+  expect(activities(p).map((a) => a.saved)).toEqual([first, daily]);
+  expect(academyResume({ ...p, ...keepDrill(p, next) })?.primary).toBe(false);
+  expect(academyResume({ ...p, lastWorkout: "daily" })?.primary).toBe(false);
+  expect(academyResume({ ...base, academy })?.primary).toBe(true);
+  expect(
+    academyResume({ ...p, academy: { ...academy, sessions: [{ ...lesson, done: true }] } }),
+  ).toBeUndefined();
 });

@@ -194,3 +194,19 @@ test("abort an unresponsive provider and discard late replies, errors carry no p
   finish(summary);
   expect(await askLearning(provider, "compareMoves", input, signal)).toEqual({ status: "failed" });
 });
+
+test("rejects null moves in input, explanations and lesson demonstrations", async () => {
+  const engine: LearningEngine = {
+    version: 1,
+    methods: { explainMove: () => ({ summary: "Demo", moves: ["--"] }) },
+  };
+  expect((await askLearning(engine, "explainMove", { lang: "es", fen: input.fen }, signal)).status).toBe(
+    "invalid",
+  );
+  expect((await askLearning(partial, "evaluateStudentMove", { ...input, move: "--" }, signal)).status).toBe(
+    "invalid",
+  );
+  expect(
+    responses.generatePersonalExercise.safeParse({ ...testExercise, demonstration: ["--"] }).success,
+  ).toBe(false);
+});

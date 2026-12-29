@@ -1,9 +1,9 @@
 import { useItinerary } from "./learning/useItinerary";
 import { snapshotValue } from "../application/snapshot-value";
-import { activities, keepDrill, type Activity } from "../application/activities";
+import { academyResume, activities, keepDrill, type Activity } from "../application/activities";
 import { adviceTitle } from "./adviceTitle";
 import { activeMemory } from "../application/learner";
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import {
   ArrowRight,
   ChevronRight,
@@ -30,6 +30,10 @@ import { Diagram } from "./Board";
 import type { Exercise } from "../domain/courses";
 import type { Profile } from "../application/profile";
 import type { Base } from "./Setup";
+
+// Load workshop material only if a local lesson was left open. Replay the saved
+// step, never the next move. No diagram is invented for an external exercise.
+const AcademyDiagram = lazy(() => import("./Workshop").then((m) => ({ default: m.SavedDiagram })));
 
 type HomeProps = Base & {
   now: number;
@@ -63,7 +67,9 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
     ],
     [local, planned, ranked, memory],
   );
-  const itinerary = useItinerary(p, rows, pool, !!local.saved);
+  const academy = academyResume(p);
+  const mainLesson = academy?.primary ? academy.lesson : undefined;
+  const itinerary = useItinerary(p, rows, pool, !!local.saved || !!mainLesson);
   const first = itinerary[0];
   const suggested = itinerary.flatMap((a) => (a.exercise ? [a.exercise] : []));
   const plan = suggested.length && !local.saved ? { ...local, items: suggested } : local;
@@ -121,13 +127,23 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
           {p.sync?.username ? ", " + p.sync.username : ""}
         </span>
         <h1>
-          {complete && !plan.saved
+          {complete && !plan.saved && !mainLesson
             ? t("Daily goal reached", "Objetivo diario cumplido")
             : t("Your training today", "Tu entrenamiento de hoy")}
         </h1>
       </header>
-      <section className="home-board">
-        {!first?.href && (
+      <section className={"home-board" + (mainLesson && !mainLesson.local ? " home-no-preview" : "")}>
+        {mainLesson?.local && (
+          <div className="home-position">
+            <Suspense fallback={null}>
+              <AcademyDiagram
+                lesson={mainLesson}
+                label={t("Saved lesson position", "Posición de la lección guardada")}
+              />
+            </Suspense>
+          </div>
+        )}
+        {!mainLesson && !first?.href && (
           <div className="home-position">
             <Diagram
               fen={current.fen}
@@ -137,81 +153,115 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
           </div>
         )}
         <div className="home-copy">
-          <div className="home-kicker">
-            {plan.saved
-              ? t("Continue", "Para retomar")
-              : complete
-                ? t("Optional practice", "Práctica opcional")
-                : pick?.kind === "review"
-                  ? t("Review", "Repaso")
-                  : pick
-                    ? t("From your games", "De tus partidas")
-                    : due.length
+          {mainLesson ? (
+            <>
+              <div className="home-kicker">{t("Chess academy", "Academia de ajedrez")}</div>
+              <h2>{mainLesson.title}</h2>
+              <p>
+                {t(
+                  "Pick up where you left off. Your hints are saved.",
+                  "Retoma el ejercicio donde lo dejaste. Conservamos tus pistas.",
+                )}
+              </p>
+              <div className="home-meta">
+                {t("Exercise", "Ejercicio")} {mainLesson.index + 1} · {t("Hints", "Pistas")}{" "}
+                {mainLesson.hints}
+              </div>
+              <a className="primary home-begin" href={"#academy/" + encodeURIComponent(mainLesson.id)}>
+                {t("Continue lesson", "Continuar lección")}
+                <ArrowRight />
+              </a>
+            </>
+          ) : (
+            <>
+              <div className="home-kicker">
+                {plan.saved
+                  ? t("Continue", "Para retomar")
+                  : complete
+                    ? t("Optional practice", "Práctica opcional")
+                    : pick?.kind === "review"
                       ? t("Review", "Repaso")
-                      : t("Recommended", "Recomendación")}
-          </div>
-          <h2>{title}</h2>
-          <p>
-            {first
-              ? first.activity.reason
-              : previous
-                ? t("Includes a decision from a different profile", "Incluye una decisión de otro perfil") +
-                  " · " +
-                  (previous.white ? t("White", "Blancas") : t("Black", "Negras")) +
-                  (previous.name ? " · " + previous.name : "")
-                : plan.saved
-                  ? t(
-                      "Resume at the same position with your hints and time intact.",
-                      "Retoma la misma posición con tus pistas y tu tiempo.",
-                    )
-                  : pick && pick.sample > 0 && pick.kind !== "review"
+                      : pick
+                        ? t("From your games", "De tus partidas")
+                        : due.length
+                          ? t("Review", "Repaso")
+                          : t("Recommended", "Recomendación")}
+              </div>
+              <h2>{title}</h2>
+              <p>
+                {first
+                  ? first.activity.reason
+                  : previous
                     ? t(
-                        `This theme occurred in ${pick.count} of ${pick.sample} games in the sample.`,
-                        `Este tema apareció en ${pick.count} de ${pick.sample} partidas de la muestra.`,
-                      )
-                    : due.length
+                        "Includes a decision from a different profile",
+                        "Incluye una decisión de otro perfil",
+                      ) +
+                      " · " +
+                      (previous.white ? t("White", "Blancas") : t("Black", "Negras")) +
+                      (previous.name ? " · " + previous.name : "")
+                    : plan.saved
                       ? t(
-                          "Bring back a decision from a previous session before learning a new one.",
-                          "Recuerda una decisión de otra sesión antes de practicar una nueva.",
+                          "Resume at the same position with your hints and time intact.",
+                          "Retoma la misma posición con tus pistas y tu tiempo.",
                         )
-                      : t(
-                          "Read the position and choose your move. Ask for a hint if you need one.",
-                          "Observa la posición y elige tu jugada. Puedes pedir una pista si la necesitas.",
-                        )}
-          </p>
-          <div className="home-meta">
-            {first?.href ? (
-              t("Open activity", "Abrir actividad")
-            ) : (
-              <>
-                {" "}
-                {count} {count === 1 ? t("exercise", "ejercicio") : t("exercises", "ejercicios")} ·{" "}
-                {remaining !== undefined
-                  ? remaining
-                    ? clock(remaining) + t(" left", " restantes")
-                    : t("Time is up", "Tiempo cumplido")
-                  : (plan.budget ? "" : "≈ ") + duration + " min"}
-              </>
-            )}
-          </div>
-          {first?.game && (
-            <small>
-              {first.game.white} · {first.game.black} · {first.game.result}
-            </small>
+                      : pick && pick.sample > 0 && pick.kind !== "review"
+                        ? t(
+                            `This theme occurred in ${pick.count} of ${pick.sample} games in the sample.`,
+                            `Este tema apareció en ${pick.count} de ${pick.sample} partidas de la muestra.`,
+                          )
+                        : due.length
+                          ? t(
+                              "Bring back a decision from a previous session before learning a new one.",
+                              "Recuerda una decisión de otra sesión antes de practicar una nueva.",
+                            )
+                          : t(
+                              "Read the position and choose your move. Ask for a hint if you need one.",
+                              "Observa la posición y elige tu jugada. Puedes pedir una pista si la necesitas.",
+                            )}
+              </p>
+              <div className="home-meta">
+                {first?.href ? (
+                  t("Open activity", "Abrir actividad")
+                ) : (
+                  <>
+                    {" "}
+                    {count} {count === 1 ? t("exercise", "ejercicio") : t("exercises", "ejercicios")} ·{" "}
+                    {remaining !== undefined
+                      ? remaining
+                        ? clock(remaining) + t(" left", " restantes")
+                        : t("Time is up", "Tiempo cumplido")
+                      : (plan.budget ? "" : "≈ ") + duration + " min"}
+                  </>
+                )}
+              </div>
+              {first?.game && (
+                <small>
+                  {first.game.white} · {first.game.black} · {first.game.result}
+                </small>
+              )}
+              <button className="primary home-begin" onClick={begin}>
+                {plan.saved
+                  ? t("Continue training", "Continuar entrenamiento")
+                  : complete
+                    ? t("Practice a little more", "Practicar un poco más")
+                    : t("Start training", "Empezar entrenamiento")}{" "}
+                <ArrowRight />
+              </button>
+            </>
           )}
-          <button className="primary home-begin" onClick={begin}>
-            {plan.saved
-              ? t("Continue training", "Continuar entrenamiento")
-              : complete
-                ? t("Practice a little more", "Practicar un poco más")
-                : t("Start training", "Empezar entrenamiento")}{" "}
-            <ArrowRight />
-          </button>
           <details className="home-options">
             <summary>
               <SlidersHorizontal />
               {t("Change training", "Cambiar entrenamiento")}
             </summary>
+            {mainLesson && (
+              <button onClick={begin}>
+                {plan.saved
+                  ? t("Continue training", "Continuar entrenamiento")
+                  : t("Start training", "Empezar entrenamiento")}{" "}
+                · {title}
+              </button>
+            )}
             {alternatives.length > 0 && (
               <div className="stack">
                 <strong>{t("Other saved activities", "Otras actividades guardadas")}</strong>
@@ -266,11 +316,10 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
           </details>
         </div>
       </section>
-      {p.academy?.active && (
-        <a className="jump14" href={"#academy/" + encodeURIComponent(p.academy.active)}>
+      {academy && !mainLesson && (
+        <a className="jump14" href={"#academy/" + encodeURIComponent(academy.lesson.id)}>
           <GraduationCap />
-          {t("Continue lesson", "Continuar lección")} ·{" "}
-          {p.academy.sessions.find((l) => l.id === p.academy?.active)?.title}
+          {t("Continue lesson", "Continuar lección")} · {academy.lesson.title}
           <ChevronRight />
         </a>
       )}

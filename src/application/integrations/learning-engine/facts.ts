@@ -25,6 +25,17 @@ export function learningFacts(p: Profile, reports: Report[]): LearningFacts {
           errors: analysis?.moves.filter((m) => supportedError(r, m)).map((m) => m.ply),
         };
       }),
+    lessons: p.academy?.sessions.map(
+      ({ id, version, concepts, completed, totalAttempts, totalHints, at }) => ({
+        id,
+        version,
+        concepts: [...concepts],
+        completed: [...completed],
+        attempts: totalAttempts,
+        hints: totalHints,
+        at,
+      }),
+    ),
     training: p.study.history.map(({ key, at, correct, assisted, due }) => ({
       key,
       at,

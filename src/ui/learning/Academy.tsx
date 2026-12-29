@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import { Bookmark, ChevronRight, Search, Check, ArrowLeft } from "lucide-react";
 import { tr } from "../Practice";
+import PersonalTopics from "./PersonalTopics";
 import { Challenge } from "../Workshop";
 import { useLearning } from "./contract";
 import { categories, decode, link, localCatalog, type Entry } from "./catalog";
@@ -21,9 +22,21 @@ function Course({ p, change, go, id, local, start }: CourseProps) {
   const existing = data.sessions.find((s) => s.id === id);
   const result = useLearning(
     "generateLesson",
-    local ? undefined : { lang: p.lang, elo: p.elo, lessonId: id, version: existing?.version },
+    local || existing?.personal
+      ? undefined
+      : { lang: p.lang, elo: p.elo, lessonId: id, version: existing?.version },
   );
-  const lesson = local ?? result.data;
+  const playable = existing?.personal
+    ? {
+        id,
+        title: existing.title,
+        concepts: existing.concepts,
+        version: existing.version,
+        difficulty: existing.personal.difficulty,
+        exercises: [existing.personal],
+      }
+    : result.data;
+  const lesson = local ?? playable;
   const exit = () => go("academy");
   const back = (
     <button onClick={exit} className="plain">
@@ -50,8 +63,9 @@ function Course({ p, change, go, id, local, start }: CourseProps) {
       </div>
     );
   const state = existing?.version === lesson.version ? existing : newLesson(lesson, Date.now());
-  const save = (s: LessonState) => change({ academy: storeLesson(data, s, Date.now()) });
-  const total = local?.count ?? result.data?.exercises.length ?? 0;
+  const save = (s: LessonState) =>
+    change({ lastWorkout: "academy", academy: storeLesson(data, s, Date.now()) });
+  const total = local?.count ?? playable?.exercises.length ?? 0;
   const jump = (index: number) =>
     save({
       ...state,
@@ -65,7 +79,7 @@ function Course({ p, change, go, id, local, start }: CourseProps) {
       solved: false,
       done: false,
     });
-  const saved = result.data?.exercises.flatMap((q, i) => (state.saved?.includes(q.id) ? [i] : [])) ?? [];
+  const saved = playable?.exercises.flatMap((q, i) => (state.saved?.includes(q.id) ? [i] : [])) ?? [];
   if (state.done || state.index >= total)
     return (
       <div className="academy stack">
@@ -132,11 +146,11 @@ function Course({ p, change, go, id, local, start }: CourseProps) {
       </div>
     );
   return (
-    result.data && (
+    playable && (
       <Suspense fallback={<progress aria-label={t("Loading", "Cargando")} />}>
         <Player
           key={id + ":" + state.index}
-          lesson={result.data}
+          lesson={playable}
           state={state}
           save={save}
           lang={p.lang}
@@ -175,7 +189,7 @@ function Browser({ p, rows, change, go, start, items }: Props & { items: Entry[]
     provider.data && canPlay ? { lang: p.lang, elo: p.elo, facts: learningFacts(p, rows) } : undefined,
   );
   const suggestion = next.data?.lessonId && byId.has(next.data.lessonId) ? next.data : undefined;
-  const previous = sessions.find((s) => !s.done && byId.has(s.id));
+  const previous = sessions.find((s) => !s.done && (byId.has(s.id) || !!s.personal));
   const target = previous?.id ?? suggestion?.lessonId;
   const fold = (s: string) =>
     s
@@ -204,7 +218,7 @@ function Browser({ p, rows, change, go, start, items }: Props & { items: Entry[]
           <span>
             {previous ? t("Continue learning", "Continuar aprendiendo") : t("Next lesson", "Próxima lección")}
           </span>
-          <h2>{byId.get(target)?.title}</h2>
+          <h2>{byId.get(target)?.title ?? previous?.title}</h2>
           {!previous && <p>{suggestion?.reason}</p>}
           <button className="primary" onClick={() => go(link(target))}>
             {t("Continue", "Continuar")} <ChevronRight />
@@ -270,7 +284,8 @@ function Browser({ p, rows, change, go, start, items }: Props & { items: Entry[]
           <Bookmark size={19} fill={only ? "currentColor" : "none"} />
         </button>
       </div>
-      {sessions.length > 0 && (
+      <PersonalTopics p={p} rows={rows} go={go} change={change} />
+      {sessions.some((s) => byId.has(s.id)) && (
         <details>
           <summary>{t("Recently studied", "Estudiado recientemente")}</summary>
           {sessions

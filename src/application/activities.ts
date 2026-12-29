@@ -44,3 +44,10 @@ export function activities(p: Slots): Activity[] {
     if (saved.index < saved.items.length) list.push({ route: "lesson", saved });
   return list;
 }
+
+// Academy checkpoints have their own format. Never reinterpret them as daily drills.
+export function academyResume(p: Slots & Pick<Profile, "academy">) {
+  const lesson = p.academy?.sessions.find((s) => s.id === p.academy?.active);
+  if (!lesson || lesson.done) return;
+  return { lesson, primary: p.lastWorkout === "academy" || !activities(p).length };
+}

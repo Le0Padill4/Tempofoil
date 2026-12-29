@@ -14,6 +14,15 @@ export type LearningFacts = {
     accuracy?: number;
     errors?: number[];
   })[];
+  lessons?: {
+    id: string;
+    version: string;
+    concepts: string[];
+    completed: string[];
+    attempts?: number;
+    hints?: number;
+    at: number;
+  }[];
   training?: Pick<Attempt, "key" | "at" | "correct" | "assisted" | "due">[];
   repertoire?: Pick<PersonalLine, "id" | "color" | "moves">[];
 };

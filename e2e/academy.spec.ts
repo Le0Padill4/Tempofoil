@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
 test.use({ locale: "es-EC", hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
-test("academy saves a local topic and resumes its hint after offline restart", async ({ page, context }) => {
+test("academy saves a local topic and resumes its hint after offline restart", async ({
+  page: firstPage,
+  context,
+}) => {
+  let page = firstPage;
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   await page.goto("/#learn");
   await page.getByRole("link", { name: /Academia de ajedrez/ }).tap();
@@ -16,7 +20,17 @@ test("academy saves a local topic and resumes its hint after offline restart", a
   await expect(page.locator(".work-hint")).toBeVisible();
   await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
   await context.setOffline(true);
-  await page.goto("/#home");
+  await page.close();
+  page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator(".home-meta")).toContainText("Pistas 1");
+  await expect(page.locator(".home-copy h2")).toHaveText("Anticipar la amenaza");
+  await expect(page.locator(".home-begin")).toHaveAttribute("href", "#academy/local-threat");
+  await expect(page.locator(".home-begin")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".home-position .diagram")).toBeVisible();
+  await page.locator(".home-options summary").tap();
+  await expect(page.locator(".home-options > button")).toBeVisible();
+  await page.locator(".home-options summary").tap();
   await page.getByRole("link", { name: /Continuar lección/ }).tap();
   await page.reload();
   await expect(page.locator(".work-hint")).toBeVisible();

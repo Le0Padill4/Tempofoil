@@ -1,7 +1,7 @@
 import { bishopChallenge, hintAction, hintFor, solutionLevel } from "../domain/teaching";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Lightbulb, RotateCcw, Repeat2 } from "lucide-react";
 import type { LessonState } from "../application/academy";
-import { useMemo, useState, useEffect, useEffectEvent } from "react";
+import { useMemo, useState, useLayoutEffect, useEffectEvent } from "react";
 import type { Profile } from "../application/profile";
 import { activeMemory } from "../application/learner";
 import type { Exercise, Lang, Text } from "../domain/courses";
@@ -12,10 +12,11 @@ import {
   countLessons,
   personalMistakes,
   workshopModes,
+  workshopVersion,
   workshopRecall,
 } from "../domain/workshop";
 import { modes, type WorkshopMode } from "../domain/workshop-lessons";
-import { Board } from "./Board";
+import { Board, Diagram } from "./Board";
 import { useAutoReply } from "./useAutoReply";
 import "./Workshop.css";
 
@@ -127,7 +128,8 @@ export function Challenge({ mode, index, lang, start, next, snapshot, persist }:
       });
     },
   );
-  useEffect(() => {
+  // Begin persistence before the hint is painted, so a fast exit cannot miss this checkpoint.
+  useLayoutEffect(() => {
     checkpoint(step, help, attempts, done, mistake);
   }, [help, attempts, step, done, mistake]);
   const [viewB, compare] = useState(false);
@@ -432,4 +434,19 @@ export function Workshop({ p, start }: Props) {
       )}
     </div>
   );
+}
+
+export function SavedDiagram({ lesson, label }: { lesson: LessonState; label: string }) {
+  const mode = workshopModes.find((m) => "local-" + m === lesson.id);
+  if (
+    !mode ||
+    mode === "retry" ||
+    lesson.version !== String(workshopVersion) ||
+    lesson.index >= countLessons(mode)
+  )
+    return null;
+  const { last, moves } = boardLesson(mode, lesson.index);
+  const step = lesson.local?.step ?? 0;
+  const fen = (step ? moves[step - 1] : last)?.after;
+  return fen ? <Diagram fen={fen} color={fen.split(" ")[1] === "b" ? "b" : "w"} label={label} /> : null;
 }

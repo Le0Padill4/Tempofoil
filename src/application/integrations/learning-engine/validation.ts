@@ -90,7 +90,12 @@ const lesson = z.strictObject({
   concepts: z.array(id).max(256),
 });
 const unique = (items: { id: string }[]) => new Set(items.map((x) => x.id)).size === items.length;
-const concepts = z.strictObject({ concepts: z.array(z.strictObject({ id, summary: phrase })).max(256) });
+const concepts = z.strictObject({
+  concepts: z
+    .array(z.strictObject({ id, summary: phrase }))
+    .max(256)
+    .refine(unique),
+});
 export const responses = {
   explainMove: feedback,
   explainPosition: feedback,
@@ -99,7 +104,10 @@ export const responses = {
   evaluateStudentMove: assessment,
   identifyConcepts: concepts,
   detectMistakePatterns: concepts,
-  generatePersonalExercise: exercise,
+  generatePersonalExercise: exercise.safeExtend({
+    version: id.optional(),
+    difficulty: difficulty.optional(),
+  }),
   listLessons: z.strictObject({ lessons: z.array(lesson).max(10000).refine(unique) }),
   generateLesson: lesson.extend({ exercises: z.array(exercise).min(1).max(256).refine(unique) }),
   recommendNextLesson: activity,
@@ -124,6 +132,7 @@ export const responses = {
   calculateChallengeScore: z.strictObject({ id, version: id, policy: id, score: z.number() }),
 };
 function play(board: Chess, san: string) {
+  if (san.startsWith("-") || board.isGameOver()) throw new Error("Invalid continuation");
   const m = board.move(san, { strict: true });
   if (m.san !== san) throw new Error("SAN");
   return m;

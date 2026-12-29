@@ -391,3 +391,26 @@
     animation-duration: 165ms;
   }
 }
+
+.home14 .home-copy a.home-begin {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--radius);
+  font-weight: 750;
+  text-decoration: none;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: inset 0 -3px 0 #14250636;
+}
+.home14 .home-no-preview {
+  grid-template-columns: minmax(0, 1fr);
+}
+.home14 .home-position:has(> .diagram),
+.home14 .home-position:empty {
+  aspect-ratio: 1;
+}
+.home14 .home-copy h2 {
+  overflow-wrap: anywhere;
+}

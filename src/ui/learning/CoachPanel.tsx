@@ -69,6 +69,10 @@ function Conversation({ overlay, explore, busy, notationLang, ...position }: Pro
         }
       : undefined,
   );
+  const topics = useLearning(
+    "identifyConcepts",
+    topic && !active && state !== "cancelled" ? { ...position, move, alternative: other } : undefined,
+  );
   const arrows = qa.data?.arrows?.map((a) => a.from + a.to) ?? facts.arrows;
   const marks = qa.data?.squares ?? facts.marks;
   const layers = JSON.stringify({ fen, arrows, marks });
@@ -232,6 +236,14 @@ function Conversation({ overlay, explore, busy, notationLang, ...position }: Pro
                         )}
                       </small>
                     )}
+                    {topics.data?.concepts.length ? (
+                      <details>
+                        <summary>{t("Concepts", "Conceptos")}</summary>
+                        {topics.data.concepts.map((c) => (
+                          <p key={c.id}>{c.summary}</p>
+                        ))}
+                      </details>
+                    ) : null}
                     {qa.data?.detail && (
                       <details>
                         <summary>{t("More detail", "Más detalle")}</summary>
