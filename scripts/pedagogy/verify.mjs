@@ -2,6 +2,7 @@
 //   node scripts/pedagogy/verify.mjs academy <module|all> [--check]
 //   node scripts/pedagogy/verify.mjs openings [all|core|extended] [--check]
 //   node scripts/pedagogy/verify.mjs concepts
+//   node scripts/pedagogy/verify.mjs lines <module>
 // --check compares stored hashes and rules without starting an engine or a request.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -297,7 +298,26 @@ if (kind === "academy") {
   const { concepts } = await load("concepts/index.ts");
   for (const p of checkConcepts(concepts, target === "all")) fail("concepts", p);
   console.log(`concepts: ${concepts.length}`);
-} else throw Error("Usage: academy <module|all> | openings | concepts");
+} else if (kind === "lines") {
+  // The academy run checks the first move. This one checks the solver's later moves.
+  const { lessons } = (await load("academy/" + target + ".ts")).default;
+  let count = 0;
+  for (const e of lessons.flatMap((l) => l.exercises)) {
+    if (!e.solutions || !e.line) continue;
+    const b = new Chess(e.fen);
+    for (const [i, san] of e.line.entries()) {
+      const fen = b.fen();
+      const m = b.move(san);
+      if (i < 2 || i % 2 || b.isCheckmate() || new Chess(fen).moves().length === 1) continue;
+      count++;
+      const top = (await search(fen, 14, 1)).lines[0];
+      const own = top.san === m.san ? top : (await search(fen, 14, 1, m.lan)).lines[0];
+      if (expectedLoss(top, own, m.color) >= 0.08)
+        fail(e.id, `later move ${m.san} (${own.cp}) is worse than ${top.san} (${top.cp})`);
+    }
+  }
+  console.log(`${target}: ${count} later moves checked`);
+} else throw Error("Usage: academy <module|all> | lines <module> | openings | concepts");
 engine?.close();
 if (problems.length) {
   console.error(problems.length + " problems\n" + problems.map((p) => " - " + p).join("\n"));

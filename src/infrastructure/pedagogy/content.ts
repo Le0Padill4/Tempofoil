@@ -7,49 +7,49 @@ type Loaded = { academyModule: AcademyModule; evidence: EvidenceIndex };
 // One literal import per file, so the bundler splits every module into its own chunk.
 const loaders: Record<AcademyModuleId, () => Promise<Loaded>> = {
   fundamentals: async () => ({
-    academyModule: (await import("../../content/pedagogy/academy/fundamentals.ts")).fundamentals,
+    academyModule: (await import("../../content/pedagogy/academy/fundamentals.ts")).default,
     evidence: (
       await import("../../content/pedagogy/academy/evidence/fundamentals.json", { with: { type: "json" } })
     ).default as unknown as EvidenceIndex,
   }),
   tactics: async () => ({
-    academyModule: (await import("../../content/pedagogy/academy/tactics.ts")).tactics,
+    academyModule: (await import("../../content/pedagogy/academy/tactics.ts")).default,
     evidence: (
       await import("../../content/pedagogy/academy/evidence/tactics.json", { with: { type: "json" } })
     ).default as unknown as EvidenceIndex,
   }),
   endgames: async () => ({
-    academyModule: (await import("../../content/pedagogy/academy/endgames.ts")).endgames,
+    academyModule: (await import("../../content/pedagogy/academy/endgames.ts")).default,
     evidence: (
       await import("../../content/pedagogy/academy/evidence/endgames.json", { with: { type: "json" } })
     ).default as unknown as EvidenceIndex,
   }),
   positional: async () => ({
-    academyModule: (await import("../../content/pedagogy/academy/positional.ts")).positional,
+    academyModule: (await import("../../content/pedagogy/academy/positional.ts")).default,
     evidence: (
       await import("../../content/pedagogy/academy/evidence/positional.json", { with: { type: "json" } })
     ).default as unknown as EvidenceIndex,
   }),
   structures: async () => ({
-    academyModule: (await import("../../content/pedagogy/academy/structures.ts")).structures,
+    academyModule: (await import("../../content/pedagogy/academy/structures.ts")).default,
     evidence: (
       await import("../../content/pedagogy/academy/evidence/structures.json", { with: { type: "json" } })
     ).default as unknown as EvidenceIndex,
   }),
   sacrifices: async () => ({
-    academyModule: (await import("../../content/pedagogy/academy/sacrifices.ts")).sacrifices,
+    academyModule: (await import("../../content/pedagogy/academy/sacrifices.ts")).default,
     evidence: (
       await import("../../content/pedagogy/academy/evidence/sacrifices.json", { with: { type: "json" } })
     ).default as unknown as EvidenceIndex,
   }),
   calculation: async () => ({
-    academyModule: (await import("../../content/pedagogy/academy/calculation.ts")).calculation,
+    academyModule: (await import("../../content/pedagogy/academy/calculation.ts")).default,
     evidence: (
       await import("../../content/pedagogy/academy/evidence/calculation.json", { with: { type: "json" } })
     ).default as unknown as EvidenceIndex,
   }),
   visualization: async () => ({
-    academyModule: (await import("../../content/pedagogy/academy/visualization.ts")).visualization,
+    academyModule: (await import("../../content/pedagogy/academy/visualization.ts")).default,
     evidence: (
       await import("../../content/pedagogy/academy/evidence/visualization.json", { with: { type: "json" } })
     ).default as unknown as EvidenceIndex,
