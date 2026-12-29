@@ -1,6 +1,6 @@
 // Verify educational content and store the evidence next to it.
 //   node scripts/pedagogy/verify.mjs academy <module|all> [--check]
-//   node scripts/pedagogy/verify.mjs openings [--check]
+//   node scripts/pedagogy/verify.mjs openings [all|core|extended] [--check]
 //   node scripts/pedagogy/verify.mjs concepts
 // --check compares stored hashes and rules without starting an engine or a request.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -225,7 +225,6 @@ if (kind === "academy") {
   const stored = read(file);
   const next = {};
   const only = target === "all" ? openingProfiles : openingProfiles.filter((p) => p.tier === target);
-  if (target !== "all") Object.assign(next, stored);
   for (const p of only) {
     const id = p.variation ? p.family + ": " + p.variation : p.family;
     const local = checkOpening(p, names);
@@ -291,7 +290,8 @@ if (kind === "academy") {
       }
     }
   }
-  if (!checkOnly) save(file, next);
+  // A partial run keeps what another run stored meanwhile.
+  if (!checkOnly) save(file, target === "all" ? next : { ...read(file), ...next });
   console.log(`openings: ${only.length} profiles checked`);
 } else if (kind === "concepts") {
   const { concepts } = await load("concepts/index.ts");
