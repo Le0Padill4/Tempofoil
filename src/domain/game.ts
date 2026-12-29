@@ -13,6 +13,8 @@ const perspectiveSchema = z.object({
   confidence: z.enum(["unknown", "declared", "provider", "conflict"]).optional(),
   // Lichess reports the instant of the last move separately from the result.
   lastMoveAt: instant.optional(),
+  // Post-move centiseconds sent by Lichess. Keep them with the provider view.
+  clockCs: z.array(z.int().min(0).max(8640000)).max(1000).optional(),
   rated: z.boolean().optional(),
   timeControl: z.string().min(1).max(64),
   url: z
@@ -64,6 +66,7 @@ function view(g: View): View {
     finishSource,
     confidence,
     lastMoveAt,
+    clockCs,
     rated,
     timeControl,
     url,
@@ -79,6 +82,7 @@ function view(g: View): View {
     finishSource,
     confidence,
     lastMoveAt,
+    clockCs,
     rated,
     timeControl,
     url,
@@ -145,6 +149,7 @@ export function combineGame(stored: Game, incoming: Game, strict = false): Game 
             ? prior.confidence
             : item.confidence,
       lastMoveAt: prior.lastMoveAt ?? item.lastMoveAt,
+      clockCs: prior.clockCs ?? item.clockCs,
       url: prior.url ?? item.url,
     });
   }
@@ -161,6 +166,7 @@ export function validViews(g: Game) {
       (v) =>
         (views.length === 1 || v.provider !== "demo") &&
         (v.lastMoveAt === undefined || v.provider === "lichess") &&
+        (v.clockCs === undefined || (v.provider === "lichess" && v.clockCs.length === g.moves.length)) &&
         (v.startSource !== "chess-start" || v.provider === "chess.com") &&
         (v.startSource !== "lichess-created" || v.provider === "lichess") &&
         (v.finishSource !== "chess-end" || v.provider === "chess.com"),

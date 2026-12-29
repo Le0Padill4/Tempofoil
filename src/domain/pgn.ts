@@ -39,6 +39,109 @@ function gameId(key: string) {
   return `g-${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`;
 }
 
+function readTags(pgn: string) {
+  const tags = new Map<string, string>();
+  const headers = /\s*\[(\w+)\s+"((?:[^"\\\r\n]|\\.)*)"\s*\]\s*/y;
+  let index = 0;
+  while (pgn.slice(index, index + 1) === "[") {
+    headers.lastIndex = index;
+    const m = headers.exec(pgn);
+    if (!m || tags.has(m[1].toLowerCase())) throw Error("malformed");
+    tags.set(m[1].toLowerCase(), m[2].replace(/\\(["\\])/g, "$1"));
+    index = headers.lastIndex;
+  }
+
+  return { tags, index };
+}
+
+function mainMoves(text: string, includeClocks = false) {
+  // Strip PGN commentary and RAVs before checking the terminal marker. A
+  // Result header alone or a marker in a variation cannot complete a game.
+  let depth = 0;
+  let mainline = "";
+  let brace = false;
+  let line = false;
+  let comment = "";
+  for (const char of text) {
+    if (brace) {
+      if (char === "}") {
+        if (includeClocks && !depth) mainline += clockMarkers(comment);
+        comment = "";
+        brace = false;
+      } else if (includeClocks && !depth) comment += char;
+    } else if (line) {
+      if (char === "\n" || char === "\r") {
+        if (includeClocks && !depth) mainline += clockMarkers(comment);
+        comment = "";
+        line = false;
+      } else if (includeClocks && !depth) comment += char;
+    } else if (char === "{" || char === ";") {
+      brace = char === "{";
+      line = !brace;
+      mainline += " ";
+    } else if (char === "(") {
+      if (++depth > 32) throw Error("tooLarge");
+      mainline += " ";
+    } else if (char === ")") {
+      if (--depth < 0) throw Error("malformed");
+    } else if (!depth) mainline += char;
+  }
+  if (brace || depth) throw Error("malformed");
+
+  return mainline;
+}
+
+// NUL is disallowed in PGN input. Internal markers are introduced only in the
+// secondary clock pass and can never be mistaken for a played move.
+function clockMarkers(comment: string) {
+  const matches = comment.matchAll(/\[%clk\s+(\d{1,2}):([0-5]\d):([0-5]\d(?:\.\d{1,3})?)\]/gi);
+  let markers = "";
+  for (const [, hours, minutes, seconds] of matches) {
+    const value = Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
+    if (value <= 86400) markers += " \0" + Math.round(value * 1000) + " ";
+  }
+  return markers;
+}
+
+// Keep time metadata separate from game identity. Old profiles already have
+// the original PGN, so their clock comments do not need a storage migration.
+export function postMoveSeconds(game: Game): (number | null)[] | undefined {
+  const { pgn, moves, clockCs } = game;
+  if (game.provider === "lichess" && clockCs?.length === moves.length) return clockCs.map((t) => t / 100);
+  if (!/\[%clk\s/i.test(pgn) || pgn.includes("\0")) return;
+  const { index } = readTags(pgn);
+  const body = mainMoves(pgn.slice(index), true)
+    .replace(/\$\d{1,3}/g, " ")
+    .replace(/\b\d+\.{1,3}/g, " # ")
+    .trim()
+    .split(/\s+/);
+  const output = Array<number | null>(moves.length).fill(null);
+  let ply = 0,
+    attach = false;
+  for (const word of body) {
+    if (word === "#") {
+      attach = false;
+      continue;
+    }
+    if (word.startsWith("\0")) {
+      if (!attach) continue;
+      const at = ply - 1;
+      if (output[at] !== null && output[at] !== Number(word.slice(1)) / 1000) return;
+      output[at] = Number(word.slice(1)) / 1000;
+      continue;
+    }
+    if (word === game.result) break;
+    if (normalizeSan(word) !== moves[ply]) return;
+    ply++;
+    attach = true;
+  }
+  return ply === moves.length && output.some((t) => t !== null) ? output : undefined;
+}
+
+function normalizeSan(token: string) {
+  return token.replace(/^0-0(-0)?/, (match) => match.replaceAll("0", "O")).replace(/[!?]+$/, "");
+}
+
 // Keep original PGN for text export. No header, comment, or annotation is ever
 // interpreted as HTML. Only the canonical legal mainline enters the trainer.
 export function parseOne(pgn: string, color: "w" | "b", username?: string): Game {
@@ -54,44 +157,13 @@ export function batchParser() {
 function parse(pgn: string, color: "w" | "b", username?: string, cache?: Map<string, string[]>): Game {
   if (pgn.length > 131072) throw Error("tooLarge");
   if (pgn.includes(String.fromCharCode(0))) throw Error("malformed");
-  const tags = new Map<string, string>();
-  const headers = /\s*\[(\w+)\s+"((?:[^"\\\r\n]|\\.)*)"\s*\]\s*/y;
-  let index = 0;
-  while (pgn.slice(index, index + 1) === "[") {
-    headers.lastIndex = index;
-    const m = headers.exec(pgn);
-    if (!m || tags.has(m[1].toLowerCase())) throw Error("malformed");
-    tags.set(m[1].toLowerCase(), m[2].replace(/\\(["\\])/g, "$1"));
-    index = headers.lastIndex;
-  }
+  const { tags, index } = readTags(pgn);
   if (!/^(standard|chess|normal)$/i.test(tags.get("variant") || "Standard")) throw Error("variant");
   if (/^(unterminated|abandoned|aborted|in progress)$/i.test(tags.get("termination") || ""))
     throw Error("unfinished");
   if (tags.get("setup") === "1" && !tags.has("fen")) throw Error("malformed");
 
-  // Strip PGN commentary and RAVs before checking the terminal marker. A
-  // Result header alone or a marker in a variation cannot complete a game.
-  let depth = 0;
-  let mainline = "";
-  let brace = false;
-  let line = false;
-  for (const char of pgn.slice(index)) {
-    if (brace) {
-      if (char === "}") brace = false;
-    } else if (line) {
-      if (char === "\n" || char === "\r") line = false;
-    } else if (char === "{" || char === ";") {
-      brace = char === "{";
-      line = !brace;
-      mainline += " ";
-    } else if (char === "(") {
-      if (++depth > 32) throw Error("tooLarge");
-      mainline += " ";
-    } else if (char === ")") {
-      if (--depth < 0) throw Error("malformed");
-    } else if (!depth) mainline += char;
-  }
-  if (brace || depth) throw Error("malformed");
+  const mainline = mainMoves(pgn.slice(index));
   const tokens = mainline
     .replace(/\$\d{1,3}/g, " ")
     .replace(/\b\d+\.{1,3}/g, " ")
@@ -125,7 +197,7 @@ function parse(pgn: string, color: "w" | "b", username?: string, cache?: Map<str
     saved?.slice() ??
     tokens.map((token) => {
       if (token.length > 16 || token === "--") throw Error("malformed");
-      const san = token.replace(/^0-0(-0)?/, (match) => match.replaceAll("0", "O")).replace(/[!?]+$/, "");
+      const san = normalizeSan(token);
       if (san === "--") throw Error("malformed");
       return board.move(san, { strict: true }).san;
     });

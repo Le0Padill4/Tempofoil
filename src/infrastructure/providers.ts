@@ -39,6 +39,7 @@ const lichessRecord = z.object({
   pgn: z.string(),
   createdAt: z.number().int().positive(),
   lastMoveAt: z.number().int().positive().optional(),
+  clocks: gameSchema.shape.clockCs.catch(undefined),
 });
 
 function parseRemote(record: unknown, name: string, platform: Sync["provider"]): Game {
@@ -94,6 +95,7 @@ function parseRemote(record: unknown, name: string, platform: Sync["provider"]):
     startedAt: r.createdAt,
     startSource: "lichess-created",
     lastMoveAt: r.lastMoveAt,
+    clockCs: r.clocks?.length === g.moves.length ? r.clocks : undefined,
     confidence:
       g.confidence === "conflict" ||
       (g.startedAt && Math.floor(r.createdAt / 1000) !== g.startedAt / 1000) ||
@@ -269,7 +271,7 @@ async function fetchHistory(provider: Sync["provider"], name: string, options: O
         ongoing: "false",
         pgnInJson: "true",
         moves: "true",
-        clocks: "false",
+        clocks: "true",
         evals: "false",
         perfType: "ultraBullet,bullet,blitz,rapid,classical,correspondence",
       });

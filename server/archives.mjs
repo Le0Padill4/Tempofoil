@@ -31,7 +31,8 @@ export function target(path, query) {
     ongoing: "false",
     pgnInJson: "true",
     moves: "true",
-    clocks: "false",
+    // Older installations still send false. No value other than these two is accepted.
+    clocks: query.get("clocks") === "true" ? "true" : "false",
     evals: "false",
     perfType: publicSpeeds,
   });

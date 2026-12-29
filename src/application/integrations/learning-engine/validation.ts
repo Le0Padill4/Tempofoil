@@ -85,6 +85,8 @@ const lesson = z.strictObject({
     "sacrifice",
     "calculation",
     "visualization",
+    "defense",
+    "middlegame",
   ]),
   prerequisites: z.array(id).max(256).optional(),
   concepts: z.array(id).max(256),
@@ -145,6 +147,7 @@ function replay(fen?: string, moves?: string[]) {
 
 export function contextFor(input: LearningInput): LearningContext {
   const { hidden, ...data } = structuredClone(input);
+  if (data.minutes !== undefined && ![5, 10, 15, 30].includes(data.minutes)) throw new Error("duration");
   const { fen, history, move, alternative, evaluation } = data;
   if (!fen && (history || move || alternative || evaluation || hidden?.length)) throw new Error("FEN");
   const turn = fen ? new Chess(fen).turn() : undefined;

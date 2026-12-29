@@ -9,14 +9,15 @@ import { useLearning } from "./contract";
 export function useItinerary(p: Profile, rows: Report[], pool: Exercise[], resume: boolean) {
   const lessons = useLearning("generateLesson").available;
   const available = useLearning("generateTrainingPlan").available;
-  const minutes = p.sessionSeconds === 600 ? 10 : p.sessionSeconds === 900 ? 15 : 5;
+  const minutes =
+    p.sessionSeconds === 1800 ? 30 : p.sessionSeconds === 600 ? 10 : p.sessionSeconds === 900 ? 15 : 5;
   const input = useMemo(
     () =>
       available && !resume
         ? {
             lang: p.lang,
             elo: p.elo,
-            minutes: minutes as 5 | 10 | 15,
+            minutes: minutes as 5 | 10 | 15 | 30,
             facts: { ...learningFacts(p, rows), choices: offeredChoices(pool) },
           }
         : undefined,

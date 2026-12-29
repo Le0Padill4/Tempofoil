@@ -36,7 +36,12 @@ export function guide(
   const seconds = p.sessionSeconds;
   const count =
     p.decisions ??
-    (seconds ? Math.min(15, Math.max(3, Math.floor(seconds / Math.max(45, estimateSeconds(p))))) : 5);
+    (seconds
+      ? Math.min(
+          seconds >= 1800 ? 30 : 15,
+          Math.max(3, Math.floor(seconds / Math.max(45, estimateSeconds(p)))),
+        )
+      : 5);
   const due = dueList(memory, now);
   const eligible = (q: Exercise) => !memory[exerciseKey(q)] || +memory[exerciseKey(q)].card.dueAt <= now;
   const advice = picks.find((pick) => pick.items.some(eligible));

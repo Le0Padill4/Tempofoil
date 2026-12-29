@@ -3,6 +3,7 @@ import type { Profile } from "../application/profile";
 import { useMemo } from "react";
 import { observedCoverage } from "../domain/evidence";
 import type { PersonalLine } from "../domain/repertoire";
+import { PersonalEvidence } from "./PersonalEvidence";
 import { OpeningStats } from "./OpeningStats";
 import { Diagram } from "./Board";
 import { type Visit, useVisit } from "./listVisit";
@@ -223,6 +224,16 @@ export default function Insights({
               </section>
             )}
           </OpeningStats>
+          <PersonalEvidence
+            p={p}
+            rows={selected}
+            analyses={analyses}
+            open={onReview}
+            start={(items) => {
+              remember();
+              onSession(items);
+            }}
+          />
         </>
       )}
       {rows.length === 0 ? (

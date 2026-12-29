@@ -46,7 +46,7 @@ export type LearningInput = {
   conceptId?: string;
   branchId?: string;
   version?: string;
-  minutes?: 5 | 10 | 15;
+  minutes?: 5 | 10 | 15 | 30;
   days?: 7 | 30 | 90;
   answer?: string;
   attempts?: { answer: string; hints: number; at: number }[];
