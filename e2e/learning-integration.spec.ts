@@ -1,6 +1,6 @@
+import type { AddressInfo } from "node:net";
 import { expect, test } from "@playwright/test";
 import { createServer } from "vite";
-import type { AddressInfo } from "node:net";
 
 // The fixture can only be installed by this isolated test server. No production query switch.
 test("partial learning engine recognizes Bb5 without exposing the Italian answer", async ({ browser }) => {
@@ -15,8 +15,10 @@ test("partial learning engine recognizes Bb5 without exposing the Italian answer
           return source.replace(
             "= undefined;",
             `= {version:1,methods:{
+             listLessons:()=>({lessons:[{id:"external-1",title:"Taller de prueba",version:"v1",objective:"Prueba de integración",difficulty:2,concepts:["fixture"],category:"fundamentals"}]}),
+             generateLesson:()=>({id:"external-1",title:"Taller de prueba",version:"v1",objective:"Prueba de integración",difficulty:2,concepts:["fixture"],category:"fundamentals",exercises:[{id:"q",kind:"single",objective:"Jugada de prueba",fen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"}]}),
              generateTrainingPlan:({minutes,facts})=>({activities:facts.choices.slice(0,2).map(({id},i)=>({id,exerciseId:id,kind:"opening",title:"Plan de prueba "+minutes,reason:"Objetivo verificado "+i}))}),
-             evaluateStudentMove:({move,uci})=>move==="Bb5" && uci==="f1b5" ? {verdict:"alternative",summary:"Variante de prueba verificada."}:{verdict:"retry",summary:"Bc4"}}};`,
+             evaluateStudentMove:({move,uci,lessonId})=>lessonId==="external-1"&&move==="e4"?{verdict:"correct",summary:"Respuesta de prueba",complete:true,mastery:43}:move==="Bb5" && uci==="f1b5" ? {verdict:"alternative",summary:"Variante de prueba verificada."}:{verdict:"retry",summary:"Bc4"}}};`,
           );
         },
       },
@@ -58,6 +60,15 @@ test("partial learning engine recognizes Bb5 without exposing the Italian answer
     await expect(home.locator(".count")).toHaveText("1 / 2");
     await home.reload();
     await expect(home.locator(".count")).toHaveText("1 / 2");
+    await home.goto(new URL("/#academy", page.url()).href);
+    await home.getByLabel("Dificultad", { exact: true }).selectOption("2");
+    await home.locator(".academy-open").filter({ hasText: "Taller de prueba" }).tap();
+    for (const sq of ["e2", "e4"]) await home.locator('[data-square="' + sq + '"]').tap();
+    await home.getByRole("button", { name: "Terminar" }).tap();
+    await expect(home.locator(".academy")).toContainText("43%");
+    await expect(home.locator("main")).toHaveAttribute("aria-busy", "false");
+    await home.reload();
+    await expect(home.locator(".academy")).toContainText("1/1");
     await fresh.close();
     await context.close();
   } finally {

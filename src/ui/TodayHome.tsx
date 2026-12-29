@@ -266,6 +266,14 @@ export function TodayHome({ p, change, go, now, catalog, rows, ranked, memory, p
           </details>
         </div>
       </section>
+      {p.academy?.active && (
+        <a className="jump14" href={"#academy/" + encodeURIComponent(p.academy.active)}>
+          <GraduationCap />
+          {t("Continue lesson", "Continuar lección")} ·{" "}
+          {p.academy.sessions.find((l) => l.id === p.academy?.active)?.title}
+          <ChevronRight />
+        </a>
+      )}
       <div className="home-goal">
         <div>
           <strong>
@@ -332,6 +340,12 @@ export function Learn({ p }: { p: Profile }) {
       Puzzle,
       t("My mistakes", "Mis errores"),
       t("Retry decisions from your games", "Repite decisiones de tus partidas"),
+    ],
+    [
+      "academy",
+      GraduationCap,
+      t("Chess academy", "Academia de ajedrez"),
+      t("Study by topic and pick up where you left off", "Estudia por tema y retoma tus lecciones"),
     ],
     [
       "workshop",

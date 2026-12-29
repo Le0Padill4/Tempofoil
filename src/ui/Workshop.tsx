@@ -1,6 +1,7 @@
 import { bishopChallenge, hintAction, hintFor, solutionLevel } from "../domain/teaching";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Lightbulb, RotateCcw, Repeat2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import type { LessonState } from "../application/academy";
+import { useMemo, useState, useEffect, useEffectEvent } from "react";
 import type { Profile } from "../application/profile";
 import { activeMemory } from "../application/learner";
 import type { Exercise, Lang, Text } from "../domain/courses";
@@ -82,14 +83,53 @@ function rotate<T>(items: T[], n: number) {
   const cut = n % items.length;
   return items.slice(cut).concat(items.slice(0, cut));
 }
-type ChallengeProps = { mode: BoardMode; index: number; lang: Lang; start: Props["start"]; next: () => void };
-function Challenge({ mode, index, lang, start, next }: ChallengeProps) {
+type ChallengeProps = {
+  snapshot?: LessonState;
+  persist?: (next: LessonState) => void;
+  mode: BoardMode;
+  index: number;
+  lang: Lang;
+  start: Props["start"];
+  next: () => void;
+};
+export function Challenge({ mode, index, lang, start, next, snapshot, persist }: ChallengeProps) {
   const t = labels(lang);
   const { lesson, last, moves, other } = useMemo(() => boardLesson(mode, index), [mode, index]);
-  const [step, setStep] = useState(0);
-  const [done, finish] = useState<"solved" | "shown">();
-  const [mistake, setMistake] = useState<string>();
-  const [help, hint] = useState(0);
+  const [step, setStep] = useState(() =>
+    Math.min(
+      snapshot?.local?.step ?? 0,
+      snapshot?.local?.result ? moves.length : Math.max(0, moves.length - 1),
+    ),
+  );
+  const [done, finish] = useState<"solved" | "shown" | undefined>(snapshot?.local?.result);
+  const [mistake, setMistake] = useState<string | undefined>(snapshot?.local?.mistake);
+  const [help, hint] = useState(snapshot?.hints ?? 0);
+  const [attempts, record] = useState(snapshot?.attempts ?? []);
+  const tried = (answer: string) =>
+    record((a) => [...a.slice(-1023), { answer, hints: help, at: Date.now() }]);
+  const checkpoint = useEffectEvent(
+    (
+      step: number,
+      help: number,
+      attempts: LessonState["attempts"],
+      done?: "solved" | "shown",
+      mistake?: string,
+    ) => {
+      if (!snapshot || !persist) return;
+      const finished = done === "solved";
+      persist({
+        ...snapshot,
+        hints: help,
+        attempts,
+        local: { step, result: done, mistake },
+        moves: moves.slice(0, step).map((m) => m.san),
+        completed: finished ? [...snapshot.completed, "ex-" + index] : snapshot.completed,
+      });
+    },
+  );
+  useEffect(() => {
+    checkpoint(step, help, attempts, done, mistake);
+  }, [help, attempts, step, done, mistake]);
   const [viewB, compare] = useState(false);
   const [seen, repeat] = useState(0);
   const multi = mode === "tactics";
@@ -118,6 +158,7 @@ function Challenge({ mode, index, lang, start, next }: ChallengeProps) {
   };
   const play = (move: string) => {
     if (!canPlay || !target) return;
+    tried(move);
     if (move !== target.san) {
       setMistake(move);
       return;
@@ -131,6 +172,7 @@ function Challenge({ mode, index, lang, start, next }: ChallengeProps) {
   };
   useAutoReply(step, waiting, 750, () => setStep(step + 1));
   function choose(option: string) {
+    if (!candidate) tried(option);
     if (candidate) play(option === answer ? moves[0].san : candidate.san);
     else if (option === answer) reveal("solved", 0);
     else setMistake(option);

@@ -1,3 +1,4 @@
+import { mergeAcademy } from "./academy";
 import { snapshotValue as value } from "./snapshot-value";
 import { parked } from "./activities";
 import { combineGame, forProfile } from "../domain/game";
@@ -140,6 +141,7 @@ export function mergeProfiles(device: Profile, server: unknown, prefer: Settings
   ]);
   return migrate({
     ...chosen,
+    academy: mergeAcademy(chosen.academy, extra.academy),
     ...(linkedProfiles.size ? { linkedProfiles: [...linkedProfiles.values()] } : {}),
     games: [...games.values()].map((g) => forProfile(g, chosen.sync)).sort((a, b) => b.date - a.date),
     lines: combineLines(chosen.lines, extra.lines),

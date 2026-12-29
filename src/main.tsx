@@ -76,6 +76,7 @@ import { Engine } from "./infrastructure/engine";
 import { localStore, download, recovery } from "./infrastructure/storage";
 import { Practice, type Session, tr } from "./ui/Practice";
 const Spar = lazy(() => import("./ui/Spar"));
+const Academy = lazy(() => import("./ui/learning/Academy"));
 const Hub = lazy(() => import("./ui/Hub").then((m) => ({ default: m.Hub })));
 const Progress = lazy(() => import("./ui/Hub").then((m) => ({ default: m.Progress })));
 const PuzzleHub = lazy(() => import("./ui/Hub").then((m) => ({ default: m.PuzzleHub })));
@@ -197,7 +198,10 @@ function App({ store }: { store: Local }) {
     p,
     current,
     replace,
-    !!error || manual || saving > 0 || ["lesson", "analysis", "spar", "tactics", "today"].includes(area),
+    !!error ||
+      manual ||
+      saving > 0 ||
+      ["lesson", "analysis", "spar", "tactics", "today", "academy"].includes(area),
     store,
   );
   const change = (values: Partial<Profile>) => replace({ ...current.current, ...values });
@@ -919,6 +923,10 @@ function App({ store }: { store: Local }) {
         return <Trends p={p} rows={real} start={start} open={openGame} />;
       case "demo":
         return <Demo p={p} />;
+      case "academy":
+        return (
+          <Academy key={id ?? "root"} slug={id} p={p} change={change} go={go} start={start} rows={real} />
+        );
       case "workshop":
         return <Workshop p={p} start={start} />;
       case "practice":

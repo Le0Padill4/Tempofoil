@@ -1,3 +1,4 @@
+import { academySchema } from "./academy";
 import { z } from "zod";
 import { Chess } from "chess.js";
 import { gameSchema, validViews } from "../domain/game";
@@ -98,7 +99,7 @@ const drill = checkpoint.safeExtend({
     .string()
     .max(200)
     .regex(
-      /^(today|home|learn|openings(\/(eco|learn|black))?(\/[a-zA-Z0-9_:-]+)?|training|practice|games|insights|analysis(\/[a-zA-Z0-9_:-]+){1,2}(\/solution)?|plans|path|tactics|workshop|prepare|explore(\/[a-zA-Z0-9_:-]+)?|trends|progress|puzzles|repertoire(\/[a-zA-Z0-9_:-]+\/[0-9]+)?)$/,
+      /^(today|home|learn|openings(\/(eco|learn|black))?(\/[a-zA-Z0-9_:-]+)?|training|practice|games|insights|analysis(\/[a-zA-Z0-9_:-]+){1,2}(\/solution)?|plans|path|tactics|workshop|academy(\/[a-zA-Z0-9_%:.-]+)?|prepare|explore(\/[a-zA-Z0-9_:-]+)?|trends|progress|puzzles|repertoire(\/[a-zA-Z0-9_:-]+\/[0-9]+)?)$/,
     )
     .catch("practice"),
 });
@@ -215,6 +216,7 @@ const data = z.object({
   session: checkpoint.refine((c) => c.items.length <= 100).optional(),
   drill: drill.optional(),
   pausedDrills: z.array(drill).optional(),
+  academy: academySchema.optional(),
 });
 export type Profile = Omit<z.infer<typeof data>, "study"> & { study: Study };
 export function initial(lang: Lang): Profile {

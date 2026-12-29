@@ -1,0 +1,120 @@
+.academy {
+  width: min(100%, 62rem);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.academy h1 {
+  font-size: clamp(1.25rem, 4vw, 1.72rem);
+  letter-spacing: -0.04em;
+}
+.academy summary {
+  cursor: pointer;
+  padding-block: 12px;
+}
+.academy-next {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.academy-next span,
+.academy-next small {
+  color: var(--muted);
+}
+.academy-next h2 {
+  font-size: 1.15rem;
+  grid-column: 1;
+}
+.academy-next button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.academy-filters {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 46px;
+  align-items: center;
+}
+.academy-filters select {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 6px;
+}
+.academy-query {
+  position: relative;
+  grid-column: 1 / -1;
+}
+.academy-query svg {
+  position: absolute;
+  inset: calc(50% - 9px) auto auto 13px;
+  color: var(--muted);
+}
+.academy-query input {
+  width: 100%;
+  min-width: 0;
+  padding-inline-start: 40px;
+}
+.academy-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  column-gap: 24px;
+}
+.academy-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px;
+  align-items: center;
+  border-block-start: 1px solid var(--line);
+}
+.academy-item .academy-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 4px;
+  padding: 15px 4px;
+}
+.academy-open small {
+  color: var(--muted);
+  font-weight: 550;
+}
+.academy-open strong {
+  font-size: 1.06rem;
+}
+.academy button,
+.academy select {
+  min-height: 44px;
+}
+@media (min-width: 768px) {
+  .academy-filters {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 46px;
+  }
+  .academy-query {
+    grid-column: 1;
+  }
+}
+@media (max-width: 365px) {
+  .academy-next button {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .academy-filters select {
+    font-size: 0.94rem;
+  }
+}
+
+.academy .academy-open strong {
+  color: var(--ink);
+}
+.workshop.academy {
+  display: flex;
+  flex-direction: column;
+}
+.workshop.academy h1 {
+  margin-block: 0;
+}
+@media (max-width: 440px) {
+  .academy-filters select {
+    font-size: 0.9rem;
+    padding-right: 0;
+  }
+}
