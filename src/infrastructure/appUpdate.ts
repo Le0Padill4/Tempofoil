@@ -85,3 +85,26 @@ export async function updateApp(
   await waitForWorker(worker, signal, () => worker.state === "activated" && sw.controller === worker);
   return installedVersion() === version ? "current" : "reload";
 }
+
+// A browser may evict individual assets without unregistering its worker.
+// Ask the controlling release to repair only its own inventory.
+export async function repairOffline(signal: AbortSignal) {
+  const worker = navigator.serviceWorker?.controller;
+  const version = installedVersion();
+  if (!version || !worker || signal.aborted) throw Error("No installation");
+  const channel = new MessageChannel();
+  let cancel = () => {};
+  const timeout = setTimeout(() => cancel(), 60000);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      cancel = () => reject(Error("Repair unavailable"));
+      signal.addEventListener("abort", cancel, { once: true });
+      channel.port1.onmessage = (e) => (e.data === true ? resolve() : cancel());
+      worker.postMessage({ type: "TEMPOFOIL_REPAIR", version }, [channel.port2]);
+    });
+  } finally {
+    clearTimeout(timeout);
+    signal.removeEventListener("abort", cancel);
+    channel.port1.close();
+  }
+}

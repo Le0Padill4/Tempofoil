@@ -40,6 +40,17 @@ const page = readFileSync("dist/index.html", "utf8").replace(
 const hash = createHash("sha256");
 for (const f of urls) hash.update(f).update(f === "/index.html" ? page : readFileSync("dist" + f));
 hash.update(readFileSync("scripts/offline.mjs"));
+const integrity = Object.fromEntries(
+  urls
+    .filter((file) => file !== "/index.html")
+    .map((file) => [
+      file,
+      "sha256-" +
+        createHash("sha256")
+          .update(readFileSync("dist" + file))
+          .digest("base64"),
+    ]),
+);
 const version = "tempofoil-" + hash.digest("hex").slice(0, 14);
 writeFileSync(
   "dist/index.html",
@@ -50,15 +61,23 @@ writeFileSync(
   `
 const current=${JSON.stringify(version)}
 const urls=${JSON.stringify(urls)}
+const integrity=${JSON.stringify(integrity)}
 const engineCache='tempofoil-stockfish-19-lite-single'
 const enginePath='/engine/stockfish-19-lite-single.'
+async function restoreMissing(cache) {
+ const saved=new Set((await cache.keys()).map(req=>new URL(req.url).pathname))
+ const missing=urls.filter(path=>!saved.has(path))
+ if(!missing.length)return
+ const html=await fetch('/index.html',{cache:'no-store',redirect:'error'})
+ if(!html.ok||!(await html.clone().text()).includes('name="tempofoil-version" content="'+current+'"'))throw Error('Release changed')
+ const files=missing.filter(path=>path!=='/index.html').map(path=>new Request(path,{cache:'no-store',integrity:integrity[path],redirect:'error'}))
+ if(files.length)await cache.addAll(files)
+ if(missing.includes('/index.html'))await cache.put('/index.html',html)
+}
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(current)
  try{
-   const html=await fetch('/index.html',{cache:'no-store'})
-   if(!html.ok||!(await html.clone().text()).includes('name="tempofoil-version" content="'+current+'"'))throw Error('Release changed')
-   await cache.addAll(urls.filter(url=>url!=='/index.html'))
-   await cache.put('/index.html',html)
+   await restoreMissing(cache)
  }catch(error){
    // Do not evict the working release if a download is interrupted.
    if(!(await cache.match('/index.html')))await caches.delete(current)
@@ -66,6 +85,9 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  }
 })()))
 self.addEventListener('message',event=>{
+ if(event.data?.type==='TEMPOFOIL_REPAIR'&&event.data.version===current&&event.ports[0]){
+   event.waitUntil(caches.open(current).then(restoreMissing).then(()=>event.ports[0].postMessage(true),()=>event.ports[0].postMessage(false)))
+ }
  if(event.data?.type==='TEMPOFOIL_VERSION')event.ports[0]?.postMessage(current)
  if(event.data?.type==='TEMPOFOIL_ACTIVATE'&&event.data.version===current)event.waitUntil(self.skipWaiting())
 })

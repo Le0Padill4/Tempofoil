@@ -260,6 +260,8 @@ test("a populated installation preserves games, reviews, XP, bookmarks, repertoi
   await button("Importar PGN").tap();
   await expect(page.locator(".batch strong")).toContainText("1/1", { timeout: 30000 });
   await page.locator(".tf-game").filter({ hasText: "Sol" }).getByRole("button").first().tap();
+  // Wait for the lazy review before distinguishing the 1.3 and 1.4 layouts.
+  await page.locator(".rv-notation button").first().waitFor({ state: "attached" });
   if (await page.locator(".rv-sheet > summary").count()) await page.locator(".rv-sheet > summary").tap();
   await page.locator(".rv-notation button").filter({ hasText: "Qd1" }).tap();
   if (await page.locator(".rv-navigation > summary").count())

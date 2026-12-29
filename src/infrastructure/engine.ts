@@ -82,6 +82,47 @@ function checkedBoard(fen: string) {
   return board;
 }
 
+// Bound actual UCI searches across independent boards in this tab. Queue a
+// position, never an entire game: a training request can run between plies.
+type DeviceHints = {
+  hardwareConcurrency?: number;
+  deviceMemory?: number;
+  connection?: { saveData?: boolean };
+};
+const pendingSearches = new Set<() => void>();
+let activeSearches = 0;
+function reserveSearch(signal: AbortSignal) {
+  const device: DeviceHints = globalThis.navigator ?? {};
+  const limit =
+    (device.hardwareConcurrency ?? 1) <= 4 ||
+    (device.deviceMemory ?? Infinity) <= 4 ||
+    device.connection?.saveData
+      ? 1
+      : 2;
+  if (activeSearches < limit && !pendingSearches.size) {
+    activeSearches++;
+    return;
+  }
+  return new Promise<void>((resolve, reject) => {
+    const enter = () => {
+      pendingSearches.delete(enter);
+      signal.removeEventListener("abort", cancel);
+      resolve();
+    };
+    function cancel() {
+      pendingSearches.delete(enter);
+      reject(abortError());
+    }
+    signal.addEventListener("abort", cancel, { once: true });
+    pendingSearches.add(enter);
+  });
+}
+function releaseSearch() {
+  const first = pendingSearches.values().next().value;
+  if (first) first();
+  else activeSearches--;
+}
+
 export class Engine {
   private readonly factory: Factory;
   private worker?: Worker;
@@ -185,33 +226,40 @@ export class Engine {
       this.cache.set(key, hit);
       return hit;
     }
-    const worker = await this.ready(signal);
-    signal.throwIfAborted();
-    const search: Search = new Map();
-    await this.command(
-      worker,
-      [
-        "ucinewgame",
-        `setoption name MultiPV value ${count}`,
-        position,
-        `go depth ${depth} movetime ${timeMs}${only ? ` searchmoves ${only}` : ""}`,
-      ],
-      (line) => {
-        const info = parseInfo(line, turn);
-        if (info && info.depth > 0 && info.depth <= depth && info.rank <= count) {
-          const variations = search.get(info.depth) ?? [];
-          if (info.rank === variations.length + 1) variations.push(info.line);
-          if (variations.length) search.set(info.depth, variations);
-        }
-        return line.startsWith("bestmove ");
-      },
-      timeMs + 12000,
-    );
-    signal.throwIfAborted();
-    if (!search.size) throw Error("No engine score");
-    this.cache.set(key, search);
-    if (this.cache.size > 512) this.cache.delete(this.cache.keys().next().value ?? "");
-    return search;
+    const waiting = reserveSearch(signal);
+    if (waiting) await waiting;
+    try {
+      signal.throwIfAborted();
+      const worker = await this.ready(signal);
+      signal.throwIfAborted();
+      const search: Search = new Map();
+      await this.command(
+        worker,
+        [
+          "ucinewgame",
+          `setoption name MultiPV value ${count}`,
+          position,
+          `go depth ${depth} movetime ${timeMs}${only ? ` searchmoves ${only}` : ""}`,
+        ],
+        (line) => {
+          const info = parseInfo(line, turn);
+          if (info && info.depth > 0 && info.depth <= depth && info.rank <= count) {
+            const variations = search.get(info.depth) ?? [];
+            if (info.rank === variations.length + 1) variations.push(info.line);
+            if (variations.length) search.set(info.depth, variations);
+          }
+          return line.startsWith("bestmove ");
+        },
+        timeMs + 12000,
+      );
+      signal.throwIfAborted();
+      if (!search.size) throw Error("No engine score");
+      this.cache.set(key, search);
+      if (this.cache.size > 512) this.cache.delete(this.cache.keys().next().value ?? "");
+      return search;
+    } finally {
+      releaseSearch();
+    }
   }
 
   // A restricted search can end sooner than the candidate search. Pick their deepest common
