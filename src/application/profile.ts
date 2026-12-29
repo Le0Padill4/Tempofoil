@@ -125,6 +125,7 @@ const courseCursor = z.object({
   at: z.int().nonnegative(),
   version: z.string().max(64),
   signature: z.string().max(1100).optional(),
+  flipped: z.boolean().optional(),
   paused: z.boolean().optional(),
   visited: z.array(z.string().max(32)).max(4000).optional(),
   family: z.string().max(64).optional(),

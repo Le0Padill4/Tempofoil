@@ -68,9 +68,25 @@ test("B · a valid Ruy López move does not leak the Italian answer, replay or e
   await move(page, "f1c4");
   await ply(page, 6);
   await expect(page.locator(".ds-tools")).toContainText("Mis errores");
-  await btn(page, "Pista").tap();
-  await btn(page, "Pista").tap();
-  await btn(page, "Pista").tap();
+  const clues: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    await btn(page, "Pista").tap();
+    const clue = await page.locator(".ds-why").innerText();
+    expect(clues).not.toContain(clue);
+    expect(clue).not.toContain("c3");
+    if (i === 1) expect(clue).toContain("peón");
+    if (i === 2) expect(clue).toContain("c2");
+    await expect(page.locator(".ds .score-meter,.ds .arrows line")).toHaveCount(0);
+    clues.push(clue);
+  }
+  await btn(page, "Girar tablero").tap();
+  await expect(btn(page, "Girar tablero")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".ds [data-square]").first()).toHaveAttribute("data-square", "h1");
+  await expect(page.locator("#main")).toHaveAttribute("aria-busy", "false");
+  await page.reload();
+  await ply(page, 6);
+  await expect(page.locator(".ds [data-square]").first()).toHaveAttribute("data-square", "h1");
+  await expect(page.locator(".ds-why")).toContainText(clues[2]);
   await btn(page, "Solución").tap();
   await expect(page.locator(".ds-status")).toContainText("c3");
 });
@@ -162,4 +178,39 @@ test("WebKit · tap, blind repetition, turn switch and offline reload", async ({
   } finally {
     await browser.close();
   }
+});
+
+test("Damiano's historical defense cannot override a verified warning in Black recall", async ({ page }) => {
+  await page.goto("/#study/38bde84252f00024/b/at-3");
+  await btn(page, "Ver la corrección").tap();
+  await btn(page, "Practicar").tap();
+  await ply(page, 1);
+  await move(page, "e7e5");
+  await ply(page, 3);
+  await move(page, "f7f6");
+  await expect(page.locator(".ds-why")).toContainText("riesgos");
+  await expect(page.locator(".ds-why")).toContainText("d4");
+  await expect(page.locator(".ds-why")).not.toContainText(/alternativa válida|Cc6|Nc6/);
+  await move(page, "b8c6");
+  await expect(page.locator(".ds-status")).toContainText("Correcto");
+});
+
+test("Middlegame solution agrees with the accepted decision when a reference avoids repeating a position", async ({
+  page,
+}) => {
+  await page.goto("/#study/a691fb99c50f9c46/w");
+  await btn(page, "Medio juego").tap();
+  for (const [i, m] of ["d1e2", "b1c3", "d4f5", "f5d4"].entries()) {
+    await ply(page, 10 + i * 2);
+    await move(page, m);
+  }
+  await ply(page, 18);
+  for (let i = 0; i < 3; i++) await btn(page, "Pista").tap();
+  await btn(page, "Solución").tap();
+  await expect(page.locator(".ds-status")).toContainText("Cf5");
+  await expect(page.locator(".ds-lead")).not.toContainText("Ad2");
+  await expect(page.locator(".ds-why")).toContainText("línea de referencia");
+  await expect(page.locator(".ds-tools")).not.toContainText("Mis errores · 1");
+  await move(page, "d4f5");
+  await expect(page.locator(".ds-status")).toContainText("Correcto");
 });

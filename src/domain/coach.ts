@@ -19,6 +19,11 @@ const pieces: Record<PieceSymbol, [es: string, en: string]> = {
   q: ["la dama", "the queen"],
   k: ["el rey", "the king"],
 };
+export function pieceHint(piece: PieceSymbol, lang: Lang) {
+  return lang === "es"
+    ? "Piensa en las opciones que tiene " + pieces[piece][0] + "."
+    : "Consider the moves available to " + pieces[piece][1] + ".";
+}
 const center: Square[] = ["e4", "d4", "e5", "d5"];
 const value = { k: 10, q: 9, r: 5, b: 3, n: 3, p: 1 };
 const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);

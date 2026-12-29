@@ -25,6 +25,8 @@ import { nextBranch, replayTrack, trainingQuestion, type Pack } from "../domain/
 import { review } from "../domain/learning";
 import { formatLesson, explainMove } from "../domain/understanding";
 import { retryFocus, contrastMoves } from "../domain/openingFeedback";
+import { hintFor } from "../domain/teaching";
+import { pieceHint } from "../domain/coach";
 import { notation } from "../domain/notation";
 import { loadPack, edition, offlinePacks } from "../infrastructure/study-packs";
 import { exact, lessonLine } from "../infrastructure/eco";
@@ -133,13 +135,31 @@ function Lesson({
   const num = (m: string, i: number) => numbered(m, i, nl);
   const next = question?.solutions.includes(current?.san) ? current.san : question?.solutions[0];
   const expected = next ? new Chess(fen).move(next) : undefined;
+  const cue =
+    !visible && own && hint && expected
+      ? hint === 2
+        ? pieceHint(expected.piece, lang)
+        : hintFor(fen, expected.san, hint === 3 ? 2 : 1, lang, p.elo)?.text
+      : undefined;
+  const correction =
+    applied && expected && expected.san !== current.san
+      ? explainMove({
+          fen,
+          san: expected.san,
+          elo: p.elo,
+          continuation: step[3].find(([m]) => m === expected.san)?.slice(2) as string[],
+        })
+      : undefined;
+  const solution = !correct && hint === 4 ? correction : undefined;
+  const perspective = state.flipped ? (side === "w" ? "b" : "w") : side;
   const advice = trial && visible && explainMove({ fen, san: answer, elo: p.elo });
   const other =
     trial &&
     exact([...moves.slice(0, ply).map((m) => m.san), answer]).find((l) => l.moves.length === ply + 1);
   const display = (text: string) => formatLesson(text, lang, nl);
   const position = correct ? new Chess(fen).move(answer).after : fen;
-  const candidate = step?.[3].find(([m]) => m === answer);
+  const historicalAttempt = trial && rescue && raw.rescue?.at === ply && raw.steps[ply][0] === answer;
+  const candidate = (historicalAttempt ? raw.steps[ply] : step)?.[3].find(([m]) => m === answer);
   const divergent =
     correct &&
     alternative &&
@@ -166,9 +186,12 @@ function Lesson({
       .map((m) => m.lan)
       .join(" ");
     set(nextState);
+    const exercise = correction
+      ? { ...question, detail: { es: correction.es.brief, en: correction.en.brief } }
+      : question;
     const record =
-      grade !== undefined && question
-        ? review(p.study, question, grade, state.assisted || !!state.tries || !!hint, Date.now())
+      grade !== undefined && exercise
+        ? review(p.study, exercise, grade, state.assisted || !!state.tries || !!hint, Date.now())
         : undefined;
     if (record && (hint || changes.hint)) record.history[record.history.length - 1].hinted = true;
     change({ ...rememberCourse(p, nextState), ...(record ? { study: record } : {}) });
@@ -275,19 +298,14 @@ function Lesson({
     if (visible || !own)
       return (
         <button className="primary" onClick={() => jump(ply + 1)}>
-          {correct || !own ? t("Continue", "Continuar") : t("Show ", "Mostrar ") + num(current.san, ply)}
+          {correct || !own || solution
+            ? t("Continue", "Continuar")
+            : t("Show ", "Mostrar ") + num(current.san, ply)}
           <ChevronRight size={18} />
         </button>
       );
     return (
-      <button
-        onClick={() =>
-          save(
-            { hint: Math.min(4, hint + 1), assisted: true },
-            hint === 3 && !state.tries ? false : undefined,
-          )
-        }
-      >
+      <button onClick={() => save({ hint: Math.min(4, hint + 1), assisted: true })}>
         <Lightbulb size={18} />
         {hint < 3 ? t("Hint", "Pista") : t("Solution", "Solución")}
       </button>
@@ -310,7 +328,7 @@ function Lesson({
   const board = (
     <Board
       fen={position}
-      color={side}
+      color={perspective}
       lang={lang}
       last={correct ? new Chess(fen).move(answer).lan : previous?.lan}
       marks={correct ? [] : guided ? note?.highlight : hint >= 3 && expected ? [expected.from] : []}
@@ -335,7 +353,7 @@ function Lesson({
       </header>
       <div className="ds-board">
         {visible ? (
-          <RatedBoard fen={position} color={side} lang={lang} estimate={estimate} active={false}>
+          <RatedBoard fen={position} color={perspective} lang={lang} estimate={estimate} active={false}>
             {board}
           </RatedBoard>
         ) : (
@@ -351,7 +369,7 @@ function Lesson({
             {correct
               ? num(answer, ply)
               : current && visible
-                ? num(current.san, ply)
+                ? num(solution && expected ? expected.san : current.san, ply)
                 : previous
                   ? num(previous.san, ply - 1)
                   : t("Start", "Inicio")}
@@ -393,25 +411,30 @@ function Lesson({
                 {other ? (lang === "es" ? other.nameEs : other.name) : t("Legal move", "Jugada legal")}
               </b>
               .{" "}
-              {other
+              {historicalAttempt || (other && other.warnings[ply])
                 ? t(
-                    "A valid alternative. Try the selected line.",
-                    "Es una alternativa válida. Intenta recordar la línea elegida.",
+                    "A historical risk. Try a safer move.",
+                    "Esa línea histórica tiene riesgos. Busca una opción más segura.",
                   )
-                : applied
+                : other
                   ? t(
-                      "Outside the verified choices. Try again.",
-                      "Queda fuera de las opciones verificadas. Intenta otra vez.",
+                      "A valid alternative. Try the selected line.",
+                      "Es una alternativa válida. Intenta recordar la línea elegida.",
                     )
-                  : t("Outside this line. Try again.", "Se aparta de esta línea. Inténtalo de nuevo.")}
+                  : applied
+                    ? t(
+                        "Outside the verified choices. Try again.",
+                        "Queda fuera de las opciones verificadas. Intenta otra vez.",
+                      )
+                    : t("Outside this line. Try again.", "Se aparta de esta línea. Inténtalo de nuevo.")}
             </p>
           )}
           {advice && visible && (
             <p>
-              {display(advice[lang].brief)} {contrastMoves(fen, answer, question.solutions[0], lang, nl)}
+              {display(advice[lang].brief)} {contrastMoves(fen, answer, next, lang, nl)}
             </p>
           )}
-          {trial && !visible && !other && <p>{retryFocus(fen, answer, question.solutions[0], lang)}</p>}
+          {trial && !visible && (!other || historicalAttempt) && <p>{retryFocus(fen, answer, next, lang)}</p>}
           {trial && !visible && candidate?.[2] && (
             <p>
               {t("Check the reply ", "Calcula la respuesta ")}
@@ -433,7 +456,7 @@ function Lesson({
           ) : visible ? (
             <>
               <small>
-                {origin(step[2], lang)}
+                {origin(solution || alternative ? "engine" : step[2], lang)}
                 {ply >= sourceEnd && " · " + t("Educational continuation", "Continuación educativa")}
               </small>
               {historical && step[4] && (
@@ -452,8 +475,8 @@ function Lesson({
                   </b>
                 </p>
               )}
-              <p>{display((divergent || annotated || note)[lang].brief)}</p>
-              {alternative && (
+              <p>{display((solution || divergent || annotated || note)[lang].brief)}</p>
+              {(alternative || solution) && (
                 <small>
                   {t(
                     "Supported alternative. Continue on the reference line.",
@@ -469,22 +492,13 @@ function Lesson({
             </>
           ) : own ? (
             <p>
-              {hint === 1
-                ? current.isCapture()
-                  ? t(
-                      "Check the value of the pieces after exchanges.",
-                      "Cuenta el material después de los cambios.",
-                    )
-                  : current.san.endsWith("+")
-                    ? t("Look for a forcing check.", "Busca un jaque que obligue a responder.")
-                    : question.hint[lang]
-                : applied
+              {cue ??
+                (applied
                   ? t(
                       "How would you continue? Check threats and pawn breaks.",
                       "¿Cómo continuarías? Comprueba las amenazas y posibles rupturas.",
                     )
-                  : t("Play the next move from memory.", "Juega de memoria la siguiente jugada.")}{" "}
-              {hint >= 2 && expected && t(" Look at ", " Fíjate en ") + expected.from + "."}
+                  : t("Play the next move from memory.", "Juega de memoria la siguiente jugada."))}
             </p>
           ) : (
             <p>{t("Watch the reply.", "Observa la respuesta.")}</p>
@@ -557,6 +571,9 @@ function Lesson({
           {progress.passed} {t("decisions recalled", "decisiones recordadas")} · {progress.due}{" "}
           {t("due", "por repasar")}
         </small>
+        <button aria-pressed={!!state.flipped} onClick={() => save({ flipped: !state.flipped })}>
+          {t("Flip board", "Girar tablero")}
+        </button>
         <a href="#packages">{t("Offline lessons", "Lecciones sin conexión")}</a>
       </div>
     </section>
