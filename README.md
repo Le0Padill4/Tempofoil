@@ -1,5 +1,7 @@
 # Tempofoil · Academia personal de ajedrez
 
+[Abrir Tempofoil](https://tempofoil.vercel.app/) · [Mis partidas](https://tempofoil.vercel.app/#games) · [Actualizar la app instalada](https://tempofoil.vercel.app/#settings)
+
 Aprende una apertura desde la primera jugada, practica contra distintas respuestas y revisa tus partidas terminadas. Puedes hacerlo como invitado en español e inglés. El análisis y las explicaciones se ejecutan en el dispositivo sin servicios de IA de pago.
 
 [Revisión de partidas y sincronización](docs/review/README.md) · [Cómo interpretar el rendimiento](docs/review/performance.md) · [Pruebas de esta versión](docs/review/verification.md)
@@ -20,7 +22,7 @@ La base histórica es 1.8.0-rc.1. La edición personal integra su propio motor e
 Instala Node.js 24 con npm y Git. El entorno de referencia usa Node 24.14.0.
 
 ```sh
-# Desde la raíz de la copia local de la rama feature/personal-game-coach
+# Desde la raíz del repositorio en la rama main
 git branch --show-current
 npm ci
 npm run demo:v1

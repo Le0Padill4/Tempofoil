@@ -2,7 +2,7 @@
 
 [Mis partidas en este Mac](http://127.0.0.1:5511/#games) · [Hoy](http://127.0.0.1:5511/#home) · [Precisión y rendimiento](performance.md) · [Galería interactiva](galeria.html) · [Capturas](visual.md) · [Validación](verification.md)
 
-Rama local `feature/personal-game-coach`. Partimos de `90af8978fec410071afa11d3f079b02a2500ce52` después de cotejar ramas, historial, copias de trabajo y solicitudes de integración con GitHub. No encontramos aportaciones posteriores de Soaks u otros colaboradores que faltaran en esa base. La otra copia de desarrollo conservó sus modificaciones. El cambio es local. No se publicaron datos ni se modificaron cuentas.
+Desarrollamos esta versión en `feature/personal-game-coach` a partir de `90af8978fec410071afa11d3f079b02a2500ce52`. Comprobamos las ramas y solicitudes de integración y conservamos las modificaciones de la otra copia de desarrollo. El [cambio de la aplicación](https://github.com/Le0Padill4/Tempofoil/commit/4bb2d2fb5558b435c734d43a6e0d1555841390e7) llegó a `main` y Vercel lo publicó en [Tempofoil](https://tempofoil.vercel.app/). Los datos personales de la versión pública se guardan en el dispositivo.
 
 ## Cómo probarlo
 
