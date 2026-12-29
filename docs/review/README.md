@@ -1,10 +1,12 @@
 # De la última partida al siguiente entrenamiento
 
-[Mis partidas en este Mac](http://127.0.0.1:5511/#games) · [Hoy](http://127.0.0.1:5511/#home) · [Precisión y rendimiento](performance.md) · [Galería interactiva](galeria.html) · [Capturas](visual.md) · [Validación](verification.md)
+[Mis partidas](https://tempofoil.vercel.app/#games) · [Hoy](https://tempofoil.vercel.app/#home) · [Precisión y rendimiento](performance.md) · [Galería interactiva](galeria.html) · [Capturas](visual.md) · [Validación](verification.md)
 
 Desarrollamos esta versión en `feature/personal-game-coach` a partir de `90af8978fec410071afa11d3f079b02a2500ce52`. Comprobamos las ramas y solicitudes de integración y conservamos las modificaciones de la otra copia de desarrollo. El [cambio de la aplicación](https://github.com/Le0Padill4/Tempofoil/commit/4bb2d2fb5558b435c734d43a6e0d1555841390e7) llegó a `main` y Vercel lo publicó en [Tempofoil](https://tempofoil.vercel.app/). Los datos personales de la versión pública se guardan en el dispositivo.
 
 ## Cómo probarlo
+
+Para explorar la aplicación sin vincular una cuenta, abre [Tempofoil](https://tempofoil.vercel.app/) e importa una partida terminada en formato PGN. Si prefieres ejecutarla en tu equipo, sigue la [guía de instalación](../../README.md#ejecutar-desde-el-código-fuente) y abre [Mis partidas en el servidor local](http://127.0.0.1:5511/#games).
 
 1. En **Mis partidas**, escribe el nombre público de Chess.com y activa **Actualizar mis partidas automáticamente al volver**. Puedes desactivarlo luego. También puedes elegir Lichess o usar archivos como invitado.
 2. Importa el historial una vez. **Hoy** da prioridad a tu última partida. Deja la app abierta mientras trabaja Stockfish. En **Mis partidas** puedes pausar, cancelar o reanudar el lote. El informe sigue disponible mientras se comprueban posiciones.
