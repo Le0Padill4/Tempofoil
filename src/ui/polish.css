@@ -273,6 +273,19 @@
   .shell .workout .tf-step .tf-segments {
     display: none;
   }
+  /* Enlarged text needs its own line between the clock and the board. */
+  @container page (max-width: 17rem) {
+    .shell .workout:has(.study-clock):not(:has(.tf-due)) {
+      grid-template-columns: minmax(0, 1fr) max-content;
+      grid-template-areas: "progress clock" "title title" "alert alert" "board board" "response response" "next next";
+    }
+  }
+}
+@container page (max-width: 17rem) {
+  /* Move list remains available below the board without clipping the last move. */
+  .shell .workout .tf-scores {
+    display: none;
+  }
 }
 @media (max-width: 400px) {
   .shell .workshop.stack {

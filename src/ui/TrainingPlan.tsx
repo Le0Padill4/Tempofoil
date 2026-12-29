@@ -1,17 +1,17 @@
-import { CoachReport } from "./CoachReport";
-import { useState, useMemo } from "react";
 import { ArrowRight } from "lucide-react";
-import type { Base } from "./Setup";
-import { openingHistory, type Report } from "../domain/learning";
-import type { Color, Exercise } from "../domain/courses";
-import { propose, blend } from "../application/plan";
-import { lookup, byId, continuations } from "../infrastructure/eco";
-import { lesson } from "../domain/education";
-import { evidencePolicy, observedCoverage, uniqueReports, supportedError } from "../domain/evidence";
-import { directDrill, personalStats } from "../domain/personal-stats";
-import { notation } from "../domain/notation";
+import { useMemo, useState } from "react";
 import { estimateSeconds } from "../application/duration";
+import { blend, propose } from "../application/plan";
+import type { Color, Exercise } from "../domain/courses";
+import { lesson } from "../domain/education";
+import { evidencePolicy, observedCoverage, supportedError, uniqueReports } from "../domain/evidence";
+import { openingHistory, type Report } from "../domain/learning";
+import { notation } from "../domain/notation";
+import { directDrill, personalStats } from "../domain/personal-stats";
+import { byId, continuations, lookup } from "../infrastructure/eco";
+import { CoachReport } from "./CoachReport";
 import { tr } from "./Practice";
+import type { Base } from "./Setup";
 
 export function TrainingPlan({
   p,
@@ -130,7 +130,11 @@ export function TrainingPlan({
             <div>
               <small>{t("Recurring opening error", "Error recurrente de apertura")}</small>
               {repeat
-                ? notation(repeat.san, p.lang) + " · " + repeat.count + " " + t("games", "partidas")
+                ? notation(repeat.san, p.notationLang ?? "en") +
+                  " · " +
+                  repeat.count +
+                  " " +
+                  t("games", "partidas")
                 : t("No repeated mistake confirmed yet.", "Aún no hay un error repetido confirmado.")}
             </div>
           </>
@@ -221,8 +225,8 @@ export function TrainingPlan({
               </p>
               {repeat && drill && (
                 <button onClick={() => start([drill], "mixed")}>
-                  {t("Retry recurring mistake", "Repasar error recurrente")} · {notation(repeat.san, p.lang)}{" "}
-                  ({repeat.count})
+                  {t("Retry recurring mistake", "Repasar error recurrente")} ·{" "}
+                  {notation(repeat.san, p.notationLang ?? "en")} ({repeat.count})
                 </button>
               )}
               <details>
