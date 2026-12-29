@@ -39,18 +39,18 @@ export const positionalConcepts: Concept[] = [
         line: ["c3", "O-O"],
         squares: ["d5", "f6", "a3"],
         note: {
-          en: "The hole on d5 is real, yet White has only a small edge. Black has the bishop pair, White's other knight is far away on a3, and …f5 is coming. A weakness must be weighed against activity.",
-          es: "El hueco de d5 es real, pero la ventaja blanca es pequeña. Las negras tienen la pareja de alfiles, el otro caballo blanco está lejos en a3 y viene …f5. Una debilidad se compara con la actividad.",
+          en: "The hole on d5 is real, yet White has only a small edge. Black has the bishop pair, White's other knight is far away on a3, and Black can prepare …f5 by moving the f6 bishop first. A weakness must be weighed against activity.",
+          es: "El hueco de d5 es real, pero la ventaja blanca es pequeña. Las negras tienen la pareja de alfiles, el otro caballo blanco está lejos en a3 y las negras pueden preparar …f5 moviendo antes el alfil de f6. Una debilidad se compara con la actividad.",
         },
       },
     ],
     misconceptions: [
       {
-        en: "Any undefended square is weak. It is only weak if pawns cannot protect it later.",
+        en: "Thinking that any undefended square is weak. It is only weak if pawns cannot protect it later.",
         es: "Creer que toda casilla sin defensa es débil. Solo lo es si los peones no podrán protegerla después.",
       },
       {
-        en: "One weak square decides the game by itself.",
+        en: "Thinking that one weak square decides the game by itself.",
         es: "Creer que una sola casilla débil decide la partida.",
       },
     ],
@@ -114,11 +114,11 @@ export const positionalConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Any advanced knight is on an outpost, even if a pawn can kick it.",
+        en: "Thinking that any advanced knight is on an outpost, even if a pawn can kick it.",
         es: "Creer que todo caballo avanzado está en un puesto, aunque un peón pueda echarlo.",
       },
       {
-        en: "Reaching the outpost is the goal. It is a base for the next plan.",
+        en: "Thinking that reaching the outpost is the goal. It is a base for the next plan.",
         es: "Creer que llegar al puesto es la meta. Es una base para el plan siguiente.",
       },
     ],
@@ -182,11 +182,11 @@ export const positionalConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Placing a rook on an open file is always a complete plan.",
+        en: "Thinking that placing a rook on an open file is always a complete plan.",
         es: "Creer que poner una torre en una columna abierta ya es un plan completo.",
       },
       {
-        en: "Both rooks must go to the first open file, even if they leave something undefended.",
+        en: "Thinking that both rooks must go to the first open file, even if they leave something undefended.",
         es: "Creer que las dos torres deben ir a la primera columna abierta, aunque dejen algo sin defensa.",
       },
     ],
@@ -250,11 +250,11 @@ export const positionalConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "A half-open file is worse than an open one. It can be better, because it has a target.",
+        en: "Thinking that a half-open file is worse than an open one. It can be better, because it has a target.",
         es: "Creer que una columna semiabierta es peor que una abierta. Puede ser mejor, porque tiene un objetivo.",
       },
       {
-        en: "The file is half-open for both sides. It is so only for the side without a pawn.",
+        en: "Thinking that the file is half-open for both sides. It is so only for the side without a pawn.",
         es: "Creer que está semiabierta para los dos bandos. Solo lo está para el que no tiene peón.",
       },
     ],
@@ -282,7 +282,7 @@ export const positionalConcepts: Concept[] = [
     },
     explanation: {
       en: "You have more space when your pawns are further forward and leave more safe squares behind them. Your pieces change sides more easily. The cramped side usually wants exchanges, and you usually want to avoid them. Advanced pawns can also become targets, so support them.",
-      es: "Tienes más espacio cuando tus peones están más adelantados y dejan más casillas seguras detrás. Tus piezas cambian de flanco con más facilidad. El bando apretado suele querer cambios y a ti normalmente te conviene evitarlos. Los peones avanzados también pueden ser blancos, así que apóyalos.",
+      es: "Tienes más espacio cuando tus peones están más adelantados y dejan más casillas seguras detrás. Tus piezas cambian de flanco con más facilidad. El bando apretado suele querer cambios y a ti normalmente te conviene evitarlos. Los peones avanzados también pueden ser objetivos, así que apóyalos.",
     },
     patterns: [
       {
@@ -318,11 +318,11 @@ export const positionalConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Every pawn advance gains useful space. If you cannot hold the pawn, it is a weakness.",
+        en: "Thinking that every pawn advance gains useful space. If you cannot hold the pawn, it is a weakness.",
         es: "Creer que todo avance gana espacio útil. Si no puedes sostener el peón, es una debilidad.",
       },
       {
-        en: "With more space you should exchange everything.",
+        en: "Thinking that with more space you should exchange everything.",
         es: "Creer que con más espacio conviene cambiar todo.",
       },
     ],
@@ -386,11 +386,11 @@ export const positionalConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "A piece near the enemy king is always active. It may have no targets.",
+        en: "Thinking that a piece near the enemy king is always active. It may have no targets.",
         es: "Creer que una pieza cerca del rey rival siempre es activa. Puede no tener objetivos.",
       },
       {
-        en: "Moving backward is always a loss of time.",
+        en: "Thinking that moving backward is always a loss of time.",
         es: "Creer que retroceder siempre es perder el tiempo.",
       },
     ],
@@ -451,12 +451,12 @@ export const positionalConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "A bad bishop is worth less than a pawn or is useless.",
+        en: "Thinking that a bad bishop is worth less than a pawn or is useless.",
         es: "Creer que un alfil malo es inútil o vale menos que un peón.",
       },
       {
-        en: "Pawns on the bishop's color are always wrong. They may be needed to protect each other.",
-        es: "Creer que los peones en el color del alfil siempre están mal. A veces lo necesitan para protegerse.",
+        en: "Thinking that pawns on the bishop's color are always wrong. They may be needed to protect each other.",
+        es: "Creer que los peones en el color del alfil siempre están mal. A veces hacen falta ahí para protegerse entre sí.",
       },
     ],
     assessment: [
@@ -516,11 +516,11 @@ export const positionalConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Two bishops are always better than bishop and knight.",
+        en: "Thinking that two bishops are always better than bishop and knight.",
         es: "Creer que dos alfiles siempre son mejores que alfil y caballo.",
       },
       {
-        en: "You must keep the pair at any cost. Exchanging one at the right moment can be the way to win.",
+        en: "Thinking that you must keep the pair at any cost. Exchanging one at the right moment can be the way to win.",
         es: "Creer que hay que conservar la pareja a toda costa. Cambiar uno en el momento justo puede ser la forma de ganar.",
       },
     ],
@@ -577,18 +577,18 @@ export const positionalConcepts: Concept[] = [
         line: ["h6", "Nxf7"],
         squares: ["g5", "f7", "h6"],
         note: {
-          en: "Playing …h6 now is too late. White is already attacking f7 and the knight takes there, forking the queen and the rook. Black had to block the bishop with …d5.",
-          es: "Jugar …h6 ahora es tarde. Las blancas ya atacan f7 y el caballo captura ahí, con horquilla a la dama y la torre. Las negras debían tapar el alfil con …d5.",
+          en: "Playing …h6 now is too late. White is already attacking f7 and the knight takes there, forking the queen and the rook. The safest move was to block the bishop with …d5.",
+          es: "Jugar …h6 ahora es tarde. Las blancas ya atacan f7 y el caballo captura ahí, con horquilla a la dama y la torre. Lo más seguro era tapar el alfil con …d5.",
         },
       },
     ],
     misconceptions: [
       {
-        en: "Prophylaxis means playing passively. A good preventive move also improves your position.",
+        en: "Thinking that prophylaxis means playing passively. A good preventive move also improves your position.",
         es: "Creer que la profilaxis es jugar pasivo. Una buena jugada preventiva también mejora tu posición.",
       },
       {
-        en: "You should prevent everything. Some plans are not dangerous.",
+        en: "Thinking that you should prevent everything. Some plans are not dangerous.",
         es: "Creer que hay que impedirlo todo. Algunos planes no son peligrosos.",
       },
     ],
@@ -651,9 +651,12 @@ export const positionalConcepts: Concept[] = [
       },
     ],
     misconceptions: [
-      { en: "When ahead, every exchange helps.", es: "Creer que con ventaja todo cambio ayuda." },
       {
-        en: "Pieces of equal value are always interchangeable.",
+        en: "Thinking that when ahead, every exchange helps.",
+        es: "Creer que con ventaja todo cambio ayuda.",
+      },
+      {
+        en: "Thinking that pieces of equal value are always interchangeable.",
         es: "Creer que las piezas de igual valor siempre son equivalentes.",
       },
     ],
@@ -696,8 +699,8 @@ export const positionalConcepts: Concept[] = [
         line: ["c6", "d4", "Bd6"],
         squares: ["e5", "d6", "b1", "c1"],
         note: {
-          en: "The Marshall Attack. Black is a pawn down, but the bishop gains time against the rook and White's queenside pieces are still at home. This is lasting, well-studied pressure.",
-          es: "El Ataque Marshall. Las negras tienen un peón menos, pero el alfil gana tiempo contra la torre y las piezas blancas del flanco de dama siguen en casa. Es una presión duradera y muy estudiada.",
+          en: "The Marshall Attack. Black is a pawn down, but the bishop gains time against the rook and White's queenside pieces are still at home. This is lasting, well-studied pressure, although the engine still gives White a slight edge.",
+          es: "El Ataque Marshall. Las negras tienen un peón menos, pero el alfil gana tiempo contra la torre y las piezas blancas del flanco de dama siguen en casa. Es una presión duradera y muy estudiada, aunque el motor aún da una ligera ventaja a las blancas.",
         },
       },
     ],
@@ -714,11 +717,11 @@ export const positionalConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Having some activity is always enough for a pawn.",
+        en: "Thinking that having some activity is always enough for a pawn.",
         es: "Creer que un poco de actividad siempre compensa un peón.",
       },
       {
-        en: "The side with more material is better by definition.",
+        en: "Thinking that the side with more material is better by definition.",
         es: "Creer que el bando con más material está mejor por definición.",
       },
     ],
@@ -782,11 +785,11 @@ export const positionalConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "A plan must be long. Three or four moves are usually enough.",
+        en: "Thinking that a plan must be long. Three or four moves are usually enough.",
         es: "Creer que un plan debe ser largo. Tres o cuatro jugadas suelen bastar.",
       },
       {
-        en: "Once you choose a plan you must finish it.",
+        en: "Thinking that once you choose a plan you must finish it.",
         es: "Creer que una vez elegido el plan hay que terminarlo.",
       },
     ],

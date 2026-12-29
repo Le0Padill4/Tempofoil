@@ -462,8 +462,8 @@ export const lucena: Lesson = {
       stage: "assessment",
       fen: "8/3P2k1/8/4K3/5R2/8/8/4r3 w - - 0 1",
       prompt: t(
-        "The white king has just been checked on the e-file. Block the checks for good: what do you play?",
-        "El rey blanco acaba de recibir jaque en la columna e. Corta los jaques de una vez: ¿qué juegas?",
+        "The white king has just been checked on the e-file. How do you secure the win?",
+        "El rey blanco acaba de recibir jaque en la columna e. ¿Cómo aseguras la victoria?",
       ),
       idea: t(
         "The rook has been waiting on its rank for exactly this moment.",
@@ -486,8 +486,8 @@ export const lucena: Lesson = {
       ),
       idea: t("Which checks does the rook have right now?", "¿Qué jaques tiene la torre en este momento?"),
       explanation: t(
-        "The rook has no safe check: on d8 the king or the pawn takes it. While it travels to the a-file, White uses the free move, comes out and wins.",
-        "La torre no tiene ningún jaque seguro: en d8 la capturan el rey o el peón. Mientras viaja a la columna a, las blancas aprovechan el tiempo, salen con el rey y ganan.",
+        "The rook has no safe check: on d8 the king or the pawn takes it. If it goes to the a-file, White uses the free move to improve the rook, for example Re1, and wins. Bringing the king out at once would allow the side checks.",
+        "La torre no tiene ningún jaque seguro: en d8 la capturan el rey o el peón. Si va a la columna a, las blancas usan ese tiempo para mejorar su torre, por ejemplo Re1, y ganan. Sacar el rey enseguida permitiría los jaques laterales.",
       ),
       options: [
         {
@@ -662,8 +662,8 @@ export const philidor: Lesson = {
         "Tu torre está en la última fila contra un peón central, pero te toca mover. ¿Qué debes hacer ahora?",
       ),
       idea: t(
-        "Do not wait. Where does the third rank give you a tempo?",
-        "No esperes. ¿Cómo te da un tiempo la tercera fila?",
+        "Do not wait. From where can your rook drive the white king away?",
+        "No esperes. ¿Desde dónde puede tu torre echar al rey blanco?",
       ),
       explanation: t(
         "The check on the sixth rank drives the white king away, and the rook has reached its good post. One waiting move would lose.",

@@ -48,9 +48,12 @@ export const pawnStructureConcepts: Concept[] = [
       },
     ],
     misconceptions: [
-      { en: "An isolated pawn is always bad.", es: "Creer que un peón aislado siempre es malo." },
       {
-        en: "The attacker should win the pawn at once. Blocking it first is often the better method.",
+        en: "Thinking that an isolated pawn is always bad.",
+        es: "Creer que un peón aislado siempre es malo.",
+      },
+      {
+        en: "Thinking that the attacker should win the pawn at once. Blocking it first is often the better method.",
         es: "Creer que hay que ganar el peón enseguida. Muchas veces conviene bloquearlo primero.",
       },
     ],
@@ -86,8 +89,8 @@ export const pawnStructureConcepts: Concept[] = [
         es: "Un peón capturó hacia una columna donde ya tenías otro.",
       },
       {
-        en: "The front pawn cannot be defended by another pawn.",
-        es: "El peón de adelante no puede ser defendido por otro peón.",
+        en: "No neighboring pawn can defend the front pawn.",
+        es: "Ningún peón vecino puede defender al peón de adelante.",
       },
     ],
     examples: [
@@ -114,11 +117,11 @@ export const pawnStructureConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Doubled pawns always lose the endgame.",
+        en: "Thinking that doubled pawns always lose the endgame.",
         es: "Creer que los peones doblados siempre pierden el final.",
       },
       {
-        en: "It is worth giving a bishop every time to double pawns.",
+        en: "Thinking that it is worth giving a bishop every time to double pawns.",
         es: "Creer que siempre vale la pena dar un alfil para doblar peones.",
       },
     ],
@@ -146,7 +149,7 @@ export const pawnStructureConcepts: Concept[] = [
     },
     explanation: {
       en: "A backward pawn has fallen behind its neighbors, so no pawn can support its advance. On a half-open file it is a natural target for rooks. The square in front decides the fight: if the enemy controls it, the pawn stays weak. If the pawn can advance safely, the problem is solved.",
-      es: "Un peón retrasado quedó detrás de sus vecinos, así que ningún peón puede apoyar su avance. En una columna semiabierta es un blanco natural para las torres. La casilla de enfrente decide la lucha: si la controla el rival, el peón sigue débil. Si puede avanzar con seguridad, el problema se resuelve.",
+      es: "Un peón retrasado quedó detrás de sus vecinos, así que ningún peón puede apoyar su avance. En una columna semiabierta es un objetivo natural para las torres. La casilla de enfrente decide la lucha: si la controla el rival, el peón sigue débil. Si puede avanzar con seguridad, el problema se resuelve.",
     },
     patterns: [
       {
@@ -182,11 +185,11 @@ export const pawnStructureConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Every pawn that is behind is backward. If another pawn can support it, it is not.",
+        en: "Thinking that every pawn that is behind is backward. If another pawn can support it, it is not.",
         es: "Creer que todo peón que está atrás es retrasado. Si otro peón puede apoyarlo, no lo es.",
       },
       {
-        en: "The pawn itself is the only target. The square in front is often worth more.",
+        en: "Thinking that the pawn itself is the only target. The square in front is often worth more.",
         es: "Creer que el único objetivo es el peón. Muchas veces vale más la casilla de enfrente.",
       },
     ],
@@ -250,10 +253,10 @@ export const pawnStructureConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "You should push a passed pawn as fast as possible. Without support it can be lost.",
+        en: "Thinking that you should push a passed pawn as fast as possible. Without support it can be lost.",
         es: "Creer que hay que avanzar el peón pasado lo más rápido posible. Sin apoyo se puede perder.",
       },
-      { en: "A passed pawn always wins.", es: "Creer que un peón pasado siempre gana." },
+      { en: "Thinking that a passed pawn always wins.", es: "Creer que un peón pasado siempre gana." },
     ],
     assessment: [
       {
@@ -315,10 +318,13 @@ export const pawnStructureConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "They must advance side by side at every moment. Often one steps ahead and the other protects it.",
+        en: "Thinking that they must advance side by side at every moment. Often one steps ahead and the other protects it.",
         es: "Creer que deben avanzar siempre a la par. Muchas veces uno se adelanta y el otro lo protege.",
       },
-      { en: "They are unstoppable on any rank.", es: "Creer que son imparables en cualquier fila." },
+      {
+        en: "Thinking that they are unstoppable on any rank.",
+        es: "Creer que son imparables en cualquier fila.",
+      },
     ],
     assessment: [
       {
@@ -379,9 +385,9 @@ export const pawnStructureConcepts: Concept[] = [
       },
     ],
     misconceptions: [
-      { en: "You may only attack the base.", es: "Creer que solo se puede atacar la base." },
+      { en: "Thinking that you may only attack the base.", es: "Creer que solo se puede atacar la base." },
       {
-        en: "A chain cannot move or change. One exchange can dissolve it.",
+        en: "Thinking that a chain cannot move or change. One exchange can dissolve it.",
         es: "Creer que una cadena no cambia. Un solo cambio puede deshacerla.",
       },
     ],
@@ -445,11 +451,11 @@ export const pawnStructureConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "The side with fewer islands is always better.",
+        en: "Thinking that the side with fewer islands is always better.",
         es: "Creer que el bando con menos islas siempre está mejor.",
       },
       {
-        en: "Counting islands replaces looking at each weak pawn.",
+        en: "Thinking that counting islands replaces looking at each weak pawn.",
         es: "Creer que contar islas reemplaza mirar cada peón débil.",
       },
     ],
@@ -503,19 +509,19 @@ export const pawnStructureConcepts: Concept[] = [
         line: ["d5"],
         squares: ["c4", "d4", "d5", "b2"],
         note: {
-          en: "Here White's hanging pawns are an attacking weapon. The push d5 hits the knight on c6, challenges e6 and opens the diagonal of the bishop on b2.",
-          es: "Aquí los peones colgantes blancos son un arma de ataque. El avance d5 golpea el caballo de c6, desafía e6 y abre la diagonal del alfil de b2.",
+          en: "Here White's hanging pawns are an attacking weapon. The push d5 hits the knight on c6, challenges e6 and opens lines. Once the c3 knight moves, the b2 bishop joins in.",
+          es: "Aquí los peones colgantes blancos son un arma de ataque. El avance d5 golpea el caballo de c6, desafía e6 y abre líneas. Si el caballo de c3 se mueve, también despierta el alfil de b2.",
         },
       },
     ],
     misconceptions: [
       {
-        en: "The name means that they are about to be captured.",
+        en: "Thinking that the name means that they are about to be captured.",
         es: "Creer que el nombre significa que están a punto de caer.",
       },
       {
-        en: "The owner should wait. Without activity the pawns become targets.",
-        es: "Creer que su dueño debe esperar. Sin actividad, los peones se vuelven blancos.",
+        en: "Thinking that the owner should wait. Without activity the pawns become targets.",
+        es: "Creer que su dueño debe esperar. Sin actividad, los peones se vuelven objetivos.",
       },
     ],
     assessment: [
@@ -578,11 +584,11 @@ export const pawnStructureConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "More pawns on one side always mean a passed pawn.",
+        en: "Thinking that more pawns on one side always mean a passed pawn.",
         es: "Creer que tener más peones en un flanco siempre da un peón pasado.",
       },
       {
-        en: "A queenside majority wins by itself. King activity also counts.",
+        en: "Thinking that a queenside majority wins by itself. King activity also counts.",
         es: "Creer que una mayoría en el flanco de dama gana sola. La actividad del rey también cuenta.",
       },
     ],
@@ -645,9 +651,12 @@ export const pawnStructureConcepts: Concept[] = [
       },
     ],
     misconceptions: [
-      { en: "The aim is to win the pawn at once.", es: "Creer que la meta es ganar el peón enseguida." },
       {
-        en: "You can ignore the other side of the board. The opponent usually attacks the king meanwhile.",
+        en: "Thinking that the aim is to win the pawn at once.",
+        es: "Creer que la meta es ganar el peón enseguida.",
+      },
+      {
+        en: "Thinking that you can ignore the other side of the board. The opponent usually attacks the king meanwhile.",
         es: "Creer que puedes ignorar el otro flanco. Mientras tanto, el rival suele atacar al rey.",
       },
     ],
@@ -711,11 +720,11 @@ export const pawnStructureConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "White must always play the minority attack.",
+        en: "Thinking that White must always play the minority attack.",
         es: "Creer que las blancas siempre deben jugar el ataque de minorías.",
       },
       {
-        en: "Black can only wait. The e-file and the kingside offer real play.",
+        en: "Thinking that Black can only wait. The e-file and the kingside offer real play.",
         es: "Creer que las negras solo pueden esperar. La columna e y el flanco de rey dan juego real.",
       },
     ],
@@ -778,9 +787,12 @@ export const pawnStructureConcepts: Concept[] = [
       },
     ],
     misconceptions: [
-      { en: "All Sicilians have the same plan.", es: "Creer que todas las Sicilianas tienen el mismo plan." },
       {
-        en: "The pawn on d6 is always weak. If …d5 works, it is a strength.",
+        en: "Thinking that all Sicilians have the same plan.",
+        es: "Creer que todas las Sicilianas tienen el mismo plan.",
+      },
+      {
+        en: "Thinking that the pawn on d6 is always weak. If …d5 works, it is a strength.",
         es: "Creer que el peón de d6 siempre es débil. Si …d5 funciona, es una fuerza.",
       },
     ],
@@ -838,11 +850,11 @@ export const pawnStructureConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Black is cramped and must only defend.",
+        en: "Thinking that Black is cramped and must only defend.",
         es: "Creer que las negras, por tener poco espacio, solo deben defenderse.",
       },
       {
-        en: "White can attack the king without caring about d4.",
+        en: "Thinking that White can attack the king without caring about d4.",
         es: "Creer que las blancas pueden atacar al rey sin cuidar d4.",
       },
     ],
@@ -903,11 +915,11 @@ export const pawnStructureConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Solid means passive. Black needs the break …c5 to equalize fully.",
+        en: "Thinking that solid means passive. Black needs the break …c5 to equalize fully.",
         es: "Creer que sólido significa pasivo. Las negras necesitan la ruptura …c5 para igualar del todo.",
       },
       {
-        en: "All variations have the same structure.",
+        en: "Thinking that all variations have the same structure.",
         es: "Creer que todas las variantes tienen la misma estructura.",
       },
     ],
@@ -971,11 +983,11 @@ export const pawnStructureConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Black should attack the king in every King's Indian.",
+        en: "Thinking that Black should attack the king in every King's Indian.",
         es: "Creer que las negras deben atacar al rey en toda India de Rey.",
       },
       {
-        en: "White can ignore the kingside because the queenside is faster.",
+        en: "Thinking that White can ignore the kingside because the queenside is faster.",
         es: "Creer que las blancas pueden ignorar el flanco de rey porque su ataque es más rápido.",
       },
     ],

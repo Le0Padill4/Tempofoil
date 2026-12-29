@@ -49,7 +49,7 @@ export const fundamentalsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "The names change when you play Black. They do not: e4 is the same square from both sides.",
+        en: "Thinking that the names change when you play Black. They do not: e4 is the same square from both sides.",
         es: "Creer que los nombres cambian cuando juegas con negras. No cambian: e4 es la misma casilla desde los dos lados.",
       },
       {
@@ -117,11 +117,11 @@ export const fundamentalsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "A pawn can capture the piece directly in front of it.",
+        en: "Thinking that a pawn can capture the piece directly in front of it.",
         es: "Creer que un peón puede capturar la pieza que tiene justo enfrente.",
       },
       {
-        en: "A piece may always move if its path is free, even when that exposes its own king.",
+        en: "Thinking that a piece may always move if its path is free, even when that exposes its own king.",
         es: "Creer que una pieza siempre puede moverse si su camino está libre, aunque deje expuesto a su propio rey.",
       },
     ],
@@ -185,11 +185,11 @@ export const fundamentalsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Every check is useful. A check that the king answers easily may achieve nothing.",
+        en: "Thinking that every check is useful. A check that the king answers easily may achieve nothing.",
         es: "Creer que todo jaque es útil. Un jaque que el rey responde con facilidad puede no lograr nada.",
       },
       {
-        en: "It is mate as soon as the king cannot move. You must also rule out captures and blocks.",
+        en: "Thinking that it is mate as soon as the king cannot move. You must also rule out captures and blocks.",
         es: "Creer que es mate en cuanto el rey no puede moverse. También hay que descartar capturas y bloqueos.",
       },
     ],
@@ -250,11 +250,11 @@ export const fundamentalsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Leaving the king without moves wins the game. Without check it is only a draw.",
+        en: "Thinking that leaving the king without moves wins the game. Without check it is only a draw.",
         es: "Creer que dejar al rey sin jugadas gana la partida. Sin jaque es solo tablas.",
       },
       {
-        en: "Only the king matters. Any legal move by another piece or pawn prevents stalemate.",
+        en: "Thinking that only the king matters. Any legal move by another piece or pawn prevents stalemate.",
         es: "Creer que solo cuenta el rey. Cualquier jugada legal de otra pieza o peón evita el ahogado.",
       },
     ],
@@ -281,8 +281,8 @@ export const fundamentalsConcepts: Concept[] = [
       es: "Usar las tres jugadas especiales y saber cuándo es legal cada una.",
     },
     explanation: {
-      en: "Castling moves the king two squares toward a rook, and the rook lands on the other side of the king. Neither piece may have moved before, and the king cannot start, pass or land on an attacked square. A pawn that reaches the last rank becomes a queen, rook, bishop or knight. En passant captures a pawn that has just advanced two squares and landed beside yours.",
-      es: "En el enroque el rey se mueve dos casillas hacia una torre, y la torre queda al otro lado del rey. Ninguna de las dos piezas puede haberse movido antes, y el rey no puede salir de una casilla atacada, pasar por ella ni llegar a ella. Un peón que llega a la última fila se convierte en dama, torre, alfil o caballo. La captura al paso toma un peón que acaba de avanzar dos casillas y quedó junto al tuyo.",
+      en: "Castling moves the king two squares toward a rook, and the rook lands on the other side of the king. There must be no pieces between them. Neither piece may have moved before, and the king cannot start, pass or land on an attacked square. A pawn that reaches the last rank becomes a queen, rook, bishop or knight. En passant captures a pawn that has just advanced two squares and landed beside yours.",
+      es: "En el enroque el rey se mueve dos casillas hacia una torre, y la torre queda al otro lado del rey. No puede haber piezas entre ellos. Ninguna de las dos piezas puede haberse movido antes, y el rey no puede salir de una casilla atacada, pasar por ella ni llegar a ella. Un peón que llega a la última fila se convierte en dama, torre, alfil o caballo. La captura al paso toma un peón que acaba de avanzar dos casillas y quedó junto al tuyo.",
     },
     patterns: [
       {
@@ -327,15 +327,15 @@ export const fundamentalsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "You lose the right to castle after any check. You only lose it if the king or that rook moves.",
+        en: "Thinking that you lose the right to castle after any check. You only lose it if the king or that rook moves.",
         es: "Creer que pierdes el derecho a enrocar por haber recibido un jaque. Solo lo pierdes si se mueve el rey o esa torre.",
       },
       {
-        en: "You can only promote to a piece that was captured.",
+        en: "Thinking that you can only promote to a piece that was captured.",
         es: "Creer que solo puedes coronar una pieza que ya fue capturada.",
       },
       {
-        en: "En passant can be played later. It must be the very next move.",
+        en: "Thinking that en passant can be played later. It must be the very next move.",
         es: "Creer que la captura al paso puede hacerse después. Tiene que ser en la jugada inmediata.",
       },
     ],
@@ -399,11 +399,11 @@ export const fundamentalsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "The values are fixed rules. The position can make a piece worth more or less.",
+        en: "Thinking that the values are fixed rules. The position can make a piece worth more or less.",
         es: "Creer que los valores son reglas fijas. La posición puede hacer que una pieza valga más o menos.",
       },
       {
-        en: "A knight and a bishop for a rook and a pawn is always equal because both add up to 6.",
+        en: "Thinking that a knight and a bishop for a rook and a pawn is always equal because both add up to 6.",
         es: "Creer que caballo y alfil por torre y peón siempre es igual porque ambos suman 6.",
       },
     ],
@@ -466,9 +466,12 @@ export const fundamentalsConcepts: Concept[] = [
       },
     ],
     misconceptions: [
-      { en: "A protected piece is always safe.", es: "Creer que una pieza protegida siempre está segura." },
       {
-        en: "It is enough to look at the piece you are moving. The move can also leave another piece without its defender.",
+        en: "Thinking that a protected piece is always safe.",
+        es: "Creer que una pieza protegida siempre está segura.",
+      },
+      {
+        en: "Thinking that it is enough to look at the piece you are moving. The move can also leave another piece without its defender.",
         es: "Creer que basta con mirar la pieza que mueves. La jugada también puede dejar a otra pieza sin su defensor.",
       },
     ],

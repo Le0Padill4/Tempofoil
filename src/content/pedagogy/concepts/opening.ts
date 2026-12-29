@@ -49,11 +49,11 @@ export const openingConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Only pawns control the center. Knights and bishops can do it from a distance.",
+        en: "Thinking that only pawns control the center. Knights and bishops can do it from a distance.",
         es: "Creer que solo los peones controlan el centro. Los caballos y alfiles pueden hacerlo a distancia.",
       },
       {
-        en: "More central pawns are always better, even without pieces behind them.",
+        en: "Thinking that more central pawns are always better, even without pieces behind them.",
         es: "Creer que más peones centrales siempre es mejor, aunque no haya piezas que los apoyen.",
       },
     ],
@@ -117,11 +117,11 @@ export const openingConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Any move that brings a piece out is good. The new square has to be useful and safe.",
+        en: "Thinking that any move that brings a piece out is good. The new square has to be useful and safe.",
         es: "Creer que cualquier jugada que saca una pieza es buena. La casilla nueva tiene que ser útil y segura.",
       },
       {
-        en: "Pawn moves develop pieces. They only open the way for them.",
+        en: "Thinking that pawn moves develop pieces. They only open the way for them.",
         es: "Creer que mover peones ya es desarrollar. Solo les abre camino a las piezas.",
       },
     ],
@@ -184,9 +184,12 @@ export const openingConcepts: Concept[] = [
       },
     ],
     misconceptions: [
-      { en: "A castled king is always safe.", es: "Creer que un rey enrocado siempre está seguro." },
       {
-        en: "Pushing the pawns in front of the king keeps attackers away at no cost.",
+        en: "Thinking that a castled king is always safe.",
+        es: "Creer que un rey enrocado siempre está seguro.",
+      },
+      {
+        en: "Thinking that pushing the pawns in front of the king keeps attackers away at no cost.",
         es: "Creer que avanzar los peones del enroque aleja a los atacantes sin ningún costo.",
       },
     ],
@@ -250,11 +253,11 @@ export const openingConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Castling as early as possible is always right.",
+        en: "Thinking that castling as early as possible is always right.",
         es: "Creer que enrocar lo antes posible siempre es correcto.",
       },
       {
-        en: "Castling long is as safe as castling short. On the queenside the a-pawn is often left without protection.",
+        en: "Thinking that castling long is as safe as castling short. On the queenside the a-pawn is often left without protection.",
         es: "Creer que el enroque largo es tan seguro como el corto. En el flanco de dama, el peón a suele quedar sin protección.",
       },
     ],
@@ -318,10 +321,13 @@ export const openingConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Any threat gains a tempo. If the answer improves the opponent's position, you gained nothing.",
+        en: "Thinking that any threat gains a tempo. If the answer improves the opponent's position, you gained nothing.",
         es: "Creer que toda amenaza gana un tiempo. Si la respuesta mejora la posición del rival, no ganaste nada.",
       },
-      { en: "The queen must never move early.", es: "Creer que la dama nunca debe salir temprano." },
+      {
+        en: "Thinking that the queen must never move early.",
+        es: "Creer que la dama nunca debe salir temprano.",
+      },
     ],
     assessment: [
       {
@@ -383,11 +389,11 @@ export const openingConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "The initiative is the same as a material advantage. It can disappear in one slow move.",
+        en: "Thinking that the initiative is the same as a material advantage. It can disappear in one slow move.",
         es: "Creer que la iniciativa equivale a ventaja material. Puede desaparecer con una sola jugada lenta.",
       },
       {
-        en: "To keep it you must give check on every move.",
+        en: "Thinking that to keep it you must give check on every move.",
         es: "Creer que para conservarla hay que dar jaque en cada jugada.",
       },
     ],
@@ -451,11 +457,11 @@ export const openingConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "If I know the moves, the order is not important.",
+        en: "Thinking that if I know the moves, the order is not important.",
         es: "Creer que si conoces las jugadas, el orden no importa.",
       },
       {
-        en: "An unusual order is a mistake that must be punished.",
+        en: "Thinking that an unusual order is a mistake that must be punished.",
         es: "Creer que un orden poco común es un error que hay que castigar.",
       },
     ],
@@ -519,11 +525,11 @@ export const openingConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Every pawn advance is a break. It must challenge an enemy pawn.",
+        en: "Thinking that every pawn advance is a break. It must challenge an enemy pawn.",
         es: "Creer que todo avance de peón es una ruptura. Tiene que desafiar a un peón rival.",
       },
       {
-        en: "It is good to break as soon as possible, even when the other side is better developed.",
+        en: "Thinking that it is good to break as soon as possible, even when the other side is better developed.",
         es: "Creer que conviene romper cuanto antes, aunque el otro bando esté mejor desarrollado.",
       },
     ],
@@ -587,11 +593,11 @@ export const openingConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Developed pieces are automatically coordinated.",
+        en: "Thinking that developed pieces are automatically coordinated.",
         es: "Creer que las piezas desarrolladas ya están coordinadas.",
       },
       {
-        en: "One strong piece is enough for an attack.",
+        en: "Thinking that one strong piece is enough for an attack.",
         es: "Creer que una sola pieza fuerte basta para atacar.",
       },
     ],
@@ -655,11 +661,11 @@ export const openingConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Once the memorized moves end, any reasonable move is fine.",
+        en: "Thinking that once the memorized moves end, any reasonable move is fine.",
         es: "Creer que al acabarse las jugadas memorizadas sirve cualquier jugada razonable.",
       },
       {
-        en: "The plan must always be an attack on the king.",
+        en: "Thinking that the plan must always be an attack on the king.",
         es: "Creer que el plan siempre debe ser un ataque al rey.",
       },
     ],

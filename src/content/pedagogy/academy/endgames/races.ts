@@ -211,8 +211,8 @@ export const ruleOfSquare: Lesson = {
       stage: "transfer",
       fen: "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
       prompt: t(
-        "In this famous study by Réti, White's king is two moves outside the square and his own pawn is about to fall. How does White save the game?",
-        "En este famoso estudio de Réti, el rey blanco está a dos jugadas del cuadrado y su propio peón está por caer. ¿Cómo se salvan las blancas?",
+        "In this famous study by Réti, White's king is two tempi too late to enter the square and the white pawn is about to fall. How does White save the game?",
+        "En este famoso estudio de Réti, el rey blanco llega dos tiempos tarde al cuadrado y su propio peón está por caer. ¿Cómo se salvan las blancas?",
       ),
       idea: t(
         "One move can serve two purposes. The king walks a diagonal as fast as a straight line.",
@@ -360,8 +360,8 @@ export const pawnRaces: Lesson = {
         "Mira la diagonal que controlaría tu nueva dama.",
       ),
       explanation: t(
-        "The new queen checks the king on f3 along the diagonal, so Black has no time to promote. Any other move lets Black promote with check on the first rank.",
-        "La nueva dama da jaque al rey de f3 por la diagonal, así que las negras no tienen tiempo de coronar. Cualquier otra jugada les permite coronar con jaque en la primera fila.",
+        "The new queen checks the king on f3 along the diagonal, so Black has no time to promote. After any other move Black promotes too and the win is gone.",
+        "La nueva dama da jaque al rey de f3 por la diagonal, así que las negras no tienen tiempo de coronar. Con cualquier otra jugada, las negras también coronan y la victoria se escapa.",
       ),
       solutions: ["a8=Q+"],
     },
@@ -378,8 +378,8 @@ export const pawnRaces: Lesson = {
         "Las blancas necesitan cuatro jugadas. ¿Cuántas necesitas tú si aprovechas todos los derechos de tu peón?",
       ),
       explanation: t(
-        "With the double step Black needs four moves in total and moves first. Both sides get a queen and the game is drawn. A single step loses a tempo and the game.",
-        "Con el paso doble las negras necesitan cuatro jugadas en total y mueven primero. Los dos bandos consiguen dama y la partida es tablas. Un paso simple pierde un tiempo y la partida.",
+        "With the double step Black needs five moves and White four. Black starts, so Black promotes right after White and the game is drawn. A single step loses a tempo and the game.",
+        "Con el paso doble las negras necesitan cinco jugadas y las blancas cuatro. Como empiezan las negras, coronan justo después de las blancas y son tablas. Un paso simple pierde un tiempo y la partida.",
       ),
       solutions: ["b5"],
     },
@@ -419,8 +419,8 @@ export const pawnRaces: Lesson = {
         "Cuenta los dos peones. ¿Te sobra algún tiempo para regalar?",
       ),
       explanation: t(
-        "White needs four moves and Black, with the double step, also four. White starts, so White promotes first. Any king move loses that tempo.",
-        "Las blancas necesitan cuatro jugadas y las negras, con el paso doble, también cuatro. Empiezan las blancas, así que coronan primero. Cualquier jugada de rey pierde ese tiempo.",
+        "White needs four moves and Black five, and Black's king on a2 is in the pawn's way. A king move gives that lead away.",
+        "Las blancas necesitan cuatro jugadas y las negras cinco, y además su rey de a2 estorba al peón. Si las blancas mueven el rey, pierden esa ventaja.",
       ),
       solutions: ["c5"],
     },
@@ -511,8 +511,8 @@ export const passedPawns: Lesson = {
       "Cuando los peones están enfrentados y el rey rival está lejos, una ruptura puede crear un peón pasado: sacrificas uno o dos para que otro logre pasar.",
     ),
     t(
-      "Two passed pawns can protect each other. Connected pawns support each other side by side, and separated ones stretch the king.",
-      "Dos peones pasados pueden protegerse. Los unidos se apoyan uno al lado del otro y los separados estiran al rey.",
+      "Two passed pawns can protect each other. Connected pawns support each other side by side, and separated ones make the king guard two sides.",
+      "Dos peones pasados pueden protegerse. Los unidos se apoyan uno al lado del otro y los separados obligan al rey a atender dos lados.",
     ),
   ],
   examples: [
@@ -695,7 +695,7 @@ export const passedPawns: Lesson = {
       stage: "transfer",
       fen: "6K1/4R3/3P4/1k5r/8/8/8/8 w - - 0 1",
       prompt: t(
-        "Now each side has a rook. How does White keep the winning chances of the passed pawn?",
+        "Now each side has a rook. How does White keep the win with the passed pawn?",
         "Ahora cada bando tiene una torre. ¿Cómo mantienen las blancas la victoria con su peón pasado?",
       ),
       idea: t(

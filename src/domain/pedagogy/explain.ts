@@ -1,11 +1,27 @@
 import { Chess, type Move, type Square } from "chess.js";
-import { advance, central, legalMove, matingMoves, other, type Unit, units, vulnerable } from "./board.ts";
+import {
+  advance,
+  attempt,
+  central,
+  file,
+  legalMove,
+  matingMoves,
+  other,
+  passTurn,
+  rank,
+  squareAt,
+  type Unit,
+  units,
+  vulnerable,
+  winningCaptures,
+} from "./board.ts";
 import type { ChessEvidence, EducationalArrow, EngineEvidence, Text } from "./contracts.ts";
 import { joinText, text, unique } from "./contracts.ts";
 import { type MoveDelta, moveDelta } from "./delta.ts";
 import type { LevelProfile } from "./level.ts";
 import type { MotifId } from "./motifs.ts";
-import { al, at, del, el, listText, localized, nouns, squareList, upper, worth } from "./words.ts";
+import { pawnBreaks } from "./structure.ts";
+import { al, at, el, listText, localized, nouns, squareList, upper, worth } from "./words.ts";
 
 /** Questions an explanation can answer. The UI may filter or label by topic. */
 export type Topic =
@@ -169,6 +185,43 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
         m.arrows,
       );
   }
+  // Two real gains from one square, even when the piece can be taken there.
+  const gains = d.threats.created.filter(
+    (t) => t.kind === "material" && t.move.from === to && t.move.captured !== "p" && t.gain >= 2,
+  );
+  const double = gains.length >= 2 && !d.motifs.some((m) => m.id === "fork");
+  if (double) {
+    const targets = gains.slice(0, 2).map((t) => ({
+      type: t.move.captured as Unit["type"],
+      color: other(color),
+      square: t.move.to,
+    }));
+    add(
+      "threat",
+      "fork",
+      420,
+      text(
+        `From ${to} the ${the.en} attacks ${names(targets).en} at once, a fork.`,
+        `Desde ${to} ${el(role)} ataca a la vez ${names(targets).es}, un ataque doble.`,
+      ),
+      ["fork"],
+      [to, ...targets.map((t) => t.square)],
+      targets.map((t) => ray(t.square)),
+    );
+  }
+  const strike = d.threats.created.find(
+    (t) => t.kind === "material" && (t.move.from !== to || t.move.san.endsWith("+")),
+  );
+  if (strike && !double && !d.motifs.length)
+    add(
+      "threat",
+      "threatens-capture",
+      275 + strike.gain * 8,
+      text(`It threatens ${strike.move.san}.`, `Amenaza ${strike.move.san}.`),
+      ["checks-captures-threats"],
+      [strike.move.to],
+      [{ from: strike.move.from, to: strike.move.to, role: "threat" }],
+    );
   if (move.captured) {
     const safe = d.capture && !d.capture.recapture;
     const cell = move.isEnPassant() ? ((to[0] + from[1]) as Square) : to;
@@ -190,8 +243,16 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
     );
   }
   const already = vulnerable(new Chess(move.before), color).map((u) => u.square);
-  const loose = d.loose.find((u) =>
-    u.square === to ? !move.captured || u.loss > worth[move.captured] : !already.includes(u.square),
+  // A capture that loses more elsewhere, for example by a pinned piece, is no real threat.
+  const refuted = (source: Square, target: Square, won: number) => {
+    const b = new Chess(move.after);
+    if (!attempt(b, source, target)) return true;
+    return (winningCaptures(b)[0]?.gain ?? 0) > won;
+  };
+  const loose = d.loose.find(
+    (u) =>
+      (u.square === to ? !move.captured || u.loss > worth[move.captured] : !already.includes(u.square)) &&
+      !refuted(u.by, u.square, u.loss),
   );
   if (loose && !mateReply && !d.king.check) {
     const by = at(after.get(loose.by)?.type ?? "p", loose.by);
@@ -215,7 +276,12 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
     );
   }
   const ignored = d.threats.remaining.find(
-    (t) => t.kind === "material" && already.includes(t.move.to) && t.move.captured !== "p" && t.gain >= 2,
+    (t) =>
+      t.kind === "material" &&
+      already.includes(t.move.to) &&
+      t.move.captured !== "p" &&
+      t.gain >= 2 &&
+      !refuted(t.move.from, t.move.to, t.gain),
   );
   if (ignored && !d.king.check && !mateReply && ignored.move.captured)
     add(
@@ -280,6 +346,9 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
         !after.isAttacked(u.square, other(color)) ||
         after.attackers(u.square, color).length >= after.attackers(u.square, other(color)).length,
     )
+    .filter((u) => !(double && gains.some((t) => t.move.to === u.square)))
+    // The sentence about the break already names this pawn.
+    .filter((u) => !(d.tension && !move.captured && u.type === "p"))
     .filter((u) => !d.motifs.some((m) => m.squares.includes(u.square) && m.id !== "hanging-piece"))
     .sort((l, r) => worth[r.type] - worth[l.type]);
   const action: Text[] = [];
@@ -296,6 +365,21 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
   }
   if (d.clearsCastling)
     action.push(text(`clears ${from} for castling`, `deja libre ${from} para el enroque`));
+  const row = color === "w" ? "1" : "8";
+  if (
+    ["b", "c", "d"].some((f) => from === f + row) &&
+    after.getCastlingRights(color).q &&
+    ["b", "c", "d"].every((f) => !after.get((f + row) as Square))
+  )
+    action.push(text("makes castling long possible", "deja lista la vía para el enroque largo"));
+  const mate = battery(after, to, move.before);
+  if (mate)
+    action.push(
+      text(
+        `lines up with ${at(mate.type, mate.square).en}`,
+        `forma una batería con ${at(mate.type, mate.square).es}`,
+      ),
+    );
   // With no target to name, the squares it now covers are the point of developing it there.
   const covers = d.develops && !hits.length && !d.rescued.length && d.centerGained.length > 0;
   if (covers)
@@ -333,7 +417,7 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
   // c3 before d4: the new guard matters because another pawn can go there next.
   const step = color === "w" ? -1 : 1;
   const prepared =
-    move.piece === "p"
+    move.piece === "p" && !d.occupiesCenter
       ? d.centerGained.find((s) => {
           const own = (rank: number) => {
             const u = after.get(`${s[0]}${rank}` as Square);
@@ -384,14 +468,20 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
     );
   const reachable = (o: MoveDelta["openedFor"][number]) =>
     o.squares.filter(
-      (s) => central.includes(s) || after.get(s)?.color === other(color) || advance(s, color) >= 3,
+      (s) =>
+        after.get(s)?.color !== color &&
+        (central.includes(s) || after.get(s)?.color === other(color) || advance(s, color) >= 3),
     );
   const open = d.openedFor
     .filter((o) => (o.unit.type === "r" ? reachable(o).length >= 3 : o.wasStuck || reachable(o).length > 0))
     .sort((l, r) => Number(r.unit.type === "b") - Number(l.unit.type === "b"))[0];
-  if (open && !d.motifs.some((m) => m.id === "discovered-attack") && !d.castles) {
+  const lands = open?.wasStuck || open?.squares.some((s) => after.get(s)?.color !== color);
+  if (open && lands && !d.motifs.some((m) => m.id === "discovered-attack") && !d.castles) {
     const useful = reachable(open);
-    const shown = (useful.length ? useful : open.squares).slice(0, 2);
+    const shown = (useful.length ? useful : open.squares.filter((s) => after.get(s)?.color !== color)).slice(
+      0,
+      2,
+    );
     const frees = open.wasStuck && open.unit.type === "b";
     add(
       "activity",
@@ -455,10 +545,10 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
       add(
         "structure",
         "pawn-break",
-        245,
+        285,
         text(
-          `This is a pawn break: it challenges ${names(contact).en} and can open lines.`,
-          `Es una ruptura: desafía ${names(contact).es} y puede abrir líneas.`,
+          `The pawn break challenges ${names(contact).en} and can open lines.`,
+          `La ruptura desafía ${names(contact).es} y puede abrir líneas.`,
         ),
         ["pawn-breaks"],
         [to, ...contact.map((u) => u.square)],
@@ -570,10 +660,24 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
       135,
       text(
         `It shortens the line of ${at(shut.type, shut.square).en}.`,
-        `Acorta la línea ${del(shut.type)} de ${shut.square}.`,
+        `Estorba ${al(shut.type)} de ${shut.square}.`,
       ),
       ["piece-coordination"],
       [shut.square],
+    );
+  const turn = passTurn(new Chess(move.after));
+  const old = new Set(pawnBreaks(new Chess(move.before)).map((m) => m.to));
+  const fresh =
+    turn && !d.tension ? pawnBreaks(turn).find((m) => !old.has(m.to) && m.from !== to) : undefined;
+  if (fresh)
+    add(
+      "structure",
+      "new-break",
+      160,
+      text(`Now the break ${fresh.san} is available.`, `Ahora está disponible la ruptura ${fresh.san}.`),
+      ["pawn-breaks"],
+      [fresh.to],
+      [{ from: fresh.from, to: fresh.to, role: "idea" }],
     );
   // Nothing else to say: describe the change of reach instead of praising it.
   if (!out.some((p) => p.topic !== "cost")) {
@@ -660,6 +764,33 @@ export type MoveExplanation = {
   arrows: EducationalArrow[];
   evidence: ChessEvidence[];
 };
+/** A friendly long-range piece on the same new line as the one that just moved, pointing forward. */
+function battery(after: Chess, to: Square, before: string): Unit | undefined {
+  const p = after.get(to);
+  if (p?.type !== "q" && p?.type !== "b") return;
+  const old = new Chess(before);
+  for (const dx of [-1, 1])
+    for (const dy of [-1, 1]) {
+      let partner: Unit | undefined;
+      for (let i = 1; i < 8 && !partner; i++) {
+        const s = squareAt(file(to) + dx * i, rank(to) + dy * i);
+        if (!s) break;
+        const u = after.get(s);
+        if (!u) continue;
+        if (u.color !== p.color || u.type !== (p.type === "q" ? "b" : "q")) break;
+        partner = { ...u, square: s };
+      }
+      if (!partner) continue;
+      const up = p.color === "w" ? 1 : -1;
+      // The front piece must have room to act on that diagonal.
+      const front = dy === up ? partner.square : to;
+      const [fx, fy] = dy === up ? [dx, dy] : [-dx, -dy];
+      const next = [1, 2].map((i) => squareAt(file(front) + fx * i, rank(front) + fy * i));
+      const open = next.every((s, i) => s && (!after.get(s) || (i === 1 && after.get(s)?.color !== p.color)));
+      if (open && !old.attackers(partner.square, p.color).some((s) => old.get(s)?.type === p.type))
+        return partner;
+    }
+}
 /**
  * Compose sentences for a level. Beginners get one idea. Costs are always kept
  * when they are tactical, whatever the level.
@@ -672,7 +803,15 @@ export function explainLegalMove(
 ): MoveExplanation {
   const all = movePoints(move);
   const urgent = all.filter((p) => p.fact === "allows-mate");
-  const rest = all.filter((p) => p.fact !== "allows-mate");
+  // Geometry is useful to a beginner and noise to an advanced player. Break timing is the opposite.
+  const advanced = level.points >= 4;
+  const ideas = all.filter((p) => p.topic !== "cost" && p.fact !== "controls-center").length;
+  const rest = all.filter(
+    (p) =>
+      p.fact !== "allows-mate" &&
+      !(advanced && p.fact === "controls-center" && ideas > 0) &&
+      !(!advanced && p.fact === "new-break" && ideas > 1),
+  );
   const chosen = [...urgent, ...rest].slice(0, Math.max(level.points, urgent.length + 1));
   const reply = level.points >= 3 ? replyPoint(move, engine) : undefined;
   const points = reply ? [...chosen, reply] : chosen;

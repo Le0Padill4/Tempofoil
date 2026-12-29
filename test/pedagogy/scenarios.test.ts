@@ -233,4 +233,31 @@ describe("Opening explanations", () => {
     expect(explain("d4 d5 c4", "c6").detailed.es).not.toContain("Apoya el avance");
     expect(explain("e4", "c5").detailed.es).not.toContain("Apoya el avance");
   });
+  it("does not report a threat that a pin has already answered", () => {
+    const e = explain("d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 Ne5 Nbd7 Nxc4 Qc7 g3 e5 dxe5 Nxe5", "Bf4");
+    expect(e.detailed.es).toContain("clava");
+    expect(e.detailed.es).not.toContain("No responde a la amenaza");
+  });
+  it("names the fork even when the king can take the knight", () => {
+    const e = explain("e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5", "Nxf7");
+    expect(e.short.es).toContain("la dama de d8 y la torre de h8");
+  });
+  it("names a threat made together with another piece", () => {
+    const moves =
+      "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5 exd5 Nxd5 Nxe5 Nxe5 Rxe5 c6 d4 Bd6 Re1";
+    expect(explain(moves, "Qh4").short.es).toBe("Amenaza Axh2+.");
+  });
+  it("does not send a piece to a square held by its own side", () => {
+    for (const [moves, move] of [
+      ["d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6", "d5"],
+      ["d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1", "Nd7"],
+    ]) {
+      const b = new Chess(fenAfter(moves));
+      const color = b.turn();
+      b.move(move);
+      for (const [, list] of explain(moves, move).detailed.es.matchAll(/ahora llega a ([a-h1-8 y,]+)/g))
+        for (const s of list.match(/[a-h][1-8]/g) ?? [])
+          expect(b.get(s as "a1")?.color, `${move} ${s}`).not.toBe(color);
+    }
+  });
 });

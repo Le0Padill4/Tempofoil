@@ -49,7 +49,7 @@ export const visualizationConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "It is a talent you either have or lack. Short daily practice improves it.",
+        en: "Thinking that it is a talent you either have or lack. Short daily practice improves it.",
         es: "Creer que es un talento que se tiene o no. Mejora con práctica breve y diaria.",
       },
       {
@@ -117,11 +117,11 @@ export const visualizationConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "You need a photographic memory to calculate.",
+        en: "Thinking that you need a photographic memory to calculate.",
         es: "Creer que necesitas memoria fotográfica para calcular.",
       },
       {
-        en: "A similar position has the same solution.",
+        en: "Thinking that a similar position has the same solution.",
         es: "Creer que una posición parecida tiene la misma solución.",
       },
     ],

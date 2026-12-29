@@ -49,10 +49,10 @@ export const sacrificeConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "A sacrifice is good because it is beautiful or surprising.",
+        en: "Thinking that a sacrifice is good because it is beautiful or surprising.",
         es: "Creer que un sacrificio es bueno por ser bello o sorprendente.",
       },
-      { en: "The opponent will always accept.", es: "Creer que el rival siempre aceptará." },
+      { en: "Thinking that the opponent will always accept.", es: "Creer que el rival siempre aceptará." },
     ],
     assessment: [
       {
@@ -114,11 +114,11 @@ export const sacrificeConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "It is the same as a gamble. A good one rests on concrete, lasting features.",
+        en: "Thinking that it is the same as a gamble. A good one rests on concrete, lasting features.",
         es: "Creer que es lo mismo que una apuesta. Uno bueno se apoya en ventajas concretas y duraderas.",
       },
       {
-        en: "You must win the material back quickly.",
+        en: "Thinking that you must win the material back quickly.",
         es: "Creer que hay que recuperar el material enseguida.",
       },
     ],
@@ -164,8 +164,8 @@ export const sacrificeConcepts: Concept[] = [
         line: ["Rxf3", "gxf3", "Bxh2+", "Kg2", "Nf4+"],
         squares: ["f3", "h2", "g1", "f4"],
         note: {
-          en: "A typical idea in the French Tarrasch. Black removes the knight that guards h2, takes that pawn and leaves the white king without cover. The engine slightly prefers White, but the exposed king gives Black real practical play.",
-          es: "Una idea típica de la Francesa Tarrasch. Las negras eliminan el caballo que cuida h2, capturan ese peón y dejan al rey blanco sin cobertura. El motor prefiere un poco a las blancas, pero el rey expuesto da a las negras juego práctico real.",
+          en: "A typical idea in the French Tarrasch. Black removes the knight that guards h2, takes that pawn and leaves the white king without cover. This is the engine's first choice here. It still slightly prefers White, but the exposed king gives Black real practical play.",
+          es: "Una idea típica de la Francesa Tarrasch. Las negras eliminan el caballo que cuida h2, capturan ese peón y dejan al rey blanco sin cobertura. Es la primera opción del motor aquí. Aún prefiere un poco a las blancas, pero el rey expuesto da a las negras juego práctico real.",
         },
       },
     ],
@@ -182,11 +182,11 @@ export const sacrificeConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "A typical sacrifice works in every similar position. The recapture matters.",
+        en: "Thinking that a typical sacrifice works in every similar position. The recapture matters.",
         es: "Creer que un sacrificio típico funciona en toda posición parecida. Importa con qué se recaptura.",
       },
       {
-        en: "A rook is always stronger than a minor piece.",
+        en: "Thinking that a rook is always stronger than a minor piece.",
         es: "Creer que una torre siempre es más fuerte que una pieza menor.",
       },
     ],

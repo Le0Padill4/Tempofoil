@@ -49,11 +49,11 @@ export const endgameConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "The queen can mate alone. She needs the king or another piece.",
+        en: "Thinking that the queen can mate alone. She needs the king or another piece.",
         es: "Creer que la dama puede dar mate sola. Necesita al rey o a otra pieza.",
       },
       {
-        en: "Giving checks all the time brings mate closer. Restricting the king is more useful.",
+        en: "Thinking that giving checks all the time brings mate closer. Restricting the king is more useful.",
         es: "Creer que dar jaques sin parar acerca el mate. Es más útil quitarle casillas al rey.",
       },
     ],
@@ -122,9 +122,12 @@ export const endgameConcepts: Concept[] = [
       },
     ],
     misconceptions: [
-      { en: "Having the opposition always wins.", es: "Creer que tener la oposición siempre gana." },
       {
-        en: "The side to move has the opposition. It is the other way around.",
+        en: "Thinking that having the opposition always wins.",
+        es: "Creer que tener la oposición siempre gana.",
+      },
+      {
+        en: "Thinking that the side to move has the opposition. It is the other way around.",
         es: "Creer que tiene la oposición quien debe jugar. Es al revés.",
       },
     ],
@@ -188,11 +191,11 @@ export const endgameConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "You should push the pawn first and bring the king later.",
+        en: "Thinking that you should push the pawn first and bring the king later.",
         es: "Creer que primero hay que avanzar el peón y después traer el rey.",
       },
       {
-        en: "The key squares stay the same while the pawn advances.",
+        en: "Thinking that the key squares stay the same while the pawn advances.",
         es: "Creer que las casillas clave no cambian cuando avanza el peón.",
       },
     ],
@@ -262,10 +265,13 @@ export const endgameConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "The rule works even if a piece or pawn blocks the king's path.",
+        en: "Thinking that the rule works even if a piece or pawn blocks the king's path.",
         es: "Creer que la regla vale aunque una pieza o un peón bloquee el camino del rey.",
       },
-      { en: "It does not matter whose turn it is.", es: "Creer que no importa a quién le toca." },
+      {
+        en: "Thinking that it does not matter whose turn it is.",
+        es: "Creer que no importa a quién le toca.",
+      },
     ],
     assessment: [
       {
@@ -327,11 +333,11 @@ export const endgameConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "The king should always stay behind its pawns.",
+        en: "Thinking that the king should always stay behind its pawns.",
         es: "Creer que el rey siempre debe quedarse detrás de sus peones.",
       },
       {
-        en: "Once the queens are exchanged there is no danger at all.",
+        en: "Thinking that once the queens are exchanged there is no danger at all.",
         es: "Creer que sin damas ya no hay ningún peligro.",
       },
     ],
@@ -403,9 +409,12 @@ export const endgameConcepts: Concept[] = [
       },
     ],
     misconceptions: [
-      { en: "The first to promote always wins.", es: "Creer que gana siempre el primero en coronar." },
       {
-        en: "Counting pawn moves is enough. King moves and checks can change everything.",
+        en: "Thinking that the first to promote always wins.",
+        es: "Creer que gana siempre el primero en coronar.",
+      },
+      {
+        en: "Thinking that counting pawn moves is enough. King moves and checks can change everything.",
         es: "Creer que basta con contar jugadas de peón. Las jugadas de rey y los jaques pueden cambiarlo todo.",
       },
     ],
@@ -483,11 +492,11 @@ export const endgameConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "The king can leave at once. Without the bridge the checks may never end.",
+        en: "Thinking that the king can leave at once. Without the bridge the checks may never end.",
         es: "Creer que el rey puede salir de inmediato. Sin el puente, los jaques pueden no terminar.",
       },
       {
-        en: "It works in the same way with a rook pawn.",
+        en: "Thinking that it works in the same way with a rook pawn.",
         es: "Creer que funciona igual con un peón de torre.",
       },
     ],
@@ -545,11 +554,11 @@ export const endgameConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "The rook should start checking immediately.",
+        en: "Thinking that the rook should start checking immediately.",
         es: "Creer que la torre debe empezar a dar jaques enseguida.",
       },
       {
-        en: "The rook must stay on the third rank forever. It leaves when the pawn advances there.",
+        en: "Thinking that the rook must stay on the third rank forever. It leaves when the pawn advances there.",
         es: "Creer que la torre debe quedarse siempre en la tercera fila. Se va cuando el peón avanza hasta ella.",
       },
     ],
@@ -613,11 +622,11 @@ export const endgameConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "It is always right to defend a pawn passively with the rook.",
+        en: "Thinking that it is always right to defend a pawn passively with the rook.",
         es: "Creer que siempre conviene defender un peón con la torre de forma pasiva.",
       },
       {
-        en: "Rook endings with an extra pawn win themselves.",
+        en: "Thinking that rook endings with an extra pawn win themselves.",
         es: "Creer que los finales de torres con un peón de más se ganan solos.",
       },
     ],
@@ -678,10 +687,10 @@ export const endgameConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "A bishop is always better than a knight in the endgame.",
+        en: "Thinking that a bishop is always better than a knight in the endgame.",
         es: "Creer que en el final un alfil siempre es mejor que un caballo.",
       },
-      { en: "Two extra pawns always win.", es: "Creer que dos peones de más siempre ganan." },
+      { en: "Thinking that two extra pawns always win.", es: "Creer que dos peones de más siempre ganan." },
     ],
     assessment: [
       {
@@ -743,10 +752,13 @@ export const endgameConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Less material means a lost endgame.",
+        en: "Thinking that less material means a lost endgame.",
         es: "Creer que tener menos material significa un final perdido.",
       },
-      { en: "Any bishop works with any pawn.", es: "Creer que cualquier alfil sirve con cualquier peón." },
+      {
+        en: "Thinking that any bishop works with any pawn.",
+        es: "Creer que cualquier alfil sirve con cualquier peón.",
+      },
     ],
     assessment: [
       {
@@ -807,9 +819,12 @@ export const endgameConcepts: Concept[] = [
       },
     ],
     misconceptions: [
-      { en: "With an advantage the game wins itself.", es: "Creer que con ventaja la partida se gana sola." },
       {
-        en: "You should exchange pawns as well as pieces when you are ahead.",
+        en: "Thinking that with an advantage the game wins itself.",
+        es: "Creer que con ventaja la partida se gana sola.",
+      },
+      {
+        en: "Thinking that you should exchange pawns as well as pieces when you are ahead.",
         es: "Creer que con ventaja también conviene cambiar peones.",
       },
     ],

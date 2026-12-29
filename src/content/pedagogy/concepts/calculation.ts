@@ -49,11 +49,11 @@ export const calculationConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "More candidates mean better analysis. A long list wastes time.",
+        en: "Thinking that more candidates mean better analysis. A long list wastes time.",
         es: "Creer que más candidatas dan mejor análisis. Una lista larga hace perder tiempo.",
       },
       {
-        en: "Only attacking moves count as candidates.",
+        en: "Thinking that only attacking moves count as candidates.",
         es: "Creer que solo las jugadas de ataque son candidatas.",
       },
     ],
@@ -117,11 +117,11 @@ export const calculationConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Good players calculate everything very deeply. They cut useless branches early.",
+        en: "Thinking that good players calculate everything very deeply. They cut useless branches early.",
         es: "Creer que los buenos jugadores calculan todo a gran profundidad. Descartan pronto las ramas inútiles.",
       },
       {
-        en: "One line is enough if it ends well for me.",
+        en: "Thinking that one line is enough if it ends well for me.",
         es: "Creer que basta una línea si termina bien para mí.",
       },
     ],
@@ -184,9 +184,12 @@ export const calculationConcepts: Concept[] = [
       },
     ],
     misconceptions: [
-      { en: "Evaluating means counting material.", es: "Creer que evaluar es contar el material." },
       {
-        en: "An engine number explains the position. You still need the reasons.",
+        en: "Thinking that evaluating means counting material.",
+        es: "Creer que evaluar es contar el material.",
+      },
+      {
+        en: "Thinking that an engine number explains the position. You still need the reasons.",
         es: "Creer que el número del motor explica la posición. Todavía necesitas las razones.",
       },
     ],

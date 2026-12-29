@@ -49,7 +49,7 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "You should always give a check when you can.",
+        en: "Thinking that you should always give a check when you can.",
         es: "Creer que siempre hay que dar jaque cuando se puede.",
       },
       {
@@ -117,11 +117,11 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Only knights fork. Pawns, queens and even kings can do it.",
+        en: "Thinking that only knights fork. Pawns, queens and even kings can do it.",
         es: "Creer que solo los caballos hacen horquillas. También pueden los peones, las damas e incluso el rey.",
       },
       {
-        en: "Attacking two protected pieces of lower value wins something.",
+        en: "Thinking that attacking two protected pieces of lower value wins something.",
         es: "Creer que se gana algo al atacar dos piezas protegidas de menor valor.",
       },
     ],
@@ -185,11 +185,11 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "A pinned piece can never move. That is only true off the line of an absolute pin.",
+        en: "Thinking that a pinned piece can never move. That is only true off the line of an absolute pin.",
         es: "Creer que una pieza clavada nunca puede moverse. Solo es cierto si la clavada es absoluta y quiere salir de la línea.",
       },
       {
-        en: "You should capture the pinned piece at once. Attacking it again is often stronger.",
+        en: "Thinking that you should capture the pinned piece at once. Attacking it again is often stronger.",
         es: "Creer que hay que capturar enseguida la pieza clavada. Muchas veces es más fuerte atacarla otra vez.",
       },
     ],
@@ -253,11 +253,11 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "A pin and a skewer are the same. The order of the two pieces decides which one it is.",
+        en: "Thinking that a pin and a skewer are the same. The order of the two pieces decides which one it is.",
         es: "Creer que clavada y enfilada son lo mismo. El orden de las dos piezas las distingue.",
       },
       {
-        en: "It always wins the back piece, even if the front one can protect it.",
+        en: "Thinking that it always wins the back piece, even if the front one can protect it.",
         es: "Creer que siempre gana la pieza de atrás, aunque la de adelante pueda protegerla.",
       },
     ],
@@ -330,7 +330,7 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "The piece that moves is not important. Its threat is what stops the opponent from reacting.",
+        en: "Thinking that the piece that moves is not important. Its threat is what stops the opponent from reacting.",
         es: "Creer que la pieza que se mueve no importa. Su amenaza es la que impide que el rival reaccione.",
       },
       {
@@ -398,11 +398,11 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Two attacked pieces are always two threats. A protected piece may not be in danger.",
+        en: "Thinking that two attacked pieces are always two threats. A protected piece may not be in danger.",
         es: "Creer que dos piezas atacadas siempre son dos amenazas. Una pieza protegida puede no correr peligro.",
       },
       {
-        en: "There is never a defense. Sometimes one move saves a piece and creates a counter-threat.",
+        en: "Thinking that there is never a defense. Sometimes one move saves a piece and creates a counter-threat.",
         es: "Creer que nunca hay defensa. A veces una jugada salva una pieza y crea una contraamenaza.",
       },
     ],
@@ -463,11 +463,11 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "It is enough to capture the defender. You must also check the replies after it.",
+        en: "Thinking that it is enough to capture the defender. You must also check the replies after it.",
         es: "Creer que basta con capturar al defensor. También hay que revisar las respuestas.",
       },
       {
-        en: "The piece that recaptures never defends the target. Sometimes it takes over the same job.",
+        en: "Thinking that the piece that recaptures never defends the target. Sometimes it takes over the same job.",
         es: "Creer que la pieza que recaptura nunca defiende el objetivo. A veces asume la misma tarea.",
       },
     ],
@@ -531,7 +531,7 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "The opponent must always accept the sacrifice.",
+        en: "Thinking that the opponent must always accept the sacrifice.",
         es: "Creer que el rival siempre tiene que aceptar el sacrificio.",
       },
       {
@@ -599,11 +599,11 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Any sacrifice near the king is a decoy. The target square must lead to a concrete tactic.",
+        en: "Thinking that any sacrifice near the king is a decoy. The target square must lead to a concrete tactic.",
         es: "Creer que todo sacrificio cerca del rey es una atracción. La casilla debe llevar a una táctica concreta.",
       },
       {
-        en: "It does not matter which piece captures. The wrong recapture ruins the idea.",
+        en: "Thinking that it does not matter which piece captures. The wrong recapture ruins the idea.",
         es: "Creer que da igual qué pieza captura. Si captura otra, la idea se arruina.",
       },
     ],
@@ -667,11 +667,11 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "A piece that defends two things is always overloaded. Both duties must matter at the same time.",
+        en: "Thinking that a piece that defends two things is always overloaded. Both duties must matter at the same time.",
         es: "Creer que defender dos cosas siempre es sobrecarga. Las dos tareas deben importar al mismo tiempo.",
       },
       {
-        en: "It is the same as attacking a piece twice.",
+        en: "Thinking that it is the same as attacking a piece twice.",
         es: "Creer que es lo mismo que atacar una pieza dos veces.",
       },
     ],
@@ -735,11 +735,11 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Any piece placed on the line is an interference. If the defender can take it, the line stays open.",
+        en: "Thinking that any piece placed on the line is an interference. If the defender can take it, the line stays open.",
         es: "Creer que cualquier pieza en la línea es una interferencia. Si el defensor puede capturarla, la línea sigue abierta.",
       },
       {
-        en: "It works against knights. Knights jump, so their protection cannot be blocked.",
+        en: "Thinking that it works against knights. Knights jump, so their protection cannot be blocked.",
         es: "Creer que sirve contra caballos. Los caballos saltan y su protección no se puede tapar.",
       },
     ],
@@ -812,11 +812,11 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Recaptures are always forced. Check first whether you have something stronger.",
+        en: "Thinking that recaptures are always forced. Check first whether you have something stronger.",
         es: "Creer que las recapturas siempre son obligadas. Revisa antes si tienes algo más fuerte.",
       },
       {
-        en: "Any check works. If the answer saves the piece you wanted, you lost your chance.",
+        en: "Thinking that any check works. If the answer saves the piece you wanted, you lost your chance.",
         es: "Creer que cualquier jaque sirve. Si la respuesta salva la pieza que querías, perdiste la oportunidad.",
       },
     ],
@@ -880,11 +880,11 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "A piece with few moves is already lost. It must also be attacked.",
+        en: "Thinking that a piece with few moves is already lost. It must also be attacked.",
         es: "Creer que una pieza con pocas jugadas ya está perdida. Además tiene que estar atacada.",
       },
       {
-        en: "You must attack it immediately. Closing the exit first is often better.",
+        en: "Thinking that you must attack it immediately. Closing the exit first is often better.",
         es: "Creer que hay que atacarla enseguida. Muchas veces es mejor cerrar antes la salida.",
       },
     ],
@@ -945,11 +945,11 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "One escape square always removes the danger.",
+        en: "Thinking that one escape square always removes the danger.",
         es: "Creer que una casilla de escape siempre elimina el peligro.",
       },
       {
-        en: "You must always play h3 or h6 early. Without rooks or queens near the rank, it may waste time.",
+        en: "Thinking that you must always play h3 or h6 early. Without rooks or queens near the rank, it may waste time.",
         es: "Creer que siempre hay que jugar h3 o h6 temprano. Sin torres ni damas cerca, puede ser una pérdida de tiempo.",
       },
     ],
@@ -985,7 +985,7 @@ export const tacticsConcepts: Concept[] = [
         es: "El rey está en la esquina y sus propias piezas ocupan sus casillas.",
       },
       {
-        en: "Your knight can reach the square next to a cornered king.",
+        en: "Your knight can give check to a cornered king.",
         es: "Tu caballo puede llegar a dar jaque a un rey arrinconado.",
       },
     ],
@@ -1013,11 +1013,11 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "If the shape looks familiar, the mate works. One extra defender changes everything.",
+        en: "Thinking that if the shape looks familiar, the mate works. One extra defender changes everything.",
         es: "Creer que si la forma se parece, el mate funciona. Un defensor más lo cambia todo.",
       },
       {
-        en: "Patterns replace calculation. They only tell you what to calculate.",
+        en: "Thinking that patterns replace calculation. They only tell you what to calculate.",
         es: "Creer que los patrones reemplazan el cálculo. Solo te dicen qué calcular.",
       },
     ],
@@ -1081,11 +1081,11 @@ export const tacticsConcepts: Concept[] = [
     ],
     misconceptions: [
       {
-        en: "Defending means only moving back. A counter-threat is often the best defense.",
+        en: "Thinking that defending means only moving back. A counter-threat is often the best defense.",
         es: "Creer que defender es solo retroceder. Muchas veces la mejor defensa es una contraamenaza.",
       },
       {
-        en: "A lost position has nothing left to find.",
+        en: "Thinking that a lost position has nothing left to find.",
         es: "Creer que en una posición perdida ya no hay nada que buscar.",
       },
     ],
