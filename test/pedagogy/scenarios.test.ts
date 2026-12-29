@@ -5,6 +5,7 @@ import type { EngineEvidence } from "../../src/domain/pedagogy/contracts";
 import type { EducationalExercise } from "../../src/domain/pedagogy/exercise";
 import { hintFor, hintsUpTo, leaksMove } from "../../src/domain/pedagogy/hints";
 import { detectInGame } from "../../src/domain/pedagogy/mistakes";
+import { fitsBoard } from "../../src/domain/pedagogy/opening-lesson";
 import { catalogPort } from "../../src/infrastructure/pedagogy/catalog";
 
 const fenAfter = (moves: string) => {
@@ -259,5 +260,10 @@ describe("Opening explanations", () => {
         for (const s of list.match(/[a-h][1-8]/g) ?? [])
           expect(b.get(s as "a1")?.color, `${move} ${s}`).not.toBe(color);
     }
+  });
+  it("drops a family note that names a piece the board does not have", () => {
+    const note = { en: "It supports the knight on e4.", es: "Apoya al caballo de e4." };
+    expect(fitsBoard(note, fenAfter("e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4"))).toBe(true);
+    expect(fitsBoard(note, fenAfter("e4 e5 Nf3 Nf6"))).toBe(false);
   });
 });

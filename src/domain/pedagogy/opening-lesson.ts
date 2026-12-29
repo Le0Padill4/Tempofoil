@@ -1,4 +1,4 @@
-import { Chess, type Color, DEFAULT_POSITION, type Move } from "chess.js";
+import { Chess, type Color, DEFAULT_POSITION, type Move, type PieceSymbol, type Square } from "chess.js";
 import { positionKey } from "../eco.ts";
 import { replayLine } from "./board.ts";
 import { type ChessEvidence, type DifficultyLevel, joinText, type Text, text, unique } from "./contracts.ts";
@@ -37,14 +37,32 @@ export type MoveNote = {
   engineSupported: boolean;
   evidence: ChessEvidence[];
 };
+const pieceNames: Record<string, PieceSymbol> = {
+  peón: "p",
+  caballo: "n",
+  alfil: "b",
+  torre: "r",
+  dama: "q",
+  rey: "k",
+};
+/** Family notes are general. One that names a piece on a square only fits when that piece is there. */
+export function fitsBoard(note: Text, fen: string) {
+  const b = new Chess(fen);
+  return [
+    ...note.es.matchAll(/(peón|caballo|alfil|torre|dama|rey) (?:\p{L}+ )?(?:de|en) ([a-h][1-8])/gu),
+  ].every(([, name, square]) => b.get(square as Square)?.type === pieceNames[name]);
+}
 /** Editorial note of the family that applies to this concrete move. */
 export function curatedNote(profile: OpeningProfile | undefined, move: Move): Text | undefined {
   // A capture is a concrete decision. The general reason for a square does not explain it.
   if (!profile || move.captured) return;
-  if (move.piece === "p") return profile.breaks.find((b) => b.side === move.color && b.push === move.to)?.why;
-  return profile.placement.find(
-    (p) => p.side === move.color && p.piece === move.piece.toUpperCase() && p.to === move.to,
-  )?.why;
+  const notes =
+    move.piece === "p"
+      ? profile.breaks.filter((b) => b.side === move.color && b.push === move.to)
+      : profile.placement.filter(
+          (p) => p.side === move.color && p.piece === move.piece.toUpperCase() && p.to === move.to,
+        );
+  return notes.find((n) => fitsBoard(n.why, move.after))?.why;
 }
 /** The family reason leads. The main board fact, any serious cost and the engine reply stay. */
 export function withNote(e: MoveExplanation, note?: Text): { short: Text; detailed: Text } {
