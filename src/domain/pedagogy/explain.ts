@@ -554,7 +554,11 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
       squares.map((s) => ray(s, "idea")),
     );
   }
-  return out.sort((l, r) => r.weight - l.weight);
+  out.sort((l, r) => r.weight - l.weight);
+  // A small positional price never opens the explanation. The purpose of the move does.
+  const lead = out.findIndex((p) => p.topic !== "cost");
+  if (lead > 0 && out[0].weight < 260) out.unshift(...out.splice(lead, 1));
+  return out;
 }
 
 /** What the opponent should look at next, taken from real replies. */
@@ -577,7 +581,10 @@ export function replyPoint(move: Move, engine?: EngineEvidence): Point | undefin
       line: best.pv,
     };
   }
-  const contact = b.moves({ piece: "p", verbose: true }).find((m) => m.piece === "p" && m.captured === "p");
+  // Only the tension this move creates. An old one would be repeated after every move.
+  const contact = move.captured
+    ? undefined
+    : b.moves({ piece: "p", verbose: true }).find((m) => m.captured === "p" && m.to === move.to);
   if (contact)
     return {
       topic: "reply",
@@ -631,14 +638,13 @@ export function explainLegalMove(
   const reply = level.points >= 3 ? replyPoint(move, engine) : undefined;
   const points = reply ? [...chosen, reply] : chosen;
   const lead = curated ?? chosen[0].text;
-  const more = (curated ? chosen : chosen.slice(1)).map((p) => p.text);
-  const gloss = level.gloss
-    ? points.map((p) => glosses[p.conceptIds[0]]).find((g): g is Text => !!g)
-    : undefined;
+  // A definition follows the sentence that uses the term.
+  const glossed = level.gloss ? points.find((p) => glosses[p.conceptIds[0]]) : undefined;
+  const body = points.flatMap((p) => (p === glossed ? [p.text, glosses[p.conceptIds[0]]] : [p.text]));
   return {
     san: move.san,
     short: localized(lead),
-    detailed: localized(joinText([lead, ...more, reply?.text, gloss])),
+    detailed: localized(joinText(curated ? [curated, ...body] : body)),
     points,
     conceptIds: unique(points.flatMap((p) => p.conceptIds)),
     squares: unique([move.to, ...points.flatMap((p) => p.squares)]).slice(0, 6),
