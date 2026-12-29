@@ -16,3 +16,15 @@ Quedó preparado el [contrato de consumo](LEARNING-ENGINE-CONSUMER-CONTRACT.md).
 ## Mensaje preparado para Soaks, sin enviar
 
 Soaks, ¿puedes compartir la revisión del contrato de integración, los nombres de los exports públicos disponibles y un ejemplo tipado de entrada y salida por familia? Necesitamos feedback y pistas seguros antes de revelar la solución, catálogo y estado de ejercicios versionados, recomendaciones con evidencia, dominio y revisión, cobertura por rama, informes y preparación. Para competición necesitamos separar la definición pública de las soluciones, el validador y la política de puntuación versionada del servidor. Adaptaremos los nombres del lado de la app.
+
+## Corte para revisión de 1.8
+
+| Punto | Estado |
+|---|---|
+| Práctica, feedback y pistas | La respuesta se liga al tablero vigente. El doble de prueba reconoce Ab5 sin revelar Ac4. Los recorridos locales existentes continúan sin proveedor. |
+| Entrenador | Preguntas, alternativas, explicaciones y conceptos consumen el contexto legal. Stockfish local sigue disponible sin un servicio de IA. |
+| Plan, semanas y preparación | Los elementos solo enlazan a hechos y objetivos disponibles. Se muestran los datos de partidas cuando faltan recomendaciones. |
+| Academia | Se conectan lista, lección, siguiente paso, temas, ejercicios individuales, dominio, intentos y pistas. Se conserva la revisión entregada. Se probaron los 14 formatos y un ejercicio personal tras recargar. |
+| Servidor | Los métodos definidos en [retos](LEO-CONTESTS.md) se ejecutan con un proveedor de prueba de servidor en SQLite aislado. En el servicio normal no hay proveedor de evaluación ni clasificación habilitados. |
+
+La rama remota y la documentación reservada de Soaks seguían ausentes en la última consulta de esta fase. Faltan la implementación publicada por su responsable, el acuerdo final de esquemas y versiones y la verificación conjunta con resultados de referencia. El mensaje anterior queda preparado para Leonardo, sin enviar.

@@ -25,3 +25,7 @@ npx playwright test e2e/pwa-update.spec.ts e2e/v08-offline.spec.ts e2e/pwa-repai
 npx playwright test e2e/pwa-repair.spec.ts --browser=all
 node scripts/v13-lab.mjs
 ```
+
+## Verificación de 1.8
+
+El documento y el trabajador de servicio de la compilación local comparten el identificador `tempofoil-1b23bc3b135e9b` y 224 recursos de la aplicación. El modo de demostración estática, compilado por separado con `VITE_DEVICE_DEMO=1 VITE_DIRECT_IMPORT=0`, obtuvo `tempofoil-c9d4d65985a339` y 223 recursos. En Chromium y WebKit del segundo modo se verificaron acceso de invitado, ajustes sin credenciales, aviso de servicio social no disponible y vuelta a un tablero de 64 casillas sin red. Ninguna de esas acciones llamó a la API. La actualización desde 1.3 y 1.4 se comprobó con datos en el mismo origen en Chromium. Ver [migración y retorno](V18-MIGRATION.md).

@@ -38,3 +38,7 @@ Se adaptó una copia temporal de `scripts/design-access.mjs` para reconocer la a
 De 14 avisos iniciales quedan 12 en la repetición. Se resolvieron los dos del tablero inicial al 200 %. Los restantes corresponden al requisito adicional de ver simultáneamente los seis botones de navegación en el primer encuadre del **Resumen** de partida con un nombre de rival sintético de 120 caracteres. El tablero sí muestra sus 64 casillas y se puede alcanzar la navegación al desplazar y recorrer con teclado. Consultar `safe/results.json`, `after/safe/results.json` y `after/safe/es-EC-390-safe-review.png`.
 
 La matriz completa precede al ajuste. Después se repitieron los ocho casos específicos y los 72 estados complementarios. El tamaño de fuente CSS ampliado es una simulación. Quedan fuera de esta comprobación un iPhone físico, VoiceOver, proveedores reales, una comparación automática píxel por píxel y los cambios posteriores a este corte.
+
+## Comprobación de cierre en 1.8 RC1
+
+Se repitió la matriz principal sobre la compilación limpia de `9cbf5dc`. Se verificaron 1.116 estados en diez tamaños con Chromium y WebKit, con 400 capturas y sin incidencias según el guion. Los 67 análisis de axe tampoco detectaron infracciones en las reglas seleccionadas. El ensayo complementario con nombres largos de la sección anterior tiene otro criterio. Para alcanzar algunos controles secundarios puede hacer falta desplazar la vista. [Resultados](v18/verification.json) · [Galería](v18/index.html).

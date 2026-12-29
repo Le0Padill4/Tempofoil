@@ -39,3 +39,9 @@ ONLY=J14 JOURNEY_TAG=14 JOURNEY_PREVIOUS="$(cat output/v18/base.path)/dist" node
 ```
 
 Las rutas de las instalaciones previas son locales. Si faltan, preparar compilaciones independientes desde 9a37af0 y 2b8525f. El guion espera a que termine la escritura antes de cerrar una pestaña durante la preparación. El ensayo original de migración para 1.4 no reconocía los menús de 1.3. El guion adapta esos dos controles a la interfaz instalada.
+
+## Repetición de salida
+
+Se repitieron los recorridos con la PWA `1b23bc3b135e9b` y los dos cambios de versión. En `output/leo/final` quedaron 176 capturas de navegador. En la pantalla de 390 × 844 el tablero inicial mantuvo 343,3 px y el de revisión 335 px. En tres arranques por navegador, las medianas de selector de Elo y primera tarea fueron 645 y 1.627 ms en Chromium, 655 y 841 ms en WebKit. Las medianas de referencia fueron 896 y 1.828 ms en Chromium, 1.006 y 1.168 ms en WebKit. Se midieron en la máquina de desarrollo bajo carga variable. Las diferencias no aíslan el efecto de cada cambio.
+
+En Academia, el regreso al inicio prioriza el ejercicio de amenaza cuando fue la última actividad. El diagrama, la pista y la acción de continuar están visibles sin desplazarse. El flujo de tres cuentas y el cambio de usuario en varias pestañas se verifican aparte. [Comparación](v18/README.md).

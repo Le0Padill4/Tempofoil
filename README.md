@@ -1,10 +1,14 @@
-# Tempofoil · 1.4.0-rc.1 · Revisión local
+# Tempofoil · 1.8.0-rc.1 · Revisión local
 
 Aprende aperturas, revisa partidas terminadas y vuelve a jugar las posiciones que te costaron puntos. El tablero, la evaluación de Stockfish y los repasos funcionan en tu dispositivo. Puedes entrenar como invitado, en español o inglés, sin suscripción ni claves privadas.
 
-[Informe 1.4](docs/V14-QA-REPORT.md) · [Matriz de funciones y estado](docs/V14-IMPLEMENTATION-STATUS.md) · [Cómo enseña](docs/V14-LEARNING-SYSTEM.md) · [Revisión de partidas](docs/V14-GAME-ANALYSIS.md) · [Capturas](docs/v14/README.md)
+[Informe y pruebas](docs/V18-DELIVERY.md) · [Matriz de funciones](docs/V18-STATUS.md) · [Comparación visual](docs/v18/README.md) · [Contrato educativo](docs/LEARNING-ENGINE-CONSUMER-CONTRACT.md) · [Migración](docs/V18-MIGRATION.md)
 
-![Inicio para escritorio](docs/v14/img/desktop-home.png)
+![Inicio para escritorio](docs/v18/img/desktop.png)
+
+**Empieza en Hoy.** Si dejas una actividad pendiente, retómala con su posición y sus pistas. En Aprender → Academia puedes buscar temas y marcar lecciones. En Partidas, abre un error, inténtalo sin pistas o consulta la continuación del motor. En Progreso → Comunidad puedes descubrir repertorios públicos. Para añadir amigos, crea una cuenta local en Ajustes. La visibilidad y la publicación son voluntarias.
+
+El catálogo y el taller incluidos funcionan sin el nuevo motor educativo. Los patrones, la ruta y los ejercicios adicionales requieren las funciones revisadas de Soaks. Los retos puntuados y las tablas permanecen desactivados en la aplicación entregada. [Estado de integración](docs/LEONARDO-INTEGRATION-STATUS.md).
 
 **Aprende, recuerda, aplica y continúa.** Aprende el motivo de cada movimiento, juega de memoria y responde a variantes del rival. Tras la apertura puedes seguir contra Stockfish, comparar planes y ver si usaste lo aprendido en partidas posteriores. La preparación se calcula por color. El repertorio muestra la primera posición que no habías preparado y permite guardar tu propia respuesta.
 
@@ -23,19 +27,19 @@ Esta rama es un candidato de revisión. Para combinar el progreso de dos disposi
 Instala Node.js 24 con npm y Git. El entorno de referencia usa Node 24.14.0.
 
 ```sh
-# Desde la raíz de la copia local de la rama dev/tempofoil-v1.4
+# Desde la raíz de la copia local de la rama feature/leonardo-app-v14-v18
 git branch --show-current
 npm ci
 npm run demo:v1
 npm run build
-PORT=5140 npm start
+PORT=5499 DATA_DIR="$PWD/data/local18" npm start
 ```
 
-Abre [Tempofoil en tu navegador](http://127.0.0.1:5140/). Usa Ctrl+C para cerrar el servidor. El primer arranque crea la base SQLite en `data/`. Node puede mostrar un aviso sobre el módulo experimental SQLite. El enlace local funciona en el equipo que ejecuta el servidor. Los comandos anteriores solo levantan el servidor local.
+Abre [Tempofoil en tu navegador](http://127.0.0.1:5499/). Usa Ctrl+C para cerrar el servidor. El primer arranque crea la base SQLite en `data/local18/`. Node puede mostrar un aviso sobre el módulo experimental SQLite. El enlace local funciona en el equipo que ejecuta el servidor. Los comandos anteriores solo levantan el servidor local.
 
 ### Demostración interactiva
 
-Abre [el recorrido con ocho partidas sintéticas](http://127.0.0.1:5140/?tour=1#rating). Elige el Elo y pulsa Continuar. El recorrido vive en memoria y se reinicia al recargar. Espera a que Stockfish analice los ejemplos, revisa el mate omitido, prueba una variante y abre los indicadores de 7, 30 y 90 días. En el encabezado puedes regresar al índice de ejercicios. El perfil habitual queda separado.
+Abre [el recorrido con ocho partidas sintéticas](http://127.0.0.1:5499/?tour=1#rating). Elige el Elo y pulsa Continuar. El recorrido vive en memoria y se reinicia al recargar. Espera a que Stockfish analice los ejemplos, revisa el mate omitido, prueba una variante y abre los indicadores de 7, 30 y 90 días. En el encabezado puedes regresar al índice de ejercicios. El perfil habitual queda separado.
 
 [Compara las pantallas de 1.3 y 1.4](docs/v14/README.md). Abre [la galería anterior](docs/v13/index.html) desde tu copia local para comparar seis pantallas de RC1 y 1.3 en móvil y escritorio y explorar las vistas nuevas. En GitHub puedes consultar [las imágenes](docs/v13/img).
 
@@ -105,7 +109,7 @@ Para comprobar las cinco tablas con un segundo motor de reglas, instala `chess==
 
 Para instalarla, abre un origen HTTPS autorizado en Safari, toca Compartir y selecciona Añadir a pantalla de inicio. Abre el icono con red, consulta los recursos en Ajustes y comprueba su disponibilidad antes de desconectarte. Para actualizar conserva el mismo icono y origen y elige **Ajustes → Actualizar a la última versión**. La copia de seguridad JSON es recomendable antes de cambiar de dispositivo.
 
-La dirección 127.0.0.1 del ejemplo sirve en el equipo que ejecuta Node. La rama 1.4 se entrega localmente. El icono instalado desde el sitio público seguirá recibiendo las versiones de ese sitio.
+La dirección 127.0.0.1 del ejemplo sirve en el equipo que ejecuta Node. La versión 1.8 se entrega localmente. El icono instalado desde el sitio público seguirá recibiendo las versiones de ese sitio.
 
 ## Datos, motor y límites
 

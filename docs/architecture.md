@@ -1,6 +1,6 @@
 # Architecture and storage
 
-Tempofoil 1.4 RC1 · [Decision log](ARCHITECTURE-DECISIONS.md) · [Learning and persistence](V14-LEARNING-SYSTEM.md)
+Tempofoil 1.8 RC1 · [Decision log](ARCHITECTURE-DECISIONS.md) · [Learning and persistence](V14-LEARNING-SYSTEM.md)
 
 ```mermaid
 flowchart TB
@@ -13,7 +13,10 @@ flowchart TB
     L --> W["PGN worker and Stockfish UCI worker"]
     L --> S["Same-origin Node service on loopback"]
     S --> R["Finished public archives only"]
-    S --> B[(SQLite accounts)]
+    S --> B[(SQLite accounts and community)]
+    S --> T["Optional trusted competition provider"]
+    A --> E["Versioned learning port"]
+    E --> X["Optional local educational exports"]
     P["Service worker"] --> K["Cache Storage • app shell, lessons, optional engine"]
 ```
 
@@ -25,7 +28,7 @@ The arrows show calls or data access. The composition root constructs the browse
 - [chess.js](https://github.com/jhlywa/chess.js) supplies legal positions, replay and SAN. The [domain](../src/domain) implements opening matching, course and repertoire decisions, import rules, engine grades, [FSRS](https://github.com/open-spaced-repetition/ts-fsrs) scheduling and history insights. An opening lookup function is supplied to reporting. Position keys ignore clocks. The engine key additionally respects reversible history.
 - [Application](../src/application) validates portable profiles, scopes public histories, removes orphaned analysis when games disappear and applies a completed review with its saved exercises in one logical update. A new uncertain review that would remove prior work needs explicit consent. Existing attempts do not become fabricated successes on import.
 - [Browser adapters](../src/infrastructure) implement [IndexedDB through idb](https://github.com/jakearchibald/idb), same-origin accounts, worker-based file parsing, provider clients and a bounded UCI adapter. [Feature views](../src/ui) bind controls to these operations. The shell uses an asynchronous save port, engine injection and feature callbacks. Some feature components call browser adapters directly for files, account sessions and imports. This is a modular single client with an optional service.
-- The [server](../server) only needs Node built-ins. [Node SQLite](https://nodejs.org/download/release/latest-v24.x/docs/api/sqlite.html) supports a small, single-host deployment. Same-origin delivery also avoids an observed browser CORS problem with archive imports. See [provider contracts](providers.md), [account endpoints](backend.md) and [engine protocol and budgets](engine.md). There is no Supabase or database RLS policy. Application queries scope rows to authenticated user IDs and are covered by isolation tests.
+- The [server](../server) runs on Node 24 with Zod and chess.js. It shares the validated study and challenge formats with the UI. [Node SQLite](https://nodejs.org/download/release/latest-v24.x/docs/api/sqlite.html) supports a small, single-host deployment. Same-origin delivery also avoids an observed browser CORS problem with archive imports. See [provider contracts](providers.md), [account endpoints](backend.md) and [engine protocol and budgets](engine.md). There is no Supabase or database RLS policy. Application queries scope rows to authenticated user IDs and are covered by isolation tests.
 
 ## Opening and review pipeline
 
@@ -46,7 +49,8 @@ The arrows show calls or data access. The composition root constructs the browse
 | `analyses` and `bookmarks` | Game ID | Position evaluations, legal candidates, move assessments, explanations and precision by side. Bookmarked plies stored separately. Exploratory variations are session-only unless exported. |
 | `study.memory` and `study.history` | Normalized position or source ID plus ply and position for atlas drills, append-only attempts within a profile | FSRS state, stability, difficulty, repetitions, lapses, review dates, exercise and solutions. Attempts contain time, position, correctness, assistance, due flag and XP. |
 | `saved`, optional `session` and `drill` | Exercise source and progress | FEN, validated answers, bilingual copy, optional branch or game reference. The daily workout and latest drill carry a local date, items, index and optional attempt. The application saves the first answer and FSRS result in one profile revision. The drill also records mode and origin. Older profiles can omit these fields. |
-| SQLite schema v1 | Unique username, numeric account ID and session digest | [DDL and constraints](../server/schema.sql). Password verifier, revision, optional JSON snapshot, expiring sessions with delete cascade and indexes. No automatic upload. |
+| `academy` in the v2 profile | Lesson ID + version | Active lesson, saved items, attempts and hints, solved exercises, recent concepts and optional provider mastery or review time. Merge keeps distinct versions, unions completed exercise IDs and retains the latest cursor. |
+| SQLite schema v2 | Unique username, numeric account ID and session digest | [DDL and constraints](../server/schema.sql). Password verifier, revision, optional JSON snapshot, expiring sessions with delete cascade and indexes. The [second migration](V18-MIGRATION.md) adds recovery, friendships, moderation and event history. Upload is opt-in. |
 | Cache Storage | Versioned static paths | [Build script](../scripts/offline.mjs) hashes the shell and assets. Installation precaches the build. Activation removes older Tempofoil caches. Engines are cached on first successful use. API requests stay outside the service worker. |
 
 Opening the profile migrates v1 with current defaults. Restore rejects unsupported versions, duplicate IDs, invalid references, mismatched mainlines and illegal drill solutions. The server holds an opaque snapshot. Neither schema validation nor a legal move proves that an edited backup contains authentic engine scores. Use only your own backups. A failed local read offers recovery export and a temporary session. A failed write shows a warning and the in-memory version can be downloaded.
@@ -56,3 +60,13 @@ The app keeps one learner per origin and browser profile. Account switching leav
 ## Verification tools
 
 [Vitest](https://vitest.dev/guide/) exercises domains and contracts. [Playwright](https://playwright.dev/docs/ci) drives the production build in Chromium, with additional WebKit checks. [Biome](https://biomejs.dev/guides/getting-started/) checks formatting and lint. The [lockfile](../package-lock.json) records dependency versions and integrity values. All implementation and tests are local. See the [acceptance matrix](acceptance.md) for test coverage and unresolved device checks.
+
+## Changes through 1.8
+
+An explicit route wins over recovery. Without it, an unfinished onboarding choice wins over the home screen. Home prioritizes a checkpoint from the last active workout and offers the remaining sessions under Change training. Pending persistence blocks application updates. A session switch invalidates account views in other tabs without sending any personal data through the channel. The server independently checks the acting account.
+
+The [learning port](LEARNING-ENGINE-CONSUMER-CONTRACT.md) accepts independently optional methods. The browser validates inputs and outputs, drops stale responses, and never awards educational credit on its own for provider exercises. The instructor view runs separate legal hypothetical lines. The game record is immutable. Daily plans bind only to available local activities, known games or supported provider lessons.
+
+The application preserves move order and normalized position identity independently. Annotations belong to the branch. A practice simulation can open an ephemeral game review without adding a game to the imported sample. The engine scheduler and storage paths are described in [PWA behavior](LEO-PWA.md).
+
+The [social router](../server/social.mjs) accepts same-origin JSON, validates the session after reading the body and runs each operation synchronously in one transaction. A public study is a separate sanitized copy. It has no live relationship with its author's personal repertoire. [Competition policies](LEO-CONTESTS.md) run only in the server process. Study history, self-reported XP and offline attempts are never ranked.

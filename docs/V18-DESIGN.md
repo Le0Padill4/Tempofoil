@@ -31,3 +31,9 @@ npx vitest run test/board.test.ts test/board-visual.test.ts
 npx playwright test e2e/board
 npx playwright test --browser webkit e2e/board-motion.spec.ts e2e/board-visual.spec.ts
 ```
+
+## Extensiones de 1.8
+
+Hoy prioriza la lección más reciente de la Academia con su diagrama cuando hay una posición local conocida. Las demás actividades se conservan en Cambiar entrenamiento. Comunidad vive en Progreso para mantener cuatro destinos principales. Los perfiles aparecen ocultos por defecto. La biblioteca distingue revisar, confirmar y publicar una copia. Los retos activos priorizan reloj, tablero y envío. Los indicadores de puntuación se omiten cuando falta evaluación fiable.
+
+En 320 px con texto al 200 % se preservan el título y las casillas. La cabecera de ejercicio permite ajustar textos extensos. Las listas secundarias se desplazan. Los controles generales de 44 px se excluyen de las casillas internas de tableros pequeños. Véanse [auditabilidad visual](LEO-VISUAL-AUDIT.md), [revisión independiente](LEO-INDEPENDENT.md) y [galería](v18/README.md).

@@ -1,5 +1,14 @@
 # Cambios de Tempofoil
 
+## 1.8.0-rc.1 · Revisión local acumulada
+
+- 1.4 recupera el alta y las actividades interrumpidas, conserva la ayuda, distingue los saltos y evita que el reloj corra mientras se lee. Se revisó la interfaz móvil con texto ampliado, teclado y entrada táctil.
+- 1.5 conecta las preguntas en posición, las alternativas con Stockfish, las sesiones de 5, 10 o 15 minutos y las comparaciones de 7, 30 o 90 días.
+- 1.6 añade colecciones, preferencias, grafo de transposiciones, intercambio PGN anotado, preparación y simulación con reloj y revisión separada.
+- 1.7 reúne el taller en Academia, guarda los intentos y retoma la última posición. El reproductor consume catorce formatos de ejercicio. Los escenarios con el proveedor educativo adicional usan datos de prueba.
+- 1.8 incorpora recuperación con código de un uso, perfiles privados, amistades, bloqueos, reportes y estudios publicados voluntariamente. El servidor valida las competiciones con una política inyectada. Solo se ha probado con una política sintética.
+- [Guía para conservar los perfiles y actualizar SQLite](docs/V18-MIGRATION.md). Sin despliegue público ni cambio en las ramas compartidas.
+
 ## 1.4.0-rc.1 · Candidata local
 
 - Hoy permite iniciar y retomar en un toque. Aprender, Partidas y Progreso separan la biblioteca, los informes y la evolución del repaso.

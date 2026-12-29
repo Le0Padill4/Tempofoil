@@ -15,7 +15,7 @@ La API usa `POST /api/social/community/<operación>`. Las operaciones son `list`
 La moderación es manual y local, reservada a quien administra el archivo de SQLite. No existe una ruta HTTP de administración. Sustituir `ID` por el UUID exacto después de comprobar el contenido y usar el mismo directorio de datos del servidor. El comando `queue` agrupa las denuncias sin nombres de denunciantes. `dismiss` cierra las denuncias del estudio. `hide` además retira el estudio del público. `restore` restablece la publicación si el autor no la revocó. Un estudio oculto sigue visible para el autor.
 
 ```sh
-export DATA_DIR="$PWD/data"
+export DATA_DIR="$PWD/data/local18"
 node scripts/community-moderate.mjs queue
 node scripts/community-moderate.mjs view ID
 node scripts/community-moderate.mjs dismiss ID

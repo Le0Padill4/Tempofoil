@@ -70,3 +70,9 @@ En la partida `1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qd1`, el PGN conservó su últi
 Chromium y WebKit coincidieron en esas posiciones redondeadas. La barra inferior empezaba en 784. Las dos acciones y el mensaje quedaron accesibles sin desplazar la página. El barrido automatizado produjo **208 mediciones** y ninguna incidencia según los criterios indicados. Las capturas de antes y después y el archivo `matrix.json` se guardaron localmente en `output/v14/review`.
 
 En una ejecución independiente de la partida de cuatro medias jugadas `1. f3 e5 2. g4 Qh4#`, el análisis rápido y la interfaz tardaron 214 ms en frío y 62 ms en caché con Chromium 161.0.8219.4. Con WebKit 27.2 fueron 208 ms y 23 ms. Son observaciones de esa partida breve, con servidor local y equipo de desarrollo. No estiman el tiempo de procesar cien partidas ni el rendimiento de un teléfono.
+
+## Aplicación 1.5 a 1.8
+
+El panel de preguntas consume la posición previa, el turno, la secuencia legal, SAN, UCI, la evaluación desde las blancas, profundidad y hasta tres candidatas. Los cambios de variante descartan una respuesta pendiente. La práctica no revela el entrenador durante el intento a ciegas. El tablero hipotético usa un estado separado y permite volver a la partida sin modificar el PGN. Una práctica de simulador inacabada conserva el resultado abierto y se revisa en una sesión temporal ajena a la estadística personal.
+
+Para distinguir recurrencias, la clave une la posición legal normalizada con la jugada realmente registrada. Se cuenta una vez por partida distinta. Una omisión de mate con Dd1 y otra con De2 desde la misma posición son decisiones diferentes. Los patrones temáticos devueltos por un proveedor educativo se muestran separadamente en la Academia. La ausencia de una respuesta del proveedor no cambia la clasificación de Stockfish. [Pruebas finales](V18-DELIVERY.md).
