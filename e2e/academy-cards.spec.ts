@@ -82,3 +82,30 @@ test("from a missed mate to a lesson and back to the exact hidden retry", async 
   for (const square of ["h5", "f7"]) await page.locator('.chess [data-square="' + square + '"]').tap();
   await expect(page.locator(".tf-cue")).toContainText("Correcto");
 });
+
+test("a key square alternative, an automatic king move and underpromotion without revealing the mate", async ({
+  page,
+}) => {
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  const play = async (from: string, to: string) => {
+    for (const square of [from, to]) await page.locator('.chess [data-square="' + square + '"]').tap();
+  };
+  await page.goto("/#academy/subject-endgame");
+  await play("e4", "d5");
+  await btn("Continuar").tap();
+  await play("e7", "e8");
+  await expect(page.locator(".academy-surface small")).toContainText("d6");
+  await play("e8", "d8");
+  await btn("Continuar").tap();
+  await play("c7", "c8");
+  await page.getByRole("button", { name: /c8=Q/ }).tap();
+  await expect(page.locator('.academy-instructions [role="status"]')).toContainText("ahogado");
+  await play("c7", "c8");
+  await page.getByRole("button", { name: /c8=R/ }).tap();
+  await expect(page.locator(".academy-surface small")).toContainText("a6");
+  await page.locator(".academy-instructions summary").tap();
+  await expect(page.locator(".academy-instructions")).not.toContainText(/a8/);
+  await play("c8", "a8");
+  await btn("Terminar").tap();
+  await expect(page.locator(".academy")).toContainText("3/3");
+});

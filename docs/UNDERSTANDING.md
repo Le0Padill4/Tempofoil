@@ -26,7 +26,7 @@ Los diez cursos de `src/domain/subjects/catalog.ts` abarcan fundamentos, táctic
 
 `subject-review.ts` registra la primera respuesta de cada decisión en el planificador FSRS de la aplicación. Un intento fallido se conserva aunque se corrija enseguida. Los pasos guiados y las pistas cuentan como práctica con ayuda. Repetir una respuesta correcta antes de su vencimiento no da puntos adicionales. En cálculo se evalúa la secuencia como una unidad y se programa la primera decisión para repaso en tablero. La versión de curso, los pasos ya evaluados y los intentos se guardan con la sesión.
 
-Las conexiones con partidas usan decisiones del propio bando que cumplen el umbral de evidencia del análisis. Se buscan coincidencias de posición, tema medido o fase en el caso de finales y medio juego. Se excluyen las demostraciones. La práctica del repertorio abre la jugada guardada por el usuario, sin atribuirle una valoración automática.
+Las conexiones con partidas usan decisiones del propio bando que cumplen el umbral de evidencia del análisis. Se buscan coincidencias de posición, tema medido o fase en el caso de finales y medio juego. Se excluyen las demostraciones. El apartado **Lecciones vinculadas a tu juego** permite iniciar el tema o volver a la decisión original sin mostrar la respuesta. Los errores del informe de partidas y el editor de variantes guardadas ofrecen el recorrido inverso. La práctica del repertorio abre la jugada guardada por el usuario, sin atribuirle una valoración automática. La búsqueda da prioridad a posiciones idénticas, incluidas transposiciones, y también admite coincidencias de motivo o fase. Se interrumpe al dejar la vista.
 
 ## Comprobación local
 
@@ -35,7 +35,7 @@ Desde la raíz, con las dependencias instaladas, se pueden repetir las pruebas d
 ```sh
 npx --no-install vitest run test/understanding*.test.ts test/academy-storage.test.ts test/player17.test.ts
 npm run build
-npx --no-install playwright test e2e/academy.spec.ts
+npx --no-install playwright test e2e/academy.spec.ts e2e/academy-cards.spec.ts
 ```
 
-Las pruebas verifican ejemplos de la Italiana y la Española, planes distintos de la Siciliana y la Caro-Kann, el mate omitido en f7, captura al paso, promoción, ahogado y la validación de afirmaciones incorrectas. Recorren ambos idiomas y todos los ejercicios nuevos. El navegador ensaya gestos táctiles a 390 × 844, una respuesta alternativa, el cambio de color, los pasos automáticos y la reanudación sin conexión. La emulación de navegador no certifica el comportamiento de un iPhone físico.
+Las pruebas verifican ejemplos de la Italiana y la Española, planes distintos de la Siciliana y la Caro-Kann, el mate omitido en f7, captura al paso, promoción, ahogado y la validación de afirmaciones incorrectas. Recorren ambos idiomas y todos los ejercicios nuevos. El navegador ensaya la ida y vuelta entre temas, errores y repertorio, gestos táctiles a 390 × 844, una respuesta alternativa, el cambio de color, los pasos automáticos y la reanudación sin conexión. La emulación de navegador no certifica el comportamiento de un iPhone físico.

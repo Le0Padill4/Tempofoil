@@ -14,6 +14,7 @@ import { contextFor, verified } from "../src/application/integrations/learning-e
 import { askLearning } from "../src/infrastructure/integrations/learning-engine";
 import { initial, migrate } from "../src/application/profile";
 import { repertoireTopics } from "../src/domain/subjects/links";
+import { notation } from "../src/domain/notation";
 import { makeLine } from "../src/domain/repertoire";
 import { applied, frame, readLine } from "../src/ui/learning/player-position";
 
@@ -99,6 +100,9 @@ test.each(["es", "en"] as const)(
           );
           if (!result.data) throw Error(q.id + " " + result.status + " " + answer);
           expect(result.data.verdict).toBe("correct");
+          if (!result.data.complete && index > 0) {
+            expect(result.data.summary + " " + result.data.detail).not.toContain(notation(rest[2], lang));
+          }
           const next = applied(state, q, result.data, answer, moves, 10 + n);
           if (!next) throw Error("Unplayable " + q.id);
           state = next;

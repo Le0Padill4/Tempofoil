@@ -192,6 +192,18 @@ function assess(input: LearningContext): LearningOutput["evaluateStudentMove"] {
   }
   const replies = calculate || !same ? [] : remaining.slice(1, 2);
   const complete = calculate || !same || remaining.length <= 2;
+  // Some editorial notes contain the rest of the combination. Defer those
+  // until the last decision in independent and transfer exercises.
+  if (!complete && !input.exerciseId?.endsWith("-guided"))
+    return {
+      verdict: "correct",
+      complete: false,
+      replies,
+      summary: es
+        ? "Bien. Observa la respuesta y completa la idea."
+        : "Good. Watch the reply and finish the idea.",
+      detail: subject.aim[input.lang],
+    };
   const reason = explainMove({
     fen: start,
     san: answer[0],
