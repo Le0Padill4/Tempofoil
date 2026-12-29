@@ -1,7 +1,7 @@
 import type { Concept } from "./concept.ts";
 import { type Text, text, unique } from "./contracts.ts";
 import type { Lesson } from "./curriculum.ts";
-import { creditedXp, type LearningEvent, masteryIndex, type MasteryState, masteryStates } from "./mastery.ts";
+import { creditedXp, type LearningEvent, type MasteryState, masteryIndex, masteryStates } from "./mastery.ts";
 import type { RecurringTheme } from "./mistakes.ts";
 import type { ConceptPriority, LessonRecommendation } from "./recommend.ts";
 

@@ -5,7 +5,7 @@ import { legalMove, replayLine } from "./board.ts";
 import { type DifficultyLevel, type EngineEvidence, text, unique } from "./contracts.ts";
 import { type EducationalExercise, type ExerciseKind, stableId } from "./exercise.ts";
 import { movePoints } from "./explain.ts";
-import { type Finding, type GameRecord, detectInGame, type MoveEvidence } from "./mistakes.ts";
+import { detectInGame, type Finding, type GameRecord, type MoveEvidence } from "./mistakes.ts";
 import { lineMotifs, type MotifId } from "./motifs.ts";
 import { localized } from "./words.ts";
 

@@ -46,6 +46,14 @@ export function curatedNote(profile: OpeningProfile | undefined, move: Move): Te
     (p) => p.side === move.color && p.piece === move.piece.toUpperCase() && p.to === move.to,
   )?.why;
 }
+/** The family reason leads. The main board fact, any serious cost and the engine reply stay. */
+export function withNote(e: MoveExplanation, note?: Text): { short: Text; detailed: Text } {
+  if (!note) return { short: e.short, detailed: e.detailed };
+  const kept = e.points.filter(
+    (p, i) => i === 0 || (p.topic === "cost" && p.weight >= 260) || p.fact === "engine-reply",
+  );
+  return { short: localized(note), detailed: localized(joinText([note, ...kept.map((p) => p.text)])) };
+}
 /**
  * One explanation per move. When the family has a reason for it, that reason leads.
  * The main board fact follows, together with any serious cost.
@@ -64,6 +72,7 @@ export function annotateLine(
     const e = cache?.get(key) ?? explainLegalMove(m, level);
     cache?.set(key, e);
     const note = curatedNote(profile, m);
+    const combined = withNote(e, note);
     const warning = line.warnings?.[ply];
     const caution = warning
       ? text(
@@ -74,18 +83,8 @@ export function annotateLine(
     return {
       ply,
       san: m.san,
-      short: note ? localized(note) : e.short,
-      detailed: localized(
-        note
-          ? joinText([
-              note,
-              ...e.points
-                .filter((p, i) => i === 0 || (p.topic === "cost" && p.weight >= 260))
-                .map((p) => p.text),
-              caution,
-            ])
-          : joinText([e.detailed, caution]),
-      ),
+      ...combined,
+      detailed: localized(joinText([combined.detailed, caution])),
       conceptIds: e.conceptIds,
       provenance: note ? "agent-authored" : e.points.length ? "rule-based" : "missing",
       uncertain: !!warning,

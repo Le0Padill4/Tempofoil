@@ -1,4 +1,4 @@
-import { Chess, SQUARES, type Color, type Move, type PieceSymbol, type Square } from "chess.js";
+import { Chess, type Color, type Move, type PieceSymbol, SQUARES, type Square } from "chess.js";
 import { worth } from "./words.ts";
 
 export type Unit = { square: Square; type: PieceSymbol; color: Color };

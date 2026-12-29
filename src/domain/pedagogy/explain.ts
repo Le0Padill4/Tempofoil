@@ -1,5 +1,5 @@
 import { Chess, type Move, type Square } from "chess.js";
-import { advance, central, legalMove, other, type Unit, units, vulnerable, matingMoves } from "./board.ts";
+import { advance, central, legalMove, matingMoves, other, type Unit, units, vulnerable } from "./board.ts";
 import type { ChessEvidence, EducationalArrow, EngineEvidence, Text } from "./contracts.ts";
 import { joinText, text, unique } from "./contracts.ts";
 import { type MoveDelta, moveDelta } from "./delta.ts";

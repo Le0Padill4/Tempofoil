@@ -5,20 +5,20 @@ import {
   type ChallengeDefinition,
   type ChallengeKey,
   type ChallengeKind,
+  type ChallengeScore,
   challengeKinds,
   challengeRules,
-  type ChallengeScore,
   type ItemSubmission,
   scoreChallenge,
   verifyAttempt,
 } from "../../domain/pedagogy/challenge.ts";
 import {
   type CoachAnswer,
-  coachAnswer,
   type CoachContext,
   type CoachIntent,
-  coachIntents,
   type CoachProvider,
+  coachAnswer,
+  coachIntents,
   grounded,
   readIntent,
   readMove,
@@ -64,9 +64,10 @@ import {
   curatedNote,
   entryExercises,
   type OpeningLesson,
-  openingLesson,
   type OpeningQuestion,
+  openingLesson,
   recognitionExercises,
+  withNote,
 } from "../../domain/pedagogy/opening-lesson.ts";
 import {
   type OpponentGame,
@@ -82,8 +83,8 @@ import {
 } from "../../domain/pedagogy/plan.ts";
 import {
   explainPosition as describePosition,
-  type IdentifiedConcept,
   identifyConcepts as findConcepts,
+  type IdentifiedConcept,
   type PositionExplanation,
 } from "../../domain/pedagogy/position.ts";
 import {
@@ -96,9 +97,9 @@ import {
   analyzeRepertoire,
   type CatalogLookup,
   type ObservedReply,
-  repertoireExercises,
   type RepertoireLine,
   type RepertoireReport,
+  repertoireExercises,
   type TransitionLesson,
   transitionLessons,
 } from "../../domain/pedagogy/repertoire.ts";
@@ -259,9 +260,7 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     return success({
       ...base,
       opening: name,
-      detailed: note
-        ? text(`${base.detailed.en} ${note.en}`, `${base.detailed.es} ${note.es}`)
-        : base.detailed,
+      ...withNote(base, note),
       evidence: note ? [...base.evidence, { source: "editorial", fact: "family-note" }] : base.evidence,
     });
   }

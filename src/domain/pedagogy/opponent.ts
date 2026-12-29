@@ -2,7 +2,7 @@ import { type Color, DEFAULT_POSITION } from "chess.js";
 import { positionKey } from "../eco.ts";
 import { replayLine } from "./board.ts";
 import { type Confidence, type Text, text } from "./contracts.ts";
-import { type CatalogLookup, repertoireGraph, type RepertoireLine } from "./repertoire.ts";
+import { type CatalogLookup, type RepertoireLine, repertoireGraph } from "./repertoire.ts";
 
 /** Public or imported game of one opponent. `color` is the side the opponent had. */
 export type OpponentGame = { id: string; color: Color; moves: string[] };
