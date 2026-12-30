@@ -13,7 +13,7 @@ const briefs: Brief[] = [
       "Gana la lucha por e4 antes de que las negras completen …Bb7 y …e6.",
     ],
     black: [
-      "Use the missing c4 pawn to play …c5 without fear of d5.",
+      "Use the missing c4 pawn to play …c5 with less fear of d5.",
       "Aprovecha que falta el peón de c4 para jugar …c5 con menos temor a d5.",
     ],
     squares: {
@@ -650,8 +650,8 @@ const briefs: Brief[] = [
     ],
     squares: {
       c4: [
-        "After …b4 this becomes a strong home for a white knight or bishop.",
-        "Tras …b4, esta casilla es un buen puesto para una pieza blanca.",
+        "If Black plays …bxc4, a white knight or bishop can recapture and settle here.",
+        "Si las negras juegan …bxc4, un caballo o alfil blanco puede recapturar e instalarse aquí.",
       ],
       b4: ["A pawn here takes c3 away from the b1 knight.", "Un peón aquí le quita c3 al caballo de b1."],
     },
@@ -721,8 +721,8 @@ const briefs: Brief[] = [
     ],
     squares: {
       h5: [
-        "A queen on this square gives check whenever the g-pawn has moved two steps.",
-        "Una dama en esta casilla da jaque cuando el peón g ha avanzado dos pasos.",
+        "A queen here gives check. If the g-pawn has moved two squares, nothing can block and it is mate.",
+        "Una dama aquí da jaque. Si el peón g avanzó dos pasos, nada puede interponerse y es mate.",
       ],
       e6: ["The f-pawn no longer protects this square.", "El peón f ya no protege esta casilla."],
     },
@@ -756,7 +756,7 @@ const briefs: Brief[] = [
         "Desarrolla Bd3 y Nf3, enroca y abre el centro mientras el rey negro no tiene refugio.",
       ],
       b: [
-        "Send the g8 knight through h6 to f7 or e7 and keep the g-pawn at home.",
+        "Send the g8 knight to f7 through h6, or to e7, and keep the g-pawn at home.",
         "Lleva el caballo de g8 por h6 a f7 o por e7, y deja quieto el peón g.",
       ],
     },
@@ -1065,7 +1065,7 @@ const briefs: Brief[] = [
     ],
     black: [
       "Complete …g6, …Bg7, …d6 and …Nf7 or …Ng8 before opening anything.",
-      "Completa …g6, …Bg7, …d6 y …Nf7 antes de abrir nada.",
+      "Completa …g6, …Bg7, …d6 y …Nf7 o …Ng8 antes de abrir nada.",
     ],
     squares: {
       h6: [
@@ -1467,7 +1467,7 @@ const briefs: Brief[] = [
         "Enroca, apoya d4 y juega Re1 y Nbd2 antes de cualquier avance.",
       ],
       b: [
-        "Exchange light bishops through …Ba6 only when a knight or pawn can recapture usefully.",
+        "Exchange light bishops through …Ba6 only once you have played …e6 and are developed.",
         "Cambia los alfiles claros con …Ba6 solo cuando ya hayas jugado …e6 y estés desarrollado.",
       ],
     },
@@ -2406,7 +2406,7 @@ const briefs: Brief[] = [
         "Enroca, juega Re1 y Nbd2, y conserva el alfil en b3 a salvo.",
       ],
       b: [
-        "Support d5 with a rook on e8 and avoid exchanging on e4 too early.",
+        "Support the center with a rook on e8 and avoid exchanging on e4 too early.",
         "Apoya el centro con una torre en e8 y evita cambiar en e4 demasiado pronto.",
       ],
     },
@@ -2671,12 +2671,12 @@ const briefs: Brief[] = [
     ],
     plans: {
       w: [
-        "Learn one third move well and understand the pawn structure it creates.",
-        "Aprende bien una tercera jugada y entiende la estructura de peones que crea.",
+        "Open the center with d4, or play Bc4 or Bb5 first. In every case, castle early and use the pressure on e5.",
+        "Abre el centro con d4, o juega antes Bc4 o Bb5. En todos los casos, enroca pronto y aprovecha la presión sobre e5.",
       ],
       b: [
-        "Choose between …Nc6, …Nf6 and …d6 and study the resulting plan, not only the moves.",
-        "Elige entre …Nc6, …Nf6 y …d6 y estudia el plan resultante, no solo las jugadas.",
+        "Defend e5 with …Nc6 or …d6, or attack e4 with …Nf6. Then develop the bishops and castle.",
+        "Defiende e5 con …Nc6 o …d6, o ataca e4 con …Nf6. Después saca los alfiles y enroca.",
       ],
     },
     needs: ["piece-development"],
@@ -3364,7 +3364,7 @@ const briefs: Brief[] = [
         "b",
         "c5",
         [
-          "It attacks d4 when White has moved the c4 bishop away.",
+          "It attacks d4, the pawn that holds White's center.",
           "Ataca d4, el peón que sostiene el centro blanco.",
         ],
       ],
@@ -3654,8 +3654,8 @@ const briefs: Brief[] = [
     family: "Richter-Veresov Attack",
     level: 3,
     idea: [
-      "White copies the Ruy Lopez pin on the queenside: Bg5 attacks a defender of e4 so that e4 can follow.",
-      "Las blancas trasladan la clavada de la Española al flanco de dama: Bg5 ataca a un defensor de e4 para poder jugar e4.",
+      "White mirrors the Ruy Lopez on the other wing: Bg5 attacks the f6 knight, a defender of e4, so that e4 can follow.",
+      "Las blancas juegan una Española en espejo: Bg5 ataca al caballo de f6, defensor de e4, para poder jugar e4.",
     ],
     white: ["Prepare e4 with f3 or Qd3 and castle long.", "Prepara e4 con f3 o Qd3 y enroca largo."],
     black: [
@@ -4083,7 +4083,7 @@ const briefs: Brief[] = [
         "En la estructura Benoni sitúa un caballo en c4 y un alfil en e2, y luego enroca.",
       ],
       b: [
-        "Break the pin with …h6, accept Bxf6 and use the two bishops on dark squares.",
+        "Break the pin with …h6, accept Bxf6 and use the bishop pair.",
         "Rompe la clavada con …h6, acepta Bxf6 y usa la pareja de alfiles.",
       ],
     },

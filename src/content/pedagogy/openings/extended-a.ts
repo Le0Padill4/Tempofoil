@@ -123,7 +123,7 @@ const briefs: Brief[] = [
         "Cambia un par de peones centrales y busca Nf4 para presionar d5 junto con el alfil de g2.",
       ],
       b: [
-        "Develop knights to f6 and c6, put a bishop on e7 and castle. Do not rush to win the h3 knight.",
+        "Develop knights to f6 and c6, put a bishop on e7 and castle. Do not rush to trade for the h3 knight.",
         "Saca los caballos a f6 y c6, pon un alfil en e7 y enroca. No te apures por cambiar el caballo de h3.",
       ],
     },
@@ -146,8 +146,8 @@ const briefs: Brief[] = [
     ],
     squares: {
       e5: [
-        "It is the only thing standing between the b2 bishop and Black's kingside.",
-        "Es lo único que separa al alfil de b2 del flanco de rey negro.",
+        "This pawn blocks the b2 bishop's path toward Black's kingside.",
+        "Este peón cierra el paso del alfil de b2 hacia el flanco de rey negro.",
       ],
     },
     breaks: [
@@ -159,7 +159,10 @@ const briefs: Brief[] = [
       [
         "b",
         "d5",
-        ["Played after preparation, it frees the c8 bishop.", "Bien preparado, da vida al alfil de c8."],
+        [
+          "Played after preparation, it challenges c4 and opens the center.",
+          "Bien preparado, desafía c4 y abre el centro.",
+        ],
       ],
     ],
     lines: [
@@ -427,8 +430,8 @@ const briefs: Brief[] = [
     family: "Creepy Crawly Formation",
     level: 1,
     idea: [
-      "White has spent two moves on the edge pawns, so Black simply plays as if having the white pieces with two extra tempi.",
-      "Las blancas gastaron dos jugadas en los peones de los bordes, así que las negras juegan como si tuvieran las blancas y dos tiempos de más.",
+      "White has spent two moves on the edge pawns, so Black plays as if having the white pieces and one extra tempo.",
+      "Las blancas gastaron dos jugadas en los peones de los bordes, así que las negras juegan como si tuvieran las blancas y un tiempo de más.",
     ],
     white: [
       "Attack the d5 and e5 duo with c4 before it moves forward.",
@@ -915,8 +918,8 @@ const briefs: Brief[] = [
         "g3 h5 h4 g5",
         "hxg5",
         [
-          "The h5 pawn is blocked and Black gives up another pawn without opening anything useful.",
-          "El peón de h5 está bloqueado y las negras entregan otro peón sin abrir nada útil.",
+          "Black loses the g5 pawn and opens the h-file for White. The h1 rook now attacks h5.",
+          "Las negras pierden el peón de g5 y abren la columna h a las blancas. Ahora la torre de h1 ataca h5.",
         ],
       ],
     ],
@@ -1126,7 +1129,10 @@ const briefs: Brief[] = [
       [
         "b",
         "c5",
-        ["After b5 the c-pawn can move forward freely.", "Tras b5 el peón c puede avanzar sin problemas."],
+        [
+          "After b5 this push is possible, but check bxc6 en passant.",
+          "Tras b5 este avance es posible, pero calcula bxc6 al paso.",
+        ],
       ],
     ],
     lines: [
@@ -1401,7 +1407,7 @@ const briefs: Brief[] = [
       [
         "w",
         "f4",
-        ["It attacks a chain on d4 and e5 at its front.", "Ataca por delante una cadena en d4 y e5."],
+        ["It attacks e5, the base of the chain on d4 and e5.", "Ataca e5, la base de la cadena de d4 y e5."],
       ],
     ],
     lines: [
@@ -1945,8 +1951,8 @@ const briefs: Brief[] = [
     ],
     plans: {
       w: [
-        "Before each move ask which opening you are entering, and avoid the ones you have not studied.",
-        "Antes de cada jugada pregúntate a qué apertura estás entrando y evita las que no has estudiado.",
+        "Take a share of the center with d4 or c4, bring out both kingside pieces and castle before choosing a plan.",
+        "Ocupa parte del centro con d4 o c4, saca las dos piezas del flanco de rey y enroca antes de elegir un plan.",
       ],
       b: [
         "Check whether White can still play e4 or c4 before copying a defense you know from another move order.",
@@ -2085,8 +2091,8 @@ const briefs: Brief[] = [
         "Nf3 Nf6 g3 d5 Bg2 c6 O-O Bf5 d3 e6 Nbd2 Bd6 Re1 O-O",
         "e4",
         [
-          "The push attacks f5 and prepares e5, a fork of d6 and f6. Moving the f5 bishop first with …Bg6 avoids it.",
-          "El avance ataca f5 y prepara e5, un doble ataque a d6 y f6. Retirar antes el alfil con …Bg6 lo evita.",
+          "The push attacks f5 and prepares e5, a fork of d6 and f6. With …Bg6 first, Black has time to answer e4 with …Bc7.",
+          "El avance ataca f5 y prepara e5, un doble ataque a d6 y f6. Con …Bg6 antes, las negras tienen tiempo de responder a e4 con …Bc7.",
         ],
       ],
     ],
@@ -2523,8 +2529,8 @@ const briefs: Brief[] = [
         "e4 g5",
         "d4",
         [
-          "White gains the full center and keeps h4 in reserve against the loose g5 pawn.",
-          "Las blancas ganan todo el centro y reservan h4 contra el peón suelto de g5.",
+          "White gains the full center and the c1 bishop now attacks g5.",
+          "Las blancas ganan todo el centro y el alfil de c1 ya ataca g5.",
         ],
       ],
     ],
@@ -2594,8 +2600,8 @@ const briefs: Brief[] = [
         "d4 e6 c4 b6 e4 Bb7 Nc3 Bb4 Bd3 f5 exf5",
         "Bxg2",
         [
-          "The bishop traps the h1 rook. White gets a check on h5, but it does not repair the damage.",
-          "El alfil encierra a la torre de h1. Las blancas tienen un jaque en h5, pero no repara el daño.",
+          "The bishop attacks the trapped h1 rook. After Qh5+ Black must play …Kf8, because …g6 loses to fxg6.",
+          "El alfil ataca a la torre encerrada de h1. Tras Qh5+ las negras deben jugar …Kf8, porque …g6 pierde por fxg6.",
         ],
       ],
       [
@@ -2881,8 +2887,8 @@ const briefs: Brief[] = [
         "b",
         "f5",
         [
-          "It gives a Dutch in which the bad bishop is already exchanged.",
-          "Da una Holandesa con el alfil oscuro ya cambiado.",
+          "It gives a Dutch in which the dark-squared bishops are already exchanged.",
+          "Da una Holandesa con los alfiles de casillas oscuras ya cambiados.",
         ],
       ],
       [
@@ -3219,8 +3225,8 @@ const briefs: Brief[] = [
         "Con los dos alfiles, abre la posición mediante f3, e4 y h4.",
       ],
       b: [
-        "With doubled white pawns on the c-file, block the center and attack c4 with …b6, …Ba6 and …Qa5.",
-        "Si las blancas tienen peones doblados en la columna c, bloquea el centro y ataca c4 con …b6, …Ba6 y …Qa5.",
+        "With doubled white pawns on the c-file, block the center, attack c4 with …b6 and …Ba6, and c3 with …Qa5.",
+        "Si las blancas tienen peones doblados en la columna c, bloquea el centro y ataca c4 con …b6 y …Ba6, y c3 con …Qa5.",
       ],
     },
     structures: ["doubled-pawns"],
@@ -3726,8 +3732,8 @@ const briefs: Brief[] = [
         "d4 d6 Nf3 Bg4 c4 Bxf3 gxf3",
         "g6",
         [
-          "Doubling the f-pawns gives Black a target. Recapturing with exf3 opens the f1 bishop and keeps the king safer.",
-          "Doblar así los peones f da un objetivo a las negras. Recapturar con exf3 abre el alfil de f1 y cuida mejor al rey.",
+          "This isolates the h2 pawn and opens the king's cover. Recapturing with exf3 also doubles the f-pawns, but it opens the f1 bishop and keeps the king safer.",
+          "Así queda aislado el peón de h2 y se abre el refugio del rey. Recapturar con exf3 también dobla los peones f, pero abre el alfil de f1 y cuida mejor al rey.",
         ],
       ],
     ],
