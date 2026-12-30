@@ -1,4 +1,5 @@
 import { Chess, type Color, DEFAULT_POSITION } from "chess.js";
+import { positionKey } from "../../domain/eco.ts";
 import { legalMove, replayLine, validFen } from "../../domain/pedagogy/board.ts";
 import {
   buildChallenge,
@@ -52,7 +53,7 @@ import {
   evaluateStudentMove as judgeStudentMove,
   type LearningObjective,
 } from "../../domain/pedagogy/feedback.ts";
-import { hintFor } from "../../domain/pedagogy/hints.ts";
+import { hintFor, hintSteps } from "../../domain/pedagogy/hints.ts";
 import { levelProfile } from "../../domain/pedagogy/level.ts";
 import { type ConceptMastery, type LearningEvent, masteryIndex } from "../../domain/pedagogy/mastery.ts";
 import {
@@ -102,6 +103,7 @@ import {
   type RepertoireLine,
   type RepertoireReport,
   repertoireExercises,
+  repertoireGraph,
   type TransitionLesson,
   transitionLessons,
 } from "../../domain/pedagogy/repertoire.ts";
@@ -218,6 +220,16 @@ export type CoachReply = CoachAnswer & {
 };
 
 const openIntents: readonly CoachIntent[] = ["threat", "plan", "improve-piece", "alternatives"];
+const isStep = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
+const validGames = (games: readonly GameRecord[] | undefined) =>
+  games === undefined || (Array.isArray(games) && games.every((g) => g && Array.isArray(g.moves)));
+const validState = (s: LearnerState) =>
+  Number.isFinite(s.now) &&
+  (s.events === undefined || Array.isArray(s.events)) &&
+  (s.completed === undefined || Array.isArray(s.completed)) &&
+  (s.due === undefined || typeof s.due?.get === "function") &&
+  validGames(s.games);
+const badState = () => failure("invalid-input", "now, events, games, completed, due");
 const legalFen = (fen: unknown): fen is string => typeof fen === "string" && validFen(fen);
 
 /**
@@ -237,9 +249,12 @@ export function createLearningEngine(deps: LearningEngineDeps) {
   const academy = [...registry.values()];
   const nameOf = (fens: readonly string[]) => catalog?.identify(fens)?.name;
   const profileOf = (name?: Text) => (name ? matchProfile(openings, name.en) : undefined);
-  const historyFens = (start: string, history: readonly string[] | undefined) => {
-    const moves = history?.length ? replayLine(start, [...history]) : [];
-    return moves && [start, ...moves.map((m) => m.after)];
+  /** Positions up to `fen`. A history that leads somewhere else is ignored, so it cannot name the opening. */
+  const pathTo = (fen: string, start: string, history: readonly string[] | undefined) => {
+    const moves = Array.isArray(history) ? replayLine(start, history) : undefined;
+    const fens = moves?.length ? [start, ...moves.map((m) => m.after)] : [];
+    const last = fens.at(-1);
+    return last && positionKey(last) === positionKey(fen) ? fens : [fen];
   };
   const level = (elo: number) => levelProfile(elo);
 
@@ -248,14 +263,14 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     fen: string;
     move: string;
     elo: number;
+    /** Search of the position after the move. */
     engine?: EngineEvidence;
     history?: string[];
   }): Result<MoveExplanation & { opening?: Text }> {
     if (!legalFen(input.fen)) return failure("unsupported-position");
     const m = legalMove(input.fen, input.move);
     if (!m) return failure("illegal-move", input.move);
-    const fens = historyFens(DEFAULT_POSITION, input.history) ?? [];
-    const name = nameOf([...fens, input.fen, m.after]);
+    const name = nameOf([...pathTo(input.fen, DEFAULT_POSITION, input.history), m.after]);
     const base = explainLegalMove(m, level(input.elo), input.engine);
     const note =
       name && new Chess(input.fen).moveNumber() <= 15 ? curatedNote(profileOf(name), m) : undefined;
@@ -281,8 +296,9 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     extraLines?: EngineLine[];
   }): Result<MoveComparison> {
     if (!legalFen(input.fen)) return failure("unsupported-position");
-    const bad = input.moves.find((m) => !legalMove(input.fen, m));
-    if (bad !== undefined || input.moves.length !== 2) return failure("illegal-move", bad);
+    if (!Array.isArray(input.moves) || input.moves.length !== 2) return failure("invalid-input", "moves");
+    const bad = input.moves.findIndex((m) => !legalMove(input.fen, m));
+    if (bad >= 0) return failure("illegal-move", String(input.moves[bad]));
     return success(compare(input.fen, input.moves, input.engine, input.extraLines));
   }
   /** One level at a time. The caller stores the highest level and sends it with the answer. */
@@ -294,7 +310,9 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     const e = registry.get(input.exerciseId);
     if (!e) return failure("not-found", input.exerciseId);
     if (![1, 2, 3, 4].includes(input.level)) return failure("invalid-input", "level");
-    return success(hintFor(e, input.level, input.step ?? 0));
+    const step = input.step ?? 0;
+    if (!isStep(step) || step >= hintSteps(e)) return failure("invalid-input", "step");
+    return success(hintFor(e, input.level, step));
   }
 
   function studentMove(input: FreeMove): EducationalMoveFeedback {
@@ -309,8 +327,17 @@ export function createLearningEngine(deps: LearningEngineDeps) {
   function evaluateStudentMove(input: StudentAnswer | FreeMove): Result<StudentResult> {
     if ("objective" in input) {
       if (!legalFen(input.fen)) return failure("unsupported-position");
-      if (!input.objective.solutions.length) return failure("invalid-input", "objective.solutions");
-      const feedback = studentMove(input);
+      const { objective } = input;
+      if (!Array.isArray(objective?.solutions) || !objective.goal || !Array.isArray(objective.conceptIds))
+        return failure("invalid-input", "objective");
+      // SAN or UCI, like the student's move.
+      const sans = (list: readonly string[] = []) => list.flatMap((s) => legalMove(input.fen, s)?.san ?? []);
+      const solutions = sans(objective.solutions);
+      if (!solutions.length) return failure("invalid-input", "objective.solutions");
+      const feedback = studentMove({
+        ...input,
+        objective: { ...objective, solutions, alternatives: sans(objective.alternatives) },
+      });
       return success({
         correct: feedback.satisfiesObjective,
         complete: feedback.satisfiesObjective,
@@ -325,6 +352,8 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     const e = registry.get(input.exerciseId);
     if (!e) return failure("not-found", input.exerciseId);
     const step = input.step ?? 0;
+    if (!isStep(step)) return failure("invalid-input", "step");
+    if (!input.answer) return failure("invalid-input", "answer");
     const check = checkAnswer(e, input.answer, step);
     const clean = !input.priorAttempts && !input.hintLevel;
     const a = e.answer;
@@ -342,7 +371,8 @@ export function createLearningEngine(deps: LearningEngineDeps) {
         creditsMastery: check.correct && clean,
       });
     }
-    if (!input.answer.move) return failure("invalid-input", "answer.move");
+    if (typeof input.answer.move !== "string" || !input.answer.move)
+      return failure("invalid-input", "answer.move");
     let fen = e.fen;
     if (step) {
       const before = a.line && replayLine(e.fen, a.line.slice(0, step * 2))?.at(-1);
@@ -388,7 +418,9 @@ export function createLearningEngine(deps: LearningEngineDeps) {
   }
 
   function detectMistakePatterns(input: { games: readonly GameRecord[]; minimumConfidence?: number }) {
-    return success(detectPatterns(input.games, input.minimumConfidence));
+    return Array.isArray(input.games) && validGames(input.games)
+      ? success(detectPatterns(input.games, input.minimumConfidence))
+      : failure("invalid-input", "games");
   }
   /** One reliable exercise or the reason why there is none. The game is only read. */
   function generatePersonalExercise(input: {
@@ -396,6 +428,7 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     ply: number;
     engine?: EngineEvidence;
   }): Result<{ exercise: PublicExercise; findings: ReturnType<typeof detectPatterns>["findings"] }> {
+    if (!input.game || !validGames([input.game])) return failure("invalid-input", "game");
     const r = personalExercise(input.game, input.ply, input.engine);
     if (r.ok) return success({ exercise: publicExercise(register(r.exercise)), findings: r.findings });
     const missing: ExerciseRefusal[] = ["no-evidence", "too-shallow"];
@@ -436,8 +469,10 @@ export function createLearningEngine(deps: LearningEngineDeps) {
       concepts.map((c) => c.id),
     );
     const found = detectPatterns(input.games ?? []);
-    const clean = [...mastery.values()].reduce((n, m) => n + m.cleanFirstTries, 0);
-    const decisions = [...mastery.values()].reduce((n, m) => n + m.firstTries, 0);
+    // One answer counts once, however many concepts it touches.
+    const tries = (input.events ?? []).filter((e) => e.context !== "view" && e.attempt === 1);
+    const clean = tries.filter((e) => e.correct && !e.hintLevel).length;
+    const decisions = tries.length;
     const profile = levelProfile(input.elo, decisions ? { score: clean / decisions, decisions } : undefined);
     const ranked = rankConcepts({
       concepts,
@@ -455,6 +490,8 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     now: number;
     conceptIds?: readonly string[];
   }): Result<ConceptMastery[]> {
+    if (!Array.isArray(input.events) || !Number.isFinite(input.now))
+      return failure("invalid-input", "events, now");
     const ids = input.conceptIds ?? concepts.map((c) => c.id);
     return success([...masteryIndex(input.events, input.now, ids).values()]);
   }
@@ -465,6 +502,7 @@ export function createLearningEngine(deps: LearningEngineDeps) {
   function recommendNextLesson(
     input: LearnerState & { count?: number },
   ): Result<{ lessons: LessonRecommendation[]; concepts: ConceptPriority[] }> {
+    if (!validState(input)) return badState();
     const s = study(input);
     return success({ lessons: lessonsFor(input, input.count ?? 3, s), concepts: s.ranked.slice(0, 10) });
   }
@@ -477,6 +515,7 @@ export function createLearningEngine(deps: LearningEngineDeps) {
   ): Result<TrainingPlan> {
     if (!(input.days >= 1) || !(input.minutesPerDay >= 5))
       return failure("invalid-input", "days, minutesPerDay");
+    if (!validState(input)) return badState();
     const s = study(input);
     return success(
       buildTrainingPlan({
@@ -490,10 +529,25 @@ export function createLearningEngine(deps: LearningEngineDeps) {
       }),
     );
   }
-  function generateWeeklyReport(input: LearnerState): Result<WeeklyReport> {
+  function generateWeeklyReport(
+    input: LearnerState & {
+      /** Minutes east of UTC, to count active days by the learner's calendar. */
+      utcOffsetMinutes?: number;
+    },
+  ): Result<WeeklyReport> {
+    if (!validState(input)) return badState();
     const s = study(input);
     const themes: RecurringTheme[] = s.found.themes;
-    return success(weeklyReport(input.events ?? [], input.now, themes, lessonsFor(input, 3, s), concepts));
+    return success(
+      weeklyReport(
+        input.events ?? [],
+        input.now,
+        themes,
+        lessonsFor(input, 3, s),
+        concepts,
+        input.utcOffsetMinutes,
+      ),
+    );
   }
 
   function analyzeRepertoireCoverage(input: {
@@ -528,6 +582,7 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     const replies = catalog?.replies ?? (() => []);
     const report = analyzeRepertoire(input.lines, input.color, replies, input.observed, input.events);
     const opponent = input.opponent && prepareAgainst(input.lines, input.color, input.opponent, replies);
+    const graph = repertoireGraph(input.lines, input.color);
     const positions = [
       ...report.forgotten.map((f) => f.fen),
       ...(opponent?.habits ?? []).flatMap((h) => {
@@ -536,7 +591,7 @@ export function createLearningEngine(deps: LearningEngineDeps) {
       }),
     ];
     const exercises = positions
-      .flatMap((fen) => repertoireExercises(input.lines, input.color, fen, catalog?.at(fen)?.name))
+      .flatMap((fen) => repertoireExercises(input.lines, input.color, fen, catalog?.at(fen)?.name, graph))
       .filter((e, i, all) => all.findIndex((x) => x.id === e.id) === i)
       .slice(0, input.count ?? 10);
     return success({
@@ -558,17 +613,22 @@ export function createLearningEngine(deps: LearningEngineDeps) {
       const [es] = l.nameEs.split(":");
       return [{ fen, name: text(l.name, l.nameEs), family: en, familyEs: es, lineId: l.id }];
     });
-    const recognition = recognitionExercises(questions);
-    if (kind === "opening-recognition") return recognition;
+    if (kind === "opening-recognition") return recognitionExercises(questions);
     const wanted = rows.filter((l) => !family || l.name.split(":")[0] === family);
     // Finding every move that enters a line is slow. A seeded sample keeps the result reproducible.
     const sample = shuffled(
       wanted.toSorted((l, r) => (l.id < r.id ? -1 : 1)),
       seeded(`weekly-opening|${seed}`),
     ).slice(0, 30);
+    const entries = entryExercises(sample, (fen) => at(fen)?.name.en);
+    if (new Set(entries.map((e) => positionKey(e.fen))).size >= challengeRules[kind].items) return entries;
+    // Small families are completed by naming the variation. Asking for the family would give the answer away.
+    const variations = questions
+      .filter((q) => !family || q.family === family)
+      .map((q) => ({ ...q, family: q.name.en, familyEs: q.name.es }));
     return [
-      ...entryExercises(sample, (fen) => at(fen)?.name.en),
-      ...recognition.filter((e) => !family || wanted.some((l) => l.id === e.source.ref)),
+      ...entries,
+      ...recognitionExercises(variations, text("Which variation is this?", "¿Qué variante es esta?")),
     ];
   }
   /**
@@ -592,13 +652,11 @@ export function createLearningEngine(deps: LearningEngineDeps) {
         pool = openingPool(input.kind, input.seed, input.family);
       else if (input.kind === "repertoire-recall") {
         const r = input.repertoire;
-        pool = r
-          ? r.lines
-              .filter((l) => l.color === r.color)
-              .flatMap((l) => replayLine(DEFAULT_POSITION, l.moves) ?? [])
-              .filter((m) => m.color === r.color)
-              .flatMap((m) => repertoireExercises(r.lines, r.color, m.before))
-              .filter((e, i, all) => all.findIndex((x) => x.id === e.id) === i)
+        const graph = r && repertoireGraph(r.lines, r.color);
+        pool = graph
+          ? [...graph.nodes.values()].flatMap((n) =>
+              repertoireExercises([], graph.color, n.fen, undefined, graph),
+            )
           : [];
       } else pool = academy;
     }
@@ -627,6 +685,7 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     const saved = keys.get(input.challengeId);
     const item = saved?.key.exercises.find((e) => e.itemId === input.itemId);
     if (!item) return failure("not-found", input.itemId);
+    if (!input.attempt) return failure("invalid-input", "attempt");
     const { solved, steps } = verifyAttempt(item.exercise, input.attempt);
     return success({ solved, steps });
   }
@@ -640,13 +699,15 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     const saved = keys.get(input.challengeId);
     const item = saved?.key.exercises.find((e) => e.itemId === input.itemId);
     if (!saved || !item) return failure("not-found", input.itemId);
-    if (!(input.level >= 1 && input.level <= challengeRules[saved.key.kind].hints))
+    if (!(isStep(input.level) && input.level >= 1 && input.level <= challengeRules[saved.key.kind].hints))
       return failure(
         "refused",
         "hints",
         text("This challenge does not allow that hint.", "Este reto no permite esa pista."),
       );
-    return success(hintFor(item.exercise, input.level, input.step ?? 0));
+    const step = input.step ?? 0;
+    if (!isStep(step) || step >= hintSteps(item.exercise)) return failure("invalid-input", "step");
+    return success(hintFor(item.exercise, input.level, step));
   }
   function calculateChallengeScore(input: {
     challengeId: string;
@@ -654,18 +715,22 @@ export function createLearningEngine(deps: LearningEngineDeps) {
   }): Result<ChallengeScore> {
     const saved = keys.get(input.challengeId);
     if (!saved) return failure("not-found", input.challengeId);
+    if (!Array.isArray(input.submissions)) return failure("invalid-input", "submissions");
     return success(scoreChallenge(saved.definition, saved.key, input.submissions));
   }
 
   /** Deterministic by default. A provider can only rewrite the verified answer, with consent. */
   async function askCoach(input: CoachInput, signal?: AbortSignal): Promise<Result<CoachReply>> {
     if (!legalFen(input.fen)) return failure("unsupported-position");
+    if (input.question !== undefined && typeof input.question !== "string")
+      return failure("invalid-input", "question");
     const intent = input.intent ?? (input.question ? readIntent(input.question) : undefined);
     if (!input.intent && !input.question?.trim()) return failure("invalid-input", "question");
     if (input.intent && !coachIntents.includes(input.intent)) return failure("invalid-input", "intent");
     const start = input.startFen ?? DEFAULT_POSITION;
-    const fens = historyFens(start, input.history) ?? [];
-    const name = nameOf([...fens, input.fen]);
+    if (!legalFen(start)) return failure("unsupported-position", "startFen");
+    if (!validGames(input.games)) return failure("invalid-input", "games");
+    const name = nameOf(pathTo(input.fen, start, input.history));
     const profile = level(input.elo);
     const asked = input.question ? readMove(input.question, input.fen) : undefined;
     const context: CoachContext = {
@@ -707,7 +772,7 @@ export function createLearningEngine(deps: LearningEngineDeps) {
     }
     const answer = coachAnswer(intent, context);
     const provider = deps.provider;
-    if (!provider || !input.allowExternal || !input.question) return success(answer);
+    if (!provider || !input.allowExternal || !input.question || signal?.aborted) return success(answer);
     const facts = {
       short: answer.short,
       detailed: answer.detailed,

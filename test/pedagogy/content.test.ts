@@ -7,8 +7,8 @@ import { academyModules, toExercise } from "../../src/domain/pedagogy/curriculum
 import { checkAnswer, publicExercise } from "../../src/domain/pedagogy/exercise";
 import { hintsUpTo, leaksMove } from "../../src/domain/pedagogy/hints";
 import { levelProfile } from "../../src/domain/pedagogy/level";
-import { annotateLine } from "../../src/domain/pedagogy/opening-lesson";
 import { matchProfile } from "../../src/domain/pedagogy/opening";
+import { annotateLine } from "../../src/domain/pedagogy/opening-lesson";
 import {
   checkConcepts,
   checkCurriculum,
@@ -94,12 +94,28 @@ describe("Academy", () => {
     const failed: string[] = [];
     for (const e of all()) {
       if ("solutions" in publicExercise(e).answer || "correct" in publicExercise(e).answer) failed.push(e.id);
-      if (e.answer.type !== "move") continue;
-      const m = legalMove(e.fen, e.answer.solutions[0]);
+      const { answer } = e;
+      if (answer.type === "choice") {
+        const said = hintsUpTo(e, 3).map((h) => h.text.en);
+        const open = answer.options.filter((o) => !said.some((t) => t.includes(`“${o.text.en}”`)));
+        if (open.length < 2 || !open.some((o) => o.id === answer.correct)) failed.push(e.id + " options");
+      }
+      if (answer.type !== "move") continue;
+      const m = legalMove(e.fen, answer.solutions[0]);
       if (!m) throw Error(e.id);
+      // Later moves of a sequence have hints of their own.
+      const line = answer.line ?? [m.san];
+      let fen = e.fen;
+      for (const [i, san] of line.entries()) {
+        const next = legalMove(fen, san);
+        if (!next) throw Error(e.id);
+        fen = next.after;
+        if (i % 2 === 0)
+          for (const h of hintsUpTo(e, 3, i / 2))
+            if (h.san || h.squares.includes(next.to) || leaksMove(h.text, next))
+              failed.push(`${e.id} hint ${h.level} step ${i / 2}`);
+      }
       if (leaksMove(e.objective, m)) failed.push(e.id + " prompt");
-      for (const h of hintsUpTo(e, 3))
-        if (h.san || leaksMove(h.text, m)) failed.push(e.id + " hint " + h.level);
       if (hintsUpTo(e, 4)[3].san !== m.san) failed.push(e.id + " has no solution at level four");
     }
     expect(failed).toEqual([]);
@@ -157,7 +173,12 @@ describe("Full engine with shipped content", () => {
       for (const item of c.value.items) expect(() => new Chess(item.fen)).not.toThrow();
     }
     const weekly = { kind: "weekly-opening" as const, seed: "2026-W01", difficulty: 2 as const };
-    expect(engine.generateChallenge({ ...weekly, family: "Sicilian Defense" }).ok).toBe(true);
+    for (const family of ["Sicilian Defense", "Italian Game"]) {
+      const c = engine.generateChallenge({ ...weekly, family });
+      if (!c.ok) throw Error(family);
+      // Naming the family would be free: the learner just chose it.
+      expect(JSON.stringify(c.value)).not.toContain("Which opening is this?");
+    }
     expect(engine.generateChallenge({ kind: "opening-recognition", seed: "x", difficulty: 2 }).ok).toBe(true);
   });
 });

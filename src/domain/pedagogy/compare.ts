@@ -9,6 +9,7 @@ import {
   joinText,
   type Text,
   text,
+  usableEngine,
 } from "./contracts.ts";
 import { moveDelta } from "./delta.ts";
 import { movePoints, type Point } from "./explain.ts";
@@ -91,9 +92,10 @@ function profile(m: Move, engine?: EngineEvidence, extra?: EngineLine[]): MovePr
 export function compareMoves(
   fen: string,
   candidates: readonly string[],
-  engine?: EngineEvidence,
+  search?: EngineEvidence,
   extra?: EngineLine[],
 ): MoveComparison {
+  const engine = usableEngine(search, fen);
   const legal = candidates.map((c) => legalMove(fen, c));
   if (legal.length < 2 || legal.some((m) => !m)) throw RangeError("candidates");
   const moves = legal as Move[];

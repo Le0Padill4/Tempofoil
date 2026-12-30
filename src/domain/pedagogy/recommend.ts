@@ -1,5 +1,5 @@
 import type { Concept } from "./concept.ts";
-import type { Confidence, DifficultyLevel, Text } from "./contracts.ts";
+import type { Confidence, Text } from "./contracts.ts";
 import { text } from "./contracts.ts";
 import type { Lesson } from "./curriculum.ts";
 import type { LevelProfile } from "./level.ts";
@@ -213,16 +213,4 @@ export function recommendLessons(
     });
   }
   return [...chosen.values()];
-}
-/** Next difficulty after a run of answers. Moves one step at a time and only with enough evidence. */
-export function nextDifficulty(
-  current: DifficultyLevel,
-  recent: readonly { correct: boolean; hintLevel: number }[],
-): DifficultyLevel {
-  const last = recent.slice(-5);
-  if (last.length < 3) return current;
-  const good = last.filter((r) => r.correct && r.hintLevel === 0).length;
-  if (last.length >= 4 && good === last.length) return Math.min(5, current + 1) as DifficultyLevel;
-  if (good * 2 < last.length) return Math.max(1, current - 1) as DifficultyLevel;
-  return current;
 }

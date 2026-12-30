@@ -16,7 +16,7 @@ import {
   winningCaptures,
 } from "./board.ts";
 import type { ChessEvidence, EducationalArrow, EngineEvidence, Text } from "./contracts.ts";
-import { joinText, text, unique } from "./contracts.ts";
+import { joinText, text, unique, usableEngine } from "./contracts.ts";
 import { type MoveDelta, moveDelta } from "./delta.ts";
 import type { LevelProfile } from "./level.ts";
 import type { MotifId } from "./motifs.ts";
@@ -708,7 +708,7 @@ export function movePoints(move: Move, delta: MoveDelta = moveDelta(move)): Poin
 export function replyPoint(move: Move, engine?: EngineEvidence): Point | undefined {
   const b = new Chess(move.after);
   if (b.isGameOver()) return;
-  const best = engine?.lines[0];
+  const best = usableEngine(engine, move.after)?.lines[0];
   if (best && legalMove(move.after, best.san)) {
     return {
       topic: "reply",

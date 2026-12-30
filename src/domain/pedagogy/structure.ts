@@ -1,5 +1,5 @@
 import type { Chess, Color, Square } from "chess.js";
-import { advance, central, file, kingOf, other, rank, squareAt, units } from "./board.ts";
+import { advance, central, file, kingOf, other, rank, squareAt } from "./board.ts";
 
 export type PawnStructure = {
   color: Color;
@@ -223,15 +223,6 @@ export function namedStructures(b: Chess): { name: StructureName; owner?: Color 
   return out;
 }
 
-export function rookActivity(b: Chess, color: Color) {
-  const { open, half } = files(b);
-  return b.findPiece({ type: "r", color }).map((square) => ({
-    square,
-    open: open.includes(square[0]),
-    half: half[color].includes(square[0]),
-    seventh: advance(square, color) === 6,
-  }));
-}
 export function centerControl(b: Chess, color: Color) {
   return central.reduce(
     (n, s) =>
@@ -255,5 +246,3 @@ export const kingActivity = (b: Chess, color: Color) => {
   const k = kingOf(b, color);
   return Math.max(Math.abs(file(k) - 3.5), Math.abs(rank(k) - 3.5));
 };
-/** Units that are neither pawn nor king, used to separate an endgame from a middlegame. */
-export const pieceCount = (b: Chess) => units(b).filter((u) => u.type !== "p" && u.type !== "k").length;

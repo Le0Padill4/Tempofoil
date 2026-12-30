@@ -167,21 +167,3 @@ export function personalExercise(game: GameRecord, ply: number, engine?: EngineE
     },
   };
 }
-/** Same concept in another position, never the source position itself. */
-export function transferCandidates(
-  source: EducationalExercise,
-  pool: readonly EducationalExercise[],
-  count = 3,
-) {
-  const key = positionKey(source.fen);
-  return pool
-    .filter((e) => positionKey(e.fen) !== key && e.conceptIds.some((c) => source.conceptIds.includes(c)))
-    .map((e) => ({
-      e,
-      shared: e.conceptIds.filter((c) => source.conceptIds.includes(c)).length,
-      gap: Math.abs(e.difficulty - source.difficulty),
-    }))
-    .sort((l, r) => r.shared - l.shared || l.gap - r.gap || l.e.id.localeCompare(r.e.id))
-    .slice(0, count)
-    .map(({ e }) => ({ ...e, kind: "transfer" as const }));
-}

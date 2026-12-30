@@ -1,6 +1,6 @@
 import { Chess, type Color, DEFAULT_POSITION, type Move } from "chess.js";
 import { positionKey } from "../eco.ts";
-import { replayLine } from "./board.ts";
+import { legalMove, replayLine } from "./board.ts";
 import { type Text, text, unique } from "./contracts.ts";
 import { type EducationalExercise, stableId } from "./exercise.ts";
 import { movePoints } from "./explain.ts";
@@ -269,12 +269,12 @@ export function repertoireExercises(
   color: Color,
   fen: string,
   name?: Text,
+  graph: RepertoireGraph = repertoireGraph(lines, color),
 ): EducationalExercise[] {
-  const graph = repertoireGraph(lines, color);
   const n = graph.nodes.get(positionKey(fen));
   if (n?.turn !== color || !n.edges.length) return [];
   const solutions = n.edges.map((e) => e.san);
-  const m = new Chess(n.fen).moves({ verbose: true }).find((x) => x.san === solutions[0]);
+  const m = legalMove(n.fen, solutions[0]);
   if (!m) return [];
   return [
     {

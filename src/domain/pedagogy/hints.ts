@@ -116,7 +116,8 @@ function target(m: Move): { text: Text; squares: Square[] } {
         `The ${nouns[role].en} has something to capture. Compare what it can take.`,
         `${upper(el(role))} tiene algo que capturar. Compara lo que puede tomar.`,
       ),
-      squares: [m.isEnPassant() ? m.from : m.to],
+      // The square itself is the answer.
+      squares: [],
     };
   const hits = units(after)
     .filter((u) => u.color === them && after.attackers(u.square, m.color).includes(m.to))
@@ -175,6 +176,9 @@ export function leaksMove(t: Text, m: Move) {
   );
 }
 
+/** Number of solver moves that can have their own hints. */
+export const hintSteps = (e: EducationalExercise) =>
+  e.answer.type === "move" ? Math.ceil((e.answer.line ?? e.answer.solutions.slice(0, 1)).length / 2) : 1;
 /** One level at a time. The result never contains text from a later level. */
 export function hintFor(e: EducationalExercise, level: HintLevel, step = 0): EducationalHint {
   const a = e.answer;
@@ -236,7 +240,25 @@ export function hintFor(e: EducationalExercise, level: HintLevel, step = 0): Edu
         squares: [],
         arrows: [],
       };
-    const drop = wrong[(level - 2) % wrong.length];
+    // Two options always stay open. Otherwise the hint would be the answer.
+    const drop = wrong.slice(0, wrong.length - 1)[level - 2];
+    if (!drop)
+      return {
+        level,
+        kind: level === 2 ? "piece" : "target",
+        text:
+          level === 2
+            ? text(
+                "Take one option at a time and look on the board for the fact that would make it false.",
+                "Toma las opciones de una en una y busca en el tablero el dato que la haría falsa.",
+              )
+            : text(
+                "Say what the remaining options disagree about. Then check only that on the board.",
+                "Di en qué se contradicen las opciones que quedan. Después comprueba solo eso en el tablero.",
+              ),
+        squares: [],
+        arrows: [],
+      };
     return {
       level,
       kind: level === 2 ? "piece" : "target",

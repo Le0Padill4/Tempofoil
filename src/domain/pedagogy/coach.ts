@@ -25,6 +25,7 @@ import {
   type Text,
   text,
   unique,
+  usableEngine,
 } from "./contracts.ts";
 import { explainLegalMove, movePoints } from "./explain.ts";
 import type { LevelProfile } from "./level.ts";
@@ -798,7 +799,8 @@ function simplerAnswer(c: CoachContext): Draft {
 }
 
 /** Deterministic answer. It never needs a network, a subscription or an engine. */
-export function coachAnswer(intent: CoachIntent, c: CoachContext): CoachAnswer {
+export function coachAnswer(intent: CoachIntent, context: CoachContext): CoachAnswer {
+  const c = { ...context, engine: usableEngine(context.engine, context.fen) };
   const b = new Chess(c.fen);
   if (b.isGameOver() && !["lost-material", "simpler"].includes(intent)) {
     const over = b.isCheckmate()

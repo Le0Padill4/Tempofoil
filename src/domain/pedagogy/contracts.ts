@@ -2,7 +2,6 @@ import type { Color, PieceSymbol, Square } from "chess.js";
 import type { Lang, Text } from "../courses.ts";
 
 export type { Lang, Text };
-export const learningEngineVersion = "1.0.0";
 
 /** Drawing instruction for the existing board. It carries no text of its own. */
 export type ArrowRole = "idea" | "threat" | "defense" | "reply" | "line";
@@ -91,9 +90,6 @@ export type { Square };
 
 /** Evidence quality shown to the learner instead of a false decimal precision. */
 export type Confidence = "exact" | "supported" | "tentative" | "none";
-export function confidenceOf(value: number): Confidence {
-  return value >= 0.99 ? "exact" : value >= 0.7 ? "supported" : value > 0 ? "tentative" : "none";
-}
 export const text = (en: string, es: string): Text => ({ en, es });
 export const joinText = (parts: (Text | undefined)[], separator = " "): Text => {
   const present = parts.filter((p): p is Text => !!p);
@@ -103,3 +99,9 @@ export const joinText = (parts: (Text | undefined)[], separator = " "): Text => 
   };
 };
 export const unique = <T>(items: Iterable<T>): T[] => [...new Set(items)];
+
+/** Searches below this depth never support a judgement. */
+export const minEngineDepth = 8;
+/** The search if it belongs to this exact position and is deep enough. Evidence is never borrowed. */
+export const usableEngine = (engine: EngineEvidence | undefined, fen: string) =>
+  engine?.fen === fen && engine.depth >= minEngineDepth && engine.lines?.length ? engine : undefined;

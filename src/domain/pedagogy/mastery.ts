@@ -119,7 +119,7 @@ export function conceptMastery(
     positions,
     delayedRecalls,
     stabilityDays: Math.floor(longest / 86400000),
-    score: (good.length + helped.length * 0.25 + 1) / (n + 2),
+    score: (good.length + helped.filter((e) => e.attempt === 1).length * 0.25 + 1) / (n + 2),
     confidence: n >= 12 ? "supported" : n ? "tentative" : "none",
     lastAt: list.at(-1)?.at,
   };
@@ -134,10 +134,11 @@ export const secure = (m: ConceptMastery | undefined) =>
 /** XP for one event given the earlier history. A retry, a hint or a second clean try the same day earns nothing. */
 export function creditedXp(event: LearningEvent, history: readonly LearningEvent[]) {
   if (!clean(event) || event.context === "game") return 0;
+  const index = history.indexOf(event);
   const recent = history.some(
-    (e) =>
+    (e, i) =>
       e.itemId === event.itemId &&
-      e.at < event.at &&
+      (e.at < event.at || (e.at === event.at && i < index)) &&
       e.context !== "view" &&
       event.at - e.at < masteryPolicy.retentionMs,
   );

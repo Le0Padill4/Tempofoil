@@ -122,6 +122,8 @@ export const detectors: readonly Detector[] = [
       if (forced(c) || c.before.inCheck()) return;
       const them = other(c.move.color);
       const reply = matingMoves(c.after)[0];
+      // Cheap checks first: most moves of a game stop here.
+      if (!reply && (c.loss ?? 0) < detectionPolicy.mistake) return;
       const danger = threats(c.move.before, them);
       if (reply) {
         const avoidable = c.before
@@ -145,7 +147,6 @@ export const detectors: readonly Detector[] = [
           ],
         };
       }
-      if ((c.loss ?? 0) < detectionPolicy.mistake) return;
       const same = danger.find(
         (t) =>
           t.gain >= 3 &&
@@ -169,6 +170,7 @@ export const detectors: readonly Detector[] = [
     pattern: "hanging-piece",
     conceptId: "piece-safety",
     run(c) {
+      if (c.loss === undefined ? !c.next?.captured : c.loss < detectionPolicy.mistake) return;
       if (forced(c) || engineAgrees(c)) return;
       const already = new Set(vulnerable(c.before, c.move.color).map((u) => u.square));
       const lost = vulnerable(c.after, c.move.color).find(
@@ -199,7 +201,6 @@ export const detectors: readonly Detector[] = [
           ),
         };
       }
-      if (c.loss < detectionPolicy.mistake) return;
       return {
         confidence: taken ? 0.95 : 0.88,
         squares: [lost.square, lost.by],
@@ -456,8 +457,19 @@ export const detectors: readonly Detector[] = [
   },
 ];
 
+const cache = new WeakMap<GameRecord, { key: string; findings: Finding[] }>();
 /** All supported findings of one game for the player's side, one per ply and pattern. */
 export function detectInGame(game: GameRecord, minimum: number = detectionPolicy.report): Finding[] {
+  // Scanning a game is slow, and the profile, the plan and the coach ask for the same one.
+  const key = JSON.stringify([game.id, game.color, game.fen, game.moves, game.evidence]);
+  let known = cache.get(game);
+  if (known?.key !== key) {
+    known = { key, findings: scanGame(game) };
+    cache.set(game, known);
+  }
+  return known.findings.filter((f) => f.confidence >= minimum);
+}
+function scanGame(game: GameRecord): Finding[] {
   const moves = replayLine(game.fen, game.moves);
   if (!moves) return [];
   const info = new Map(game.evidence?.map((e) => [e.ply, e]));
@@ -479,7 +491,7 @@ export function detectInGame(game: GameRecord, minimum: number = detectionPolicy
     };
     for (const d of detectors) {
       const hit = d.run(c);
-      if (!hit || hit.confidence < minimum) continue;
+      if (!hit) continue;
       out.push({
         pattern: d.pattern,
         gameId: game.id,

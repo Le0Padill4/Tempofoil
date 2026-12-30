@@ -1,6 +1,6 @@
 import { Chess, type Move, type Square } from "chess.js";
-import { equivalent, expectedLoss } from "../classification.ts";
-import { kingOf, legalMove, matingMoves, replayLine } from "./board.ts";
+import { equivalent, expectedLoss, expectedScore } from "../classification.ts";
+import { kingOf, legalMove, materialBalance, matingMoves, replayLine } from "./board.ts";
 import {
   type ChessEvidence,
   type EducationalArrow,
@@ -8,9 +8,11 @@ import {
   type EngineEvidence,
   joinText,
   type MoveClass,
+  minEngineDepth,
   type Soundness,
   type Text,
   text,
+  usableEngine,
 } from "./contracts.ts";
 import { explainLegalMove, movePoints } from "./explain.ts";
 import type { LevelProfile } from "./level.ts";
@@ -18,7 +20,13 @@ import { lineMotifs } from "./motifs.ts";
 import { localized, nouns } from "./words.ts";
 
 /** Same thresholds as `ordinary` in classification.ts, kept in one place for this engine. */
-export const lossPolicy = { equal: 0.02, sound: 0.05, inaccurate: 0.1, mistake: 0.2, minDepth: 8 } as const;
+export const lossPolicy = {
+  equal: 0.02,
+  sound: 0.05,
+  inaccurate: 0.1,
+  mistake: 0.2,
+  minDepth: minEngineDepth,
+} as const;
 
 export type LearningObjective = {
   /** What the student should achieve, phrased without the move. */
@@ -87,6 +95,8 @@ type Verdict = {
   refutation?: Move[];
   missedMate: boolean;
   allowsMate?: Move;
+  /** The position was already lost before the move, by the engine's score. */
+  hopeless?: boolean;
 };
 /** The objective question. Never consults the learning objective. */
 export function judge(m: Move, input: Pick<StudentMove, "engine" | "playedLine" | "book">): Verdict {
@@ -124,8 +134,8 @@ export function judge(m: Move, input: Pick<StudentMove, "engine" | "playedLine" 
       allowsMate: reply,
     };
   }
-  const { engine } = input;
-  const best = engine?.fen === m.before && engine.depth >= lossPolicy.minDepth ? engine.lines[0] : undefined;
+  const engine = usableEngine(input.engine, m.before);
+  const best = engine?.lines[0];
   const played =
     engine?.lines.find((l) => l.san === m.san) ??
     (input.playedLine?.san === m.san ? input.playedLine : undefined);
@@ -147,8 +157,17 @@ export function judge(m: Move, input: Pick<StudentMove, "engine" | "playedLine" 
       confidence: Math.min(0.95, 0.6 + engine.depth / 50),
       refutation: replayLine(m.after, played.pv.slice(1, 6)),
       missedMate,
+      hopeless: expectedScore(best, m.color) < 0.1,
     };
   }
+  // The draw is a fact. A decisive material lead is enough to call it a mistake without a search.
+  if (after.isStalemate() && materialBalance(before, m.color) >= 5)
+    return {
+      soundness: "bad",
+      evidence: [...evidence, { source: "board", fact: "stalemate", fen: m.before, line: [m.san] }],
+      confidence: 0.9,
+      missedMate,
+    };
   if (input.book?.known) {
     evidence.push({
       source: "catalog",
@@ -187,14 +206,10 @@ export function evaluateStudentMove(input: StudentMove): EducationalMoveFeedback
   const verdict = judge(m, input);
   const at = objective.solutions.indexOf(m.san);
   const mateGoal = objective.solutions.some((s) => s.endsWith("#"));
-  const best = input.engine?.lines[0];
-  const played = input.engine?.lines.find((l) => l.san === m.san);
-  const engineEqual =
-    !!objective.acceptEquivalent &&
-    !!best &&
-    !!played &&
-    (input.engine?.depth ?? 0) >= lossPolicy.minDepth &&
-    equivalent(best, played, m.color);
+  const engine = usableEngine(input.engine, input.fen);
+  const best = engine?.lines[0];
+  const played = engine?.lines.find((l) => l.san === m.san);
+  const engineEqual = !!objective.acceptEquivalent && !!best && !!played && equivalent(best, played, m.color);
   const satisfies = at >= 0 || (mateGoal && m.san.endsWith("#")) || engineEqual;
   const only = new Chess(input.fen).moves().length === 1;
   const clean = !input.priorAttempts && !input.hintLevel;
@@ -210,12 +225,19 @@ export function evaluateStudentMove(input: StudentMove): EducationalMoveFeedback
   };
   if (satisfies) {
     const e = explainLegalMove(m, level, undefined, at >= 0 ? objective.explanation : undefined);
+    const cost =
+      verdict.soundness === "bad"
+        ? text(
+            "It meets the objective, but the analysis finds something clearly better here.",
+            "Cumple el objetivo, pero el análisis encuentra aquí algo claramente mejor.",
+          )
+        : undefined;
     return {
       ...common,
       classification: only ? "forced" : at === 0 || m.san.endsWith("#") ? "intended" : "equivalent",
       conceptIds: [...new Set([...objective.conceptIds, ...e.conceptIds])],
-      shortExplanation: e.short,
-      detailedExplanation: e.detailed,
+      shortExplanation: joinText([e.short, cost]),
+      detailedExplanation: joinText([e.detailed, cost]),
       relevantSquares: e.squares,
       arrows: e.arrows,
       evidence: [...verdict.evidence, ...e.evidence],
@@ -238,6 +260,19 @@ export function evaluateStudentMove(input: StudentMove): EducationalMoveFeedback
     short = text(
       `After ${m.san} your opponent has mate with ${verdict.allowsMate.san}.`,
       `Tras ${m.san} tu rival da mate con ${verdict.allowsMate.san}.`,
+    );
+  } else if (new Chess(m.after).isStalemate()) {
+    classification =
+      verdict.soundness === "bad"
+        ? "blunder"
+        : verdict.soundness === "inaccurate"
+          ? "inaccuracy"
+          : verdict.soundness === "sound"
+            ? "playable"
+            : "insufficient-evidence";
+    short = text(
+      `After ${m.san} your opponent has no legal move and is not in check. It is stalemate, so the game is a draw.`,
+      `Tras ${m.san} tu rival no tiene jugadas legales y no está en jaque. Es ahogado, así que la partida es tablas.`,
     );
   } else if (verdict.missedMate) {
     classification = "missed-opportunity";
@@ -266,10 +301,15 @@ export function evaluateStudentMove(input: StudentMove): EducationalMoveFeedback
           point?.text,
         ])
       : text("The engine finds a clear improvement here.", "El motor encuentra aquí una mejora clara.");
-    if (line.length > 1)
+    // The student's own later moves may repeat the solution. The line stops before it.
+    const bare = (san: string) => san.replace(/[+#]/g, "");
+    const solved = objective.solutions.map(bare);
+    const reveal = line.findIndex((x) => x.color === m.color && solved.includes(bare(x.san)));
+    const shown = (reveal < 0 ? line : line.slice(0, reveal)).map((x) => x.san);
+    if (shown.length > 1)
       detail = text(
-        `Follow the line ${line.map((x) => x.san).join(" ")} and compare the material at the end.`,
-        `Sigue la línea ${line.map((x) => x.san).join(" ")} y compara el material al final.`,
+        `Follow the line ${shown.join(" ")} and compare the material at the end.`,
+        `Sigue la línea ${shown.join(" ")} y compara el material al final.`,
       );
   } else if (input.repertoire?.length && !input.repertoire.includes(m.san)) {
     classification = "repertoire-deviation";
@@ -294,7 +334,12 @@ export function evaluateStudentMove(input: StudentMove): EducationalMoveFeedback
         : text(`That enters another opening: ${name.en}.`, `Con eso entras en otra apertura: ${name.es}.`);
   } else if (verdict.soundness === "sound" || objective.alternatives?.includes(m.san)) {
     classification = "playable";
-    short = text("It is a sound move.", "Es una jugada correcta.");
+    short = verdict.hopeless
+      ? text(
+          "It does not change the result. The position was already very difficult.",
+          "No cambia el resultado. La posición ya era muy difícil.",
+        )
+      : text("It is a sound move.", "Es una jugada correcta.");
   } else {
     classification = "insufficient-evidence";
     short = text(

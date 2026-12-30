@@ -7,8 +7,8 @@ import {
   detectMistakePatterns,
   type GameRecord,
   type MistakePattern,
-  mistakePatterns,
   type MoveEvidence,
+  mistakePatterns,
 } from "../../src/domain/pedagogy/mistakes";
 import { prepareAgainst } from "../../src/domain/pedagogy/opponent";
 import { personalExercise } from "../../src/domain/pedagogy/personal";

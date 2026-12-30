@@ -16,7 +16,6 @@ export const units = (b: Chess): Unit[] =>
 export const kingOf = (b: Chess, c: Color) => b.findPiece({ type: "k", color: c })[0];
 /** Rank counted from the owner's side, 0 to 7. */
 export const advance = (s: Square, c: Color) => (c === "w" ? rank(s) : 7 - rank(s));
-export const darkSquare = (s: Square) => (file(s) + rank(s)) % 2 === 0;
 
 /** Attack map of the unit standing on `from`. Geometric, so a pinned piece still attacks. */
 export function attacksFrom(b: Chess, from: Square, color: Color) {
@@ -177,11 +176,16 @@ export function mobility(b: Chess, s: Square) {
   return board ? board.moves({ square: s }).length : 0;
 }
 export function legalMove(fen: string, move: string) {
-  const b = new Chess(fen);
+  // chess.js accepts "--" as a null move. It is never a move a player can make.
+  if (typeof move !== "string" || move === "--") return;
   try {
+    const b = new Chess(fen);
     if (/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move))
       return b.move({ from: move.slice(0, 2), to: move.slice(2, 4), promotion: move[4] });
-    return b.move(move, { strict: true });
+    return b.move(
+      move.replace(/^0-0(-0)?/, (c) => c.replaceAll("0", "O")),
+      { strict: true },
+    );
   } catch {
     return;
   }
@@ -200,8 +204,9 @@ export function replayLine(fen: string, line: readonly string[]) {
 }
 export function validFen(fen: string) {
   try {
-    new Chess(fen);
-    return true;
+    const b = new Chess(fen);
+    // The side that just moved cannot have left its king attacked. This also rejects adjacent kings.
+    return !b.isAttacked(kingOf(b, other(b.turn())), b.turn());
   } catch {
     return false;
   }

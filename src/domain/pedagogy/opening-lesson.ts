@@ -221,7 +221,10 @@ export type OpeningQuestion = {
   lineId: string;
 };
 /** Recognition questions. The three wrong names come from other families of the same pool. */
-export function recognitionExercises(rows: readonly OpeningQuestion[]): EducationalExercise[] {
+export function recognitionExercises(
+  rows: readonly OpeningQuestion[],
+  question = text("Which opening is this?", "¿Qué apertura es esta?"),
+): EducationalExercise[] {
   const families = unique(rows.map((r) => r.family)).sort();
   const es = new Map(rows.map((r) => [r.family, r.familyEs]));
   if (families.length < 4) return [];
@@ -236,7 +239,7 @@ export function recognitionExercises(rows: readonly OpeningQuestion[]): Educatio
       kind: "choice",
       fen: r.fen,
       orientation: "w",
-      objective: text("Which opening is this?", "¿Qué apertura es esta?"),
+      objective: question,
       conceptIds: ["opening-move-order"],
       answer: {
         type: "choice",

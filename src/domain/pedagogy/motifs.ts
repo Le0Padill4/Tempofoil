@@ -7,7 +7,6 @@ import {
   exchange,
   file,
   kingOf,
-  legalMove,
   matingMoves,
   other,
   passTurn,
@@ -334,32 +333,3 @@ export function threatChange(m: Move) {
     remaining: theirs,
   };
 }
-/** Exhaustive proof of mate in `n` for the side to move. Intended for n up to 3. */
-export function forcedMate(fen: string, n: number): string[] {
-  const b = new Chess(fen);
-  const winning: string[] = [];
-  for (const m of b.moves({ verbose: true })) {
-    if (m.san.endsWith("#")) winning.push(m.san);
-    else if (n > 1) {
-      const next = new Chess(m.after);
-      const replies = next.moves({ verbose: true });
-      if (replies.length && replies.every((r) => mateExists(r.after, n - 1))) winning.push(m.san);
-    }
-  }
-  return winning;
-}
-function mateExists(fen: string, n: number): boolean {
-  const b = new Chess(fen);
-  const moves = b.moves({ verbose: true });
-  if (moves.some((m) => m.san.endsWith("#"))) return true;
-  if (n <= 1) return false;
-  return moves.some((m) => {
-    const next = new Chess(m.after);
-    const replies = next.moves({ verbose: true });
-    return replies.length > 0 && replies.every((r) => mateExists(r.after, n - 1));
-  });
-}
-export const motifOf = (fen: string, san: string) => {
-  const m = legalMove(fen, san);
-  return m ? moveMotifs(m) : [];
-};

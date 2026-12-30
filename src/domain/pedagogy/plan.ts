@@ -143,6 +143,7 @@ export function weeklyReport(
   themes: readonly RecurringTheme[] = [],
   next: readonly LessonRecommendation[] = [],
   concepts: readonly Concept[] = [],
+  utcOffsetMinutes = 0,
 ): WeeklyReport {
   const from = now - week;
   const between = (a: number, b: number) =>
@@ -197,7 +198,7 @@ export function weeklyReport(
     from,
     to: now,
     activity: {
-      days: unique(list.map((e) => new Date(e.at).toDateString())).length,
+      days: unique(list.map((e) => Math.floor((e.at + utcOffsetMinutes * 60000) / 86400000))).length,
       answers: n,
       cleanFirstTries: good,
       assisted: list.filter((e) => e.hintLevel > 0).length,

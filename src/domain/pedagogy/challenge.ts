@@ -395,7 +395,12 @@ export type ItemResult = {
 };
 
 /** Check one attempt against the server key. Never reads a client-side score or a "correct" flag. */
-export function verifyAttempt(exercise: EducationalExercise, attempt: ItemSubmission["attempts"][number]) {
+export function verifyAttempt(exercise: EducationalExercise, sent: ItemSubmission["attempts"][number]) {
+  const attempt = {
+    moves: Array.isArray(sent?.moves) ? sent.moves : [],
+    squares: Array.isArray(sent?.squares) ? sent.squares : [],
+    option: sent?.option,
+  };
   const a = exercise.answer;
   if (a.type !== "move") {
     const input: AnswerInput = { squares: attempt.squares, option: attempt.option };
@@ -404,7 +409,7 @@ export function verifyAttempt(exercise: EducationalExercise, attempt: ItemSubmis
   }
   const total = a.line ? Math.ceil(a.line.length / 2) : 1;
   let step = 0;
-  for (const move of (attempt.moves ?? []).slice(0, total)) {
+  for (const move of attempt.moves.slice(0, total)) {
     const r = checkAnswer(exercise, { move }, step);
     if (!r.correct) break;
     step = r.step;
@@ -435,7 +440,7 @@ export function scoreChallenge(
   const policy = rules.scoring;
   const limit = rules.secondsPerItem * 1000;
   const items = key.exercises.map(({ itemId, exercise }): ItemResult => {
-    const sent = submissions.find((s) => s.itemId === itemId);
+    const sent = submissions.find((s) => s?.itemId === itemId);
     const empty = {
       itemId,
       solved: false,
@@ -447,14 +452,16 @@ export function scoreChallenge(
       points: 0,
     };
     if (!sent) return empty;
-    const elapsed = Number.isFinite(sent.elapsedMs) ? Math.max(0, Math.round(sent.elapsedMs)) : limit;
+    // A missing or impossible time counts as the whole limit, so it can never help.
+    const elapsed =
+      Number.isFinite(sent.elapsedMs) && sent.elapsedMs >= 0 ? Math.round(sent.elapsedMs) : limit;
     const hintLevel = Math.min(4, Math.max(0, Math.trunc(Number(sent.hintLevel) || 0)));
     const late = elapsed > limit;
     let wrong = 0,
       steps = 0,
       total = 1,
       solved = false;
-    for (const attempt of sent.attempts.slice(0, rules.attempts)) {
+    for (const attempt of (Array.isArray(sent.attempts) ? sent.attempts : []).slice(0, rules.attempts)) {
       const r = verifyAttempt(exercise, attempt);
       total = r.total;
       steps = Math.max(steps, r.steps);
