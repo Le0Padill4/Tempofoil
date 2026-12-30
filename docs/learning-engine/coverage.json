@@ -1,0 +1,75 @@
+{
+  "openings": {
+    "lines": 3865,
+    "prefixes": 8801,
+    "families": 149,
+    "profiledFamilies": 149,
+    "agent-authored": 1120,
+    "rule-based": 7681,
+    "missing": 0,
+    "human-reviewed": 0,
+    "uncertain": 82,
+    "engineSupported": 8719,
+    "positions": 7983,
+    "profiles": 155,
+    "coreProfiles": 33
+  },
+  "concepts": {
+    "defined": 80,
+    "written": 80
+  },
+  "academy": {
+    "modules": {
+      "fundamentals": {
+        "lessons": 13,
+        "exercises": 86
+      },
+      "tactics": {
+        "lessons": 16,
+        "exercises": 100
+      },
+      "endgames": {
+        "lessons": 15,
+        "exercises": 90
+      },
+      "positional": {
+        "lessons": 14,
+        "exercises": 70
+      },
+      "structures": {
+        "lessons": 12,
+        "exercises": 61
+      },
+      "sacrifices": {
+        "lessons": 7,
+        "exercises": 42
+      },
+      "calculation": {
+        "lessons": 9,
+        "exercises": 57
+      },
+      "visualization": {
+        "lessons": 8,
+        "exercises": 50
+      }
+    },
+    "lessons": 94,
+    "exercises": 556,
+    "workedExamples": 250,
+    "uniquePositions": 545,
+    "byStage": {
+      "assessment": 101,
+      "guided": 125,
+      "independent": 235,
+      "transfer": 95
+    },
+    "byVerification": {
+      "editorial": 96,
+      "engine": 292,
+      "mate": 20,
+      "rule": 28,
+      "tablebase": 120
+    }
+  },
+  "humanReviewed": 0
+}
