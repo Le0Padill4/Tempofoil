@@ -1,5 +1,11 @@
 # Cambios de Tempofoil
 
+## 2.2.0 · Elo estimado por partida
+
+- Hoy y Mis partidas muestran tu estimación. Resumen compara ambos bandos, indica cuántas decisiones cuentan y, con suficiente historial, muestra tu media reciente.
+- Una partida con análisis rápido se puede ampliar desde el resumen. Si faltan decisiones fiables, la app explica el motivo. Puedes completar el ritmo cuando el PGN lo omite.
+- El cálculo local usa cuatro referencias de ritmo y aprovecha los relojes fiables cuando aportan información. Deja intactos el perfil, el informe y los repasos. [Metodología](docs/elo/README.md) · [Validación y límites](docs/elo/validacion.md).
+
 ## 2.1.0 · Análisis personal y entrenador interactivo
 
 Entrega conjunta de dos hitos en una sola actualización. [Guía de uso](docs/v2/README.md) · [Compatibilidad](docs/v2/migration.md) · [Capturas](docs/v2/visual.md)

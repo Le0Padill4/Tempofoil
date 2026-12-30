@@ -2,7 +2,7 @@
   "name": "tempofoil",
   "private": true,
   "type": "module",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "engines": {
     "node": ">=24"
   },
@@ -28,7 +28,8 @@
     "study:generate": "node scripts/human-sample.mjs --check && node scripts/curriculum/catalog.mjs --inventory && node scripts/curriculum/extend.mjs && node scripts/curriculum/package.mjs && node scripts/curriculum/report.mjs",
     "study:interactive": "node scripts/interactive-audit.mjs",
     "study:check": "node scripts/human-sample.mjs --check && node scripts/curriculum/package.mjs --check && node scripts/curriculum/report.mjs --check && node scripts/personal-audit.mjs",
-    "study:performance": "node scripts/personal-performance.mjs"
+    "study:performance": "node scripts/personal-performance.mjs",
+    "rating:validate": "node scripts/game-rating/validate.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "6.0.0",

@@ -2,7 +2,7 @@
 // It tests predicting a recorded Lichess rating, not a hidden game performance.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { zstdDecompressSync } from "node:zlib";
+import { records } from "./game-rating/archives.mjs";
 import { writeFileSync } from "node:fs";
 import { createServer } from "vite";
 
@@ -15,22 +15,6 @@ const { controlGroup } = await server.ssrLoadModule("/src/domain/insights.ts");
 const bytes = 32 * 1024 * 1024;
 const sources = [];
 const used = new Set();
-function* records(input) {
-  // Lichess uses a size-prefixed independent zstd frame. A final incomplete
-  // frame or truncated game is never consumed.
-  let carry = "";
-  for (let i = 0; i + 12 < input.length; ) {
-    assert.equal(input.readUInt32LE(i), 0x184d2a50);
-    const end = i + 12 + input.readUInt32LE(i + 8);
-    if (end > input.length) break;
-    const text =
-      carry + zstdDecompressSync(input.subarray(i + 12, end), { maxOutputLength: 33554432 }).toString();
-    const games = text.split(/\n(?=\[Event ")/);
-    carry = games.pop();
-    yield* games;
-    i = end;
-  }
-}
 function chance(v) {
   if (v.startsWith("#")) return v.startsWith("#-") ? 0 : 1;
   return 1 / (1 + Math.exp(-0.368208 * Number(v)));

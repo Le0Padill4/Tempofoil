@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCheck, ExternalLink, SlidersHorizontal } from "lucide-react";
 import { gamePace } from "./GameFacts";
+import { RatingLine } from "./GameRating";
 import { useState } from "react";
 import type { Game } from "../domain/game";
 import type { Lang } from "../domain/courses";
@@ -221,11 +222,12 @@ export function GameHistory({
                     : reportStage(report) === "preliminary"
                       ? t("Preliminary", "Preliminar")
                       : reportStage(report) === "insufficient"
-                        ? t("Insufficient evidence", "Evidencia insuficiente")
+                        ? t("Partial verification", "Verificación parcial")
                         : t("Analyzed", "Analizada")}
                   {measured != null && " · " + t("Your accuracy", "Tu precisión") + " " + measured + "%"}
                   {!!serious && " · " + t("Critical mistakes", "Errores críticos") + " " + serious}
                 </span>
+                <RatingLine game={g} analysis={report} lang={lang} />
                 <small className="muted">
                   {source[g.provider]} ·{" "}
                   {g.date

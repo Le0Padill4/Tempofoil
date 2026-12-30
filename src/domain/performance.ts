@@ -3,7 +3,7 @@ import { graded } from "./accuracy";
 import { expectedLoss, expectedScore } from "./classification";
 import { player, type Game } from "./game";
 import { controlGroup, sampleTime } from "./insights";
-import { decisionClock } from "./learner-patterns";
+import { decisionClock } from "./decision-clock";
 import { postMoveSeconds } from "./pgn";
 
 export const PERFORMANCE_VERSION = "tempofoil-relative/1";
@@ -62,6 +62,36 @@ export type PerformanceResult = {
   usual?: number;
 };
 
+// One identity, platform, pace and analysis generation, strictly before this game.
+export function comparableGames(game: Game, analysis: Analysis, history: PersonalReports, group = pace) {
+  const at = sampleTime(game),
+    actor = player(game),
+    speed = group(game);
+  if (
+    !at ||
+    game.confidence === "conflict" ||
+    !actor ||
+    speed === "?" ||
+    (game.provider === "pgn" && ["?", "white", "black", "anonymous", "guest"].includes(actor))
+  )
+    return [];
+  return history.games
+    .filter(
+      (g) =>
+        g.id !== game.id &&
+        g.provider === game.provider &&
+        player(g) === actor &&
+        !g.bot &&
+        g.confidence !== "conflict" &&
+        group(g) === speed &&
+        sampleTime(g) > 0 &&
+        sampleTime(g) < at &&
+        history.analyses[g.id]?.engine === analysis.engine &&
+        history.analyses[g.id]?.classifier === analysis.classifier,
+    )
+    .sort((a, b) => sampleTime(b) - sampleTime(a) || a.id.localeCompare(b.id));
+}
+
 // The unit is expected points lost per 100, not an estimate in rating units.
 // No dependence on the game's result, rating change, or learning level.
 export function relativePerformance(
@@ -101,21 +131,7 @@ export function relativePerformance(
   const actor = player(game);
   if (!actor || (game.provider === "pgn" && ["?", "white", "black", "anonymous", "guest"].includes(actor)))
     return skip("unknown");
-  const previous = history.games
-    .filter(
-      (g) =>
-        g.id !== game.id &&
-        g.provider === game.provider &&
-        player(g) === actor &&
-        !g.bot &&
-        g.confidence !== "conflict" &&
-        pace(g) === speed &&
-        sampleTime(g) > 0 &&
-        sampleTime(g) < at &&
-        history.analyses[g.id]?.engine === analysis.engine &&
-        history.analyses[g.id]?.classifier === analysis.classifier,
-    )
-    .sort((a, b) => sampleTime(b) - sampleTime(a) || a.id.localeCompare(b.id));
+  const previous = comparableGames(game, analysis, history);
   const byContext = new Map<string, number[]>();
   const seen = new Set<string>();
   for (const past of previous) {

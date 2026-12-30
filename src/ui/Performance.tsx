@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { relativePerformance, type PersonalReports } from "../domain/performance";
+import { RatingLine, speedLabel } from "./GameRating";
 import type { Analysis } from "../domain/analysis";
 import type { Game } from "../domain/game";
 import type { Lang } from "../domain/courses";
@@ -29,18 +30,16 @@ export function Performance({ game, analysis, history, lang, compact }: Props) {
   }[result.status];
   if (compact)
     return (
-      <span className="tf-relative-compact">
-        {t("Rendimiento", "Performance")} · {label}
-      </span>
+      <>
+        <RatingLine game={game} analysis={analysis} lang={lang} />
+        {result.loss !== undefined && (
+          <span className="tf-relative-compact">
+            {t("Rendimiento", "Performance")} · {label}
+          </span>
+        )}
+      </>
     );
-  const speed = {
-    bullet: t("Bala", "Bullet"),
-    blitz: "Blitz",
-    rapid: t("Rápida", "Rapid"),
-    classical: t("Clásica", "Classical"),
-    daily: t("Diaria", "Daily"),
-    "?": "",
-  }[result.speed];
+  const speed = speedLabel(result.speed, lang);
   const recorded = game.color === "w" ? game.whiteRating : game.blackRating;
   const number = (value: number) =>
     value.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -90,6 +89,11 @@ export function Performance({ game, analysis, history, lang, compact }: Props) {
         {!!recorded && (
           <p>
             {t("Rating registrado en la partida", "Recorded game rating")} · {recorded}
+            {game.provider === "chess.com"
+              ? " · Chess.com"
+              : game.provider === "lichess"
+                ? " · Lichess"
+                : " · PGN"}
           </p>
         )}
         {history?.elo && history.ratingKnown !== false && (
@@ -113,8 +117,8 @@ export function Performance({ game, analysis, history, lang, compact }: Props) {
         )}
         <small>
           {t(
-            "Faltan datos validados para convertir este rendimiento a Elo. Tu rating se mantiene intacto.",
-            "There is no validated conversion to Elo. Your rating stays unchanged.",
+            "Esta comparación usa tu historial personal. El Elo estimado usa una referencia externa de Lichess.",
+            "This comparison uses your personal history. Estimated Elo uses a separate Lichess reference.",
           )}
         </small>
       </details>

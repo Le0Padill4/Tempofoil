@@ -57,6 +57,8 @@ export const gameSchema = perspectiveSchema.extend({
   // Only manual PGN choices opt in. Earlier libraries follow the active
   // public account, preserving their original profile-switch behaviour.
   localSide: z.enum(["w", "b"]).optional(),
+  // A study setting for PGNs missing TimeControl, never provider metadata.
+  ratingPace: z.enum(["bullet", "blitz", "rapid", "classical"]).optional(),
   // Additional views only. RC1's top-level fields remain the active view.
   perspectives: z.array(perspectiveSchema).max(5).optional(),
 });

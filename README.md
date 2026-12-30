@@ -2,7 +2,9 @@
 
 [Abrir Tempofoil](https://tempofoil.vercel.app/) · [Mis partidas](https://tempofoil.vercel.app/#games) · [Actualizar la app instalada](https://tempofoil.vercel.app/#settings)
 
-[Novedades de Tempofoil 2.1.0](docs/v2/README.md) · [Pruebas](docs/v2/validation.md) · [Cómo actualizar](docs/v2/migration.md) · [Antes y después](docs/v2/visual.md)
+[Elo por partida en Tempofoil 2.2.0](docs/elo/README.md) · [Validación de la estimación](docs/elo/validacion.md)
+
+[Edición 2.1.0](docs/v2/README.md) · [Pruebas](docs/v2/validation.md) · [Cómo actualizar](docs/v2/migration.md) · [Antes y después](docs/v2/visual.md)
 
 Aprende una apertura desde la primera jugada, practica contra distintas respuestas y revisa tus partidas terminadas. Puedes hacerlo como invitado en español e inglés. El análisis y las explicaciones se ejecutan en el dispositivo sin servicios de IA de pago.
 
@@ -15,10 +17,11 @@ Aprende una apertura desde la primera jugada, practica contra distintas respuest
 - **Hoy** abre la última partida disponible y propone un plan de 5, 10, 15 o 30 minutos. Puedes recuperar una lección pausada.
 - **Aperturas** abre el curso completo para el color elegido. En **Aprender**, lee la explicación de cada bando y pulsa **Siguiente** a tu ritmo. **Ver el plan** anima la continuación y **Practicar aquí** te pregunta por la posición actual. En **Practicar** la respuesta rival es automática. Puedes comparar variantes, afrontar retos, resolver táctica, estudiar un ejemplo o pasar al medio juego. La lección breve sigue en la ficha.
 - **Mis partidas** importa un PGN o las partidas públicas terminadas de Chess.com y Lichess. Reintenta el error desde la posición anterior y compara tu jugada con la del motor. Puedes guardar la posición para el repaso. Al vincular el usuario público puedes activar **Actualizar mis partidas automáticamente al volver**. Si acabas de terminar, pulsa **Acabo de jugar**. Mientras esperas, puedes pegar o abrir un PGN. La app reconoce tu color si coincide tu nombre vinculado. Si la partida es ambigua, elige tu lado antes de importarla.
+- En **Resumen**, consulta el Elo estimado de cada bando en la escala de Lichess y tu media reciente a ese ritmo. Abre **Cómo se estima el Elo** para interpretar el rango y el error observado.
 - En **Revisión**, primero intenta encontrar la jugada. Abre **Preguntar al entrenador** para ver relaciones en el tablero o probar otra respuesta. Una jugada de mate válida también cuenta si faltaba entre las primeras alternativas del motor.
 - **Progreso** recoge la actividad, las decisiones recordadas y la aplicación en partidas posteriores cuando hay datos. La Academia complementa el repertorio y los errores con diez materias.
 
-Esta edición reúne 2.0 y 2.1 sobre la base 1.8.0-rc.1. La edición personal integra su propio motor educativo. El contenido social queda fuera de la compilación normal. El servidor Node permite copias y sincronización privada opcionales. La variante estática conserva los datos en el dispositivo.
+La versión 2.2 añade el Elo estimado al análisis de la edición 2.1. La edición personal integra su propio motor educativo. El contenido social queda fuera de la compilación normal. El servidor Node permite copias y sincronización privada opcionales. La variante estática conserva los datos en el dispositivo.
 
 ## Ejecutar desde el código fuente
 

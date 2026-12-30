@@ -2,6 +2,7 @@ import { lessonsFrom } from "../application/latest-review";
 import type { TeachingScene } from "./DecisionCoach";
 import type { CoachLevel } from "../application/position-coach";
 import { lazy, Suspense } from "react";
+import type { Game } from "../domain/game";
 import type { ReviewGame } from "../application/simulation";
 import type { Replay } from "../domain/review-learning";
 import type { EvaluatedDecision } from "../domain/review-search";
@@ -34,6 +35,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   PRESETS,
   strongerReport,
+  reportStage,
   type Analysis,
   type Assessment,
   type Evaluation,
@@ -57,6 +59,7 @@ import type { PersonalLine } from "../domain/repertoire";
 import { firstUnprepared } from "../domain/repertoire-lab";
 import type { HistoryProfile } from "../application/game-lesson";
 import { Performance } from "./Performance";
+import { RatingComparison } from "./GameRating";
 import { GameStatus, type ProgressSource } from "./GameStatus";
 import { GameFacts, gamePace } from "./GameFacts";
 import { ReviewStudy } from "./ReviewStudy";
@@ -75,6 +78,7 @@ interface Props {
   engine: Engine;
   lang: "en" | "es";
   onAnalysis: (a: Analysis) => boolean;
+  onRatingPace?: (pace: Game["ratingPace"]) => void;
   saved: (number | undefined)[];
   onSave?: (m: Assessment) => void;
   onPractice: (m: Assessment) => void;
@@ -106,6 +110,7 @@ function Review({
   engine,
   lang,
   onAnalysis,
+  onRatingPace,
   onPractice,
   onRetryAll,
   onSave,
@@ -511,7 +516,11 @@ function Review({
       if (branchTask.current === controller) branchTask.current = null;
     }
   }
-  async function run(single: boolean, deep = false, retry = false) {
+  async function run(mode: "game" | "limited" | "position" | "deep" | "rating") {
+    const single = mode === "position" || mode === "deep",
+      deep = mode === "deep",
+      retry = mode === "limited";
+    if (mode === "rating") setParams(PRESETS.standard);
     touched.current = true;
     const controller = new AbortController();
     const anchor = revision.current;
@@ -545,7 +554,18 @@ function Review({
         setLineScore({ fen, score });
       } else {
         const restricted = retryLimited.current && analysis && limited.length > 0;
-        const target = restricted ? PRESETS.deep : params;
+        const target = restricted ? PRESETS.deep : mode === "rating" ? PRESETS.standard : params;
+        // Resume the same upgrade after pausing or restoring a saved search.
+        // The automatic pass retains critical positions even when a few
+        // decisions need a deeper look before they can be graded.
+        const upgrading =
+          mode === "rating" ||
+          (status === "paused" &&
+            !restricted &&
+            reportStage(analysis) === "preliminary" &&
+            target.depth === PRESETS.standard.depth &&
+            target.multiPV === PRESETS.standard.multiPV &&
+            target.timeMs === PRESETS.standard.timeMs);
         let lastSave = 0,
           lastSize = completed.current.size;
         if (personal)
@@ -576,17 +596,28 @@ function Review({
                 controller.signal,
                 completed.current,
               )
-            : await engine.analyze(game.fen, game.moves, params, progress, controller.signal, {
-                completed: completed.current,
-                preview: analysis,
-                first:
-                  params.depth >= 18 && analysis
-                    ? analysis.moves
-                        .filter((m) => m.grade === "uncertain" || m.loss >= 4 || m.classification === "miss")
-                        .sort((a, b) => b.loss - a.loss)
-                        .map((m) => m.ply - 1)
-                    : undefined,
-              });
+            : upgrading && analysis
+              ? await engine.automatic(
+                  game.fen,
+                  game.moves,
+                  analysis,
+                  progress,
+                  controller.signal,
+                  completed.current,
+                )
+              : await engine.analyze(game.fen, game.moves, target, progress, controller.signal, {
+                  completed: completed.current,
+                  preview: analysis,
+                  first:
+                    target.depth >= 18 && analysis
+                      ? analysis.moves
+                          .filter(
+                            (m) => m.grade === "uncertain" || m.loss >= 4 || m.classification === "miss",
+                          )
+                          .sort((a, b) => b.loss - a.loss)
+                          .map((m) => m.ply - 1)
+                      : undefined,
+                });
         if (controller.signal.aborted) return;
         persist.current = undefined;
         if (personal) void removeReview(game);
@@ -600,7 +631,7 @@ function Review({
           : section === "overview" && analysis && !strongerReport(analysis, result)
             ? analysis
             : undefined;
-        if (report && anchor === revision.current && !branch) {
+        if (report && !upgrading && anchor === revision.current && !branch) {
           const focus = strongestLoss(report, focusSide);
           tab("review");
           go(focus ? focus.ply - 1 : (reviewSteps(report, focusSide)[0] ?? ply));
@@ -717,7 +748,7 @@ function Review({
             type="button"
             data-run-engine
             className={analysis ? "" : "primary"}
-            onClick={() => void run(false)}
+            onClick={() => void run("game")}
           >
             <Play />
             {status === "paused"
@@ -730,7 +761,7 @@ function Review({
             status !== "paused" &&
             limited.length > 0 &&
             analysis.pipeline?.stage === "insufficient" && (
-              <button type="button" onClick={() => void run(false, false, true)}>
+              <button type="button" onClick={() => void run("limited")}>
                 {t("Retry only incomplete positions", "Reintentar solo posiciones pendientes")} ·{" "}
                 {limited.length}
               </button>
@@ -1070,6 +1101,26 @@ function Review({
                 >
                   {t("Start review", "Comenzar revisión")}
                 </button>
+                {game.provider !== "simulation" && (
+                  <RatingComparison
+                    game={game}
+                    onPace={onRatingPace}
+                    analysis={analysis}
+                    history={historyProfile}
+                    lang={lang}
+                    upgrade={
+                      !running &&
+                      status !== "paused" &&
+                      !(
+                        historyProfile?.batch?.state === "working" &&
+                        historyProfile.batch.ids.includes(game.id) &&
+                        !historyProfile.batch.protected?.includes(game.id)
+                      )
+                        ? () => void run("rating")
+                        : undefined
+                    }
+                  />
+                )}
                 {summary && (
                   <div className="v2-balance">
                     <div className="v2-quick">
@@ -1242,7 +1293,7 @@ function Review({
                   type="button"
                   className="primary"
                   disabled={running || status === "paused"}
-                  onClick={() => void run(true)}
+                  onClick={() => void run("position")}
                 >
                   {t("Evaluate line", "Evaluar línea")}
                 </button>
@@ -1303,7 +1354,7 @@ function Review({
                     notationLang={notationLang}
                     running={running || status === "paused"}
                     pending={status === "branch"}
-                    search={() => void run(true, true)}
+                    search={() => void run("deep")}
                     explore={(san) => {
                       explore(san);
                       window.scrollTo(0, 0);

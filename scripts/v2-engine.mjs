@@ -1,5 +1,5 @@
 // Run from the project root. Optionally pass the checkout of the previous release.
-import { Worker } from "node:worker_threads";
+import { stockfishWorker as factory } from "./stockfish-worker.mjs";
 import { resolve } from "node:path";
 import { Chess } from "chess.js";
 import { createServer } from "vite";
@@ -11,26 +11,6 @@ const server = await createServer({
   appType: "custom",
   configFile: false,
 });
-function factory() {
-  const native = new Worker(
-    `
-  const {parentPort}=require('node:worker_threads')
-  const sf=require('stockfish')('lite-single')
-  sf.listener=line=>parentPort.postMessage(line)
-  parentPort.on('message',msg=>sf.processCommand(msg))
-  `,
-    { eval: true },
-  );
-  const worker = {
-    onmessage: null,
-    onerror: null,
-    postMessage: (m) => native.postMessage(m),
-    terminate: () => native.terminate(),
-  };
-  native.on("message", (data) => worker.onmessage?.({ data }));
-  native.on("error", (e) => worker.onerror?.(e));
-  return worker;
-}
 function fixture(plies) {
   if (plies === 7) return ["e4", "e5", "Bc4", "Nc6", "Qh5", "Nf6", "Qd1"];
   // Synthetic histories, not master games. Start from a normal Italian tabiya.

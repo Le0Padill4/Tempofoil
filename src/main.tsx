@@ -910,6 +910,14 @@ function App({ store }: { store: Local }) {
                 settings={p.settings}
                 engine={engine}
                 lang={lang}
+                onRatingPace={(ratingPace) => {
+                  const games = current.current.games.map((g) =>
+                    g.id === game.id && g.provider === "pgn" && g.timeControl === "?" && !g.timeClass
+                      ? { ...g, ratingPace }
+                      : g,
+                  );
+                  void change({ games });
+                }}
                 onAnalysis={(a) => {
                   const at = Date.now();
                   const owner = current.current.games.find((row) => row.id === game.id);

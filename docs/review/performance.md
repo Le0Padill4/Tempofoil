@@ -1,10 +1,12 @@
 # Calidad, precisión y rendimiento personal
 
+Desde la versión 2.2 el [Elo estimado](../elo/README.md) complementa la comparación personal. Este documento conserva los resultados del ensayo anterior y la metodología de los indicadores de revisión.
+
 ## Interpretación
 
 En «Rendimiento estimado de esta partida», Tempofoil compara las decisiones de esta partida con las del mismo jugador en la misma plataforma y ritmo. Una pérdida menor indica que las jugadas conservaron mejor las opciones que ofrecía la posición. El rating registrado, si figura en la partida, y el nivel configurado para estudiar son referencias independientes. La tabla pública de partidas no certifica el rating actual de la cuenta. Ningún cálculo cambia el perfil.
 
-[Chess.com describe su Game Rating](https://support.chess.com/en/articles/10773754-how-is-game-rating-calculated-in-game-review) como una comparación con la calidad de juego habitual para el nivel del jugador. No publica ahí una calibración completa reproducible. La prueba externa descrita abajo no respalda publicar una conversión a Elo. Se utiliza la alternativa de comparación personal pedida en el encargo.
+[Chess.com describe su Game Rating](https://support.chess.com/en/articles/10773754-how-is-game-rating-calculated-in-game-review) como una comparación con la calidad de juego habitual para el nivel del jugador. No publica ahí una calibración completa reproducible. El primer ensayo, descrito abajo, justificó mantener la comparación personal. La estimación numérica posterior usa otra muestra y un modelo independiente [validado por ritmo](../elo/validacion.md).
 
 ## Clasificación y precisión
 

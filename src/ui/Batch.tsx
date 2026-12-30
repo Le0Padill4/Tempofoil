@@ -245,7 +245,7 @@ export function Batch({
         </small>
         {limited > 0 && (
           <small>
-            {t("Insufficient evidence in", "Evidencia insuficiente en")} {limited} ·{" "}
+            {t("Partial verification in", "Verificación parcial en")} {limited} ·{" "}
             {t("Review search depth", "Revisa la profundidad alcanzada")}
           </small>
         )}

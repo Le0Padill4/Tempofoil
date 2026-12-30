@@ -74,7 +74,7 @@ export function GameStatus({
                           pending: t("Pending", "Pendiente"),
                           preliminary: t("Preliminary analysis", "Análisis preliminar"),
                           standard: t("Standard analysis", "Análisis estándar"),
-                          insufficient: t("Insufficient evidence", "Evidencia insuficiente"),
+                          insufficient: t("Partial verification", "Verificación parcial"),
                         }[stage];
   const depth = live?.depth || (report && Math.min(...report.moves.map((m) => m.depth)));
   const Icon =

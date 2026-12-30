@@ -1,0 +1,163 @@
+.tf-elo,
+.tf-elo-inline {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.tf-elo-inline,
+.tf-game-title .tf-elo-inline,
+.tf-elo-empty {
+  font-size: var(--label);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.tf-elo-inline[data-status="ready"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  color: var(--ink);
+  font-weight: 650;
+}
+.tf-elo-inline small {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.tf-elo-value {
+  display: block;
+  font-family: var(--title);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.tf-elo-inline .tf-elo-value {
+  display: inline;
+  font-size: 1.05rem;
+}
+.latest-copy .tf-elo-value {
+  font-size: 1.24rem;
+}
+.tf-elo-inline .tf-elo-value,
+.tf-elo-sides > :first-child .tf-elo-value {
+  color: var(--accent);
+}
+.tf-elo:not(.tf-elo-empty) {
+  padding: 12px 14px 4px;
+  border-radius: 16px;
+  line-height: 1.4;
+  background: var(--panel);
+}
+.tf-elo-heading,
+.tf-elo-ranges > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+.tf-elo-heading strong {
+  font: 750 1.05rem var(--title);
+}
+.tf-elo small {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.tf-elo-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
+  margin: 10px 0;
+  gap: 12px;
+}
+.tf-elo-sides > div {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  align-content: start;
+  gap: 4px;
+}
+.tf-elo-sides dt {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: var(--label);
+  font-weight: 650;
+}
+.tf-elo .piece {
+  flex: none;
+  position: static;
+  width: 20px;
+  height: 20px;
+}
+.tf-elo .piece.b {
+  background: #eaf3f9;
+  border-radius: 50%;
+  padding: 1px;
+}
+.tf-elo dd,
+.tf-elo-ranges {
+  margin: 0;
+}
+.tf-elo details {
+  border-top: 1px solid var(--line);
+  font-size: 0.94rem;
+}
+.tf-elo details summary {
+  color: var(--ink);
+  min-height: 44px;
+  font-size: 0.9rem;
+  padding-block: 12px;
+}
+.tf-elo details summary:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+.tf-elo details p {
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.tf-elo-ranges > div {
+  margin-block: 4px;
+}
+.tf-elo-ranges dd {
+  font-weight: 750;
+}
+
+.tf-elo-verification {
+  display: block;
+  margin-bottom: 10px;
+}
+.tf-elo-recent {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 8px 0;
+}
+.tf-elo-recent strong {
+  display: block;
+  color: var(--ink);
+}
+
+.tf-elo-empty {
+  display: grid;
+  gap: 5px;
+}
+
+.tf-elo-pace {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin-bottom: 12px;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+.tf-elo-pace select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 1rem;
+}
+.tf-elo-pace small {
+  font-weight: 400;
+}
