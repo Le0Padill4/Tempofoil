@@ -2,6 +2,7 @@
 // node scripts/pedagogy/coverage.mjs [--write | --check]
 import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { atlas } from "../../src/infrastructure/eco.ts";
 import { positionKey } from "../../src/domain/eco.ts";
@@ -13,7 +14,7 @@ import { loadContent } from "../../src/infrastructure/pedagogy/content.ts";
 const file = "docs/learning-engine/coverage.json";
 const content = await loadContent();
 // Lines that share their first moves go to the same worker, so it can reuse their explanations.
-const WORKERS = 4;
+const WORKERS = Math.max(2, availableParallelism() - 1);
 const groups = Object.values(Object.groupBy(atlas, (l) => l.moves.slice(0, 4).join(" ")));
 const shards = Array.from({ length: WORKERS }, () => ({ size: 0, lines: [] }));
 for (const g of groups.sort((a, b) => b.length - a.length)) {
