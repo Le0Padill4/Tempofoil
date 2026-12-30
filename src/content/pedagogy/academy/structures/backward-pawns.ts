@@ -287,8 +287,8 @@ const backwardPawns: Lesson = {
       stage: "transfer",
       fen: "1rr3k1/5ppp/2p5/3p4/3P4/2R1P2P/5PP1/2R3K1 w - - 0 1",
       prompt: {
-        en: "Black's backward pawn is under fire. Which capture wins it right now?",
-        es: "El peón retrasado negro está bajo ataque. ¿Qué captura lo gana ahora mismo?",
+        en: "Black's backward pawn is under fire. Can White win it right now? Play the move.",
+        es: "El peón retrasado negro está bajo ataque. ¿Pueden ganarlo ya las blancas? Haz la jugada.",
       },
       idea: {
         en: "Count attackers and defenders on the c-file.",

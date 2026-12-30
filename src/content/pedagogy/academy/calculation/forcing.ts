@@ -830,8 +830,8 @@ const threats: Lesson = {
       stage: "independent",
       fen: "r4rk1/ppp1qppp/3b4/4p3/4P1b1/nPP3P1/2Q1NPBP/R1B2RK1 w - - 0 15",
       prompt: t(
-        "White gives up a piece and Black recaptures. The idea needs a quiet move later. How does it start?",
-        "Las blancas entregan una pieza y las negras recapturan. La idea necesita después una jugada tranquila. ¿Cómo empieza?",
+        "White trades a bishop for a knight. The idea needs a quiet move later. How does it start?",
+        "Las blancas cambian un alfil por un caballo. La idea necesita después una jugada tranquila. ¿Cómo empieza?",
       ),
       idea: t(
         "Choose the capture that leaves the black bishop on the edge, with your rook behind it.",
@@ -841,8 +841,8 @@ const threats: Lesson = {
       line: ["Bxa3", "Bxa3", "b4"],
       source: "lichess:mncTX",
       explanation: t(
-        "After …Bxa3 the pawn goes to b4 and closes the bishop's way back. The rook on a1 attacks it, so White wins a piece. Black can only take a pawn for it.",
-        "Tras …Bxa3 el peón va a b4 y le cierra la vuelta al alfil. La torre de a1 lo ataca, así que las blancas ganan una pieza. Las negras solo pueden llevarse un peón a cambio.",
+        "After …Bxa3 the pawn goes to b4 and closes the bishop's way back. The rook on a1 attacks it, so White wins a piece. Black gets at most two pawns for it.",
+        "Tras …Bxa3 el peón va a b4 y le cierra la vuelta al alfil. La torre de a1 lo ataca, así que las blancas ganan una pieza. Las negras consiguen como máximo dos peones a cambio.",
       ),
     },
     {

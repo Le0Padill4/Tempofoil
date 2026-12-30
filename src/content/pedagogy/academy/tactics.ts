@@ -2215,12 +2215,12 @@ const decoyLesson: Lesson = {
         es: "Las negras acaban de capturar con la torre. ¿Cómo ganan las blancas una torre entera?",
       },
       idea: {
-        en: "You want Black's king and the other rook on one open file. Trade first.",
-        es: "Quieres al rey negro y a la otra torre en una columna abierta. Primero cambia.",
+        en: "Black's king and the rook on h8 share a file. Clear what stands between your rook and the king.",
+        es: "El rey negro y la torre de h8 comparten columna. Despeja lo que hay entre tu torre y el rey.",
       },
       explanation: {
-        en: "Rxh5+ Kxh5 brings the king to the h-file, in front of his rook on h8. Rh3+ skewers them, and after Kg5 White takes the rook.",
-        es: "Rxh5+ Kxh5 lleva al rey a la columna h, delante de su torre de h8. Rh3+ los enfila y, tras Kg5, las blancas toman la torre.",
+        en: "Rxh5+ Kxh5 trades one pair of rooks and leaves the king on the h-file, in front of the rook on h8. Rh3+ skewers them, and after Kg5 White takes the rook.",
+        es: "Rxh5+ Kxh5 cambia un par de torres y deja al rey en la columna h, delante de su torre de h8. Rh3+ los enfila y, tras Kg5, las blancas toman la torre.",
       },
       solutions: ["Rxh5+"],
       line: ["Rxh5+", "Kxh5", "Rh3+", "Kg5", "Rxh8"],

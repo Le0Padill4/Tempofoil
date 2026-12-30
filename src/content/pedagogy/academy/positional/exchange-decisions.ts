@@ -156,7 +156,7 @@ const exchangeDecisions: Lesson = {
       fen: "r2q1rk1/pb1n1pbp/1p1p2p1/7n/3BP3/3B1P2/PP1QN1PP/R3RNK1 w - - 0 1",
       prompt: {
         en: "One black piece is the main guard of the dark squares near the king. Which trade removes it?",
-        es: "Una pieza negra es la principal defensora de las casillas oscuras junto al rey. ¿Qué cambio lo elimina?",
+        es: "Una pieza negra es la principal defensora de las casillas oscuras junto al rey. ¿Qué cambio la elimina?",
       },
       idea: {
         en: "Your dark-squared bishop already looks along the same diagonal.",
@@ -173,16 +173,16 @@ const exchangeDecisions: Lesson = {
       stage: "independent",
       fen: "r2q1rk1/pp2bppp/2np1n2/4p1B1/4P3/2N2N2/PPP2PPP/R2Q1RK1 w - - 0 1",
       prompt: {
-        en: "White wants a knight on d5 that no black knight can trade. Which trade prepares it?",
-        es: "Las blancas quieren un caballo en d5 que ningún caballo negro pueda cambiar. ¿Qué cambio lo prepara?",
+        en: "White wants a strong knight on d5. Which trade removes the black knight that guards that square?",
+        es: "Las blancas quieren un caballo fuerte en d5. ¿Qué cambio elimina al caballo negro que defiende esa casilla?",
       },
       idea: {
         en: "Remove the piece that guards the hole, even if it costs a bishop.",
         es: "Elimina la pieza que defiende el agujero, aunque cueste un alfil.",
       },
       explanation: {
-        en: "After …Bxf6, Nd5 stands on the hole and Black's bishop on f6 can never challenge it, because d5 is a light square.",
-        es: "Tras …Bxf6, Nd5 ocupa el agujero y el alfil negro de f6 nunca podrá disputarlo, porque d5 es una casilla clara.",
+        en: "After …Bxf6, Nd5 stands on the hole and Black's bishop on f6 can never challenge it, because d5 is a light square. Black needs another move, …Ne7, to challenge the knight.",
+        es: "Tras …Bxf6, Nd5 ocupa el agujero y el alfil negro de f6 nunca podrá disputarlo, porque d5 es una casilla clara. Las negras necesitan otra jugada, …Ne7, para disputar el caballo.",
       },
       solutions: ["Bxf6"],
     },

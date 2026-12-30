@@ -454,37 +454,37 @@
     "equals": []
   },
   "sacrifices-development/i-castle": {
-    "hash": "v-81be077ec9553999",
+    "hash": "v-0f64da3ee8930cd5",
     "method": "engine",
     "depth": 16,
     "lines": [
       {
-        "san": "Qb3",
-        "cp": 10,
-        "pv": ["Qb3", "Qf6", "O-O", "Nge7", "cxd4", "O-O"]
+        "san": "cxd4",
+        "cp": 42,
+        "pv": ["cxd4", "Bb6", "Nc3", "d6", "h3", "h6"]
       },
       {
         "san": "O-O",
-        "cp": 3,
-        "pv": ["O-O", "Nf6", "e5", "d5", "exf6", "dxc4"]
+        "cp": 37,
+        "pv": ["O-O", "d6", "cxd4", "Bb6", "h3", "Qf6"]
       },
       {
-        "san": "Nxd4",
-        "cp": -109,
-        "pv": ["Nxd4", "Nge7", "Nb3", "O-O", "a4", "d6"]
+        "san": "Qd3",
+        "cp": -41,
+        "pv": ["Qd3", "Qf6", "Bb2", "d6", "cxd4", "Nge7"]
       },
       {
-        "san": "Qc2",
-        "cp": -129,
-        "pv": ["Qc2", "Nge7", "O-O", "dxc3", "Nxc3", "O-O"]
+        "san": "Ng5",
+        "cp": -47,
+        "pv": ["Ng5", "Nh6", "Nxf7", "Nxf7", "Bxf7+", "Kxf7"]
       },
       {
-        "san": "Ba3",
-        "cp": -130,
-        "pv": ["Ba3", "dxc3", "O-O", "d6", "Qb3", "Be6"]
+        "san": "h3",
+        "cp": -92,
+        "pv": ["h3", "Qf6", "O-O", "d6", "Bb3", "h6"]
       }
     ],
-    "equals": ["Qb3"]
+    "equals": ["cxd4"]
   },
   "sacrifices-development/a-queen-for-now": {
     "hash": "v-65c0920afa4dd906",

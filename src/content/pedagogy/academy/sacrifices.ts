@@ -120,8 +120,8 @@ const tacticalLesson: Lesson = {
       stage: "guided",
       fen: "r1b2r2/ppp3pp/4k3/3p4/1Q1P3q/5NP1/PP3K1P/RN5R b - - 0 15",
       prompt: {
-        en: "White's rook on h1 is far from the king. How can a rook sacrifice win it?",
-        es: "La torre blanca de h1 está lejos del rey. ¿Cómo puede ganarla un sacrificio de torre?",
+        en: "White's rook on h1 has no protection. How can a rook sacrifice win it?",
+        es: "La torre blanca de h1 no tiene protección. ¿Cómo puede ganarla un sacrificio de torre?",
       },
       idea: {
         en: "You want the king on the long diagonal that ends on h1.",
@@ -229,7 +229,7 @@ const tacticalLesson: Lesson = {
       },
       explanation: {
         en: "Rf1+ Kxf1 Ne3+ forks the king and the queen on g4. After Ke2 Nxg4 h3 the knight retreats to h6, and Black has two minor pieces against one.",
-        es: "Rf1+ Kxf1 Ne3+ ataca al rey y a la dama de g4. Tras Ke2 Nxg4 h3 el caballo vuelve a h6 y las negras tienen dos piezas menores contra una.",
+        es: "Rf1+ Kxf1 Ne3+ ataca al rey y a la dama de g4. Tras Ke2 Nxg4 h3 el caballo se retira a h6 y las negras tienen dos piezas menores contra una.",
       },
       solutions: ["Rf1+"],
       line: ["Rf1+", "Kxf1", "Ne3+", "Ke2", "Nxg4", "h3", "Nh6"],
@@ -523,8 +523,8 @@ const developmentLesson: Lesson = {
       id: "sacrifices-development/example-opera",
       fen: "3rkb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R w k - 3 13",
       prompt: {
-        en: "Morphy, Paris 1858. All of White's pieces play. Black's bishop on f8 and rook on h8 do not.",
-        es: "Morphy, París 1858. Todas las piezas blancas juegan. El alfil de f8 y la torre de h8 no.",
+        en: "Morphy, Paris 1858. Almost all of White's pieces play. Black's bishop on f8 and rook on h8 do not.",
+        es: "Morphy, París 1858. Casi todas las piezas blancas juegan. El alfil de f8 y la torre de h8 no.",
       },
       line: ["Rxd7", "Rxd7", "Rd1", "Qe6", "Bxd7+", "Nxd7", "Qb8+", "Nxb8", "Rd8#"],
       notes: [
@@ -639,8 +639,8 @@ const developmentLesson: Lesson = {
         es: "Compara quién protege ahora al alfil. Después revisa las dos capturas.",
       },
       explanation: {
-        en: "After Nxe5 Nxe5 White plays Qxh5, because nothing protects that bishop, and is a pawn up. After ...Bxd1 White mates with Bxf7+ Ke7 Nd5.",
-        es: "Tras Nxe5 Nxe5 las blancas juegan Qxh5, porque nada protege a ese alfil, y ganan un peón. Tras ...Bxd1 las blancas dan mate con Bxf7+ Ke7 Nd5.",
+        en: "After Nxe5 Nxe5 White plays Qxh5, because nothing protects that bishop, and is a pawn up. If …Nxc4, Qb5+ wins the knight back. After ...Bxd1 White mates with Bxf7+ Ke7 Nd5.",
+        es: "Tras Nxe5 Nxe5 las blancas juegan Qxh5, porque nada protege a ese alfil, y ganan un peón. Si …Nxc4, Qb5+ recupera la pieza. Tras ...Bxd1 las blancas dan mate con Bxf7+ Ke7 Nd5.",
       },
       solutions: ["Nxe5"],
       line: ["Nxe5"],
@@ -648,7 +648,7 @@ const developmentLesson: Lesson = {
     {
       id: "sacrifices-development/i-castle",
       stage: "independent",
-      fen: "r1bqk1nr/pppp1ppp/2n5/b7/2BpP3/2P2N2/P4PPP/RNBQK2R w KQkq - 0 7",
+      fen: "r1bqk1nr/pppp1ppp/2n5/2b5/2BpP3/2P2N2/P4PPP/RNBQK2R w KQkq - 0 7",
       prompt: {
         en: "In this Evans Gambit Black's pawn attacks c3. Which move ignores it, makes the king safe and brings a rook into play?",
         es: "En este Gambito Evans el peón negro ataca c3. ¿Qué jugada lo ignora, asegura al rey y pone en juego una torre?",
@@ -669,8 +669,8 @@ const developmentLesson: Lesson = {
       stage: "assessment",
       fen: "rn2k2r/ppp1b1pp/3pN3/3n4/8/4B3/PPP2PqP/RN1QKR2 w Qkq - 4 12",
       prompt: {
-        en: "White is a piece down, but Black's king is still in the center. How does White win material?",
-        es: "Las blancas tienen una pieza menos, pero el rey negro sigue en el centro. ¿Cómo ganan material?",
+        en: "White is a pawn down, but Black's king is still in the center. How does White win material?",
+        es: "Las blancas tienen un peón menos, pero el rey negro sigue en el centro. ¿Cómo ganan material?",
       },
       idea: {
         en: "Give the queen for a moment. Your knight on e6 can win the other one with a fork.",
@@ -818,9 +818,9 @@ const kingAttackLesson: Lesson = {
     },
     line: ["Bxh7+", "Kxh7", "Rh3+", "Kg8", "Qh5"],
     notes: [
-      { en: "The bishop clears the third rank.", es: "El alfil despeja la tercera fila." },
+      { en: "The bishop removes the h-pawn.", es: "El alfil elimina el peón h." },
       { en: "Black takes.", es: "Las negras toman." },
-      { en: "The rook uses the open rank.", es: "La torre usa la fila abierta." },
+      { en: "The rook checks on the open h-file.", es: "La torre da jaque por la columna h abierta." },
       { en: "The king goes back.", es: "El rey vuelve." },
       { en: "The queen joins and threatens mate.", es: "La dama se suma y amenaza mate." },
     ],
@@ -840,8 +840,8 @@ const kingAttackLesson: Lesson = {
         es: "Las piezas pesadas blancas están en la columna g. ¿Cómo dan mate en tres?",
       },
       idea: {
-        en: "Pull the king onto the h-file so that the queen arrives with check.",
-        es: "Atrae al rey a la columna h para que la dama llegue con jaque.",
+        en: "Remove the pawn in front of the king, so that your queen can arrive with check.",
+        es: "Elimina el peón que está delante del rey, para que tu dama llegue con jaque.",
       },
       explanation: {
         en: "Rxh7+ Kxh7 Qg6+ sends the king back to h8, and Qh6 is mate. The rook on g1 covers g7 and g8.",
@@ -1121,8 +1121,8 @@ const exchangeLesson: Lesson = {
         es: "Las negras tienen una torre y un alfil al alcance de las piezas blancas. ¿Cómo ganan material las blancas?",
       },
       idea: {
-        en: "Find the square from which your knight checks the king on b6.",
-        es: "Busca la casilla desde la que tu caballo da jaque al rey de b6.",
+        en: "Look for a knight check that would also attack the rook after it recaptures.",
+        es: "Busca un jaque de caballo que también ataque a la torre después de que recapture.",
       },
       explanation: {
         en: "Rxf4 Rxf4 Nd5+ forks the king and the rook on f4. White gives a rook and gets a bishop and a rook.",
@@ -1157,8 +1157,8 @@ const exchangeLesson: Lesson = {
       stage: "assessment",
       fen: "6k1/6p1/2R2p1p/5P2/1rBb2P1/4pP1P/2P5/6K1 b - - 0 38",
       prompt: {
-        en: "Black has a pawn on e3 and a bishop on d4. How does Black decide the game?",
-        es: "Las negras tienen un peón en e3 y un alfil en d4. ¿Cómo deciden la partida?",
+        en: "Black is in check, but has a pawn on e3 and a bishop on d4. How does Black decide the game?",
+        es: "Las negras están en jaque, pero tienen un peón en e3 y un alfil en d4. ¿Cómo deciden la partida?",
       },
       idea: {
         en: "White's bishop stops the pawn. Remove it, then uncover your own bishop.",
@@ -1186,7 +1186,7 @@ const exchangeLesson: Lesson = {
       },
       explanation: {
         en: "Now the queen no longer covers c3, so after Rxc3 bxc3 White's king loses its pawn cover. Qa5 attacks c3 and a2. The knight that wanted to jump to d5 is gone too.",
-        es: "Ahora la dama ya no cubre c3, así que tras Rxc3 bxc3 el rey blanco pierde sus peones. Qa5 ataca c3 y a2. También desapareció el caballo que quería saltar a d5.",
+        es: "Ahora la dama ya no cubre c3, así que tras Rxc3 bxc3 se rompe la protección de peones del rey blanco. Qa5 ataca c3 y a2. También desapareció el caballo que quería saltar a d5.",
       },
       solutions: ["Rxc3"],
       line: ["Rxc3", "bxc3", "Qa5"],
@@ -1555,7 +1555,7 @@ const positionalLesson: Lesson = {
         es: "Tus líneas abiertas apuntan a c2 y b2. La dama tiene que quedarse para usarlas.",
       },
       explanation: {
-        en: "With queens off, White is simply a pawn up. Qc7 keeps them and threatens c2. If White takes the rook on a8, Bf5 attacks the queen and threatens mate on c2.",
+        en: "With queens off, White is simply a pawn up. Qc7 keeps them and puts pressure on c2. If White takes the rook on a8, Bf5 attacks the queen and threatens mate on c2.",
         es: "Sin damas, las blancas simplemente tienen un peón de más. Qc7 las conserva y presiona c2. Si las blancas toman la torre de a8, Bf5 ataca a la dama y amenaza mate en c2.",
       },
       solutions: ["Qc7"],
@@ -1636,8 +1636,8 @@ const positionalLesson: Lesson = {
         es: "La dama blanca de d2 queda atacada si tu caballo se mueve capturando.",
       },
       explanation: {
-        en: "Nxe4 attacks the queen. After Qe3 Rxc3 bxc3 Nf6 Black has two pawns for the exchange, White's king has lost its cover and the knight is back to defend h7.",
-        es: "Nxe4 ataca a la dama. Tras Qe3 Rxc3 bxc3 Nf6 las negras tienen dos peones por la calidad, el rey blanco perdió su protección y el caballo volvió para defender h7.",
+        en: "Nxe4 attacks the queen. After Qe3 Rxc3 bxc3 Nf6 Black has two pawns for the exchange, White's king has lost its cover and the knight is back to defend h7. If fxe4, Rxd4 wins a knight back.",
+        es: "Nxe4 ataca a la dama. Tras Qe3 Rxc3 bxc3 Nf6 las negras tienen dos peones por la calidad, el rey blanco perdió su protección y el caballo volvió para defender h7. Si fxe4, Rxd4 recupera un caballo.",
       },
       solutions: ["Nxe4"],
       line: ["Nxe4", "Qe3", "Rxc3", "bxc3", "Nf6"],
