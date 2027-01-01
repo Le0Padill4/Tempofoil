@@ -37,6 +37,9 @@ export const heldOut = [
     only: "classical",
   })),
 ];
+// Version 2: a separate audit after the five original groups. The two
+// extra blocks never select a model or contribute to its displayed error.
+export const audit = [8600000000, 16000000000].map((offset) => ({ month: "2026-11", offset }));
 export const archive = (month) =>
   "https://database.lichess.org/standard/lichess_db_standard_rated_" + month + ".pgn.zst";
 const digest = (value) => createHash("sha256").update(value).digest("hex");

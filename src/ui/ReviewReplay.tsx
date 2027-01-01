@@ -9,6 +9,8 @@ export function trackName(t: ReturnType<typeof tr>, track: Track) {
   switch (track.kind) {
     case "record":
       return t("Recorded game", "Partida registrada");
+    case "reply":
+      return t("Possible reply", "Respuesta posible");
     case "punishment":
       return t("Best reply", "Respuesta del motor");
     case "best":
@@ -102,21 +104,23 @@ export function ReviewReplay({
           {t("Slow", "Lento")}
         </button>
       </div>
-      <div className="rv-switch">
-        {tracks.map((track, i) => (
-          <button
-            key={track.kind + track.moves[0]}
-            type="button"
-            aria-pressed={choice === i}
-            onClick={() => {
-              run(false);
-              change({ tracks, choice: i, at: Math.min(at, track.moves.length) });
-            }}
-          >
-            {trackName(t, track)} · {san(track.kind === "punishment" ? track.moves[1] : track.moves[0])}
-          </button>
-        ))}
-      </div>
+      {tracks.length > 1 && (
+        <div className="rv-switch">
+          {tracks.map((track, i) => (
+            <button
+              key={track.kind + track.moves[0]}
+              type="button"
+              aria-pressed={choice === i}
+              onClick={() => {
+                run(false);
+                change({ tracks, choice: i, at: Math.min(at, track.moves.length) });
+              }}
+            >
+              {trackName(t, track)} · {san(track.kind === "punishment" ? track.moves[1] : track.moves[0])}
+            </button>
+          ))}
+        </div>
+      )}
       <button type="button" className="plain" onClick={close}>
         <RotateCcw />
         {t("Return to decision", "Volver a la decisión")}

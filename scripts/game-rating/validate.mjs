@@ -4,16 +4,25 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { Worker } from "node:worker_threads";
-import { blocks, classical, confirmation, heldOut, whiteEvaluation } from "./sample.mjs";
+import { blocks, classical, confirmation, heldOut, audit, whiteEvaluation } from "./sample.mjs";
 import { evaluate, metrics } from "./fit.mjs";
 
+const queue = [...blocks.flatMap((block, i) => [block, classical[i]]), ...confirmation, ...heldOut, ...audit];
+
 export function report(samples, write = false) {
-  assert.equal(samples.length, blocks.length + classical.length + confirmation.length + heldOut.length);
-  const ordered = samples.map((part) => ({
-    ...part,
-    heldOut: heldOut.some((b) => b.month === part.log.month && b.offset === part.log.offset),
-    confirmation: confirmation.some((b) => b.month === part.log.month && b.offset === part.log.offset),
-  }));
+  // First appearances decide who is excluded. Always process the audit
+  // last, regardless of the order in which workers completed their reads.
+  assert.equal(samples.length, queue.length);
+  const ordered = queue.map((block) => {
+    const part = samples.find(({ log }) => block.month === log.month && block.offset === log.offset);
+    assert.ok(part?.rows.length, "Missing or empty block " + block.month + "/" + block.offset);
+    return {
+      ...part,
+      audit: audit.includes(block),
+      heldOut: heldOut.includes(block),
+      confirmation: confirmation.includes(block),
+    };
+  });
   const { models, checks } = evaluate(ordered);
   const filename = "src/domain/strength-coefficients.json";
   if (write) {
@@ -31,6 +40,8 @@ export function report(samples, write = false) {
       replicate: s.replicate,
       test: s.test,
       mae: s.mae,
+      previous: s.previous.baseline,
+      improvement: s.previous.gain,
       noClock: s.noClock.mae,
       withClock: s.withClock.mae,
       useClock: s.useClock,
@@ -39,7 +50,15 @@ export function report(samples, write = false) {
       coverage: s.coverage,
     })),
   );
-  console.log(checks.summary, "players", checks.players);
+  console.log(
+    checks.summary,
+    "players",
+    checks.players,
+    "vs v1",
+    checks.previous,
+    "fresh blocks vs v1",
+    checks.audit,
+  );
 }
 
 async function main() {
@@ -50,7 +69,6 @@ async function main() {
   assert.equal(whiteEvaluation("Qh4+", 4, "#-3"), -10000);
   assert.equal(whiteEvaluation("e5", 2, "-0.04"), -4);
   assert.equal(metrics([{ error: 25, rating: 1200, baseline: 1300, inBand: true }]).gain95, undefined);
-  const queue = [...blocks.flatMap((block, i) => [block, classical[i]]), ...confirmation, ...heldOut];
   const samples = [];
   let next = 0;
   async function consume() {

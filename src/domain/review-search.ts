@@ -69,12 +69,31 @@ export function compareIterations(first: Choice, second: Choice, turn: Color) {
   const a = delta(first),
     b = delta(second);
   const mateSign = (s: Choice["played"]) => (s.mate === undefined ? 0 : Math.sign(s.cp));
-  const shift = Math.abs(a - b) >= 0.12 || (a >= 0.05 !== b >= 0.05 && Math.abs(a - b) >= 0.03);
+  // Work in units of one ten-thousandth of an expected point to make
+  // boundary checks symmetric for White and Black despite rounding.
+  const gap = Math.round(Math.abs(a - b) * 10000);
+  const shift =
+    gap >= 1200 ||
+    (a >= 0.05 !== b >= 0.05 && gap >= 300) ||
+    (a >= 0.1 !== b >= 0.1 && gap >= 500) ||
+    (a >= 0.2 !== b >= 0.2 && gap >= 800);
+  // A zero loss in both searches can still hide a reversal: a move
+  // previously tied for first suddenly appears to be the only resource.
+  // Do not award a special label on that single horizon.
+  const previous = first.root.lines[1],
+    runner = second.root.lines[1];
+  const isolated =
+    runner &&
+    b === 0 &&
+    expectedLoss(second.root, runner, turn) >= 0.15 &&
+    (first.root.lines[0]?.uci !== second.root.lines[0].uci ||
+      (previous && expectedLoss(first.root, previous, turn) < 0.02));
   const changed =
     shift ||
+    isolated ||
     mateSign(first.root) !== mateSign(second.root) ||
     mateSign(first.played) !== mateSign(second.played);
-  const uncertain = changed && (a >= 0.05 || b >= 0.05) && Math.min(a, b) < 0.1;
+  const uncertain = !!changed && (a >= 0.05 || b >= 0.05) && Math.min(a, b) < 0.1;
   return { stability: changed ? ("changed" as const) : ("consistent" as const), uncertain };
 }
 

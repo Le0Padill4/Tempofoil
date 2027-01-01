@@ -1,6 +1,9 @@
 import { retryLesson } from "../domain/retry-teacher";
 import { Chess } from "chess.js";
 import { qualityOf, replayTracks, type Replay } from "../domain/review-learning";
+import { outcomeNote } from "../domain/classification";
+import { ReviewImpact } from "./ReviewImpact";
+import { Eye, RotateCcw, ArrowRight, ScanSearch, CircleCheck } from "lucide-react";
 import { ReviewInsight } from "./ReviewInsight";
 import "./review-personal.css";
 import { principle } from "../domain/analysis";
@@ -8,7 +11,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import type { Assessment, Evaluation, Score } from "../domain/analysis";
 import type { Lang } from "../domain/courses";
 import type { ReviewStage } from "../application/game-review";
-import { reviewAdvice } from "../domain/review-facts";
+import { type immediateContrast, reviewAdvice } from "../domain/review-facts";
 import { notation, notationText } from "../domain/notation";
 import { tr } from "./Practice";
 import { MoveClassificationBadge as Badge, classNameFor } from "./MoveClassificationBadge";
@@ -18,6 +21,7 @@ export function scoreText(s: Score) {
   return (s.cp > 0 ? "+" : "") + (s.cp / 100).toFixed(2);
 }
 interface Props {
+  contrast?: ReturnType<typeof immediateContrast>;
   move: Assessment;
   history: string[];
   next?: Assessment;
@@ -45,6 +49,7 @@ interface Props {
   notationLang: Lang;
 }
 export function ReviewDecision({
+  contrast,
   move,
   history,
   next,
@@ -122,7 +127,8 @@ export function ReviewDecision({
   const quality = qualityOf(move, root);
   const kind = solution || quality === "equivalent" ? "best" : quality;
   const equivalent = !solution && quality === "equivalent";
-  const consequence = facts?.consequences[0];
+  const showImpact = stage !== "before";
+  const consequence = contrast?.effect ?? facts?.consequences[0];
   const danger = move.grade !== "uncertain" && move.grade !== "forced" && move.loss >= 5;
   const prompt = useMemo(
     () =>
@@ -130,7 +136,14 @@ export function ReviewDecision({
     [own, verified, facts, move.fen, lang],
   );
   const reason = () => {
+    if (contrast && (stage !== "before" || own)) {
+      return text(
+        (solution ? contrast.solution : stage === "played" ? contrast.effect : contrast.question)[lang],
+      );
+    }
     if (solution && best) {
+      const note = outcomeNote(move, root);
+      if (note) return text(note[lang]);
       if (facts?.better[0]) return text(facts.better[0][lang]);
       return text(best.san + " " + principle(best, move.fen)[lang === "en" ? 0 : 1] + ".");
     }
@@ -211,7 +224,7 @@ export function ReviewDecision({
             </b>
           )}
         </div>
-        <p>{reason()}</p>
+        <p key={stage}>{reason()}</p>
       </section>
       {verified && (
         <div className="rv-actions">
@@ -221,6 +234,7 @@ export function ReviewDecision({
             title={t("Retry without hints", "Reintentar sin pistas")}
             onClick={retry}
           >
+            <RotateCcw aria-hidden="true" />
             {t("Retry", "Reintentar")}
           </button>
           <button
@@ -229,6 +243,7 @@ export function ReviewDecision({
             aria-pressed={solution}
             onClick={() => choose("solution")}
           >
+            <Eye aria-hidden="true" />
             {solution
               ? t("Replay best move", "Repetir mejor jugada")
               : t("Show best move", "Ver mejor jugada")}
@@ -258,12 +273,50 @@ export function ReviewDecision({
         </button>
         {children}
       </fieldset>
+      {showImpact && (
+        <ReviewImpact
+          move={move}
+          root={root}
+          lang={lang}
+          notationLang={notationLang}
+          showBest={solution || why}
+        >
+          {contrast && stage === "played" && (
+            <button
+              type="button"
+              className="plain rv-proof"
+              onClick={() =>
+                walk({
+                  tracks: [
+                    {
+                      kind: recorded[1] === contrast.reply.san ? "record" : "reply",
+                      moves: [move.san, contrast.reply.san],
+                    },
+                  ],
+                  choice: 0,
+                  at: 2,
+                  replyOnly: true,
+                })
+              }
+            >
+              <ArrowRight aria-hidden="true" />
+              {t("See reply", "Ver respuesta")} · {san(contrast.reply.san)}
+            </button>
+          )}
+        </ReviewImpact>
+      )}
       <div className="rv-facts">
         {context}
-        <span>Stockfish · D{move.depth}</span>
-        {move.grade !== "uncertain" && move.grade !== "forced" && (
+        <span className="rv-engine-depth">
+          {move.checked && move.stability === "consistent" && <CircleCheck aria-hidden="true" />}
+          Stockfish · D{move.depth}
+        </span>
+        {move.stability === "changed" && move.grade !== "uncertain" && (
+          <span className="rv-sensitive">{t("Varies with depth", "Varía al profundizar")}</span>
+        )}
+        {!showImpact && move.grade !== "uncertain" && move.grade !== "forced" && (
           <span>
-            {t("Loss", "Pérdida")} · {Number(move.loss.toFixed(2))} pp
+            {t("Loss", "Pérdida")} · {move.loss.toLocaleString(lang, { maximumFractionDigits: 2 })} pp
           </span>
         )}
       </div>
@@ -298,11 +351,17 @@ export function ReviewDecision({
             analyze();
           }}
         >
+          <ScanSearch aria-hidden="true" />
           {calculating ? t("Calculating…", "Calculando…") : t("Deepen analysis", "Profundizar análisis")}
         </button>
       </div>
+      {why && !showImpact && (
+        <ReviewImpact move={move} root={root} lang={lang} notationLang={notationLang} showBest />
+      )}
       {why && (
-        <ReviewInsight {...{ move, root, history, next, elo, opening, recorded, lang, notationLang }} />
+        <ReviewInsight
+          {...{ move, root, facts, contrast, history, next, elo, opening, recorded, lang, notationLang }}
+        />
       )}
       {solution && verified && (
         <div className="rv-comparison stack">
@@ -313,6 +372,7 @@ export function ReviewDecision({
               <b>{scoreText(root)}</b>
             </div>
             <div>
+              <ArrowRight aria-hidden="true" />
               {san(move.san)}
               <b>{played ? scoreText(played) : "—"}</b>
             </div>

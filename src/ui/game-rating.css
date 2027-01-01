@@ -45,7 +45,7 @@
   color: var(--accent);
 }
 .tf-elo:not(.tf-elo-empty) {
-  padding: 12px 14px 4px;
+  padding: 10px 14px 4px;
   border-radius: 16px;
   line-height: 1.4;
   background: var(--panel);
@@ -68,7 +68,7 @@
 .tf-elo-sides {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
-  margin: 10px 0;
+  margin: 8px 0;
   gap: 12px;
 }
 .tf-elo-sides > div {
@@ -109,9 +109,6 @@
   min-height: 44px;
   font-size: 0.9rem;
   padding-block: 12px;
-}
-.tf-elo details summary:is(:hover, :focus-visible) {
-  color: var(--accent);
 }
 .tf-elo details p {
   color: var(--muted);
@@ -160,4 +157,130 @@
 }
 .tf-elo-pace small {
   font-weight: 400;
+}
+
+.tf-elo-heading strong,
+.tf-elo .tf-decision-count,
+.tf-elo .tf-decision-count span,
+.tf-elo details summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.tf-elo-heading svg {
+  color: var(--accent);
+}
+.tf-elo-sides > div {
+  min-width: 0;
+  --band: var(--ink);
+}
+.tf-elo-sides > div:first-child {
+  --band: var(--accent);
+}
+.tf-elo .tf-decision-count {
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 0.8rem;
+}
+.tf-elo .tf-decision-count span {
+  gap: 3px;
+}
+.tf-elo .tf-decision-count svg {
+  width: 0.87rem;
+  height: 0.87rem;
+}
+.tf-peer-band,
+.tf-count-short {
+  display: block;
+}
+.tf-peer-band small {
+  font-weight: 650;
+  color: var(--ink);
+  font-size: 0.81rem;
+}
+.tf-peer-track {
+  display: block;
+  position: relative;
+  height: 6px;
+  margin: 9px 6px 6px;
+  background: color-mix(in srgb, var(--muted) 16%, transparent);
+  border-radius: 1rem;
+}
+.tf-peer-band .tf-peer-track span,
+.tf-peer-track i {
+  display: block;
+  position: absolute;
+  border-radius: inherit;
+  background: var(--band);
+}
+.tf-peer-band .tf-peer-track span {
+  height: 100%;
+  opacity: 0.62;
+}
+.tf-peer-track i {
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--panel);
+  transform: translate(-50%, -50%);
+}
+.tf-peer-note {
+  display: block;
+  margin: 0 0 8px;
+}
+.tf-elo details summary {
+  cursor: pointer;
+  justify-content: space-between;
+  list-style: none;
+}
+.tf-elo details summary::-webkit-details-marker {
+  display: none;
+}
+.tf-elo details[open] summary svg {
+  transform: rotate(-180deg);
+}
+.tf-elo .tf-elo-ranges {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--soft);
+}
+.tf-elo-ranges .tf-omitted {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+.tf-elo-check {
+  display: flex;
+  width: 100%;
+  gap: 6px;
+  min-height: 44px;
+  margin-block: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tf-elo details summary svg {
+    transition: transform 180ms ease-out;
+  }
+  .tf-peer-band .tf-peer-track span {
+    animation: tf-range-in 450ms cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  .tf-peer-track i {
+    animation: tf-point-in 360ms ease-out;
+  }
+}
+@keyframes tf-range-in {
+  from {
+    transform: scaleX(0.1);
+    opacity: 0;
+  }
+}
+@keyframes tf-point-in {
+  from {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+  }
+}
+.tf-elo details summary:is(:hover, :focus-visible) {
+  color: var(--accent);
 }

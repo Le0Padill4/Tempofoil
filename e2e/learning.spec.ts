@@ -92,8 +92,14 @@ test("paste and file PGN, reject unfinished, duplicate, review, saved mistake, o
   await expect(page.locator(".tf-game")).toHaveCount(1);
   await expect(page.locator(".batch")).toContainText("Analysis complete", { timeout: 25000 });
   await page.locator(".tf-game").getByRole("button", { name: "Review", exact: true }).click();
+  // The engine can update the solutions auto-scheduled for this new game.
+  page.once("dialog", async (dialog) => {
+    expect(dialog.type()).toBe("confirm");
+    expect(dialog.message()).toContain("Replace the analysis");
+    await dialog.accept();
+  });
   await btn(page, "Analyze again").click();
-  await expect(btn(page, "Retry")).toBeVisible();
+  await expect(btn(page, "Retry")).toBeVisible({ timeout: 25000 });
   await saved(page);
   await audit(page);
   await page.screenshot({ path: "output/playwright/analysis.png", fullPage: true });

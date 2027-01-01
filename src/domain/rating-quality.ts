@@ -3,7 +3,9 @@ import { decisionClock } from "./decision-clock.ts";
 // Shared by the offline CC0 calibration and the browser. Scores at consecutive
 // positions must be from White's point of view, including when Black moves.
 export const MIN_RATING_DECISIONS = 10;
-export const LOSS_FEATURES = 10;
+export const LOSS_FEATURES = 12;
+export const POSITION_FEATURES = 5;
+export const CLOCK_FEATURES = 19;
 export type RatingSpeed = "bullet" | "blitz" | "rapid" | "classical";
 export function referenceSpeed(tc: string, fallback?: RatingSpeed | "daily") {
   if (/^\d+\//.test(tc) || fallback === "daily") return "daily" as const;
@@ -49,6 +51,14 @@ function timingFeatures(timing: Timing, plies: number[]) {
     squares = 0;
   let starters = 0,
     captures = 0;
+  const paces: number[] = [];
+  let opening = 0,
+    openingCount = 0,
+    middle = 0,
+    middleCount = 0,
+    pressure = 0,
+    previous = 0,
+    variation = 0;
   for (const ply of plies) {
     // Reject incomplete or impossible clocks instead of assigning zero time.
     const raw = decisionClock(control, readings, ply);
@@ -56,6 +66,19 @@ function timingFeatures(timing: Timing, plies: number[]) {
     const seconds = decisionClock(control, rounded, ply)?.spent;
     if (seconds === undefined) return;
     const pace = Math.log1p((40 * Math.min(base / 4, seconds)) / (base + 40 * increment));
+    // Distinguish a fast opening from a uniform pace or late time trouble.
+    // Only include the same reliable decisions used by the loss model.
+    if (paces.length) variation += Math.abs(pace - previous);
+    previous = pace;
+    paces.push(pace);
+    pressure += Number(raw.low);
+    if (ply <= 12) {
+      opening += pace;
+      openingCount++;
+    } else if (ply <= 32) {
+      middle += pace;
+      middleCount++;
+    }
     if (ply <= 20) {
       starters++;
       early += pace;
@@ -73,6 +96,8 @@ function timingFeatures(timing: Timing, plies: number[]) {
   }
   const n = plies.length;
   if (zeros === n || starters === 0 || starters === n) return;
+  paces.sort((a, b) => a - b);
+  const mean = (early + late) / n;
   return [
     early / starters,
     late / (n - starters),
@@ -82,17 +107,43 @@ function timingFeatures(timing: Timing, plies: number[]) {
     lateFast / (n - starters),
     squares / n,
     zeros / n,
+    opening / Math.max(1, openingCount),
+    middle / Math.max(1, middleCount),
+    pressure / n,
+    variation / (n - 1),
+    paces[Math.floor((n - 1) * 0.25)],
+    paces[Math.floor((n - 1) * 0.5)],
+    paces[Math.floor((n - 1) * 0.9)],
+    Math.sqrt(Math.max(0, squares / n - mean * mean)),
+    // Whole-second clocks have different resolution in 3+0 and 5+3.
+    // Condition the timing model on the actual budget within the pool.
+    Math.log(base + 40 * increment),
+    (40 * increment) / (base + 40 * increment),
+    Number(increment > 0),
   ];
 }
 
 export function quality(decisions: readonly DecisionQuality[], timing?: Timing) {
   const plies: number[] = [];
+  let forced = 0,
+    decided = 0;
   let count = 0,
     missing = 0;
   const totals = Array<number>(9).fill(0);
   let worst = 0;
+  let imbalance = 0,
+    close = 0,
+    checks = 0,
+    early = 0,
+    earlyImbalance = 0,
+    earlyLoss = 0,
+    midLoss = 0;
   for (const d of decisions) {
-    if (d.ply <= 4 || d.forced) continue;
+    if (d.ply <= 4) continue;
+    if (d.forced) {
+      forced++;
+      continue;
+    }
     if (d.unreliable || !Number.isFinite(d.before) || !Number.isFinite(d.after)) {
       missing++;
       continue;
@@ -101,9 +152,23 @@ export function quality(decisions: readonly DecisionQuality[], timing?: Timing) 
     const before = chance(sign * d.before),
       after = chance(sign * d.after);
     // Don't pad a score with won/lost positions. A thrown win still counts.
-    if (before < 0.08 || (before > 0.92 && after > 0.92)) continue;
+    if (before < 0.08 || (before > 0.92 && after > 0.92)) {
+      decided++;
+      continue;
+    }
     const loss = Math.max(0, before - after);
     const magnitude = Math.log1p(35 * loss);
+    // The original phase totals mixed how often a phase occurred with
+    // how costly its decisions were. Keep separate, conditional means.
+    const distance = Math.abs(before - 0.5);
+    imbalance += distance;
+    close += Number(distance <= 0.05);
+    checks += Number(d.respondingToCheck);
+    if (d.ply <= 20) {
+      early++;
+      earlyImbalance += distance;
+      earlyLoss += magnitude;
+    } else midLoss += magnitude;
     count++;
     if (timing) plies.push(d.ply);
     worst = Math.max(worst, loss);
@@ -118,10 +183,21 @@ export function quality(decisions: readonly DecisionQuality[], timing?: Timing) 
     totals[8] += before >= 0.35 && before <= 0.65 ? magnitude : 0;
   }
   // Keep doubtful evidence from artificially inflating the estimate.
-  if (count < MIN_RATING_DECISIONS || missing > count / 5) return { count };
-  const features = [...totals.map((v) => v / count), worst];
+  const excluded = { forced, decided, unreliable: missing };
+  if (count < MIN_RATING_DECISIONS || missing > count / 5) return { count, excluded };
+  const features = [
+    ...totals.map((v) => v / count),
+    worst,
+    earlyLoss / Math.max(1, early),
+    midLoss / Math.max(1, count - early),
+    Math.log(Math.min(60, count)),
+    imbalance / count,
+    close / count,
+    checks / count,
+    earlyImbalance / Math.max(1, early),
+  ];
   const times = timing && timingFeatures(timing, plies);
-  return { count, features, timed: times && [...features, ...times] };
+  return { count, excluded, features, timed: times && [...features, ...times] };
 }
 
 export interface RatingModel {

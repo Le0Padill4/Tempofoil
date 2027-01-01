@@ -265,3 +265,83 @@ export function reviewAdvice(move: Assessment, root: Evaluation) {
   }
   return { played, best, consequences: [...replies, ...ideas, ...start], better };
 }
+
+// Compare the two positions by replaying legal replies. This works even
+// when a saved report contains only the first move of each variation.
+// No reply here is claimed to be forced or to have been played.
+export function immediateContrast(move: Assessment, root: Evaluation) {
+  if (
+    move.loss < 5 ||
+    move.grade === "forced" ||
+    move.grade === "uncertain" ||
+    move.san === move.best ||
+    move.depth !== root.depth ||
+    move.best !== root.lines[0]?.san
+  )
+    return;
+  const [actual] = verifiedLine(move.fen, [move.san]);
+  const [alternative] = verifiedLine(move.fen, [move.best]);
+  if (!actual || !alternative || actual.lan !== move.uci || alternative.lan !== root.lines[0].uci) return;
+  const played = new Chess(actual.after);
+  if (played.isGameOver()) return;
+  const replies = played.moves({ verbose: true });
+  const better = new Chess(alternative.after);
+  const defenses = better.isGameOver() ? [] : better.moves({ verbose: true });
+  const mate = replies.find((reply) => reply.san.endsWith("#"));
+  if (mate && !defenses.some((reply) => reply.san.endsWith("#")))
+    return {
+      reply: mate,
+      question: {
+        en: `Which mate in one does ${move.san} allow?`,
+        es: `¿Qué mate en una permite ${move.san}?`,
+      },
+      effect: {
+        en: `${move.san} allows ${mate.san} in one move.`,
+        es: `${move.san} permite mate en una con ${mate.san}.`,
+      },
+      solution: {
+        en: `${move.best} prevents the immediate mate that follows ${move.san}.`,
+        es: `${move.best} evita el mate inmediato que permite ${move.san}.`,
+      },
+    };
+  if (mate || move.best.endsWith("#") || move.played?.mate !== undefined) return;
+  // Prefer the engine's reply. Do not replace an available engine line
+  // with another capture that may be a poisoned piece.
+  const response = move.playedPV?.[1];
+  const exposed = replies
+    .filter(
+      (reply) =>
+        (!response || reply.san === response) &&
+        reply.captured &&
+        value[reply.captured] >= 3 &&
+        value[reply.captured] - (actual.captured ? value[actual.captured] : 0) >= 2 &&
+        !actual.promotion &&
+        !recapture(reply) &&
+        !defenses.some((d) => d.to === reply.to && d.captured === reply.captured && !recapture(d)),
+    )
+    .sort((a, b) => value[b.captured ?? "p"] - value[a.captured ?? "p"])[0];
+  if (!exposed?.captured) return;
+  const [en, es] = {
+    q: ["the queen", "la dama"],
+    r: ["the rook", "la torre"],
+    b: ["the bishop", "el alfil"],
+    n: ["the knight", "el caballo"],
+    p: ["the pawn", "el peón"],
+    k: ["the king", "el rey"],
+  }[exposed.captured];
+  return {
+    reply: exposed,
+    question: {
+      en: `After ${actual.san}, what could capture ${en} on ${exposed.to}? Can you recapture?`,
+      es: `¿Qué pieza rival puede tomar ${es} en ${exposed.to} tras ${actual.san}? ¿Puedes recapturar?`,
+    },
+    effect: {
+      en: `${exposed.san} takes ${en} on ${exposed.to}. There is no immediate recapture there.`,
+      es: `${exposed.san} captura ${es} en ${exposed.to}. No hay recaptura inmediata en esa casilla.`,
+    },
+    solution: {
+      en: `${alternative.san} avoids leaving ${en} on ${exposed.to} without a recapture.`,
+      es: `${alternative.san} evita dejar ${es} en ${exposed.to} sin posibilidad de recaptura inmediata.`,
+    },
+  };
+}

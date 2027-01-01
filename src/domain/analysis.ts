@@ -84,7 +84,7 @@ const reportSchema = z
   .object({
     engine: z.literal(ENGINE_VERSION),
     classifier: z
-      .enum(["tempofoil-wdl/2", "tempofoil-wdl/3", "tempofoil-wdl/4", CLASSIFIER_VERSION])
+      .enum(["tempofoil-wdl/2", "tempofoil-wdl/3", "tempofoil-wdl/4", "tempofoil-wdl/5", CLASSIFIER_VERSION])
       .optional(),
     pipeline: pipelineSchema.optional(),
     settings: settingsSchema,
@@ -186,7 +186,7 @@ export function terminal(game: Chess): Evaluation | undefined {
         : game.isDrawByFiftyMoves()
           ? "fifty"
           : undefined;
-  if (reason) return { cp: 0, depth: 0, terminal: reason, lines: [] };
+  if (reason) return { cp: 0, wdl: [0, 1000, 0], depth: 0, terminal: reason, lines: [] };
 }
 
 /** Catalog membership is evidence, not the end of the strategic opening.

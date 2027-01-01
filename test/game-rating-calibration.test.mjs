@@ -45,8 +45,8 @@ describe("independent rating calibration", () => {
     expect(game.cp).toEqual(san.map(() => 3));
     expect(game.readings[7]).toBe(592);
     const row = extract(game);
-    expect(row.features).toHaveLength(10);
-    expect(row.timed).toHaveLength(18);
+    expect(row.features).toHaveLength(17);
+    expect(row.timed).toHaveLength(36);
     expect(tagged(pgn.replace("[%eval 0.03]", ""), "2026-02")).toBeUndefined();
     expect(tagged(pgn, "2026-03")).toBeUndefined();
     expect(tagged('[BlackTitle "BOT"]\n' + pgn, "2026-02")).toBeUndefined();
@@ -78,13 +78,13 @@ describe("independent rating calibration", () => {
       const rows = ["bullet", "blitz", "rapid", "classical"].flatMap((speed) =>
         Array.from({ length: j ? 400 : 1000 }, (_, i) => {
           const key = j + speed + i;
-          const features = Array(10).fill((i % 100) / 100);
+          const features = Array(17).fill((i % 100) / 100);
           return {
             speed,
             rating: 2300 - (i % 100) * 10,
             side: i % 2,
             features,
-            timed: [...features, ...Array(8).fill(0.1)],
+            timed: [...features, ...Array(19).fill(0.1)],
             actors: [key + "a", key + "b"],
           };
         }),
@@ -95,8 +95,30 @@ describe("independent rating calibration", () => {
     const { models, checks } = evaluate(samples);
     expect(checks.players).toBe(20800);
     expect(checks.summary.n).toBe(1600);
+    expect(checks.previous.n).toBe(checks.summary.n);
     expect(checks.sources.map((x) => x.kept)).toEqual([4000, 1600, 1600, 1600, 1600]);
     expect(models.rapid.timed).toBeUndefined();
     expect(checks.summary.mae).toBeLessThan(checks.summary.baseline);
+
+    // A disjoint batch with very different labels must not influence model
+    // choice, intervals or any error shown to the player. Reject the repeated
+    // pair even when it appears in this last, reporting-only group.
+    const audit = {
+      log: { month: "2026-11" },
+      audit: true,
+      rows: [
+        ...samples[4].rows.slice(0, 100).map((row, i) => ({
+          ...row,
+          rating: 600,
+          actors: ["audit-a" + i, "audit-b" + i],
+        })),
+        samples[4].rows[0],
+      ],
+    };
+    const audited = evaluate([...samples, audit]);
+    expect(audited.checks.audit).toMatchObject({ n: 100, over500: 100 });
+    expect(audited.models).toEqual(models);
+    expect(audited.checks.previous).toEqual(checks.previous);
+    expect(audited.checks.summary).toEqual(checks.summary);
   });
 });

@@ -1,6 +1,8 @@
 import { useMemo } from "react";
+import { ChevronDown, Clock3, Crosshair, ArrowRight } from "lucide-react";
 import type { PersonalReports } from "../domain/performance";
 import { gameRating, typicalGameRating, canDeclarePace } from "../domain/game-rating";
+import { MIN_RATING_DECISIONS } from "../domain/rating-quality";
 import type { Analysis } from "../domain/analysis";
 import type { Game } from "../domain/game";
 import type { Lang } from "../domain/courses";
@@ -81,7 +83,7 @@ export function speedLabel(speed: Estimate["speed"], lang: Lang) {
 
 type ChangePace = (value: Game["ratingPace"]) => void;
 
-function PacePicker({ game, lang, onChange }: { game: Game; lang: Lang; onChange: ChangePace }) {
+export function PacePicker({ game, lang, onChange }: { game: Game; lang: Lang; onChange: ChangePace }) {
   const es = lang === "es";
   return (
     <label className="tf-elo-pace">
@@ -112,14 +114,40 @@ function PacePicker({ game, lang, onChange }: { game: Game; lang: Lang; onChange
   );
 }
 
+// Keep a common scale across the two rails. The point is the estimate,
+// while the interval describes other players, not a personal confidence interval.
+function PeerBand({ estimate, lang }: { estimate: Estimate; lang: Lang }) {
+  const { low, high, elo } = estimate;
+  if (low === undefined || high === undefined || elo === undefined) return null;
+  const offset = (v: number) => Math.max(0, Math.min(100, (100 * (v - 400)) / 2400)) + "%";
+  return (
+    <span className="tf-peer-band" key={elo + "/" + low + "/" + high}>
+      <span className="tf-peer-track" aria-hidden="true">
+        <span style={{ left: offset(low), right: `calc(100% - ${offset(high)})` }} />
+        <i style={{ left: offset(elo) }} />
+      </span>
+      <small>
+        {lang === "es" ? "Rango" : "Range"} {low}–{high}
+      </small>
+    </span>
+  );
+}
+
 export function RatingComparison({
   game,
   analysis,
   lang,
   history,
   upgrade,
+  retry,
   onPace,
-}: Props & { upgrade?: () => void; onPace?: ChangePace }) {
+  review,
+}: Props & {
+  review?: (ply: number) => void;
+  upgrade?: () => void;
+  retry?: () => void;
+  onPace?: ChangePace;
+}) {
   const t = (es: string, en: string) => (lang === "es" ? es : en);
   const sides = useMemo(() => {
     const mine = game.color;
@@ -143,13 +171,33 @@ export function RatingComparison({
       {t("Calcular Elo con análisis estándar", "Estimate Elo with standard analysis")}
     </button>
   );
-  if (!reference && own.estimate.status === rival.estimate.status)
+  const canRecover = sides.some(
+    ({ estimate }) =>
+      estimate.status === "evidence" &&
+      !!estimate.excluded?.unreliable &&
+      estimate.decisions + estimate.excluded.unreliable >= MIN_RATING_DECISIONS,
+  );
+  const confirm =
+    review &&
+    sides.map(({ side, estimate: { reviewPly } }) =>
+      reviewPly === undefined ? null : (
+        <button key={side} type="button" className="tf-elo-check" onClick={() => review(reviewPly)}>
+          {t("Revisar jugada", "Review move")} {Math.ceil(reviewPly / 2)}
+          {reviewPly % 2 ? "." : "…"} · {role(side)} <ArrowRight aria-hidden="true" />
+        </button>
+      ),
+    );
+  if (!reference && own.estimate.status === rival.estimate.status && own.estimate.status !== "evidence")
     return (
       <div className="tf-elo tf-elo-empty" data-status={own.estimate.status}>
-        {title} · {ratingReason(own.estimate, lang, game)}
+        {title} ·{" "}
+        {own.estimate.status === "unstable"
+          ? t("Falta confirmar una jugada de cada bando", "One move per side needs verification")
+          : ratingReason(own.estimate, lang, game)}
         {picker}
         {recalculate}
-        {(own.estimate.status === "short" || own.estimate.status === "evidence") && (
+        {confirm}
+        {own.estimate.status === "short" && (
           <small>
             {t(
               "Se necesitan al menos 10 decisiones fiables desde la jugada 3.",
@@ -162,7 +210,10 @@ export function RatingComparison({
   return (
     <section className="tf-elo" aria-label={title}>
       <div className="tf-elo-heading">
-        <strong>{title}</strong>
+        <strong>
+          <Crosshair aria-hidden="true" />
+          {title}
+        </strong>
         {reference && (
           <small>
             {t("Escala Lichess", "Lichess scale")} · {speedLabel(reference.speed, lang)}
@@ -183,18 +234,47 @@ export function RatingComparison({
               {estimate.elo !== undefined ? (
                 <>
                   <RatingValue elo={estimate.elo} />
-                  <small>
+                  <PeerBand estimate={estimate} lang={lang} />
+                  <small className="tf-decision-count">
                     {estimate.decisions} {t("decisiones", "decisions")}
-                    {estimate.timed && t(" · con reloj", " · timed")}
+                    {estimate.timed && (
+                      <span>
+                        <Clock3 aria-hidden="true" />
+                        {t("con reloj", "timed")}
+                      </span>
+                    )}
                   </small>
                 </>
               ) : (
-                <small>{ratingReason(estimate, lang, game)}</small>
+                <small>
+                  {ratingReason(estimate, lang, game)}
+                  {estimate.excluded && (
+                    <span className="tf-count-short">
+                      {estimate.decisions} {t("decisiones fiables", "reliable decisions")}
+                    </span>
+                  )}
+                </small>
               )}
             </dd>
           </div>
         ))}
       </dl>
+      {confirm}
+      {reference ? (
+        <small className="tf-peer-note">
+          {t(
+            "Rango del 80 % central de jugadores similares.",
+            "Range for the middle 80% of similar players.",
+          )}
+        </small>
+      ) : (
+        <small className="tf-peer-note">
+          {t(
+            "Se necesitan al menos 10 decisiones fiables desde la jugada 3.",
+            "At least 10 reliable decisions from move 3 are required.",
+          )}
+        </small>
+      )}
       {reference && analysis?.pipeline?.stage === "insufficient" && (
         <small className="tf-elo-verification">
           {t(
@@ -204,6 +284,11 @@ export function RatingComparison({
         </small>
       )}
       {recalculate}
+      {retry && canRecover && (
+        <button type="button" onClick={retry}>
+          {t("Profundizar en posiciones pendientes", "Check incomplete positions in depth")}
+        </button>
+      )}
       {!reference && picker}
       {recent && (
         <p className="tf-elo-recent">
@@ -223,9 +308,7 @@ export function RatingComparison({
           </strong>
         </p>
       )}
-      {reference && (
-        <RatingDetails game={game} lang={lang} sides={sides} reference={reference} picker={picker} />
-      )}
+      {reference && <RatingDetails game={game} lang={lang} sides={sides} picker={picker} />}
     </section>
   );
 }
@@ -234,25 +317,26 @@ function RatingDetails({
   game,
   lang,
   sides,
-  reference,
   picker,
 }: {
   game: Game;
   lang: Lang;
   sides: { side: Game["color"]; estimate: Estimate }[];
-  reference: Estimate;
   picker: React.ReactNode;
 }) {
   const t = (es: string, en: string) => (lang === "es" ? es : en);
   const [own] = sides;
   return (
     <details>
-      <summary>{t("Cómo se estima el Elo", "How Elo is estimated")}</summary>
+      <summary>
+        {t("Cómo se estima el Elo", "How Elo is estimated")}
+        <ChevronDown aria-hidden="true" />
+      </summary>
       {picker}
       <p>
         {t(
-          "Stockfish mide cuánta ventaja se pierde en cada decisión. Comparamos ese patrón con partidas públicas de Lichess al mismo ritmo y redondeamos al múltiplo de 25 más cercano.",
-          "Stockfish measures how much advantage is lost on each decision. We compare that pattern with public Lichess games at the same speed and round to the nearest 25 points.",
+          "Stockfish mide cuánta ventaja se pierde en cada decisión. También cuenta cuántas decisiones tomaste y lo equilibradas que estaban las posiciones. Comparamos ese patrón con partidas públicas de Lichess al mismo ritmo y redondeamos al múltiplo de 25 más cercano.",
+          "Stockfish measures how much advantage is lost on each decision. We also consider how many decisions you made and how balanced the positions were. We compare that pattern with public Lichess games at the same speed and round to the nearest 25 points.",
         )}
       </p>
       <p>
@@ -269,40 +353,35 @@ function RatingDetails({
           )}
         </p>
       )}
-      {reference.low !== undefined && reference.high !== undefined && (
-        <>
-          <p>
-            {t(
-              "El 80 % central de los jugadores de referencia con decisiones similares estaba en estos rangos.",
-              "These ranges cover the middle 80% of reference ratings for players with similar play.",
-            )}
-          </p>
-          <dl className="tf-elo-ranges">
-            {sides.map(
-              ({ side, estimate }) =>
-                estimate.low !== undefined &&
-                estimate.high !== undefined && (
-                  <div key={side}>
-                    <dt>
-                      {side === game.color
-                        ? t("Juego similar al tuyo", "Play like yours")
-                        : t("Juego similar al del rival", "Play like your opponent’s")}
-                    </dt>
-                    <dd>
-                      {estimate.low}–{estimate.high}
-                    </dd>
-                  </div>
-                ),
-            )}
-          </dl>
-          <p>
-            {t(
-              "Los rangos describen al grupo. Tu nivel individual puede quedar fuera de ellos.",
-              "The ranges describe the group. Your individual level may fall outside them.",
-            )}
-          </p>
-        </>
-      )}
+      <dl className="tf-elo-ranges">
+        {sides.map(({ side, estimate }) => {
+          const excluded = estimate.excluded;
+          if (!excluded) return null;
+          const omitted = excluded.forced + excluded.unreliable + excluded.decided;
+          return (
+            <div key={side}>
+              <dt>{side === game.color ? t("Tú", "You") : t("Rival", "Opponent")}</dt>
+              <dd>
+                {estimate.decisions} / {estimate.decisions + omitted} {t("decisiones", "decisions")}
+              </dd>
+              {omitted > 0 && (
+                <dd className="tf-omitted">
+                  {t(
+                    `Fuera del cálculo · ${excluded.forced} forzadas, ${excluded.decided} en posiciones resueltas y ${excluded.unreliable} sin confirmar.`,
+                    `Excluded · ${excluded.forced} forced, ${excluded.decided} in decided positions and ${excluded.unreliable} unconfirmed.`,
+                  )}
+                </dd>
+              )}
+            </div>
+          );
+        })}
+      </dl>
+      <p>
+        {t(
+          "Los rangos describen al grupo. Tu nivel individual puede quedar fuera de ellos.",
+          "The ranges describe the group. Your individual level may fall outside them.",
+        )}
+      </p>
       {sides.map(({ side, estimate }, i) => {
         if (
           estimate.mae === undefined ||

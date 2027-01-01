@@ -31,6 +31,10 @@ try {
   await user.fill("bad name");
   expect(await user.evaluate((el) => el.validity.patternMismatch)).toBeTruthy();
   await current.getByLabel("Daily goal").selectOption("15");
+  // The stale-tab scenario requires a committed revision. A forced reload
+  // while IndexedDB is still writing can abort the setup transaction.
+  await expect(current.locator("main")).toHaveAttribute("aria-busy", "false");
+  await expect(current.getByRole("alert")).toHaveCount(0);
   await current.reload();
   await expect(current.getByLabel("Daily goal")).toHaveValue("15");
 

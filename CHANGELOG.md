@@ -1,5 +1,13 @@
 # Cambios de Tempofoil
 
+## 2.3.0 · Elo por ritmo e impacto de cada jugada
+
+- El [modelo local](docs/elo/README.md) distingue la pérdida media al principio y al final de la partida, el equilibrio de las posiciones y el reparto del tiempo. [Comparación con 2.2](docs/elo/validacion-v2.md).
+- **Analizar y estimar Elo** permite ir directamente al análisis estándar. Los controles de pausa y reanudación quedan junto al tablero y recuerdan el tipo de análisis al recargar.
+- **Resumen** muestra el rango de referencia y las decisiones que cuentan. Si falta confirmar una pérdida crítica, puedes saltar a esa jugada.
+- En Revisión, compara los puntos esperados para el bando que movió. En posiciones con una captura sin recaptura o mate inmediato, una flecha señala la respuesta tras ver la jugada. Los movimientos de la interfaz respetan la preferencia de movimiento reducido.
+- El clasificador comprueba variantes más largas y recapturas legales antes de destacar sacrificios y oportunidades. Los informes anteriores siguen disponibles.
+
 ## 2.2.0 · Elo estimado por partida
 
 - Hoy y Mis partidas muestran tu estimación. Resumen compara ambos bandos, indica cuántas decisiones cuentan y, con suficiente historial, muestra tu media reciente.

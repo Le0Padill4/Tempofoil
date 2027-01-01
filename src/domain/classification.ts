@@ -1,7 +1,7 @@
 import { Chess, type Color, type Move, type PieceSymbol } from "chess.js";
 import type { Assessment, Evaluation, Line, Score } from "./analysis";
 
-export const CLASSIFIER_VERSION = "tempofoil-wdl/5";
+export const CLASSIFIER_VERSION = "tempofoil-wdl/6";
 export const CLASSIFICATIONS = [
   "brilliant",
   "great",
@@ -47,15 +47,20 @@ export function expectedScore(score: Score, mover: Color) {
   return 1 / (1 + Math.exp((-score.cp * sign) / 210));
 }
 
-export function expectedLoss(best: Score, played: Score, color: Color) {
+export function comparisonScores(best: Score, played: Score, color: Color) {
   // Comparing an engine WDL with a cp fallback can manufacture a loss even
   // at identical scores. Use the same scale on both nonterminal branches.
   if (!!best.wdl !== !!played.wdl && best.mate === undefined && played.mate === undefined) {
     best = { cp: best.cp };
     played = { cp: played.cp };
   }
+  return { best: expectedScore(best, color), played: expectedScore(played, color) };
+}
+
+export function expectedLoss(best: Score, played: Score, color: Color) {
+  const scores = comparisonScores(best, played, color);
   // Keep exact WDL half-points on classification boundaries despite binary rounding.
-  return Math.max(0, Math.round((expectedScore(best, color) - expectedScore(played, color)) * 1e12) / 1e12);
+  return Math.max(0, Math.round((scores.best - scores.played) * 1e12) / 1e12);
 }
 export function ordinary(
   loss: number,
@@ -89,11 +94,11 @@ function gain(m: Move) {
 function balance(moves: Move[], mover: Color) {
   return moves.reduce((sum, m) => sum + (m.color === mover ? 1 : -1) * gain(m), 0);
 }
-export function verifiedLine(fen: string, pv: readonly string[]) {
+export function verifiedLine(fen: string, pv: readonly string[], limit = 6) {
   try {
     const board = new Chess(fen);
     const line: Move[] = [];
-    for (const san of pv.slice(0, 6)) {
+    for (const san of pv.slice(0, limit)) {
       if (board.isGameOver()) break;
       const move = board.move(san, { strict: true });
       if (move.san !== san || move.from === move.to) return [];
@@ -107,8 +112,21 @@ export function verifiedLine(fen: string, pv: readonly string[]) {
 }
 function validCandidate(fen: string, line: Line) {
   if (line.pv[0] !== line.san) return false;
-  const [head] = verifiedLine(fen, line.pv);
-  return head?.lan === line.uci;
+  const moves = verifiedLine(fen, line.pv, 16);
+  return moves.length === line.pv.length && moves[0]?.lan === line.uci;
+}
+
+// A search line can end halfway through an exchange. A capture on the
+// horizon is poor evidence of a lasting gain if it can be taken straight
+// back. Test legal replies, including pinned defenders and promotions.
+function sustainedGain(line: Move[], side: Color) {
+  const last = line.at(-1);
+  const net = balance(line, side);
+  if (!last || net < 2) return false;
+  const end = new Chess(last.after);
+  if (end.isDraw()) return false;
+  if (last.color !== side || (!last.captured && !last.promotion)) return true;
+  return !end.moves({ verbose: true }).some((reply) => reply.to === last.to && net - gain(reply) < 2);
 }
 
 function fork(m: Move) {
@@ -205,16 +223,25 @@ export function decision(
     new Chess(verifiedLine(move.before, best.pv)[0].after).isCheckmate();
   if (!provenMate && (evidence.stability === "changed" || evidence.stability === "limited")) return fallback;
   const peers = runner && runner.uci !== best.uci && validCandidate(move.before, runner);
-  const value = expectedScore(played, mover);
+  const { best: potential, played: value } = comparisonScores(best, played, mover);
+  const continuation =
+    evidence.playedPV?.[0] === move.san && top && pv[1]?.captured === move.piece
+      ? verifiedLine(move.before, evidence.playedPV, 16)
+      : [];
   // Do not interpret a temporary sacrifice followed immediately by recouping
   // the material as a brilliant decision. Require a matching principal line.
   const supported =
-    pv.every((m, i) => best.pv[i] === m.san) &&
+    continuation.length === best.pv.length &&
+    continuation.length === evidence.playedPV?.length &&
+    continuation.every((m, i) => best.pv[i] === m.san) &&
     pv.length >= 3 &&
-    (best.mate !== undefined || (pv.length >= 5 && (materialSwing ?? 0) <= -2));
+    (best.mate !== undefined ||
+      (pv.length >= 5 &&
+        (materialSwing ?? 0) <= -2 &&
+        sustainedGain(continuation, mover === "w" ? "b" : "w")));
   // Compare alternatives using a common scale when one WDL is missing.
   const separation = peers ? expectedLoss(best, runner, mover) : undefined;
-  const second = peers ? expectedScore(runner, mover) : undefined;
+  const second = peers ? comparisonScores(best, runner, mover).played : undefined;
   if (
     top &&
     second !== undefined &&
@@ -277,13 +304,13 @@ export function decision(
       };
     }
   }
-  if (!top && loss >= 0.2 && expectedScore(best, mover) >= 0.9 && value <= 0.66) {
+  if (!top && loss >= 0.2 && potential >= 0.9 && value <= 0.66) {
     const forcedWin =
       best.mate !== undefined &&
       Math.abs(best.mate) > 0 &&
       (Math.abs(best.mate) > 1 ? best.pv.length >= 3 : provenMate);
-    const winning = verifiedLine(move.before, best.pv);
-    if (forcedWin || (winning.length >= 3 && balance(winning, mover) >= 2)) {
+    const winning = verifiedLine(move.before, best.pv, 16);
+    if (forcedWin || (winning.length >= 3 && sustainedGain(winning, mover))) {
       const path = winning.map((x) => x.san).join(" ");
       return {
         classification: "miss",
@@ -301,6 +328,55 @@ export function decision(
     }
   }
   return fallback;
+}
+
+// Near either end of the WDL scale a very different line can score
+// almost the same. Preserve the measured loss and explain what changed.
+export function outcomeNote(move: Assessment, root: Evaluation): Copy | undefined {
+  const best = root.lines[0],
+    played = move.played;
+  if (
+    !played ||
+    move.grade === "forced" ||
+    move.grade === "uncertain" ||
+    move.best === move.san ||
+    best?.san !== move.best ||
+    root.depth !== move.depth
+  )
+    return;
+  const sign = move.color === "w" ? 1 : -1;
+  if (best.mate !== undefined && played.mate !== undefined && Math.sign(best.cp) === Math.sign(played.cp)) {
+    const first = Math.abs(best.mate),
+      actual = Math.abs(played.mate);
+    if (!first || !actual || first === actual) return;
+    return best.cp * sign > 0
+      ? {
+          en: `Both moves force mate. Stockfish sees mate in ${actual} with ${move.san} and in ${first} with ${best.san}.`,
+          es: `Ambas jugadas fuerzan mate. Stockfish ve mate en ${actual} con ${move.san} y en ${first} con ${best.san}.`,
+        }
+      : {
+          en: `Both lines allow mate. The opponent needs ${actual} moves after ${move.san} and ${first} after ${best.san}.`,
+          es: `Ambas líneas permiten mate. El rival necesita ${actual} jugadas tras ${move.san} y ${first} tras ${best.san}.`,
+        };
+  }
+  const scores = comparisonScores(best, played, move.color);
+  if (move.loss >= 2) return;
+  if (sign * best.cp > 0 && best.mate !== undefined && played.mate === undefined && scores.played >= 0.98)
+    return {
+      en: `${move.san} keeps a decisive advantage. Only ${best.san} of these two lines shows a forced mate at this depth.`,
+      es: `${move.san} conserva una ventaja decisiva. De estas dos líneas, solo ${best.san} muestra un mate forzado a esta profundidad.`,
+    };
+  if ((move.cpLoss ?? 0) < 150) return;
+  if (scores.played >= 0.98)
+    return {
+      en: "Both choices retain a decisive advantage, so the drop in expected points is small.",
+      es: "Ambas opciones mantienen una ventaja decisiva. Por eso apenas cambia la puntuación esperada.",
+    };
+  if (scores.best <= 0.02)
+    return {
+      en: "Both choices leave a serious disadvantage. A small change in expected points can hide a large change in evaluation.",
+      es: "Ambas opciones dejan una desventaja decisiva. Una pérdida pequeña en puntos esperados puede ocultar un cambio grande en la evaluación.",
+    };
 }
 
 // Explain the public rubric from the actual paired scores, never a later

@@ -1,4 +1,6 @@
-# Validación del Elo estimado por partida
+# Validación del Elo estimado por partida en Tempofoil 2.2
+
+Informe histórico del modelo original. [Ver la evaluación de la versión 2.3](validacion-v2.md).
 
 **El error absoluto medio fue de 263,58 puntos en 11 595 partidas de prueba.** Usar solo las jugadas dio 280,04 puntos. Asignar a todos la mediana del ritmo dio 327,81 puntos. Frente a esa mediana, el error se redujo en 64,22 puntos de media. El intervalo de confianza aproximado del 95 % para esa reducción va de 60,18 a 68,27 puntos. El sesgo medio fue de -4,20 puntos y el 79,18 % quedó dentro del rango descriptivo.
 

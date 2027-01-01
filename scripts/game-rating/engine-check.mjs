@@ -50,6 +50,31 @@ export function summarize(rows) {
   };
 }
 
+// Compare only the same decisions at a strictly deeper, completed horizon.
+// A change of principal move need not imply a change of expected score.
+export function searchCounts(manual, report) {
+  const moves = report.moves;
+  const comparable = moves
+    .map((last, i) => ({ first: manual.moves[i], last }))
+    .filter(
+      ({ first, last }) =>
+        first.san === last.san &&
+        first.fen === last.fen &&
+        first.depth < last.depth &&
+        [first, last].every((m) => m.grade !== "forced" && m.grade !== "uncertain"),
+    );
+  return {
+    plies: moves.length,
+    atLeast12: moves.filter((m) => m.depth >= 12).length,
+    critical: report.pipeline?.critical.length ?? 0,
+    verified: report.pipeline?.verified.length ?? 0,
+    inconclusive: moves.filter((m) => m.grade === "uncertain").length,
+    comparable: comparable.length,
+    newBest: comparable.filter(({ first, last }) => first.best !== last.best).length,
+    crossedFive: comparable.filter(({ first, last }) => first.loss >= 5 !== last.loss >= 5).length,
+  };
+}
+
 // The same path as upgrading an earlier manual report in the app: complete
 // the standard pass if necessary, then verify the critical decisions.
 export async function finish(row, initial, modules) {
@@ -73,7 +98,7 @@ export async function finish(row, initial, modules) {
   }
 }
 
-export async function check(run, workers = 1) {
+export async function check(run, workers = 1, { block = blocks[9], limit = 60 } = {}) {
   const server = await createServer({
     configFile: false,
     server: { middlewareMode: true, watch: null, hmr: false },
@@ -84,25 +109,41 @@ export async function check(run, workers = 1) {
     const { gameRating } = await server.ssrLoadModule("/src/domain/game-rating.ts");
     const { Engine } = await server.ssrLoadModule("/src/infrastructure/engine.ts");
     const { PRESETS, reportStage } = await server.ssrLoadModule("/src/domain/analysis.ts");
-    const { mergeAnalysis } = await server.ssrLoadModule("/src/domain/review-merge.ts");
-    const { rows } = await sample(blocks[9], 60, true);
+    const { mergeAnalysis, summarizeAnalysis } = await server.ssrLoadModule("/src/domain/review-merge.ts");
+    const { rows } = await sample(block, limit, true);
     let i = 0;
     const before = [],
-      after = [];
+      direct = [],
+      after = [],
+      searches = {};
     async function consume() {
       while (i < rows.length) {
         const index = i++,
           row = rows[index];
         const { manual, report } = await run(row, { Engine, PRESETS, mergeAnalysis, reportStage }, index);
         before.push(comparison(row, manual, gameRating));
+        // Same first search, published through the direct Elo action.
+        // Individual decisions still have to pass the reliability checks.
+        direct.push(comparison(row, summarizeAnalysis(manual, "standard"), gameRating));
         after.push(comparison(row, report, gameRating));
+        for (const [name, value] of Object.entries(searchCounts(manual, report)))
+          searches[name] = (searches[name] ?? 0) + value;
       }
     }
     await Promise.all(Array.from({ length: workers }, consume));
-    console.log({ initial: summarize(before), reviewed: summarize(after) });
+    console.log({
+      initial: summarize(before),
+      direct: summarize(direct),
+      reviewed: summarize(after),
+      searches,
+    });
   } finally {
     await server.close();
   }
 }
 
-if (import.meta.main) await check((row, modules) => finish(row, undefined, modules));
+if (import.meta.main) {
+  // Short device audit on the calibration month, independent of model selection.
+  const subset = process.argv.includes("--short") ? { block: blocks[6], limit: 12 } : undefined;
+  await check((row, modules) => finish(row, undefined, modules), 1, subset);
+}

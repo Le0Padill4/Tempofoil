@@ -2,7 +2,7 @@ import { decisionBoard, type DecisionInput } from "./review/review-lines";
 import { Chess } from "chess.js";
 import type { Assessment, Evaluation, Score } from "./analysis";
 import { equivalent, expectedLoss, ordinary, reviewKind } from "./classification";
-import { reviewAdvice } from "./review-facts";
+import { immediateContrast, reviewAdvice } from "./review-facts";
 
 /** The catalog identifies a move's provenance. Quality is an independent engine judgement. */
 export function qualityOf(move: Assessment, root: Evaluation) {
@@ -17,12 +17,12 @@ export function qualityOf(move: Assessment, root: Evaluation) {
 }
 
 export type Track = {
-  kind: "record" | "punishment" | "best" | "other";
+  kind: "record" | "reply" | "punishment" | "best" | "other";
   moves: string[];
   score?: Score;
   equivalent?: boolean;
 };
-export type Replay = { tracks: Track[]; choice: number; at: number };
+export type Replay = { tracks: Track[]; choice: number; at: number; replyOnly?: boolean };
 
 /** A path is constructed at exactly one immutable pre-move position.
  * Neither an original opponent response nor an illegal remote tail can
@@ -102,13 +102,20 @@ export function retreat(move: Assessment) {
     es: `Al ir de ${actual.from} a ${actual.to}, ${es} escapa del ataque ${knight ? "del caballo de" : "desde"} ${attackers.join(", ")}.`,
   };
 }
-export function issueAt(m: Assessment, root: Evaluation) {
-  const facts = reviewAdvice(m, root);
-  if (!facts || m.loss < 5 || m.grade === "forced") return;
+export function issueAt(
+  m: Assessment,
+  root: Evaluation,
+  evidence?: { facts: ReturnType<typeof reviewAdvice>; contrast: ReturnType<typeof immediateContrast> },
+) {
+  if (m.loss < 5 || m.grade === "forced" || m.grade === "uncertain") return;
+  const facts = evidence ? evidence.facts : reviewAdvice(m, root);
+  if (!facts) return;
   const sign = m.color === "w" ? 1 : -1;
   if (root.mate && root.cp * sign > 0) return "missedMate";
   if (m.played?.mate && m.played.cp * sign < 0) return "king";
   if (m.classification === "miss") return "opportunity";
+  const contrast = evidence ? evidence.contrast : immediateContrast(m, root);
+  if (contrast) return contrast.reply.san.endsWith("#") ? "king" : "hanging";
   if ((m.materialSwing ?? 0) < 0) return facts.played[0].captured ? "exchange" : "material";
   const motif = facts.consequences[0]?.motif;
   if (motif && motif !== "strategy") return motif;

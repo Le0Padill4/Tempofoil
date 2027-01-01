@@ -78,6 +78,14 @@ test("a deeper second decision survives a shallower first one with its own loss,
   expect(profile.study.history).toEqual([]);
 });
 
+test("a focused improvement cannot demote an existing standard pass because of an unrelated shallow move", () => {
+  const previous = summarizeAnalysis(fixture([11, 14]), "standard");
+  const deeper = fixture([11, 18]);
+  const updated = summarizeAnalysis({ ...previous, moves: deeper.moves, positions: deeper.positions });
+  expect(updated.pipeline?.stage).toBe("standard");
+  expect(mergeAnalysis(previous, updated, game)?.pipeline?.stage).toBe("standard");
+});
+
 test("mixed roots, histories, game lengths, engines and stale move order are rejected", () => {
   const old = fixture([20, 14]),
     next = fixture([18, 18]);
@@ -161,6 +169,14 @@ test("corrupt, stale, cross-game and temporary snapshots never replace valid wor
     await saveReview(game, PRESETS.deep, map);
     const json = JSON.parse(value);
     expect(pausedReview(game)?.completed.size).toBe(1);
+    expect(pausedReview(game)?.purpose).toBe("game");
+    value = JSON.stringify({ ...json, purpose: undefined, retryLimited: true });
+    expect(pausedReview(game)?.purpose).toBe("limited");
+    await saveReview(game, PRESETS.standard, map, undefined, "rating");
+    expect(pausedReview(game)?.purpose).toBe("rating");
+    value = JSON.stringify({ ...json, purpose: "unknown" });
+    expect(pausedReview(game)).toBeUndefined();
+    value = JSON.stringify(json);
     expect(pausedReview({ ...game, id: "other" })).toBeUndefined();
     value = JSON.stringify({ ...json, at: 0 });
     expect(pausedReview(game)).toBeUndefined();

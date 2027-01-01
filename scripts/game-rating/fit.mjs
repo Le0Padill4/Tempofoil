@@ -8,7 +8,7 @@ const fixed = (x) => Number(x.toFixed(8));
 
 // Ridge on standardized features, with projected updates: additional losses
 // may never reward a player. Calibration and test labels stay out of the fit.
-function fitQuality(rows) {
+function fitQuality(rows, losses = LOSS_FEATURES) {
   const y = average(rows.map((r) => r.rating));
   const center = rows[0].features.map((_, i) => average(rows.map((r) => r.features[i])));
   const scale = center.map((c, i) => Math.sqrt(average(rows.map((r) => (r.features[i] - c) ** 2))) || 1);
@@ -22,7 +22,7 @@ function fitQuality(rows) {
       const coefficient = (xy[i] - others) / (gram[i][i] + 0.05);
       // More loss must never be rewarded. Clock usage is contextual:
       // using less time is not inherently better or worse.
-      b[i] = i < LOSS_FEATURES ? Math.min(0, coefficient) : coefficient;
+      b[i] = i < losses ? Math.min(0, coefficient) : coefficient;
     }
   }
   const weights = b.map((v, i) => fixed(v / scale[i]));
@@ -137,9 +137,34 @@ function paired(clock, plain, rows) {
   return metrics(rows.map((r) => score(clock, r, r.timed, predict(plain, r.features))));
 }
 
+// Reconstruct version 1 from the original ten loss and eight timing
+// features on the identical training rows. Never refit on a test label.
+function previousModel(train, speed) {
+  const original = (features, timed) =>
+    timed
+      ? [...features.slice(0, 10), ...timed.slice(features.length, features.length + 8)]
+      : features.slice(0, 10);
+  const plain = fitQuality(
+    train.map((r) => ({ rating: r.rating, features: original(r.features) })),
+    10,
+  );
+  const clock =
+    speed !== "classical" &&
+    fitQuality(
+      train
+        .filter((r) => r.timed)
+        .map((r) => ({ rating: r.rating, features: original(r.features, r.timed) })),
+      10,
+    );
+  return (row, useTime = true) =>
+    clock && useTime && row.timed
+      ? predict(clock, original(row.features, row.timed))
+      : predict(plain, original(row.features));
+}
+
 export function evaluate(samples) {
   const actors = new Set(),
-    sets = [[], [], [], [], []],
+    sets = [[], [], [], [], [], []],
     sources = [];
   for (const part of samples) {
     const index =
@@ -147,11 +172,13 @@ export function evaluate(samples) {
         ? 0
         : part.log.month === "2026-06"
           ? 1
-          : part.heldOut
-            ? 4
-            : part.confirmation
-              ? 3
-              : 2;
+          : part.audit
+            ? 5
+            : part.heldOut
+              ? 4
+              : part.confirmation
+                ? 3
+                : 2;
     let kept = 0;
     for (const row of part.rows) {
       if (row.actors.some((a) => actors.has(a))) continue;
@@ -162,15 +189,19 @@ export function evaluate(samples) {
     sources.push({
       ...part.log,
       kept,
-      split: ["fit", "calibration", "selection", "replication", "test"][index],
+      split: ["fit", "calibration", "selection", "replication", "test", "audit"][index],
     });
   }
   const all = [],
     untimed = [],
+    pairedPrevious = [],
+    fresh = [],
     models = {},
     details = {};
   for (const speed of ["bullet", "blitz", "rapid", "classical"]) {
-    const [train, cal, select, replicate, test] = sets.map((set) => set.filter((r) => r.speed === speed));
+    const [train, cal, select, replicate, test, audit] = sets.map((set) =>
+      set.filter((r) => r.speed === speed),
+    );
     assert.ok(
       train.length >= 1000 &&
         cal.length >= 400 &&
@@ -198,6 +229,20 @@ export function evaluate(samples) {
     // A speed qualifies only when both independent paired comparisons
     // show positive gains. An inconclusive replication uses moves alone.
     const useClock = selection.gain95[0] > 0 && replication.gain95[0] > 0;
+
+    const previous = previousModel(train, speed);
+    const versusPrevious = (rows) =>
+      rows.map((r) =>
+        useClock && r.timed
+          ? score(timed, r, r.timed, previous(r))
+          : score(model, r, r.features, previous(r)),
+      );
+    const previousSelection = metrics(versusPrevious(select));
+    const previousReplication = metrics(versusPrevious(replicate));
+    const comparison = versusPrevious(test);
+    pairedPrevious.push(...comparison);
+    const auditComparison = versusPrevious(audit);
+    fresh.push(...auditComparison);
 
     const plain = test.map((r) => score(model, r, r.features, baseline));
     const timedTest = test.filter((r) => r.timed);
@@ -227,6 +272,11 @@ export function evaluate(samples) {
       replication,
       confirmation,
       useClock,
+      previousSelection,
+      previousReplication,
+      previous: metrics(comparison),
+      audit: metrics(auditComparison),
+      previousNoClock: metrics(test.map((r) => score(model, r, r.features, previous(r, false)))),
       timedTrain: training.length,
       timedCalibration: intervals.length,
     };
@@ -252,6 +302,14 @@ export function evaluate(samples) {
   assert.equal(actors.size, 2 * sets.flat().length);
   return {
     models,
-    checks: { sources, players: actors.size, summary: metrics(all), noClock: metrics(untimed), details },
+    checks: {
+      sources,
+      players: actors.size,
+      summary: metrics(all),
+      previous: metrics(pairedPrevious),
+      audit: metrics(fresh),
+      noClock: metrics(untimed),
+      details,
+    },
   };
 }

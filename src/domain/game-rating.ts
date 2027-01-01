@@ -1,5 +1,5 @@
 import { DEFAULT_POSITION, type Color } from "chess.js";
-import { reportStage, type Analysis, type Evaluation } from "./analysis";
+import { reportStage, type Analysis, type Evaluation, type Score } from "./analysis";
 import { comparableGames, type PersonalReports } from "./performance";
 import type { Game } from "./game";
 import { postMoveSeconds } from "./pgn";
@@ -15,12 +15,14 @@ import {
 } from "./rating-quality";
 import table from "./strength-coefficients.json";
 
-export const GAME_RATING_VERSION = "tempofoil-game/1";
+export const GAME_RATING_VERSION = "tempofoil-game/2";
 const models: Partial<Record<RatingSpeed, RatingModel & { timed?: RatingModel }>> = table;
 export type GameRating = {
   speed: ReturnType<typeof referenceSpeed>;
   status: "setup" | "ready" | "bot" | "unsupported" | "short" | "pending" | "unstable" | "evidence";
   decisions: number;
+  reviewPly?: number;
+  excluded?: { forced: number; unreliable: number; decided: number };
   elo?: number;
   timed?: boolean;
   low?: number;
@@ -31,12 +33,25 @@ export type GameRating = {
 };
 
 function aligned(position: Evaluation) {
-  if (position.terminal) return position.lines.length === 0;
+  if (position.terminal)
+    return (
+      position.lines.length === 0 &&
+      (position.terminal === "mate"
+        ? position.mate === 0 && Math.abs(position.cp) === 10000
+        : position.cp === 0 &&
+          position.mate === undefined &&
+          (!position.wdl || (position.wdl[0] === 0 && position.wdl[2] === 0 && position.wdl[1] > 0)))
+    );
   const first = position.lines[0];
-  return first?.cp === position.cp && first?.mate === position.mate && Number.isFinite(position.cp);
+  return (
+    first?.cp === position.cp &&
+    first?.mate === position.mate &&
+    first?.wdl?.join(",") === position.wdl?.join(",") &&
+    Number.isFinite(position.cp)
+  );
 }
 
-function whiteCp(position: Evaluation) {
+function whiteCp(position: Score) {
   if (position.mate === undefined || position.mate === 0) return position.cp;
   return 10000 * Math.sign(position.mate);
 }
@@ -94,41 +109,70 @@ export function gameRating(
     if (move.color !== color || i < 4) continue;
     const pre = analysis.positions[i],
       post = analysis.positions[i + 1];
-    if (!pre || !post || pre.terminal || !aligned(pre) || !aligned(post) || pre.lines[0]?.san !== move.best)
+    const sign = color === "w" ? 1 : -1;
+    if (
+      !pre ||
+      !post ||
+      pre.terminal ||
+      !aligned(pre) ||
+      !aligned(post) ||
+      pre.lines[0]?.san !== move.best ||
+      (post.terminal && i !== game.moves.length - 1) ||
+      (post.terminal === "mate") !== move.san.endsWith("#") ||
+      (post.terminal === "mate" && post.cp * sign !== 10000)
+    )
       return skip("evidence");
     // A changed magnitude can still represent a confirmed loss at both
     // horizons. Count it only if the next position independently agrees.
-    const sign = color === "w" ? 1 : -1;
+    const before = whiteCp(pre);
+    const adjacent = whiteCp(post);
+    const paired = move.played && whiteCp(move.played);
+    const loss = (after: number) => Math.max(0, chance(sign * before) - chance(sign * after));
+    // The archive uses consecutive positions. Local passes can revisit
+    // just one of them. Never attribute a large search-horizon change
+    // to a player if the same-root comparison contradicts it.
+    const adjacentLoss = loss(adjacent);
+    const pairedLoss = paired === undefined ? undefined : loss(paired);
+    const mismatch = pairedLoss !== undefined && Math.abs(adjacentLoss - pairedLoss) >= 0.1;
+    const confirmed = move.checked && move.stability === "consistent";
+    // A focused recheck deepens this root, not the following one. A
+    // stable same-depth pair can replace that shallow, nonterminal score.
+    const needsPair = mismatch || (!post.terminal && post.depth < 12);
+    const usePair = needsPair && confirmed && paired !== undefined && !post.terminal;
     const corroborated =
       move.checked &&
-      move.played &&
+      pairedLoss !== undefined &&
       move.loss >= 10 &&
-      chance(sign * pre.cp) - Math.max(chance(sign * move.played.cp), chance(sign * post.cp)) >= 0.05;
+      Math.min(adjacentLoss, pairedLoss) >= 0.05;
     const unreliable =
       pre.depth < 12 ||
       pre.depth !== move.depth ||
-      (!post.terminal && post.depth < 12) ||
+      (needsPair && !usePair) ||
       move.grade === "uncertain" ||
       (move.stability === "changed" && !corroborated);
     // An unresolved large loss must not vanish from the denominator and turn
     // an otherwise good game into a falsely high estimate.
-    if (unreliable && move.grade !== "forced" && (move.loss >= 10 || move.classification === "miss"))
-      return skip("unstable");
+    if (
+      unreliable &&
+      move.grade !== "forced" &&
+      (move.loss >= 10 || move.classification === "miss" || Math.max(adjacentLoss, pairedLoss ?? 0) >= 0.1)
+    )
+      return { ...skip("unstable"), reviewPly: move.ply };
     rows.push({
       ply: i + 1,
-      before: whiteCp(pre),
-      after: whiteCp(post),
+      before,
+      after: usePair ? paired : adjacent,
       forced: move.grade === "forced",
       respondingToCheck: game.moves[i - 1].endsWith("+"),
       unreliable,
     });
   }
   const readings = reference.timed && postMoveSeconds(game);
-  const { features, count, timed } = quality(
+  const { features, count, timed, excluded } = quality(
     rows,
     readings ? { control: game.timeControl, readings, moves: game.moves } : undefined,
   );
-  if (!features) return skip("evidence", count);
+  if (!features) return { ...skip("evidence", count), excluded };
   const clock = timed && reference.timed;
   const model = clock ?? reference;
   const elo = predict(model, clock && timed ? timed : features);
@@ -137,6 +181,7 @@ export function gameRating(
     speed,
     status: "ready",
     decisions: count,
+    excluded,
     timed: !!clock,
     elo,
     low: peers?.[1],

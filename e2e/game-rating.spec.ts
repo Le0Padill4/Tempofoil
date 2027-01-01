@@ -213,8 +213,16 @@ test("Análisis rápido a estándar, pausa, reanudación y recarga", async ({ pa
   const panel = page.locator(".tf-elo");
   await expect(panel).toContainText("Falta el análisis estándar");
   await expect(panel.locator(".tf-elo-value")).toHaveCount(0);
+  // A deeper search can change the exercises created by the quick pass.
+  // This synthetic profile has no study history to keep.
+  page.once("dialog", async (dialog) => {
+    expect(dialog.type()).toBe("confirm");
+    expect(dialog.message()).toContain("¿Reemplazar el análisis");
+    await dialog.accept();
+  });
   await button("Calcular Elo con análisis estándar").tap();
   await expect(page.locator(".rv-run")).toContainText("Objetivo D14");
+  await expect(button("Pausar")).toBeInViewport({ ratio: 1 });
   await expect.poll(() => progress.evaluate((p: HTMLProgressElement) => p.value)).toBeGreaterThan(0);
   await button("Pausar").tap();
   await button("Reanudar").tap();
@@ -226,6 +234,52 @@ test("Análisis rápido a estándar, pausa, reanudación y recarga", async ({ pa
   await page.reload();
   await button("Resumen").tap();
   await expect(panel.locator(".tf-elo-value")).toHaveText(values);
+});
+
+test("Se puede pedir el Elo directamente y reanudar el cálculo tras recargar", async ({ page }) => {
+  test.setTimeout(180000);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await seed(page, { ...initial("es"), onboarded: true, games: [parseOne(pgn, "w")] });
+  await page.goto("/#games");
+  await button("Analizar").first().tap();
+  await expect(button("Analizar y estimar Elo")).toBeInViewport({ ratio: 1 });
+  await button("Analizar y estimar Elo").tap();
+  const panel = page.locator(".rv-run");
+  const progress = panel.getByRole("progressbar");
+  await expect(panel).toContainText("Analizando para estimar el Elo");
+  await expect(panel).toContainText("Objetivo D14");
+  await expect(progress).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => progress.evaluate((p: HTMLProgressElement) => p.value)).toBeGreaterThan(0);
+  await button("Pausar").tap();
+  await expect(panel).toContainText("Análisis en pausa");
+  const saved = await progress.getAttribute("value");
+  await page.reload();
+  await expect(progress).toHaveAttribute("value", String(saved));
+  await button("Reanudar").tap();
+  await expect(panel).toContainText("Analizando para estimar el Elo");
+  await expect(progress).toHaveCount(0, { timeout: 125000 });
+  await expect(button("Resumen")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".tf-elo")).toBeVisible();
+  await expect(page.locator(".tf-elo")).not.toContainText("Falta el análisis estándar");
+  await expect(button("Comenzar revisión")).toBeVisible();
+});
+
+test("Un PGN sin ritmo permite elegirlo antes del primer análisis", async ({ page }) => {
+  const game = parseOne(pgn.replace('[TimeControl "600"]\n', ""), "w");
+  await seed(page, { ...initial("es"), onboarded: true, games: [game] });
+  await page.goto("/#games");
+  await page.getByRole("button", { name: "Analizar", exact: true }).first().tap();
+  const picker = page.getByRole("combobox", { name: "Ritmo para estimar el Elo" });
+  const action = page.getByRole("button", { name: "Analizar y estimar Elo" });
+  await expect(picker).toHaveValue("");
+  await expect(action).toHaveCount(0);
+  await picker.selectOption("rapid");
+  await expect(action).toBeVisible();
+  await page.reload();
+  await expect(picker).toHaveValue("rapid");
+  await expect(action).toBeVisible();
+  await picker.selectOption("");
+  await expect(action).toHaveCount(0);
 });
 
 test("PGN sin ritmo · declarar, conservar, corregir y quitar sin tocar la partida", async ({ page }) => {
@@ -304,4 +358,116 @@ test("La media reciente solo usa las partidas comparables y distingue el ultrarr
   const own = await readRating(panel.locator('[data-side="w"]'));
   await expect(panel.locator(".tf-elo-recent")).toContainText("5 anteriores de este ritmo");
   await expect(panel.locator(".tf-elo-recent")).toContainText(own + " En tu media");
+});
+
+test("Del rango de Elo al efecto de una jugada sin adelantar la solución", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await seed(page, fixture("w"));
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.goto("/#games");
+  await button("Analizar").first().tap();
+  const scales = page.locator(".tf-peer-band");
+  await expect(scales).toHaveCount(2);
+  await expect(scales.first()).toBeInViewport();
+  await expect(scales.first()).toContainText(/Rango \d+–\d+/);
+  expect(await scales.first().evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+  await page.locator(".tf-elo summary").tap();
+  await expect(page.locator(".tf-elo-ranges")).toContainText("14 / 14");
+  await page.locator(".tf-elo summary").tap();
+  await button("Comenzar revisión").tap();
+  await expect(page.locator(".rv-message")).toContainText("la dama en g4");
+  await expect(page.locator(".rv-coach")).not.toContainText(/Rc1|Bxg4/);
+  await button("Tu jugada").tap();
+  const impact = page.getByRole("region", { name: "Impacto de la jugada" });
+  await expect(impact).toContainText("Blancas");
+  await expect(impact).toContainText("Antes");
+  await expect(page.locator('.rv-board [data-role="reply"] .arrows')).toHaveCount(1);
+  await expect(impact).not.toContainText("Rc1");
+  await expect(impact.locator(".rv-impact-line")).toHaveCount(2);
+  await button("Ver mejor jugada").tap();
+  await expect(impact).toContainText("Rc1");
+  await expect(page.locator('.rv-board [data-role="reply"]')).toHaveCount(0);
+  await expect(page.locator(".rv-message")).toContainText("evita dejar la dama");
+  await button("Volver a la partida").tap();
+  await button("Ver respuesta · Bxg4").tap();
+  const playback = page.getByRole("region", { name: "Recorrido de variantes" });
+  await expect(playback).toContainText("Partida registrada");
+  await expect(playback).not.toContainText("Rc1");
+  await expect(page.locator('.chess [data-square="g4"]').first()).toHaveAttribute(
+    "aria-label",
+    /alfil negro/i,
+  );
+  await button("Retroceder en la línea").tap();
+  await expect(playback).toContainText("Qg4 · 1/2");
+  await button("Volver a la decisión").tap();
+  await expect(button("Tu jugada")).toHaveAttribute("aria-pressed", "true");
+  await expect(impact).not.toContainText("Rc1");
+  await button("¿Por qué?").tap();
+  await expect(page.locator(".rv-insight")).toContainText("Pieza sin defensa inmediata");
+  await expect(page.locator(".rv-insight")).toContainText("evita dejar la dama");
+});
+
+test("El resumen permite recuperar decisiones poco profundas sin repetir toda la partida", async ({
+  page,
+}) => {
+  const data = fixture("w");
+  const analysis = data.analyses[data.games[0].id];
+  for (const index of [8, 10, 12, 14]) {
+    analysis.moves[index].depth = 9;
+    analysis.positions[index].depth = 9;
+  }
+  analysis.pipeline = { version: 1, stage: "standard", critical: [], verified: [] };
+  await seed(page, data);
+  await page.goto("/#games");
+  await page.locator(".tf-game").getByRole("button", { name: "Analizar", exact: true }).tap();
+  const panel = page.locator(".tf-elo");
+  await expect(panel).toContainText("Faltan decisiones fiables");
+  await panel.getByRole("button", { name: "Profundizar en posiciones pendientes" }).tap();
+  await expect(page.locator(".rv-run")).toContainText("Verificando posiciones críticas");
+  const count = Number(await page.getByRole("progressbar").getAttribute("max"));
+  expect(count).toBeGreaterThanOrEqual(4);
+  expect(count).toBeLessThan(analysis.moves.length);
+  await page.getByRole("button", { name: "Cancelar", exact: true }).tap();
+  await expect(panel).toContainText("Faltan decisiones fiables");
+});
+
+test("Un Elo pendiente enlaza directamente con la decisión que necesita otra búsqueda", async ({ page }) => {
+  const data = fixture("b");
+  const analysis = data.analyses[data.games[0].id];
+  analysis.moves[30].checked = false;
+  analysis.moves[30].stability = "changed";
+  await seed(page, data);
+  await page.goto("/#games");
+  await page.locator(".tf-game").getByRole("button", { name: "Analizar", exact: true }).tap();
+  const panel = page.locator(".tf-elo");
+  await expect(panel.locator('[data-side="w"] .tf-elo-value')).toHaveCount(0);
+  await expect(panel.locator('[data-side="b"] .tf-elo-value')).toBeVisible();
+  await panel.getByRole("button", { name: /Revisar jugada 16/ }).tap();
+  await expect(page.locator(".rv-message")).toContainText("Qg4");
+  await expect(page.getByRole("button", { name: "Ambos jugadores", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".rv-sensitive")).toBeVisible();
+});
+
+test("Se pueden revisar las dudas de cada bando por separado", async ({ page }) => {
+  const data = fixture("w");
+  const analysis = data.analyses[data.games[0].id];
+  for (const index of [29, 30]) {
+    analysis.moves[index].checked = false;
+    analysis.moves[index].stability = "changed";
+    analysis.moves[index].grade = "uncertain";
+    analysis.moves[index].loss = 15;
+  }
+  await seed(page, data);
+  await page.goto("/#games");
+  await page.locator(".tf-game").getByRole("button", { name: "Analizar", exact: true }).tap();
+  const panel = page.locator(".tf-elo");
+  await expect(panel.getByRole("button", { name: /Revisar jugada/ })).toHaveCount(2);
+  await panel.getByRole("button", { name: /Revisar jugada 15… · Rival/ }).tap();
+  await expect(page.locator(".rv-message")).toContainText("c6");
+  await page.getByRole("button", { name: "Resumen", exact: true }).tap();
+  await panel.getByRole("button", { name: /Revisar jugada 16. · Tú/ }).tap();
+  await expect(page.locator(".rv-message")).toContainText("Qg4");
 });

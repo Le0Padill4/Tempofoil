@@ -4,12 +4,14 @@ import { useMemo } from "react";
 import type { Assessment, Evaluation } from "../domain/analysis";
 import type { Lang } from "../domain/courses";
 import { issueAt, issueLabels, observedResponse, qualityOf, retreat } from "../domain/review-learning";
-import { reviewAdvice } from "../domain/review-facts";
+import type { immediateContrast, reviewAdvice } from "../domain/review-facts";
 import { explainMove, formatLesson } from "../domain/understanding";
 import { notation, notationText } from "../domain/notation";
 import { tr } from "./Practice";
 
 interface Props {
+  facts: ReturnType<typeof reviewAdvice>;
+  contrast: ReturnType<typeof immediateContrast>;
   move: Assessment;
   root: Evaluation;
   history: string[];
@@ -22,6 +24,8 @@ interface Props {
 }
 
 export function ReviewInsight({
+  facts,
+  contrast,
   move,
   root,
   next,
@@ -36,9 +40,8 @@ export function ReviewInsight({
     san = (s: string) => notation(s, notationLang),
     lesson = (s: string) => formatLesson(s, lang, notationLang),
     render = (s: string) => notationText(s, notationLang);
-  const facts = useMemo(() => reviewAdvice(move, root), [move, root]);
   const immediate = useMemo(() => retreat(move), [move]);
-  const issue = useMemo(() => issueAt(move, root), [move, root]);
+  const issue = useMemo(() => issueAt(move, root, { facts, contrast }), [move, root, facts, contrast]);
   const original = useMemo(
     () =>
       explainMove({
@@ -103,9 +106,9 @@ export function ReviewInsight({
       : equivalent
         ? t("An equivalent plan", "Un plan equivalente")
         : t("Why this alternative?", "¿Qué cambia con la alternativa?");
-  const event = move.tactical?.[lang] ?? facts?.consequences[0]?.[lang];
+  const event = contrast?.effect[lang] ?? move.tactical?.[lang] ?? facts?.consequences[0]?.[lang];
   const pv = facts?.played[1];
-  const best = facts?.better[0]?.[lang];
+  const best = contrast?.solution[lang] ?? facts?.better[0]?.[lang];
   const closure = facts?.best[0] && mateClosure(facts.best[0], lang);
   const originalReason = original[lang];
   const reason = classificationReason(move, root)[lang];

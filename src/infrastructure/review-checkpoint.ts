@@ -14,15 +14,21 @@ import type { EvaluatedDecision } from "../domain/review-search";
 type Source = { id: string; fen: string; moves: readonly string[]; provider?: string };
 const manualSlot = "tempofoil:manual-analysis:v1";
 const lifetime = 24 * 3600 * 1000;
+const purpose = z.enum(["game", "limited", "rating"]);
+export type ReviewPurpose = z.infer<typeof purpose>;
 const payload = z.object({
   version: z.literal(ENGINE_VERSION + "+" + CLASSIFIER_VERSION),
   at: z.number().int(),
   generation: z.string().max(80).optional(),
   key: z.string().max(64 * 1024),
   settings: settingsSchema,
+  purpose: purpose.optional(),
   retryLimited: z.boolean().optional(),
   rows: z.array(z.object({ root: evaluationSchema, assessment: assessmentSchema })).max(2048),
 });
+function reviewPurpose(snapshot: { purpose?: ReviewPurpose; retryLimited?: boolean }): ReviewPurpose {
+  return snapshot.purpose ?? (snapshot.retryLimited ? "limited" : "game");
+}
 
 // Four bounded, versioned scratch slots alongside the local profile. They
 // never enter backups, sync or the settings revision. The tab mirror also
@@ -120,7 +126,7 @@ export function saveReview(
   settings: Settings,
   completed: Map<number, EvaluatedDecision>,
   slot = manualSlot,
-  retryLimited = false,
+  purpose: ReviewPurpose = "game",
 ) {
   if (!completed.size || !eligible(game)) return;
   try {
@@ -131,7 +137,7 @@ export function saveReview(
       at: Date.now(),
       key: key(game),
       settings,
-      retryLimited,
+      purpose,
       rows: [...completed.values()],
     });
     if (data.length > limit) return;
@@ -156,7 +162,7 @@ export function saveReview(
             other.settings.depth === settings.depth &&
             other.settings.multiPV === settings.multiPV &&
             other.settings.timeMs === settings.timeMs &&
-            !!other.retryLimited === retryLimited &&
+            reviewPurpose(other) === purpose &&
             other.rows.length > count
           )
             return before;
@@ -240,7 +246,7 @@ function decode(game: Source, data: unknown, slot: string) {
       return {
         completed,
         settings: snapshot.settings,
-        retryLimited: !!snapshot.retryLimited,
+        purpose: reviewPurpose(snapshot),
         at: snapshot.at,
       };
   } catch {

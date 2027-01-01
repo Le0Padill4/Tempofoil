@@ -64,7 +64,7 @@ export function summarizeAnalysis(
         ? "verified"
         : pass === "finished"
           ? "insufficient"
-          : enough
+          : enough || report.pipeline?.stage === "standard"
             ? "standard"
             : "preliminary";
   return {
